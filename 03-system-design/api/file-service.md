@@ -1,6 +1,6 @@
 # Definition
 File or cloud storage services offer reliable and cheaper storage for various media like photos, videos, and documents, allowing users to upload and download data on demand. These services abstract complex backend systems into simple API calls for clients.
-![](api-images/file-service-high-level.png)
+![](images/file-service-high-level.png)
 # Non-functional requirements
 - Upload: Securely upload files to remote storage.
 - Download: Retrieve uploaded files from remote storage.
@@ -15,7 +15,7 @@ File or cloud storage services offer reliable and cheaper storage for various me
 - Low latency: Achieve fast upload and download speeds.
 
 # Design decision
-![alt text](api-images/file-service-workflow.png)
+![alt text](images/file-service-workflow.png)
 
 ## Components and services detail
 | Component or Service | Details |
@@ -56,7 +56,7 @@ The discussion above suggests we should use REST because it has better support f
 The actual file content is transmitted in binary format. Only the requests and responses are formatted in JSON for processing.
 
 ### HTTP version
-![alt text](api-images/file-service-http.png)
+![alt text](images/file-service-http.png)
 
 
 -`Chunk and frame`

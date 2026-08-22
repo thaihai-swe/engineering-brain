@@ -81,7 +81,7 @@ Design patterns are reusable, customizable solutions to common software design c
 - Reduces coupling between client and concrete classes.
 
 **Structure**:
-![](images-uml/Factory-Method.png)
+![](images/Factory-Method.png)
 - **Description**: The `Product` interface defines the object type with methods like `Render()`. `ConcreteProduct` (e.g., `WindowsButton`) implements it. `Creator` declares an abstract `factoryMethod()` returning `Product`, and `ConcreteCreator` (e.g., `WindowsDialog`) overrides it to instantiate `ConcreteProduct`. The arrow indicates `Creator`’s dependency on `Product`. If rendered in a platform supporting images, a PlantUML diagram would visually depict these relationships with labeled classes and arrows.
 
 **Real-World Example**: Imagine a cross-platform application needing to render buttons for Windows or Mac. Java’s `Calendar.getInstance()` uses Factory Method, where subclasses create region-specific calendars (e.g., Gregorian, Japanese) based on locale, without clients specifying the type, ensuring seamless extensibility.
@@ -152,7 +152,7 @@ public class MacDialog : Dialog {
 - Promotes loose coupling by isolating creation logic.
 - Allows us to create a whole family of related objects in one go.
 **Structure**:
-![](images-uml/absrtact-factory.png)
+![](images/absrtact-factory.png)
 
 - **Description**: `AbstractFactory` declares methods to create products (e.g., `Button`, `TextBox`). `ConcreteFactory` (e.g., `MacFactory`) implements these for a specific family. `AbstractProduct` interfaces (e.g., `IButton`) define product types, implemented by `ConcreteProduct` (e.g., `MacButton`). If image-based, a PlantUML diagram would show factory-product relationships clearly.
 
@@ -447,7 +447,7 @@ public class Document : IPrototype {
 
 **Structure**:
 - **UML Diagram (ASCII)**:
-![](images-uml/adapter.png)
+![](images/adapter.png)
 
 
 - **Description**: `Target` defines the client-expected interface. `Adaptee` has an incompatible interface. `Adapter` implements `Target`, wrapping `Adaptee`. If image-based, a PlantUML diagram would clarify wrapping.
@@ -515,7 +515,7 @@ public class Adapter : ITarget {
 
 **Structure**:
 - **UML Diagram (ASCII)**:
-![](images-uml/decorator.png)
+![](images/decorator.png)
 
 - **Description**: `Component` defines the interface. `ConcreteComponent` is the base. `Decorator` wraps `Component`. `ConcreteDecorator` adds behavior. If image-based, a PlantUML diagram would show wrapping layers.
 
@@ -670,7 +670,7 @@ public class Proxy : ISubject {
 **Structure**:
 - **UML Diagram (ASCII)**:
 
-![](images-uml/facade.png)
+![](images/facade.png)
 
 
 - **Description**: `Facade` provides a simplified interface, interacting with `SubsystemA` and `SubsystemB`. If image-based, a PlantUML diagram would show subsystem dependencies.

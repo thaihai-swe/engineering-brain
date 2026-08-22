@@ -27,10 +27,10 @@
 - Versioning: The API should support versioning to manage changes and updates without disrupting existing users
 
 # High level
-![](api-images/search-service-high-level.png)
+![](images/search-service-high-level.png)
 
 # Design decision
-![](api-images/end-to-end%20architecture%20of%20the%20search%20API.png)
+![](images/end-to-end%20architecture%20of%20the%20search%20API.png)
 
 ### Design detail
 | Component or Service | Details |
@@ -149,7 +149,7 @@ Based on "Back-of-the-Envelope Calculations for Latency," average Round-Trip Tim
 We considered the minimum processing time (in the case of a parallel execution of API calls on all services) is 4 ms, and the maximum processing time (assuming services are not executing in parallel) is 12 ms.
 
 
-![](api-images/Latency%20and%20processing%20time%20of%20the%20search%20API.png)
+![](images/Latency%20and%20processing%20time%20of%20the%20search%20API.png)
 
 
 

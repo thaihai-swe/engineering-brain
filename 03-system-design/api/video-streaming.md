@@ -16,20 +16,20 @@
 # Terminologies involved in media streaming
 - Encoding: The process of representing data in bits to remove redundant information, primarily for compression. An encoder compresses raw media at the sender's end, and a decoder decompresses it at the receiver's end. This enables sending large media files over the Internet but can result in lossy quality (though lossless algorithms exist). Popular video encoding algorithms include H.264, H.265, VP9, and AV1, while audio examples are MP3, AAC, and Dolby AC-3. The existence of numerous formats is attributed to technical limitations (e.g., storage for AVI), legal issues (licensing), support problems (e.g., browser compatibility for newer formats), resource consumption, complexity, and flexibility.
 - Transcoding: The conversion of an uploaded raw video into various formats and bitrates. This is crucial for adapting content to varying client-side bandwidths and screen resolutions, enabling a graceful degradation of user experience. While it allows for adaptive streaming, a disadvantage is the need to store the same raw media file in multiple formats on the server.
-![alt text](api-images/Transcoding%20a%20high%20bit%20rate%20into%20multiple%20bit%20rates.png)
+![alt text](images/Transcoding%20a%20high%20bit%20rate%20into%20multiple%20bit%20rates.png)
 - Segmentation: The process of breaking down a transcoded video into small, timed chunks, typically 2 to 10 seconds long, called segments. This eliminates the need to download the entire media file at once and requires clients to download a manifest file (which lists available segments).
 - Adaptive Bitrate (ABR): The ability to dynamically change the streaming media quality (bitrate) during playback based on network conditions and screen resolution. ABR relies on media segments of differing quality being created and sent to the client as needed, significantly enhancing user experience by reducing buffering.
-![alt text](api-images/Adaptive%20Bitrate.png)
+![alt text](images/Adaptive%20Bitrate.png)
 - Buffering: The pre-downloading of a certain amount of data before playback. Buffering occurs when the playback rate exceeds the download rate, and ABR helps minimize this delay.
 
-![alt text](api-images/encoding-decoding-media.png)
+![alt text](images/encoding-decoding-media.png)
 
 # Evolution of video streaming
 - **Progressive Download**: The simplest form of video streaming, where the entire video file is downloaded to the client before playback begins. This method is straightforward but can lead to long wait times and buffering issues. However, it lacks ABR, making buffering probable, and the full file is accessible in the client's cache.
-![alt text](api-images/progressive-download.png)
+![alt text](images/progressive-download.png)
 
 - **Adaptive bitrate streaming**: Videos are played segment by segment. A manifest file (Media Presentation Description - MPD) lists all segments with different resolutions, bitrates, and URLs. The client requests segments based on available bandwidth.
-![alt text](api-images/adaptive-bitrate.png)
+![alt text](images/adaptive-bitrate.png)
 
 ## Streaming protocols
 - **HTTP Live Streaming (HLS)**: Developed by Apple, HLS is widely used for delivering video content over the internet. It breaks the overall stream into a sequence of small HTTP-based file downloads, each representing a short segment of the overall content. HLS supports adaptive bitrate streaming, allowing the client to switch between different quality levels based on network conditions.
@@ -50,7 +50,7 @@ The container file is then transmitted over the network using a transport protoc
 
 # Design decision
 ## Over view
-![alt text](api-images/youtube-streaming-high-overview.png)
+![alt text](images/youtube-streaming-high-overview.png)
 
 | Component or Service | Details |
 | :--- | :--- |
@@ -65,7 +65,7 @@ The container file is then transmitted over the network using a transport protoc
 ## Workflow
 ### Video publishing
 The video publishing process begins by first capturing a video and uploading it to the back-end storage. During this process, complex operations are performed over raw data, such as the encoding, compression, and segmentation of videos and their associated audio files. Moreover, the segments are stored in multiple formats to provide flexibility and an uninterrupted streaming experience to end users. These video segments are later sent to edge servers, like CDN, for the viral and most-watched videos, providing a better user experience.
-![alt text](api-images/video-publishing.png)
+![alt text](images/video-publishing.png)
 
 ### Video streaming
 When a user requests a video, the streaming server sends a manifest file to the client before the video. Using the manifest file, the client fetches video segments with different bitrates based on the network condition and type of the device. The manifest file also includes advertisement information that is played at different intervals during a video via the advertisement service.
@@ -73,7 +73,7 @@ When a user requests a video, the streaming server sends a manifest file to the 
 A single video consists of many segments; therefore, the client sends multiple requests for each video segment. The segments are generated with different bitrates in the publishing stage; therefore, the streaming service (CDN, in the illustration below) supports different devices and network conditions. On the client side, the video is decoded, decompressed, and played in a video player.
 
 Note that we use CDN in the illustration below to show that many clients requesting the same stream can be served simultaneously via CDN.
-![alt text](api-images/video-streaming-process.png)
+![alt text](images/video-streaming-process.png)
 
 # API model
 ## Endpoints

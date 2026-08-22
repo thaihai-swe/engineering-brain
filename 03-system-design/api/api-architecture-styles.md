@@ -47,9 +47,9 @@ HTTP (Hypertext Transfer Protocol) is the foundation of data communication on th
 
 ### HTTP request - response structure
 
-![alt text](api-images/http-request-structure.png)
+![alt text](images/http-request-structure.png)
 
-![alt text](api-images/http-response-structure.png)
+![alt text](images/http-response-structure.png)
 
 
 ### Evolution of HTTP

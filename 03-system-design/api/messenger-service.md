@@ -20,7 +20,7 @@
 
 # Design decision
 
-![alt text](api-images/messager-architecture.png)
+![alt text](images/messager-architecture.png)
 
 
 | Component or Service | Details |
@@ -46,7 +46,7 @@ Media Sharing: Files are uploaded to persistent storage via the asset service, a
 
 ## 1-1 chat — detailed workflow and explanations
 
-![alt text](api-images/1-1-message-flow.png)
+![alt text](images/1-1-message-flow.png)
 This expands the short workflow into a step-by-step flow showing what happens from connection setup through delivery, persistence, and client synchronization. Focus areas: correctness (ordering, deduplication), reliability (persist/ack/retry), and UX (low-latency delivery, statuses).
 
 1. Connection & authentication

@@ -565,11 +565,11 @@ Response Transmission Time: 50 ms
 Total_Response_Time = 100 + 200 + 50 = 350 ms
 ```
 
-![](api-images/latency-response.png)
+![](images/latency-response.png)
 
 
 **Factors affecting response time:**
-![](api-images/factor-impact-resonse-time.png)
+![](images/factor-impact-resonse-time.png)
 #### 2. Server Processing Time
 The duration the server takes to handle a request internally.
 
