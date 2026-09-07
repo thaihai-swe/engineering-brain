@@ -438,7 +438,6 @@ API versioning is the practice of managing changes to an API over time. It allow
 - **Versioning strategy**: A consistent versioning strategy should be adopted, such as semantic versioning (e.g., v1.0.0, v1.1.0, v2.0.0) or date-based versioning (e.g., 2023-01-01).
 - **Communication**: Regular communication with API consumers is essential to ensure they are aware of changes and can plan accordingly.
 
-
 #### Strategies for versioning APIs
 - **URI versioning**: Including the version number in the URI of the API endpoint (e.g., /v1/resource).
 - **Header versioning**: Including the version number in the HTTP headers of the API request (e.g., Accept: application/vnd.myapi.v1+json).
@@ -485,7 +484,6 @@ Rate limiting manages API traffic by setting constraints on the number of reques
 | Burst Control           | Allows short bursts of traffic exceeding the standard rate limit but within a defined threshold. | `X-Burst-Limit: 200`                         |
 | User-Specific Limits    | Different rate limits based on user roles or subscription tiers.                                 | `X-User-RateLimit-Limit: 2000`              |
 | Global vs. Endpoint-Specific Limits | Global limits apply to all endpoints, while endpoint-specific limits apply to individual endpoints.| `X-Global-RateLimit-Limit: 5000`            |
-
 
 ### Data fetching patterns
 #### Common Data Fetching Patterns
@@ -540,11 +538,8 @@ Back-of-envelope calculations help API designers establish realistic Service Lev
 #### 0. Latency
 Is the propagation time of a message (request and response) between the client and server, excluding the processing time.
 
-
 #### 1. Response Time
  Is the time an API takes to respond to a request. It includes both network latency and processing time. It begins as the request starts and ends when the client receives the response. Although some references may use latency and response times interchangeably, they measure two entirely different time frames.
-
-
 
 **Formula:**
 ```
@@ -566,7 +561,6 @@ Total_Response_Time = 100 + 200 + 50 = 350 ms
 ```
 
 ![](images/latency-response.png)
-
 
 **Factors affecting response time:**
 ![](images/factor-impact-resonse-time.png)
@@ -3282,4 +3276,3 @@ Typical Chain P99 ≈ Sum(P95) = 85 + 130 + 70 = 285 ms
 Parallel Calls P99:
 Parallel_P99 = Max(Service_A_P99, Service_B_P99, Service_C_P99) = 150 ms
 ```
-

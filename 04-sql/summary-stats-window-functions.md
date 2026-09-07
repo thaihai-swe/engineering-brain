@@ -3,7 +3,6 @@
 #### LAG
 -`LAG(column, n)` return column's value at the row N `BEFORE` the current window
 
-
 ``` sql
 WITH Hosts AS (
   SELECT DISTINCT Year, City
@@ -99,7 +98,6 @@ ORDER BY Games DESC, Country ASC;
 #### Dense Rank
 `DENSE_RANK()` assigns the sam enumber to rows with identical values, does not skip over the next numbers in such cases
 
-
 ``` sql
 WITH Country_Games AS (...)
 
@@ -112,7 +110,6 @@ FROM Country_Games
 ORDER BY Games DESC, Country ASC;
 ```
 ![](images/dense-rank.png)
-
 
 ##### Without partitioning
 
@@ -128,7 +125,7 @@ FROM Country_Medals
 ORDER BY Country ASC, Medals DESC;
 ```
 
-![](images/dense-rank-no-partition.png.png)
+![](images/dense-rank-no-partition.png)
 
 ##### With partitioning
 
@@ -170,9 +167,7 @@ ORDER BY
   Page ASC;
 ```
 
-
 ![](images/NTITLE.png)
-
 
 ### AGGREGATE WINDOW FUNCTION & FRAMES
 
@@ -199,9 +194,6 @@ FROM Brazil_Medals;
 ```
 ![](images/max-window-function.png)
 
-
-
-
 #### SUM window function
 
 Calculates  the cumulative sum or running total of the medals earned so far.
@@ -224,7 +216,6 @@ SELECT
 FROM Brazil_Medals;
 ```
 ![](images/sum-window-function.png)
-
 
 With aggregate window functions, you can also use PARTITION BY to reset the calculation for each group.
 ``` sql
@@ -265,7 +256,6 @@ Adding a frame to your window function allows you to calculate "moving" metrics,
     - UNBOUNDED FOLLOWING : to the end of the partition
     - CURRENT ROW : the current row
 
-
 ##### MAX without a frame
 ``` sql
 WITH Brazil_Medals AS (
@@ -293,7 +283,6 @@ FROM Brazil_Medals;
 | 2012 | 17     | 17                  |
 | 2016 | 19     | 19                  |
 | 2020 | 21     | 21                  |
-
 
 ``` sql
 WITH Brazil_Medals AS (
@@ -352,7 +341,6 @@ ORDER BY Year ASC;
 | 2008 | 23     | 32         | 27               |
 | 2012 | 24     | 32         | 27               |
 
-
 ``` sql
 -- CTE: Russia_Medals should produce (Year, Medals) for Russia (e.g., GROUP BY Year)
 WITH Russia_Medals AS (...)
@@ -383,7 +371,6 @@ ORDER BY Year ASC;
 
 - Moving Average: average of a set number of previous rows and the current row
 - Moving Total: sum of a set number of previous rows and the current row
-
 
 ``` sql
 WITH Brazil_Medals AS (
@@ -499,7 +486,6 @@ This query first enables the `tablefunc` extension, which provides the `crosstab
 | CUB     | 25   | 29   | 27   | 24   | 14   | 11   | 7    |
 |
 
-
 ```sql
 CREATE EXTENSION IF NOT EXISTS tablefunc;
 
@@ -582,10 +568,6 @@ This query retrieves the total number of medals won by the USA, China (CHN), and
 | USA     | 2020 | 113    |
 | USA     | NULL | 747    |
 
-
-
-
-
 The old way
 ```sql
 -- First Query: Counts medals by type for each country
@@ -664,7 +646,6 @@ ORDER BY Country ASC, Medal ASC;
 | RUS     | Silver | 21     |
 | RUS     | NULL   | 57     |
 
-
 // Generate sql examples to illustrate the difference between ROLLUP and CUBE, output the results in a markdown table. Explain the query and results in a few sentences after the table.
 ```sql
 SELECT
@@ -737,7 +718,6 @@ ORDER BY Country ASC NULLS LAST, Year ASC NULLS LAST;
 | USA     | 2020 | 113    |
 | USA     | NULL | 747    |
 This query uses the `CUBE` function to generate a comprehensive summary of medals won by the USA, China (CHN), and Russia (RUS) across different years. The result set includes the total medals for each country in each year, subtotals for each country, subtotals for each year, and a grand total across all countries and years. The NULL values in the Country and Year columns represent these subtotals and grand totals. Unlike `ROLLUP`, which creates a hierarchical summary, `CUBE` provides a more exhaustive set of combinations for the specified columns.
-
 
 ![](images/rollup-cube.png)
 

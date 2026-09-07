@@ -1,0 +1,242 @@
+{
+  "main": {
+    "id": "cccc160b267fb86c",
+    "type": "split",
+    "children": [
+      {
+        "id": "c63bf07893c3cd98",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d47f4ea95d05c3e2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "README.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "README"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "651e474c0a4892fa",
+    "type": "split",
+    "children": [
+      {
+        "id": "a29bdcd6a4aa0b13",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "bd103ea225979cb3",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "1aa525b2aa99a6be",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "621b8d7b8959878a",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "f0c8a6a664b37db5",
+    "type": "split",
+    "children": [
+      {
+        "id": "bc334e8d7b4db205",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "127b38457b9d58fc",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "90-inbox/cmu-courses.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          },
+          {
+            "id": "670f512146acfd76",
+            "type": "leaf",
+            "state": {
+              "type": "footnotes",
+              "state": {
+                "file": "90-inbox/cmu-courses.md"
+              },
+              "icon": "lucide-file-signature",
+              "title": "Footnotes"
+            }
+          },
+          {
+            "id": "ed9dd857622107b5",
+            "type": "leaf",
+            "state": {
+              "type": "advanced-tables-toolbar",
+              "state": {},
+              "icon": "spreadsheet",
+              "title": "Advanced Tables"
+            }
+          },
+          {
+            "id": "8cf29acca4812e93",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "74dd193f2bbef6eb",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "90-inbox/cmu-courses.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "89eb0482475c21b7",
+            "type": "leaf",
+            "state": {
+              "type": "mermaid-toolbar-view",
+              "state": {},
+              "icon": "trident-custom",
+              "title": "Mermaid Toolbar"
+            }
+          }
+        ],
+        "currentTab": 5
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "table-editor-obsidian:Advanced Tables Toolbar": false,
+      "notion-bases:Notion Bases": false,
+      "markdown-importer:Open format converter": false,
+      "mermaid-tools:Open Mermaid Toolbar": false
+    }
+  },
+  "active": "d47f4ea95d05c3e2",
+  "lastOpenFiles": [
+    "Roadmap.md",
+    "trackings/Task Tracking cc5692beadd14eb79c7db106541f7582.md",
+    "90-inbox/task-tracking/tasks.md",
+    "90-inbox/task-tracking/cmu-courses.md",
+    "90-inbox/task-tracking",
+    "README.md",
+    "01-cs-fundamentals/ood/case-studies/airline-management-system.md",
+    "01-cs-fundamentals/ood/ood-overview.md",
+    "01-cs-fundamentals/ood/oop.md",
+    "01-cs-fundamentals/ood/solid-principles.md",
+    "01-cs-fundamentals/ood/ood-analysis.md",
+    "90-inbox/cmu-courses.md",
+    "trackings/Task Tracking/CMU 243de7fb6343804b9f8bc005f437a432.csv",
+    "trackings/Task Tracking/CMU 243de7fb6343804b9f8bc005f437a432_all.csv",
+    "trackings/Task Tracking/Tasks 479f25be5902415dbc1bdf4bb1a89c2e_all.csv",
+    "trackings/Task Tracking/Tasks 479f25be5902415dbc1bdf4bb1a89c2e.csv",
+    "trackings/Task Tracking",
+    "trackings",
+    "90-inbox/task-tracking.md",
+    "90-inbox/learning-log.md",
+    "04-sql/optimize.md",
+    "04-sql/analytical-function.md",
+    "04-sql/_database.md",
+    "90-inbox/_database.md",
+    "06-career/interview/interview-general-behavioral-questions.md",
+    "06-career/interview/grokking-the-product-architecture-interview.md",
+    "Task Tracking.jpeg.md",
+    "90-inbox/learning-log/a-common-sense-guide-to-data-structures-and-algorithms.md",
+    "90-inbox/learning-log",
+    "90-inbox/learning-log/algorithms-specialization.md",
+    "90-inbox/learning-log/computer-networking-top-down-approach.md",
+    "90-inbox/learning-log/data-structures-and-algorithms-specialization.md",
+    "03-system-design/resources/availability-in-system-design-a-beginners-guide.pdf",
+    "03-system-design/frontend/frontend.md",
+    "90-inbox/learning-log/cs-186-berkeley.md",
+    "Tags",
+    "90-inbox/unfiled-assets/image-3.png",
+    "90-inbox/unfiled-assets/image-4.png",
+    "90-inbox/learning-log/images/task-tracking.jpeg",
+    "01-cs-fundamentals/learning-guides/images/fundamental-concept-05.gif",
+    "03-system-design/concepts/images/overview-08.gif",
+    "03-system-design/building-blocks/images/cache-distributed-cache-11.gif",
+    "06-career/resume/images/resume-careercup-markedup.gif",
+    "01-cs-fundamentals/data-structures/array/images/array-01.png",
+    "03-system-design/architecture/images/polling-long-polling-03.png",
+    "02-system-knowledge/networking/images/networking-03.png"
+  ]
+}

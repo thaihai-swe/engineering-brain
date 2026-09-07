@@ -53,7 +53,6 @@ Ads and recommendation services provide their respective responses.
 The API gateway consolidates all responses and presents them to the user.
 Each query is stored for future intelligence.
 
-
 ### Data format
 We employ JSON data formats for the communication between the interacting entities: client, API gateway, and back-end services. Query requests via the search API are made via the GET HTTP method, which contains no body; however, the data received should be readable to humans for debugging purposes and easily renderable by the browsers. The data in the response contains the searched and filtered data, including media files; therefore, a suitable option for REST is to go with the JSON data format.
 
@@ -136,7 +135,6 @@ Based on "Back-of-the-Envelope Calculations for Latency," average Round-Trip Tim
 
 `Time_latency_min = Time_base_min + RTT_get + (0.4 * size_of_response_in_KBs) = 120.5+70+0.4×20=198.5 ms`
 
-
 `Time_latency_max = Time_base_max + RTT_get + (0.4 * size_of_response_in_KBs) = 201.5+70+0.4×20=279.5 ms`
 
 #### Response Time Calculation:
@@ -148,8 +146,4 @@ Based on "Back-of-the-Envelope Calculations for Latency," average Round-Trip Tim
 
 We considered the minimum processing time (in the case of a parallel execution of API calls on all services) is 4 ms, and the maximum processing time (assuming services are not executing in parallel) is 12 ms.
 
-
 ![](images/Latency%20and%20processing%20time%20of%20the%20search%20API.png)
-
-
-

@@ -22,7 +22,6 @@
 
 ![alt text](images/messager-architecture.png)
 
-
 | Component or Service | Details |
 | :--- | :--- |
 | **User data service** | • User relevant data is accessed or stored via this service in the relevant database |
@@ -228,7 +227,6 @@ When the presence server determines that some user's status is offline, the mess
     ]}
   }
 ```
-
 
 # Q & A
 `How do we determine whether a user is disconnected and has no active Internet connection?`

@@ -1,5 +1,4 @@
 
-
 ## **Disjoint Set Union (DSU) — Complete Mastery Guide**
 
 ---
@@ -979,4 +978,3 @@ class DSU {
 - ✅ **Edge Cases:** Identify corner cases proactively
 
 ---
-

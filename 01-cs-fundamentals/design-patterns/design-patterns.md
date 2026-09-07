@@ -216,7 +216,6 @@ public class MacUiFactory : IUiFactory {
 - Supports multiple object representations.
 - Reduces constructor complexity.
 
-  
 **Structure**:
 - **UML Diagram (ASCII)**:
 ```
@@ -449,7 +448,6 @@ public class Document : IPrototype {
 - **UML Diagram (ASCII)**:
 ![](images/adapter.png)
 
-
 - **Description**: `Target` defines the client-expected interface. `Adaptee` has an incompatible interface. `Adapter` implements `Target`, wrapping `Adaptee`. If image-based, a PlantUML diagram would clarify wrapping.
 
 **Real-World Example**: Imagine an app integrating a legacy payment system with a modern API. Java’s `Arrays.asList()` uses Adapter to adapt arrays to the `List` interface, enabling seamless use in collections.
@@ -671,7 +669,6 @@ public class Proxy : ISubject {
 - **UML Diagram (ASCII)**:
 
 ![](images/facade.png)
-
 
 - **Description**: `Facade` provides a simplified interface, interacting with `SubsystemA` and `SubsystemB`. If image-based, a PlantUML diagram would show subsystem dependencies.
 

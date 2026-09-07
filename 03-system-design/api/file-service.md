@@ -58,13 +58,11 @@ The actual file content is transmitted in binary format. Only the requests and r
 ### HTTP version
 ![alt text](images/file-service-http.png)
 
-
 -`Chunk and frame`
 
 A chunk is a small portion of bytes in the entire data sequence (complete file). In HTTP/1.1, we can enable chunked data transfers by specifying Transfer-Encoding: chunked in the request header. On the other hand, in HTTP/2.0, all requests are sent in byte ranges (chunk in HTTP/1.1) by default, and these ranges are called frames.
 
 From the explanation above, we conclude that HTTP/2.0 supports segmented data transfers (called frames) by default, whereas in HTTP/1.1, we have to enable segmented transmission of data, referred to as chunks.
-
 
 # API model
 ## Endpoints
@@ -404,7 +402,6 @@ Content-Type: application/json
    - Implement CDN for geographically distributed access
    - Use database sharding for metadata storage at scale
    - Queue-based processing for asynchronous tasks
-
 
 # Design evaluation
 ## Non-functional Requirements
@@ -1340,11 +1337,6 @@ Content-Range: bytes 5242880-10485759/10485760
 
 **Trade-off**: Computing SHA-256 on client adds CPU cost (~20-50 ms for 10 MB), but critical for data integrity
 
-
-
-
-
-
 # Interview Questions & Answers
 
 **Q1: How would you handle uploading very large files (>1GB)?**
@@ -1454,7 +1446,6 @@ Example headers:
 - Upload: Authorization, Content-Type, Digest: sha-256=<base64>
 - Chunk PUT: Content-Range, Digest: sha-256=<base64>
 - Download response: ETag: "sha256-<hex>" or Digest: sha-256=<base64>
-
 
 **Q9: Will file encryption and decryption affect the response time of the API?**
 

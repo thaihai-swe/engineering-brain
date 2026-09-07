@@ -1,0 +1,8 @@
+{
+  "theme": "moonstone",
+  "accentColor": "",
+  "baseFontSize": 30,
+  "baseFontSizeAction": true,
+  "showRibbon": true,
+  "showViewHeader": true
+}

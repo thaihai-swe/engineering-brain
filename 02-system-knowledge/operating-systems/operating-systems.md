@@ -460,4 +460,3 @@ By completing this 24-week plan with these three essential textbooks, you will:
 - Gain practical hands-on experience
 - Be prepared for advanced OS coursework and professional work
 - Develop OS debugging and optimization skills
-

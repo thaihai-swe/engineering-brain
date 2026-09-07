@@ -2514,5 +2514,3 @@ document.getElementById('resetTheme').addEventListener('click', () => {
   themeManager.resetToSystemPreference();
 });
 ```
-
-

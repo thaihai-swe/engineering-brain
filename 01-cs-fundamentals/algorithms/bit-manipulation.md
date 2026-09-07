@@ -146,7 +146,6 @@ Sets a bit to 1 if the bits differ, 0 if they’re the same.
 
 Use case: Toggle bits, find unique elements, swap values.
 
-
 - **Uses**:
   1. **Toggle Bits**: Flip specific bits.
      ```csharp

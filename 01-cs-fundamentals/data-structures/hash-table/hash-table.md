@@ -6,7 +6,7 @@ The concept of hashing has given birth to several new data structures, but the m
 
 Hash tables are generally implemented by using arrays, as they provide access to elements in constant time.
 
-![Hash Table Representation](images/image.png)
+![](../array/images/array-01.png)
 
 ## 1. Fundamentals of Hashing
 
@@ -42,9 +42,9 @@ A hash function takes an item's key and returns the corresponding index in the a
 
 Collision occurs when two keys have been assigned the same slot. When you map large keys into a small range of numbers from 0-N, where **N** is the size of the array, there is a huge possibility that two different keys may return the same index.
 
-![Collision Example](images/Screenshot_2024-04-21_at_18.32.10.png)
+![](images/hash-table-01.png)
 
-![Collision Visualization](images/image%201.png)
+![](../tree/images/tree-01.png)
 
 #### Methods to Avoid Collisions:
 
@@ -61,14 +61,14 @@ Collision occurs when two keys have been assigned the same slot. When you map la
    - If that index is also filled, traverse further until a free spot is found
    - Drawback: If offset isn't chosen wisely, you may end up back where you started
 
-   ![Linear Probing](images/Screenshot_2024-04-21_at_18.34.03.png)
+   ![](images/hash-table-02.png)
 
 2. **Chaining**
    - Each slot holds a pointer to another data structure (linked list, tree)
    - Every entry at that index will be inserted into the linked list for that index
    - Increases performance but is costly in terms of space
 
-   ![Chaining](images/Screenshot_2024-04-21_at_18.35.13.png)
+   ![](images/hash-table-03.png)
 
 3. **Resizing Array**
    - Set a threshold (typically 0.6 or 60% filled)
@@ -90,7 +90,7 @@ Hash tables are implemented using arrays. Using the chaining strategy, all eleme
 
 The size of the hash table is set as *n***m* where *n* is the number of keys it can hold, and *m* is the number of slots each bucket contains. Each slot holds a key/value pair.
 
-![Bucket Implementation](images/Screenshot_2024-04-21_at_18.40.29.png)
+![](images/hash-table-04.png)
 
 ## 2. Hash Tables in Practice
 
@@ -125,7 +125,7 @@ The size of the hash table is set as *n***m* where *n* is the number of keys it 
 
 ### 2.4 Hash Table vs. Array
 
-![Hash Table vs Array Comparison](images/image%202.png)
+![](images/hash-table-05.png)
 
 - Hash tables are usually faster for lookups
 - With arrays, you must loop over all items to find what you're looking for
@@ -141,7 +141,6 @@ The size of the hash table is set as *n***m* where *n* is the number of keys it 
   - Stores values only (not key-value pairs)
   - Each value acts as its own key
   - Does not allow duplicate elements (unique values only)
-
 
 ## 4. Advanced Topic: Consistent Hashing
 
@@ -218,7 +217,6 @@ Consistent hashing is a distributed hashing scheme that maps **keys** (e.g., cac
 | Replication | Complex implementation | Simple: store on next N servers |
 | Complexity | Simple to implement | Moderate complexity |
 | Use Case | Static systems | Dynamic systems (caches, databases) |
-
 
 - Advantages
     1. **Minimal Data Movement (Scalability)**:

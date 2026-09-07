@@ -37,7 +37,6 @@
 - **Real-Time Messaging Protocol (RTMP)**: Originally developed by Macromedia (now Adobe), RTMP is used for streaming audio, video, and data over the internet. It maintains a persistent connection between the client and server, allowing for low-latency communication. However, it is less commonly used today compared to HLS and DASH.
 - **WebRTC**: A real-time communication protocol that enables peer-to-peer audio, video, and data sharing directly between browsers without requiring plugins. It is primarily used for video conferencing and live streaming applications.
 
-
 # How does streaming work
 ## Codec
 This is the first layer, where we encode and decode the video and audio data. The codecs describe the actual bit-level detail of the media file. We have already mentioned some popular video and audio encoding schemes above.
@@ -234,7 +233,6 @@ Segmentation involves breaking down a video into smaller, manageable chunks or s
 Adaptive Bitrate Streaming (ABR), on the other hand, is a technique that dynamically adjusts the quality of the video stream based on the viewer's current network conditions and device capabilities. By having multiple versions of each segment encoded at different bitrates, ABR enables the streaming service to switch between these versions seamlessly. If a user's internet connection slows down, the player can automatically switch to a lower bitrate segment to maintain smooth playback without buffering interruptions. Conversely, if the connection improves, it can switch back to higher quality segments.
 
 While segmentation and ABR serve different purposes, they are often used together in modern streaming architectures. Segmentation provides the necessary structure for ABR to function effectively, as it allows for multiple bitrate versions of each segment to be available for selection based on real-time network performance. This combination enhances the overall user experience by ensuring that viewers receive the best possible video quality without interruptions, regardless of their network conditions.
-
 
 `Despite the transcoding and ABR, why do we still require codecs?`
 Even though transcoding reduces the size of the media files, its main goal is to support the different clients and ABR. That’s why, in many cases, these media files are still too large to be transmitted over the network. Therefore, it is imperative to compress these raw files through encoding to reduce their sizes and avoid extra bandwidth consumption during transmission.

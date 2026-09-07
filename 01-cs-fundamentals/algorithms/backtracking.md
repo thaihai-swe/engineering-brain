@@ -113,7 +113,6 @@ UNCHOOSE: Remove 'B' → State: []
 ... continue with other choices
 ```
 
-
 # Generate subsets
 Problem: Given an array of distinct integers, generate all possible subsets
 Example: [1,2,3] → [[], [1], [2], [3], [1,2], [1,3], [2,3], [1,2,3]]
@@ -240,8 +239,6 @@ BacktrackSubsets([1,2,3], 0, [])
    │  └─ Add [3] to results (subset #8)
    └─ UNCHOOSE 3
 ```
-
-
 
 # Permutation generation
 Problem: Given an array of distinct integers, generate all possible permutations
@@ -613,10 +610,6 @@ Is ORDER important?
         • Try: ALL unused elements at each level
 ```
 
-
-
-
-
 # 🎯 KEY DISTINCTION: Combinations vs Permutations vs Subsets
 
 Understanding when order matters is **fundamental** to choosing the right backtracking pattern.
@@ -760,7 +753,6 @@ UP:    rowDir = -1, colDir =  0  → (row-1, col)
 DOWN:  rowDir = +1, colDir =  0  → (row+1, col)
 LEFT:  rowDir =  0, colDir = -1  → (row, col-1)
 RIGHT: rowDir =  0, colDir = +1  → (row, col+1)
-
 
 (-1,-1)  (-1,0)  (-1,+1)
    ↖      ↑      ↗
@@ -992,7 +984,6 @@ public class MazeSolver
         }
     }
 }
-
 
 public static class MazeExamples
 {
@@ -1461,8 +1452,6 @@ public class NQueensVisualization
     }
 }
 ```
-
-
 
 - Optiomize solution
 

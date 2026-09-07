@@ -51,7 +51,6 @@ HTTP (Hypertext Transfer Protocol) is the foundation of data communication on th
 
 ![alt text](images/http-response-structure.png)
 
-
 ### Evolution of HTTP
 
 | Version   | Release Year | Methods Supported                               | Support for Headers | Connection Nature                  | Transport Protocol | Content Types Supported                     | Caching Support                          | Key Features                                                                                                                                                                                                                              | Drawbacks                                                                                   |
@@ -78,7 +77,6 @@ HTTP (Hypertext Transfer Protocol) is the foundation of data communication on th
 | **Binary File Upload**    | ✅ Supported (binary data inside text-based chunks).                                                 | ✅ Supported (binary-safe frames).                                                                     | ✅ Supported (binary-safe frames).                                                                         |
 | **Transport Protocol**    | TCP                                                                                                 | TCP                                                                                                   | QUIC (built on UDP).                                                                                      |
 | **Analogy**               | 🚚 **One truck carrying one big box** — chunks just split it into pieces, but it’s still one route. | 🚚 **One truck carrying many labelled boxes** — frames from different streams interleave efficiently. | 🚀 **Many trucks driving in parallel on faster roads** — QUIC streams run independently without blocking. ||
-
 
 | Layer                     | **HTTP/1.1**               | **HTTP/2**              | **HTTP/3 (QUIC)**                |
 | ------------------------- | -------------------------- | ----------------------- | -------------------------------- |
@@ -173,7 +171,6 @@ Client                                           Server
 ═══════════════════════════════════════════════════════════════
 
 ```
-
 
 #### `Q & A`:
 
@@ -686,7 +683,6 @@ Retry-After: 3600
 Location: /api/users/789
 ```
 
-
 ### HTTP Version Evolution
 
 Understanding HTTP version evolution is crucial for making informed architectural decisions.
@@ -882,7 +878,6 @@ REST (Representational State Transfer) is an architectural style for designing n
 
 ### The Six REST Constraints
 
-
 #### 1. Client-Server Architecture
 **Principle**: Separation of concerns between client and server
 
@@ -909,7 +904,6 @@ graph LR
 
 #### 2. Stateless
 **Definition**: This constraint refers to the fact that no session state is allowed on the server; it should be entirely kept on the client. Moreover, each request from the client should contain all the necessary information for the server to process the request.
-
 
 **Principle**: Server doesn't store client context between requests
 
@@ -965,7 +959,6 @@ Cookie: session=abc123  ← Server stores session state
 **Drawbacks**:
 - Can reduce reliability and consistency if stale cached data differs significantly from current server data.
 
-
 **Best Practices**:
 - Use `ETag` for dynamic content
 - Set appropriate `max-age` based on update frequency
@@ -1003,7 +996,6 @@ sequenceDiagram
     Client->>Server: GET /api/products<br/>If-None-Match: "abc123"
     Server-->>Client: 304 Not Modified
 ```
-
 
 #### 4. Uniform Interface
 **Definition**: All system components interact via a standardized, uniform interface. This simplifies overall system design, enhances visibility of component interaction, and decouples services from their implementations, fostering independent development.
@@ -4031,10 +4023,6 @@ graph TD
 4. **Circuit Breaker**: Handle service failures gracefully
 
 ---
-
-
-
-
 
 ---
 

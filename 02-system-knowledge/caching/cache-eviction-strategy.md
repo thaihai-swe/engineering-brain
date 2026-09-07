@@ -10,7 +10,6 @@ The cache does not have a vast amount of space like a database. Also, in the cas
 
 ## Cache Eviction Strategy Comparison
 
-
 | Strategy         | Best Use Case                       | Space Overhead       | Time Complexity       | Pros                                      | Cons                                      | Key Takeaway                              |
 |------------------|-------------------------------------|----------------------|-----------------------|------------------------------------------|------------------------------------------|------------------------------------------|
 | FIFO (First-In-First-Out) | - Sequential access patterns<br>- When age of entry matters<br>- Batch processing systems | Low<br>- Queue: O(n)<br>- Hash set for tracking | - Add: O(1)<br>- Remove: O(1)<br>- Access: O(1) | - Simple to implement<br>- Low overhead<br>- Predictable behavior<br>- Good scan-resistance | - No consideration for usage frequency<br>- Can evict commonly used items<br>- No adaptation to changing access patterns | Best for workloads with uniform access or where recency of data is more important than frequency |

@@ -58,7 +58,6 @@ public class BaseCasePatterns
 }
 ```
 
-
 2. **Recursive Case**: The part of the function where the function calls itself with modified arguments, moving closer to the base case.
 
 ## Examples
@@ -227,7 +226,6 @@ Move n-1 disks from A to B (using C as auxiliary)
 Move the bottom disk from A to C
 Move n-1 disks from B to C (using A as auxiliary)
 
-
 ```csharp
 using System;
 using System.Collections.Generic;
@@ -306,7 +304,6 @@ Each level doubles the work of the previous level
 Plus one additional move for the bottom disk
 This creates the pattern: 1, 3, 7, 15, 31, ...
 Each term is 2^n - 1
-
 
 Pattern: T(n) = 2^n - 1
 
@@ -492,7 +489,6 @@ public class TreeRecursionSolutions
 }
 ```
 
-
 5. Generate All Binary Strings
 
 ```csharp
@@ -592,7 +588,6 @@ public class TreeRecursionSolutions
         return prev1;
     }
 }
-
 
 Tree Structure:
                     ""
@@ -942,7 +937,6 @@ public class RecursionOptimizationSolutions
     }
 }
 ```
-
 
 9.Island Counting
 ```csharp
@@ -1563,8 +1557,6 @@ public class ComplexStateMemoization
 }
 ```
 
-
-
 ## 🎯 Optimization Progression
 
 ### 1. Naive Recursion
@@ -1675,8 +1667,6 @@ public class ComplexStateMemoization
 
 ---
 
-
-
 ## 🔗 DP Preview Connections
 
 * **Fibonacci** → Linear DP fundamentals
@@ -1694,7 +1684,3 @@ public class ComplexStateMemoization
 * 🎯 Can add memoization to any recursive function
 * 🎯 Can analyze when problems have optimal substructure
 * 🎯 Can predict which problems benefit from DP
-
-
-
-

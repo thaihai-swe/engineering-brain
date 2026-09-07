@@ -99,7 +99,7 @@ for (let i = 0; i < 10; i++) {
 // Apply multiple changes at once to reduce layout recalculations
 const element = document.getElementById('myElement');
 element.style.cssText = `
-  background: #f0f0f0;
+  background: [[f0f0f0]];
   width: 200px;
   height: 100px;
 `;
@@ -140,7 +140,6 @@ document.getElementById('parent').addEventListener('click', function(e) {
 });
 ```
 
-
 2. Incremental rendering: For large lists or feeds, consider rendering items incrementally as the user scrolls (infinite scrolling) or using pagination to load content in chunks.
 
 ## State Management
@@ -160,7 +159,6 @@ As applications scale, handling state transitions inefficiently can lead to issu
 ### State transition
 State transitions occur when the application state changes due to user interactions, API responses, or other events. Efficiently managing these transitions is crucial for maintaining a responsive UI.
 
-
 #### Types of State
 - **Local State**: Data specific to individual components (toggles, form inputs). Encapsulates behavior within the component, ideal for unshared state.
 - **Global State**: Data shared across multiple components (user authentication, theme settings). Requires a centralized store for consistency.
@@ -174,7 +172,6 @@ State transitions occur when the application state changes due to user interacti
 - **Fault tolerance and recovery**: If a system crashes or a network call fails, recovering the last known good state becomes difficult. Without proper handling, data loss or corruption can occur.
 - **Stateful interactions and transitions**: Interactive UIs often rely on complex state changes (e.g., multistep forms or drag-and-drop). Managing these transitions reliably can be unpredictable and hard to test.
 - **Complexity and maintainability**: As applications grow, state management logic can become convoluted, making it hard to understand and maintain. This can lead to bugs and slow development cycles.
-
 
 | Challenge | Potential Solution(s) |
 | :--- | :--- |
@@ -193,7 +190,6 @@ State transitions occur when the application state changes due to user interacti
 - **Use derived state**: Compute values on-the-fly instead of storing them, reducing redundancy and potential inconsistencies.
 - **Manage async explicitly**: Represent all async states clearly, such as loading, success, and error, to improve predictability and user feedback.
 
-
 | Strategy | Why It Matters | How It Helps |
 | :--- | :--- | :--- |
 | Modular state slices | Isolates feature-specific state. | Keeps codebase maintainable and scalable. |
@@ -201,8 +197,6 @@ State transitions occur when the application state changes due to user interacti
 | Memoized selectors (`reselect`) | Avoids recalculations and re-renders. | Boosts performance in large apps. |
 | Persisted state | Retains user preferences or carts. | Enhances continuity between sessions. |
 | Event-driven updates | Decouples features in large systems. | Keeps communication flexible and testable. |
-
-
 
 # Performance and Optimization
 ## Key Network performance metrics
@@ -230,7 +224,6 @@ State transitions occur when the application state changes due to user interacti
 - **Network caching techniques**: Use CDNs and reverse proxies to cache content closer to users. reduce server load.
 - **Application-level caching**: Cache frequently accessed data in memory or local storage to reduce redundant network requests.
 - **Data caching**: Cache API responses and database queries to minimize latency and improve performance.
-
 
 ## Optimizing Media Rendering for Faster Frontends
 

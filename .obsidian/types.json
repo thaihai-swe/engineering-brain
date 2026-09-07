@@ -1,0 +1,17 @@
+{
+  "types": {
+    "aliases": "aliases",
+    "cssclasses": "multitext",
+    "tags": "tags",
+    "URL": "text",
+    "Created": "datetime",
+    "Sub-item": "multitext",
+    "Parent item": "multitext",
+    "Category": "text",
+    "Tag": "multitext",
+    "Priority": "text",
+    "Status": "text",
+    "Note": "text",
+    "Column 1": "text"
+  }
+}
