@@ -13,13 +13,13 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "README.md",
+                "file": "90-inbox/tasks.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "README"
+              "title": "tasks"
             }
           }
         ]
@@ -192,26 +192,25 @@
   },
   "active": "d47f4ea95d05c3e2",
   "lastOpenFiles": [
+    "90-inbox/cmu-courses.md",
+    "90-inbox/tasks.md",
+    "90-inbox/all-cmu-course.md",
+    "90-inbox/learning-log.md",
+    "README.md",
     "Roadmap.md",
     "trackings/Task Tracking cc5692beadd14eb79c7db106541f7582.md",
-    "90-inbox/task-tracking/tasks.md",
-    "90-inbox/task-tracking/cmu-courses.md",
     "90-inbox/task-tracking",
-    "README.md",
     "01-cs-fundamentals/ood/case-studies/airline-management-system.md",
     "01-cs-fundamentals/ood/ood-overview.md",
     "01-cs-fundamentals/ood/oop.md",
     "01-cs-fundamentals/ood/solid-principles.md",
     "01-cs-fundamentals/ood/ood-analysis.md",
-    "90-inbox/cmu-courses.md",
     "trackings/Task Tracking/CMU 243de7fb6343804b9f8bc005f437a432.csv",
     "trackings/Task Tracking/CMU 243de7fb6343804b9f8bc005f437a432_all.csv",
     "trackings/Task Tracking/Tasks 479f25be5902415dbc1bdf4bb1a89c2e_all.csv",
     "trackings/Task Tracking/Tasks 479f25be5902415dbc1bdf4bb1a89c2e.csv",
     "trackings/Task Tracking",
     "trackings",
-    "90-inbox/task-tracking.md",
-    "90-inbox/learning-log.md",
     "04-sql/optimize.md",
     "04-sql/analytical-function.md",
     "04-sql/_database.md",

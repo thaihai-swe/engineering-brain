@@ -232,7 +232,6 @@ CS 15996 - Introductory Course for CS Doctoral Students (IC)
 CS 15997 - Graduate Reading and Research
 CS 15998 - Practicum in Computer Science
 
-```sql
 SE 17200 - Ethics and Policy Issues in Computing
 SE 17214 - Principles of Software Construction: Objects, Design, and Co...
 SE 17224 - Influence, Persuasion, and Manipulation Online
@@ -333,7 +332,6 @@ SE 17995 - Societal Computing Practicum Internship
 SE 17996 - Societal Computing Independent Study
 SE 17997 - Graduate Reading and Research
 SE 17998 - Software Engineering Practicum Internship
-```
 
 Master
 

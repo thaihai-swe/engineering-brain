@@ -245,12 +245,9 @@ Learning-Notebooks/
 │   ├── experience.md
 │   └── what-i-have-been-doing.md
 ├── 90-inbox/
-│   ├── task-tracking/
-│   │   ├── cmu-courses.md
-│   │   └── tasks.md
+│   ├── all-cmu-course.md
 │   ├── cmu-courses.md
-│   ├── learning-log.md
-│   └── task-tracking.md
+│   └── tasks.md
 └── README.md
 ```
 
@@ -307,9 +304,9 @@ Learning-Notebooks/
 - **What I Have Been Doing** — [What I Have Been Doing](06-career/what-i-have-been-doing.md)
 
 ### 90 · Inbox
-- **CMU Courses** — [CMU Courses](90-inbox/cmu-courses.md)
-- **Learning Log** — [Learning Log](90-inbox/learning-log.md)
-- **Task Tracking** — [Task Tracking](90-inbox/task-tracking.md), [CMU Course Tasks](90-inbox/task-tracking/cmu-courses.md), [Task Tracking](90-inbox/task-tracking/tasks.md)
+- **All CMU Course** — [All CMU Course](90-inbox/all-cmu-course.md)
+- **CMU Courses** — [CMU Course Tasks](90-inbox/cmu-courses.md)
+- **Tasks** — [Task Tracking](90-inbox/tasks.md)
 
 ## Roadmap
 See [Roadmap.md](Roadmap.md) for the full learning progression (CS Fundamentals → System Knowledge → System Design → Performance → Security → Interview) and the LeetCode pattern index.
