@@ -4,21 +4,19 @@
     "type": "split",
     "children": [
       {
-        "id": "c63bf07893c3cd98",
+        "id": "f71580015e427f73",
         "type": "tabs",
         "children": [
           {
-            "id": "d47f4ea95d05c3e2",
+            "id": "60e4e4fb7709be60",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "bases",
               "state": {
-                "file": "90-inbox/tasks.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
+                "file": "90-inbox/tasks.base",
+                "viewName": ""
               },
-              "icon": "lucide-file",
+              "icon": "lucide-layout-list",
               "title": "tasks"
             }
           }
@@ -56,7 +54,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "",
+                "query": "[\"aliases\"]",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -100,25 +98,13 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "90-inbox/cmu-courses.md",
+                "file": "90-inbox/tasks.base",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
               "title": "Outline"
-            }
-          },
-          {
-            "id": "670f512146acfd76",
-            "type": "leaf",
-            "state": {
-              "type": "footnotes",
-              "state": {
-                "file": "90-inbox/cmu-courses.md"
-              },
-              "icon": "lucide-file-signature",
-              "title": "Footnotes"
             }
           },
           {
@@ -151,7 +137,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "90-inbox/cmu-courses.md",
+                "file": "90-inbox/tasks.base",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -160,7 +146,7 @@
             }
           },
           {
-            "id": "89eb0482475c21b7",
+            "id": "cef557c0d5f8cd00",
             "type": "leaf",
             "state": {
               "type": "mermaid-toolbar-view",
@@ -169,8 +155,7 @@
               "title": "Mermaid Toolbar"
             }
           }
-        ],
-        "currentTab": 5
+        ]
       }
     ],
     "direction": "horizontal",
@@ -190,11 +175,23 @@
       "mermaid-tools:Open Mermaid Toolbar": false
     }
   },
-  "active": "d47f4ea95d05c3e2",
+  "active": "60e4e4fb7709be60",
   "lastOpenFiles": [
+    "90-inbox/all-cmu-course.md",
     "90-inbox/cmu-courses.md",
     "90-inbox/tasks.md",
-    "90-inbox/all-cmu-course.md",
+    "90-inbox/tasks.base",
+    "Untitled.base",
+    "Untitled 1.base",
+    "05-data-essentials/database/introduction/data-abstraction.md",
+    "05-data-essentials/database/concurrency-control.md",
+    "06-career/resume/how-to-write-a-good-resume.md",
+    "06-career/resume/chat-gpt-to-write-resume.md",
+    "06-career/experience.md",
+    "06-career/what-i-have-been-doing.md",
+    "06-career/job-search/job-board.md",
+    "06-career/job-search/note-when-change-job.md",
+    "06-career/job-search/sing-job.md",
     "90-inbox/learning-log.md",
     "README.md",
     "Roadmap.md",
@@ -215,18 +212,6 @@
     "04-sql/analytical-function.md",
     "04-sql/_database.md",
     "90-inbox/_database.md",
-    "06-career/interview/interview-general-behavioral-questions.md",
-    "06-career/interview/grokking-the-product-architecture-interview.md",
-    "Task Tracking.jpeg.md",
-    "90-inbox/learning-log/a-common-sense-guide-to-data-structures-and-algorithms.md",
-    "90-inbox/learning-log",
-    "90-inbox/learning-log/algorithms-specialization.md",
-    "90-inbox/learning-log/computer-networking-top-down-approach.md",
-    "90-inbox/learning-log/data-structures-and-algorithms-specialization.md",
-    "03-system-design/resources/availability-in-system-design-a-beginners-guide.pdf",
-    "03-system-design/frontend/frontend.md",
-    "90-inbox/learning-log/cs-186-berkeley.md",
-    "Tags",
     "90-inbox/unfiled-assets/image-3.png",
     "90-inbox/unfiled-assets/image-4.png",
     "90-inbox/learning-log/images/task-tracking.jpeg",

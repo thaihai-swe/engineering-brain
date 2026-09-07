@@ -1,0 +1,197 @@
+---
+type: "object"
+properties:
+  - name: Task
+    type: text
+    options: {}
+  - name: Category
+    type: text
+    options: {}
+  - name: Priority
+    type: text
+    options: {}
+  - name: Status
+    type: text
+    options: {}
+  - name: Tag
+    type: text
+    options: {}
+  - name: Notes
+    type: text
+    options: {}
+---
+
+- Task: "Crack Coding Interview"
+  Category: "Book"
+  Priority: "Low"
+  Status: "New"
+  Tag: "DS&A, Database, Distributed System, Interview"
+  Notes: ""
+
+- Task: "Head First Design Pattern"
+  Category: "Book"
+  Priority: "Low"
+  Status: "Completed"
+  Tag: ""
+  Notes: ""
+
+- Task: "Grokking News Vietnam"
+  Category: "Knowledge"
+  Priority: "Low"
+  Status: "New"
+  Tag: ""
+  Notes: "https://knowledge.grokking.org/"
+
+- Task: "System Design Interview Volume 1-2 Bytgo"
+  Category: "Book"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Interview"
+  Notes: ""
+
+- Task: "Grind 75"
+  Category: "Knowledge"
+  Priority: "🔥 High"
+  Status: "New"
+  Tag: "DS&A, Interview"
+  Notes: "https://www.techinterviewhandbook.org/best-practice-questions/"
+
+- Task: "Kafka - Definite guide"
+  Category: "Book"
+  Priority: "Medium"
+  Status: "Completed"
+  Tag: ""
+  Notes: ""
+
+- Task: "Cleancode"
+  Category: "Book"
+  Priority: "Low"
+  Status: "Completed"
+  Tag: ""
+  Notes: ""
+
+- Task: "Design data-intensive application"
+  Category: "Book"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Distributed System"
+  Notes: ""
+
+- Task: "Grokking Coding Interview - Educative"
+  Category: "Course"
+  Priority: "Medium"
+  Status: "New"
+  Tag: "DS&A, Interview"
+  Notes: ""
+
+- Task: "Data Structures and Algorithms Specialization"
+  Category: "Course"
+  Priority: "🔥 High"
+  Status: "Completed"
+  Tag: "DS&A"
+  Notes: "https://www.coursera.org/specializations/data-structures-algorithms"
+
+- Task: "Algorithms Specialization"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "DS&A"
+  Notes: "https://www.coursera.org/specializations/algorithms"
+
+- Task: "Red Book"
+  Category: "Book"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Database"
+  Notes: "http://www.redbook.io/"
+
+- Task: "Software Design and Architecture Specialization"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: ""
+  Notes: "https://www.coursera.org/specializations/software-design-architecture"
+
+- Task: "Computer Networking: Top Down Approach"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Network"
+  Notes: "https://gaia.cs.umass.edu/kurose_ross/online_lectures.htm"
+
+- Task: "Cloud Computing Specialization"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: ""
+  Notes: "https://www.coursera.org/specializations/cloud-computing"
+
+- Task: "CS 186 Berkeley"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Database"
+  Notes: ""
+
+- Task: "Database Systems Specialization"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Database, Distributed System"
+  Notes: "https://www.coursera.org/specializations/database-systems"
+
+- Task: "Grokking Dynamic Programming: A Deep Dive Using Java"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "DS&A"
+  Notes: "https://www.educative.io/courses/grokking-dynamic-programming-a-deep-dive-using-java"
+
+- Task: "The Bits and Bytes of Computer Networking"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "Network"
+  Notes: "https://www.coursera.org/learn/computer-networking"
+
+- Task: "Block Chain Specialization"
+  Category: "Course"
+  Priority: "Low"
+  Status: "New"
+  Tag: "BlockChain"
+  Notes: "https://www.coursera.org/specializations/blockchain"
+
+- Task: "Data structure"
+  Category: "Course"
+  Priority: "Low"
+  Status: "Completed"
+  Tag: ""
+  Notes: "Cousera"
+
+- Task: "Algorithm Toolbox"
+  Category: "Course"
+  Priority: "Low"
+  Status: "Completed"
+  Tag: ""
+  Notes: "Cousera"
+
+- Task: "A Common-Sense Guide to Data Structures and Algorithms"
+  Category: "Book"
+  Priority: ""
+  Status: "Completed"
+  Tag: "DS&A"
+  Notes: ""
+
+- Task: "Concurrency in C# Cookbook"
+  Category: "Book"
+  Priority: ""
+  Status: "Completed"
+  Tag: ""
+  Notes: ""
+
+- Task: "Request time out - delivery timout"
+  Category: "Knowledge"
+  Priority: "🔥 High"
+  Status: "New"
+  Tag: "Interview, Kafka"
+  Notes: ""

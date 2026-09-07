@@ -306,7 +306,7 @@ Learning-Notebooks/
 ### 90 · Inbox
 - **All CMU Course** — [All CMU Course](90-inbox/all-cmu-course.md)
 - **CMU Courses** — [CMU Course Tasks](90-inbox/cmu-courses.md)
-- **Tasks** — [Task Tracking](90-inbox/tasks.md)
+- **Tasks** — [🎯 Task Tracking](90-inbox/tasks.md)
 
 ## Roadmap
 See [Roadmap.md](Roadmap.md) for the full learning progression (CS Fundamentals → System Knowledge → System Design → Performance → Security → Interview) and the LeetCode pattern index.
