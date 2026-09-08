@@ -6,7 +6,6 @@
   --toolbar-icon-size: 18px;
 }
 
-
 #editingToolbarModalBar {
   width: auto;
   height: auto;
@@ -22,11 +21,11 @@
   z-index: var(--layer-modal);
   transform: translate(var(--toolbar-horizontal-offset), var(--toolbar-vertical-offset));
 }
+
 #editingToolbarModalBar[data-toolbar-style="following"] {
- transition: none !important;
+  transition: none !important;
   -webkit-transition: none !important;
 }
-
 
 #editingToolbarModalBar.editingToolbarCustomAesthetic,
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic button[class^=editingToolbarCommandsubItem]>.subitem,
@@ -36,31 +35,33 @@
 }
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic button[class^=editingToolbarCommandsubItem]>.subitem::before {
- 
+
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  
+
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px); /* Safari 兼容 */
-  
-  border-radius: inherit; /* 继承父元素圆角 */
+  -webkit-backdrop-filter: blur(12px);
+  /* Safari 兼容 */
+
+  border-radius: inherit;
+  /* 继承父元素圆角 */
 }
-#editingToolbarModalBar.editingToolbarCustomAesthetic
-{
-  padding:calc(var(--toolbar-icon-size) / 4);
+
+#editingToolbarModalBar.editingToolbarCustomAesthetic {
+  padding: calc(var(--toolbar-icon-size) / 4);
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]):not(.editingToolbar-Divider-Line) {
- 
-height: var(--toolbar-icon-size) + 8px;
+
+  height: var(--toolbar-icon-size) + 8px;
 }
 
 /* 应用到工具栏图标 */
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic .editingToolbarCommandItem svg,
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic button[class^=editingToolbarCommandsubItem] svg,
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic button[class^=editingToolbarCommandsubItem]>.subitem svg
- {
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarCustomAesthetic button[class^=editingToolbarCommandsubItem]>.subitem svg {
   color: var(--editing-toolbar-icon-color);
   width: var(--toolbar-icon-size);
   height: var(--toolbar-icon-size);
@@ -68,15 +69,15 @@ height: var(--toolbar-icon-size) + 8px;
   max-height: var(--toolbar-icon-size);
 }
 
-#editingToolbarModalBar.fixed{
-    display: grid;
-    grid-template-columns: repeat(12, calc(var(--toolbar-icon-size) + 10px));
-} 
- 
- 
+#editingToolbarModalBar.fixed {
+  display: grid;
+  grid-template-columns: repeat(12, calc(var(--toolbar-icon-size) + 10px));
+}
+
+
 #editingToolbarModalBar.editingToolbarFlex {
   display: flex;
-  transform:none;
+  transform: none;
 }
 
 #editingToolbarModalBar.editingToolbarFlex :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]) {
@@ -98,15 +99,16 @@ height: var(--toolbar-icon-size) + 8px;
   background-color: var(--background-primary-alt);
   height: auto;
 }
-.editing-toolbar-content .editingToolbarCommandItem.editingToolbarCommandItem
-{
-flex-wrap: wrap;
+
+.editing-toolbar-content .editingToolbarCommandItem.editingToolbarCommandItem {
+  flex-wrap: wrap;
 }
-.editing-toolbar-content .setting-item
-{
-  padding-left:1em;
-  padding-right:1em;
+
+.editing-toolbar-content .setting-item {
+  padding-left: 1em;
+  padding-right: 1em;
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]>.subitem button:hover,
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommand]:hover,
 #editingToolbarSecond:hover {
@@ -114,8 +116,6 @@ flex-wrap: wrap;
 }
 
 /* 下拉菜单按钮样式 */
-
-
 /* 设置界面中的菜单类型选择器样式 */
 .editingToolbarMenuTypeDropdown {
   min-width: 120px;
@@ -141,21 +141,15 @@ flex-wrap: wrap;
   width: 1.3em;
   height: 1.3em;
 } */
-
 /*----------------------------------------------------------------
 editingToolbar SETTINGS BUTTONS
 ----------------------------------------------------------------*/
 
- 
-
- 
 
 button.editingToolbarSettingsButton {
   padding: 4px 14px;
   border-radius: var(--radius-m);
 }
-
-
 
 /*----------------------------------------------------------------
 editingToolbar SETTING ITEMS
@@ -217,18 +211,16 @@ editingToolbar SETTING ITEMS
   padding: 8px 4px;
 }
 
-.editingToolbarSettingsTabsContainer.editing-toolbar-native-command-list
-  .editingToolbarCommandItem > .setting-item-info {
+.editingToolbarSettingsTabsContainer.editing-toolbar-native-command-list .editingToolbarCommandItem>.setting-item-info {
   min-width: 0;
   flex: none;
 }
 
-.editing-toolbar-native-command-list .editingToolbarCommandItem > .setting-item-info .setting-item-name {
+.editing-toolbar-native-command-list .editingToolbarCommandItem>.setting-item-info .setting-item-name {
   overflow-wrap: anywhere;
 }
 
-.editingToolbarSettingsTabsContainer.editing-toolbar-native-command-list
-  .editingToolbarCommandItem > .setting-item-control {
+.editingToolbarSettingsTabsContainer.editing-toolbar-native-command-list .editingToolbarCommandItem>.setting-item-control {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -237,7 +229,7 @@ editingToolbar SETTING ITEMS
   min-width: 0;
 }
 
-.editing-toolbar-native-command-list .setting-item-control > * {
+.editing-toolbar-native-command-list .setting-item-control>* {
   margin-inline-start: 0;
 }
 
@@ -251,8 +243,7 @@ editingToolbar SETTING ITEMS
   -webkit-transform: none;
 }
 
-.editing-toolbar-native-command-list
-  .editingToolbarCommandItem > .setting-item-control > button {
+.editing-toolbar-native-command-list .editingToolbarCommandItem>.setting-item-control>button {
   flex: 0 0 30px;
   width: 30px;
   min-width: 30px;
@@ -265,8 +256,7 @@ editingToolbar SETTING ITEMS
   height: 30px;
 }
 
-.editingToolbarSettingsTabsContainer.editing-toolbar-native-command-list
-  .editingToolbarSettingsTabsContainer_sub {
+.editingToolbarSettingsTabsContainer.editing-toolbar-native-command-list .editingToolbarSettingsTabsContainer_sub {
   grid-column: 1 / -1;
   width: calc(100% - 16px);
   min-width: 0;
@@ -275,9 +265,7 @@ editingToolbar SETTING ITEMS
   flex: none;
 }
 
-.editing-toolbar-native-command-list
-  .editingToolbarSettingsTabsContainer_sub
-  .setting-item.editingToolbarCommandItem {
+.editing-toolbar-native-command-list .editingToolbarSettingsTabsContainer_sub .setting-item.editingToolbarCommandItem {
   width: 100%;
   margin-left: 0;
 }
@@ -295,8 +283,7 @@ editingToolbar SETTING ITEMS
   box-shadow: inset 0 -2px 0 var(--interactive-accent);
 }
 
-.editing-toolbar-native-command-list
-  .editing-toolbar-command-drop-list.is-command-drop-inside,
+.editing-toolbar-native-command-list .editing-toolbar-command-drop-list.is-command-drop-inside,
 .editing-toolbar-native-command-list .editingToolbarSettingsTabsContainer_sub.is-command-drop-inside {
   background: rgba(var(--interactive-accent-rgb), 0.08);
   outline: 1px dashed var(--interactive-accent);
@@ -308,8 +295,7 @@ editingToolbar SETTING ITEMS
     grid-template-columns: minmax(0, 1fr) minmax(168px, 52%);
   }
 
-  .editing-toolbar-native-command-list
-    .editingToolbarCommandItem > .setting-item-control {
+  .editing-toolbar-native-command-list .editingToolbarCommandItem>.setting-item-control {
     grid-column: 2;
     justify-content: flex-end;
     align-content: center;
@@ -325,7 +311,7 @@ editingToolbar SETTING ITEMS
   padding: 0;
 }
 
-.commandSetting-container > .setting-item {
+.commandSetting-container>.setting-item {
   margin: 0;
   padding: 8px 0;
 }
@@ -348,7 +334,6 @@ editingToolbar SETTING ITEMS
 /*----------------------------------------------------------------
 editingToolbar CLASS CHANGES
 ----------------------------------------------------------------*/
-
 #editingToolbarModalBar.editingToolbarDefaultAesthetic {
   border: 1px solid var(--background-modifier-border);
 }
@@ -363,15 +348,12 @@ editingToolbar CLASS CHANGES
   box-shadow: none;
   border: none;
   background-color: transparent;
-
   place-items: center;
-
 }
 
 .editingToolbarDefaultAesthetic {
   background-color: var(--color-base-10, --background-primary);
 }
-
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar).editingToolbarGlassAesthetic {
   backdrop-filter: var(--raised-blur, blur(6px));
@@ -407,11 +389,9 @@ editingToolbar CLASS CHANGES
   height: 28px;
 }
 
-
 /*----------------------------------------------------------------
 editingToolbar ICONS
 ----------------------------------------------------------------*/
-
 .editingToolbarIconPick {
   line-height: normal;
   vertical-align: middle;
@@ -423,12 +403,9 @@ editingToolbar ICONS
   height: 18px;
 }
 
-
-
 /*----------------------------------------------------------------
 editingToolbar SUPPORT
 ---------------------------------------------`-------------------*/
-
 #editingToolbarModalBar {
   align-items: center;
   justify-items: center;
@@ -436,10 +413,7 @@ editingToolbar SUPPORT
   backdrop-filter: none;
 }
 
- 
-
 #editingToolbarModalBar.editingToolbarGlassAesthetic [class^=editingToolbarCommandsubItem] {
-
   background-color: #ffffff00;
 }
 
@@ -447,24 +421,19 @@ editingToolbar SUPPORT
   justify-content: center;
   align-content: center;
   place-items: center;
-
 }
-
 
 /*  #editingToolbarModalBar.editingToolbarTinyAesthetic .editingToolbarCommandItem svg{
      width: 1em;
      height: 1em;
  } */
-
-
-
-div.modal-container.editingToolbar-Modal:not(:is(.changename,.customicon)) .modal-bg {
+div.modal-container.editingToolbar-Modal:not(:is(.changename, .customicon)) .modal-bg {
   background-color: transparent !important;
   backdrop-filter: none !important;
   position: relative;
 }
 
-.modal-container.editingToolbar-Modal:not(:is(.changename,.customicon)) .modal {
+.modal-container.editingToolbar-Modal:not(:is(.changename, .customicon)) .modal {
   padding: 10px 20px;
   width: 220px;
   position: absolute;
@@ -480,7 +449,6 @@ div.modal-container.editingToolbar-Modal:not(:is(.changename,.customicon)) .moda
 
 .modal-container.editingToolbar-Modal .modal input[type='range'] {
   width: 90%;
-
 }
 
 body.theme-dark .modal-container.editingToolbar-Modal .modal input[type='range'] {
@@ -496,7 +464,6 @@ body.theme-dark .modal-container.editingToolbar-Modal .modal input[type='range']
   background-color: var(--background-secondary);
 }
 
-
 #editingToolbarModalBar.editingToolbarTinyAesthetic .editingToolbarCommandItem {
   margin: auto;
   padding: 0px;
@@ -505,22 +472,18 @@ body.theme-dark .modal-container.editingToolbar-Modal .modal input[type='range']
   margin-right: 0px;
   position: relative;
   background-color: transparent;
-
 }
 
 #editingToolbarModalBar .editingToolbarCommandItem {
   margin: auto;
   padding: 0px;
   box-shadow: none;
-
   margin-left: 4px;
   margin-right: 0px;
   position: relative;
   background-color: transparent;
- 
 
 }
-
 
 :is(#editingToolbarModalBar).editingToolbarTinyAesthetic:not(.top) button[class^=editingToolbarCommandsubItem] {
   margin: auto;
@@ -533,23 +496,17 @@ body.theme-dark .modal-container.editingToolbar-Modal .modal input[type='range']
   margin-right: 0px;
   position: relative;
   background-color: transparent;
-
   place-items: center;
   clear: both;
   max-width: 28px;
   max-height: 28px;
-
 }
 
 button[class^=editingToolbarCommandsubItem]::after {
-
   content: url("data:image/svg+xml,%3Csvg width='4' height='4' version='1.1' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024' enable-background='new 0 0 1024 1024' xml:space='preserve'%3E%3Cpath fill='%23666' d='M13.24 80.11 l461.75 560.8 q14.56 16.02 36.41 16.02 q21.85 0 36.42 -16.02 l463.2 -560.8 q10.2 -10.19 12.38 -24.75 q2.18 -14.57 -3.64 -27.68 q-5.82 -13.11 -18.21 -20.39 q-12.39 -7.29 -26.95 -7.29 l-924.95 0 q-20.4 0 -34.23 13.11 q-13.84 13.11 -15.29 32.77 q-1.46 19.66 13.11 34.23 Z'/%3E%3C/svg%3E");
-
   margin-left: 1px;
   margin-top: 6px;
-
 }
-
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]>.subitem {
   border-radius: var(--radius-m);
@@ -558,44 +515,40 @@ button[class^=editingToolbarCommandsubItem]::after {
   transform: translateY(105%) translateX(0%);
   -webkit-transform: translateY(105%) translateX(0%);
   display: flex;
-
   box-shadow: none;
   border: 1px solid var(--background-modifier-border-hover);
   background-color: var(--background-secondary);
-  z-index:1;
+  z-index: 1;
   visibility: hidden;
   transition: all 0.15s linear;
   -webkit-transition: all 0.15s linear;
 }
 
-
 /* color-mix(in srgb, var(--background-secondary) 60%, transparent); */
-
-
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem] >.subitem:hover  {
-  visibility:visible;
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]>.subitem:hover {
+  visibility: visible;
   transition: all 0.3s linear;
-  -webkit-transition:  all 0.3s linear;
+  -webkit-transition: all 0.3s linear;
 }
 
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:first-child>.subitem
-{
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:first-child>.subitem {
   left: 0;
 }
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:nth-child(2)>.subitem
-{
+
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:nth-child(2)>.subitem {
   left: 0;
 }
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:nth-last-child(1)>.subitem
-{
+
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:nth-last-child(1)>.subitem {
   right: 0;
 }
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:nth-last-child(2)>.subitem
-{
+
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]:nth-last-child(2)>.subitem {
   right: 0;
 }
+
 @media screen and (max-width: 768px) {
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(:is(.top,.editingToolbarFlex)) button[class^=editingToolbarCommandsubItem]>.subitem {
+  :is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(:is(.top, .editingToolbarFlex)) button[class^=editingToolbarCommandsubItem]>.subitem {
     left: 58%;
     transform: translate(-60%, 90%);
   }
@@ -614,36 +567,33 @@ button[class^=editingToolbarCommandsubItem]::after {
   align-items: center;
 }
 
-
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button[class^=editingToolbarCommandsubItem]>.subitem .menu-item {
   margin-left: 2px;
   margin-right: 2px;
   padding: 6px 8px;
 }
 
-
-
-
-.hide-toolbar :is(#editingToolbarModalBar,#editingToolbarPopoverBar) {
-  display: none!important;
+.hide-toolbar :is(#editingToolbarModalBar, #editingToolbarPopoverBar) {
+  display: none !important;
 }
-.workspace:has(.markdown-source-view.hide-toolbar) > .workspace-split>#editingToolbarModalBar {
-  display: none!important;
+
+.workspace:has(.markdown-source-view.hide-toolbar)>.workspace-split>#editingToolbarModalBar {
+  display: none !important;
 }
-.workspace:has(.markdown-source-view.hide-toolbar) > .workspace-split>#editingToolbarPopoverBar {
-  display: none!important;
+
+.workspace:has(.markdown-source-view.hide-toolbar)>.workspace-split>#editingToolbarPopoverBar {
+  display: none !important;
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-font-color .triangle-icon {
   position: absolute;
   margin-left: 18px;
   bottom: 8%;
   background-size: 4px 4px;
   background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' version='1.1' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024' enable-background='new 0 0 1024 1024' xml:space='preserve'%3E%3Cpath fill='%23666' d='M13.24 80.11 l461.75 560.8 q14.56 16.02 36.41 16.02 q21.85 0 36.42 -16.02 l463.2 -560.8 q10.2 -10.19 12.38 -24.75 q2.18 -14.57 -3.64 -27.68 q-5.82 -13.11 -18.21 -20.39 q-12.39 -7.29 -26.95 -7.29 l-924.95 0 q-20.4 0 -34.23 13.11 q-13.84 13.11 -15.29 32.77 q-1.46 19.66 13.11 34.23 Z'/%3E%3C/svg%3E");
-
   width: 16px;
   height: 20px;
   background-position: center;
-
   background-repeat: no-repeat;
   min-width: unset;
   border-left: 2px solid transparent;
@@ -651,18 +601,16 @@ button[class^=editingToolbarCommandsubItem]::after {
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(.top) button.editingToolbarCommandsubItem-font-color .triangle-icon {
   margin-left: 16px;
-
 }
 
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(:is(.top,.editingToolbarFlex)) button.editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(:is(.top, .editingToolbarFlex)) button.editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   top: auto;
   bottom: calc(100% - 2rem);
 }
 
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(:is(.top,.editingToolbarFlex)) button[class^=editingToolbarCommandsubItem]:not(.editingToolbarSecond)>.subitem {
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar):not(:is(.top, .editingToolbarFlex)) button[class^=editingToolbarCommandsubItem]:not(.editingToolbarSecond)>.subitem {
   bottom: calc(100% + calc(var(--toolbar-icon-size) + 18px));
 }
-
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-font-color .subitem {
   visibility: hidden;
@@ -680,7 +628,7 @@ button[class^=editingToolbarCommandsubItem]::after {
   visibility: visible;
   transition: all 0.3s linear;
   -webkit-transition: all 0.3s linear;
-  z-index:1;
+  z-index: 1;
 }
 
 .editingToolbarCommandsubItem-font-color button {
@@ -696,7 +644,6 @@ button[class^=editingToolbarCommandsubItem]::after {
   padding-right: 0px !important;
   isolation: isolate;
 }
-
 
 :is(#editingToolbarModalBar[data-toolbar-style="following"], #editingToolbarModalBar.top, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai.editing-toolbar-ai-button-inline .editing-toolbar-ai-button-label {
   max-width: 5.2em;
@@ -728,7 +675,7 @@ button[class^=editingToolbarCommandsubItem]::after {
   content: none;
 }
 
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai > svg,
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai>svg,
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai svg.svg-icon {
   flex-shrink: 0;
   position: relative;
@@ -801,36 +748,26 @@ button[class^=editingToolbarCommandsubItem]::after {
   }
 }
 
-
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai {
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai {
   opacity: 0.82;
   pointer-events: none;
   overflow: hidden;
 }
 
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::before,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::before,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai::before {
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::before,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::before,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai::before {
   opacity: 1;
   background: linear-gradient(135deg, color-mix(in srgb, var(--interactive-accent) 14%, transparent), color-mix(in srgb, var(--background-secondary) 90%, transparent));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 14%, transparent), 0 8px 22px color-mix(in srgb, var(--interactive-accent) 10%, transparent), inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
   animation: cm-ai-toolbar-glow 2.1s ease-in-out infinite;
 }
 
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::after,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::after,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai::after {
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::after,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai::after,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -843,34 +780,22 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   mix-blend-mode: screen;
 }
 
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai > svg,
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai svg.svg-icon,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai > svg,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai svg.svg-icon,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai > svg,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai svg.svg-icon {
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai>svg,
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai svg.svg-icon,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai>svg,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai svg.svg-icon,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai>svg,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai svg.svg-icon {
   animation: cm-ai-toolbar-breathe 1.8s ease-in-out infinite;
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--interactive-accent) 26%, transparent));
 }
 
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-label,
-.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-arrow,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-label,
-body[data-editing-toolbar-ai-busy="true"]
-  :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-arrow,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-label,
-body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"])
-  :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-arrow {
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-label,
+.workspace-leaf-content:has(.cm-ai-loading, .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-arrow,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-label,
+body[data-editing-toolbar-ai-busy="true"] :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-arrow,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-label,
+body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .cm-ai-result-panel[data-phase="streaming"]) :is(#editingToolbarModalBar[data-toolbar-style="fixed"], #editingToolbarModalBar[data-toolbar-style="mobile"], #editingToolbarPopoverBar[data-toolbar-style="fixed"], #editingToolbarPopoverBar[data-toolbar-style="mobile"]) button.editingToolbarCommandsubItem-ai .editing-toolbar-ai-button-arrow {
   color: var(--text-muted);
   animation: cm-ai-label-breathe 1.8s ease-in-out infinite;
 }
@@ -892,10 +817,12 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   backdrop-filter: blur(8px);
   overflow: hidden;
 }
+
 .editing-toolbar-ai-inline-prompt button {
-    padding: unset!important;
-    box-shadow: none!important;
+  padding: unset !important;
+  box-shadow: none !important;
 }
+
 @media (max-width: 768px) {
   .editing-toolbar-ai-inline-prompt {
     width: calc(100vw - 16px);
@@ -911,8 +838,6 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   }
 }
 
- 
-
 @media (max-width: 768px) {
   .editing-toolbar-ai-inline-prompt-header {
     padding: 10px 12px;
@@ -923,15 +848,13 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 .editing-toolbar-ai-inline-prompt-drag-handle {
   width: 4px;
   height: 20px;
-  background: linear-gradient(
-    to right,
-    var(--background-modifier-border) 0%,
-    var(--background-modifier-border) 33%,
-    transparent 33%,
-    transparent 66%,
-    var(--background-modifier-border) 66%,
-    var(--background-modifier-border) 100%
-  );
+  background: linear-gradient(to right,
+      var(--background-modifier-border) 0%,
+      var(--background-modifier-border) 33%,
+      transparent 33%,
+      transparent 66%,
+      var(--background-modifier-border) 66%,
+      var(--background-modifier-border) 100%);
   cursor: grab;
   flex-shrink: 0;
 }
@@ -968,6 +891,7 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   gap: 4px;
   flex-shrink: 0;
 }
+
 .editing-toolbar-ai-inline-prompt-header {
   display: flex;
   justify-content: space-between;
@@ -975,6 +899,7 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   align-items: center;
   user-select: none;
 }
+
 .editing-toolbar-ai-inline-prompt-close {
   display: inline-flex;
   align-items: center;
@@ -1130,19 +1055,19 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   gap: 4px;
   margin-bottom: 6px;
 }
- 
+
 .editing-toolbar-ai-inline-prompt-template-btn {
-    box-shadow: none !important;
-    padding: 0px 6px;
-    height: 22px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 8px;
-    background: var(--background-secondary);
-    color: var(--text-muted);
-    font-size: 10px;
-    cursor: pointer;
-    transition: all 0.12s ease;
-    white-space: nowrap;
+  box-shadow: none !important;
+  padding: 0px 6px;
+  height: 22px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  white-space: nowrap;
 }
 
 .editing-toolbar-ai-inline-prompt-template-btn:hover {
@@ -1156,7 +1081,7 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap:15px;
+  gap: 15px;
 }
 
 .editing-toolbar-ai-inline-prompt-send-btn {
@@ -1215,7 +1140,6 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 }
 
 .editing-toolbar-ai-inline-prompt-hint {
-
   font-size: 10px;
   color: var(--text-faint);
 }
@@ -1291,8 +1215,8 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: none!important;
-  
+  box-shadow: none !important;
+
 }
 
 .editing-toolbar-ai-inline-prompt-context-remove:hover {
@@ -1301,7 +1225,7 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 }
 
 .editing-toolbar-ai-inline-prompt-mention-dropdown {
-  
+
   bottom: 100%;
   left: 0;
   width: 100%;
@@ -1376,9 +1300,7 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   flex: 1;
 }
 
-
 .editingToolbarSettingsTabsContainer .editingToolbarCommandItem .setting-item-info {
-
   flex: 30%;
   margin: 0;
 }
@@ -1418,14 +1340,12 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 }
 
 .editingToolbarCommandSubItem>.setting-item-control {
-
   justify-content: flex-start;
 }
 
 .modal.mod-settings button:not(.mod-cta):not(.mod-warning).editingToolbarSettingsButton.editingToolbarSettingsButtonaddsub {
   background-color: var(--background-secondary-alt);
 }
-
 
 .setting-item button.editingToolbarSettingsIcon {
   display: flex;
@@ -1436,16 +1356,20 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 .setting-item .editingToolbarSettingsIcon:empty::before {
   content: "❗";
 }
-.modal.mod-settings .custom-commands-container .editingToolbarSettingsIcon{
-  box-shadow: none!important;
+
+.modal.mod-settings .custom-commands-container .editingToolbarSettingsIcon {
+  box-shadow: none !important;
 }
-.modal.mod-settings .custom-commands-container .editingToolbarSettingsIcon:hover{
-  background-color: transparent!important;
-  color: var(--text-normal)!important;
+
+.modal.mod-settings .custom-commands-container .editingToolbarSettingsIcon:hover {
+  background-color: transparent !important;
+  color: var(--text-normal) !important;
 }
-.modal .setting-item-control>input.id-is-disabled{
+
+.modal .setting-item-control>input.id-is-disabled {
   background-color: var(--background-modifier-border);
 }
+
 .setting-item button.editingToolbarSettingsIcon svg {
   max-width: 1.5em;
   max-height: 1.5em;
@@ -1475,7 +1399,6 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   display: flex;
 }
 
-
 .editingToolbarSettingsButton svg {
   max-width: 1.3em;
   max-height: 1.3em;
@@ -1486,7 +1409,6 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   min-width: 1em;
   ;
 }
-
 
 .x-color-picker-wrapper {
   right: -50%;
@@ -1502,42 +1424,51 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   border-radius: var(--radius-s);
   background-color: var(--color-base-10, --background-primary);
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:first-child.editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: unset;
   transform: translateX(0);
   left: 0px;
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-child(2).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: unset;
   transform: translateX(0);
   left: 0px;
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-child(3).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: unset;
   transform: translateX(0);
   left: -30px;
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-child(4).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: unset;
   transform: translateX(0);
   left: -50px;
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-last-child(1).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: 0px;
   transform: translateX(0);
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-last-child(2).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: 0px;
   transform: translateX(0);
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-last-child(3).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: 0px;
   transform: translateX(30px);
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-last-child(4).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: 0px;
   transform: translateX(40px);
 }
+
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button:nth-last-child(5).editingToolbarCommandsubItem-font-color .x-color-picker-wrapper {
   right: 0px;
   transform: translateX(50px);
@@ -1588,7 +1519,6 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 /* .x-color-picker-wrapper tbody>tr:hover {
   background-color: transparent !important;
 } */
-
 /**top**/
 #editingToolbarModalBar.top {
   display: flex;
@@ -1602,25 +1532,27 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   transform: none;
   z-index: var(--layer-status-bar);
 }
-#editingToolbarModalBar ~.excalidraw .FixedSideContainer_side_top
-{
-  top: 38px!important;
+
+#editingToolbarModalBar~.excalidraw .FixedSideContainer_side_top {
+  top: 38px !important;
 }
-.excalidraw-wrapper #editingToolbarModalBar.top
-{
+
+.excalidraw-wrapper #editingToolbarModalBar.top {
   top: 38px;
 }
-.excalidraw-wrapper #editingToolbarPopoverBar
-{
+
+.excalidraw-wrapper #editingToolbarPopoverBar {
   top: 76px;
 }
+
 #editingToolbarModalBar.top.autohide {
   opacity: 0;
   transition: all 0.5s linear;
   -webkit-transition: all 0.5s linear;
 }
+
 #editingToolbarModalBar.top.centered {
-  max-width: var(--file-line-width) ;
+  max-width: var(--file-line-width);
   align-self: center;
 }
 
@@ -1629,7 +1561,6 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   transition: all 1s linear;
   -webkit-transition: all 1s linear;
 }
-
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]):not(.editingToolbar-Divider-Line) {
   font-size: 10px;
@@ -1647,8 +1578,8 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
   display: inline-flex;
   justify-content: center;
   align-items: center;
- contain: none;
-  
+  contain: none;
+
 }
 
 /* Some themes animate all workspace SVG icons. Opt toolbar controls out so
@@ -1657,27 +1588,24 @@ body:has(.workspace-leaf.mod-active .cm-ai-loading, .workspace-leaf.mod-active .
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]):not(.editingToolbar-Divider-Line):not(.editingToolbarCommandsubItem-ai) *:not(.subitem),
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]):not(.editingToolbar-Divider-Line):not(.editingToolbarCommandsubItem-ai) svg.svg-icon,
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]):not(.editingToolbar-Divider-Line):not(.editingToolbarCommandsubItem-ai) svg.svg-icon * {
-animation: none;
-transition: none !important;
--webkit-transition: none !important;
+  animation: none;
+  transition: none !important;
+  -webkit-transition: none !important;
 }
-#editingToolbarModalBar ~.canvas-controls{
+
+#editingToolbarModalBar~.canvas-controls {
   top: calc(var(--size-4-2) + 50px);
 }
- 
+
 /* #editingToolbarModalBar.top button.editingToolbarCommandItem:hover {
   background-color: var(--interactive-hover);
 } */
-
-
-
 #editingToolbarPopoverBar {
-
   flex-wrap: wrap;
   display: inline-flex;
   height: auto !important;
   align-items: center;
-  overflow: visible;       
+  overflow: visible;
   width: fit-content;
   z-index: var(--layer-popover);
   background-color: var(--color-base-10, --background-primary);
@@ -1693,17 +1621,17 @@ transition: none !important;
 
 @media screen and (max-width: 768px) {
   #editingToolbarPopoverBar {
-   left: 15%;
-   transform: translateX(-15%);
-   right: unset;
+    left: 15%;
+    transform: translateX(-15%);
+    right: unset;
   }
 }
+
 .markdown-source-view.mod-cm6 #editingToolbarPopoverBar {
   margin-top: calc(var(--toolbar-icon-size) + 20px);
 }
 
 #editingToolbarPopoverBar :is(.editingToolbarCommandItem, button[class^=editingToolbarCommandsubItem]) {
-
   height: 28px;
   font-size: 10px;
   clear: both;
@@ -1721,7 +1649,6 @@ transition: none !important;
   align-items: center;
   transition: all 0.2s linear;
   -webkit-transition: all 0.2s linear;
-
 }
 
 #editingToolbarModalBar .more-menu {
@@ -1737,12 +1664,9 @@ transition: none !important;
   height: calc(var(--toolbar-icon-size) * 0.8);
 }
 
-
 /*Divider-Line**/
-
 .editingToolbarSettingsTabsContainer .editingToolbar-Divider-Line {
   padding: 0;
-
   line-height: 0px;
   border-left: 200px solid rgba(var(--interactive-accent-rgb), 0.05);
   border-right: 200px solid rgba(var(--interactive-accent-rgb), 0.05);
@@ -1765,7 +1689,6 @@ transition: none !important;
 .editingToolbarSettingsTabsContainer .editingToolbar-Divider-Line .setting-item-info .setting-item-name {
   font-size: 12px;
   text-align: right;
-
 }
 
 .editingToolbarSettingsTabsContainer .editingToolbar-Divider-Line .setting-item-control button:last-child {
@@ -1781,12 +1704,11 @@ transition: none !important;
   content: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 1024 1024' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M511.674077 66.707284c-246.52265 0-446.347744 199.835328-446.347744 446.347744s199.825095 446.356954 446.347744 446.356954c246.50423 0 446.348768-199.844537 446.348768-446.356954S758.177284 66.707284 511.674077 66.707284zM744.967424 667.159826c21.8701 21.8701 21.8701 57.310264 0 79.199807-21.8701 21.851681-57.30924 21.851681-79.198783-0.019443L511.674077 592.264045 357.56007 746.359632c-21.8701 21.8701-57.30924 21.851681-79.17934-0.019443s-21.8701-57.290821 0-79.160921L432.493713 513.065262 278.379707 358.950232c-21.8701-21.86089-21.8701-57.328683 0-79.18855 21.8701-21.87931 57.30924-21.87931 79.17934 0l154.114007 154.104797 154.095587-154.104797c21.889543-21.87931 57.32766-21.87931 79.198783-0.010233 21.8701 21.8701 21.8701 57.348126 0 79.207993L590.89128 513.065262 744.967424 667.159826z' fill='%23666666'/%3E%3C/svg%3E");
 }
 
-:is(#editingToolbarModalBar:not(.top), #editingToolbarPopoverBar) button.editingToolbar-Divider-Line
-{
+:is(#editingToolbarModalBar:not(.top), #editingToolbarPopoverBar) button.editingToolbar-Divider-Line {
   display: none;
 }
-:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbar-Divider-Line
-{
+
+:is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbar-Divider-Line {
   min-width: unset;
   flex-shrink: 0;
   display: inline-flex;
@@ -1795,14 +1717,12 @@ transition: none !important;
   height: 22px;
   opacity: 0.8;
   margin: 0;
-  padding:0;
+  padding: 0;
   align-self: center;
-} 
+}
 
 .theme-dark :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbar-Divider-Line {
-
   background-color: #4f4f5188;
-
 }
 
 :is(#editingToolbarModalBar, #editingToolbarPopoverBar) button.editingToolbar-Divider-Line svg {
@@ -1810,10 +1730,10 @@ transition: none !important;
 }
 
 /* 下拉菜单中的分类标题样式 - 文字在线条中间 */
-.menu.editing-toolbar-dropdown-menu .menu-separator
-{
-  display:none;
+.menu.editing-toolbar-dropdown-menu .menu-separator {
+  display: none;
 }
+
 .menu.editing-toolbar-dropdown-menu .menu-item.is-disabled {
   opacity: 0.7 !important;
   cursor: default !important;
@@ -1827,13 +1747,15 @@ transition: none !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
-    color: var(--text-muted); /* 文字直接变透明背景色 */
-    filter: contrast(0.5);
+  color: var(--text-muted);
+  /* 文字直接变透明背景色 */
+  filter: contrast(0.5);
 }
-.theme-dark .menu.editing-toolbar-dropdown-menu .menu-item.is-disabled
-{
-    color: var(--text-muted); /* 文字直接变透明背景色 */
-     opacity: 0.7;    
+
+.theme-dark .menu.editing-toolbar-dropdown-menu .menu-item.is-disabled {
+  color: var(--text-muted);
+  /* 文字直接变透明背景色 */
+  opacity: 0.7;
 }
 
 /* 左侧线条 */
@@ -1878,14 +1800,15 @@ transition: none !important;
   color: black;
 }
 
-/* 快捷键样式 */                                                                
-.menu.editing-toolbar-dropdown-menu .menu-item-hotkey {                         
-        margin-left: auto;                                                            
-        font-size:10px;                                               
-        color: var(--text-muted);                                                     
-        opacity: 0.7;                                                                 
-        font-family: var(--font-monospace);                                           
-      }
+/* 快捷键样式 */
+.menu.editing-toolbar-dropdown-menu .menu-item-hotkey {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0.7;
+  font-family: var(--font-monospace);
+}
+
 .setting-item.toolbar-cta:after {
   content: "";
   position: absolute;
@@ -1902,63 +1825,65 @@ transition: none !important;
   position: relative;
 }
 
-.toolbar-pickr  .pcr-last-color,
-.pickr  .pcr-button{
+.toolbar-pickr .pcr-last-color,
+.pickr .pcr-button {
   background-color: var(--pcr-color);
 }
-.toolbar-pickr .pcr-interaction :not(:is(input.pcr-save,.pcr-result)){
-  display:none;
+
+.toolbar-pickr .pcr-interaction :not(:is(input.pcr-save, .pcr-result)) {
+  display: none;
 }
+
 .toolbar-pickr .pcr-swatches {
-  display:none;
+  display: none;
 }
+
 .toolbar-pickr {
-  display:flex;
+  display: flex;
 }
 
-
-div[data-type="thino_view"] .memo-editor-wrapper:has(#editingToolbarModalBar)
-{
-    padding-top:0;
-    padding-left:0;
-    padding-right:0;
+div[data-type="thino_view"] .memo-editor-wrapper:has(#editingToolbarModalBar) {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
 }
 
-div[data-type="thino_view"] .memo-editor-wrapper:has(#editingToolbarModalBar) .common-tools-wrapper
-{
-   padding-left:16px;
-    padding-right:16px;
-}
-div[data-type="thino_view"] .memo-editor-wrapper #editingToolbarModalBar ~ .cm-editor{
-    padding-top:38px;
-    padding-bottom:0px;
-    padding-left:16px;
-    padding-right:16px;
-}
-div[data-type=thino_view] .common-editor-wrapper .common-editor-inputer:has(#editingToolbarModalBar)
-{
-  min-height:118px;
+div[data-type="thino_view"] .memo-editor-wrapper:has(#editingToolbarModalBar) .common-tools-wrapper {
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
-div[data-type=thino_view] #editingToolbarModalBar.top
-{
-  position:absolute!important;
+div[data-type="thino_view"] .memo-editor-wrapper #editingToolbarModalBar~.cm-editor {
+  padding-top: 38px;
+  padding-bottom: 0px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+div[data-type=thino_view] .common-editor-wrapper .common-editor-inputer:has(#editingToolbarModalBar) {
+  min-height: 118px;
+}
+
+div[data-type=thino_view] #editingToolbarModalBar.top {
+  position: absolute !important;
   width: 100%;
 }
-body.auto-hide-header .workspace-tab-header-container:hover + .workspace-tab-container .workspace-leaf .workspace-leaf-content>.view-header {
+
+body.auto-hide-header .workspace-tab-header-container:hover+.workspace-tab-container .workspace-leaf .workspace-leaf-content>.view-header {
   margin-top: 0;
   transition: all 0.1s linear;
 }
 
-body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container .workspace-leaf .workspace-leaf-content>.view-header:hover {
+body.auto-hide-header .workspace-tab-header-container+.workspace-tab-container .workspace-leaf .workspace-leaf-content>.view-header:hover {
   margin-top: 0;
   transition: all 0.6s linear;
 }
-body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container .workspace-leaf .workspace-leaf-content>.view-header {
+
+body.auto-hide-header .workspace-tab-header-container+.workspace-tab-container .workspace-leaf .workspace-leaf-content>.view-header {
   margin-top: -40px;
   transition: all 0.6s linear;
 }
- 
+
 .setting-item:is(.custom_bg, .custom_font) .pickr-container {
   display: flex;
   gap: 8px;
@@ -1984,8 +1909,9 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 .editing-toolbar-title-container {
   min-width: 0;
 }
-.editing-toolbar-title-container h1{
-  display:inline;
+
+.editing-toolbar-title-container h1 {
+  display: inline;
 }
 
 .editing-toolbar-title {
@@ -2064,9 +1990,11 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   0% {
     transform: scale(1);
   }
+
   50% {
     transform: scale(0.98);
   }
+
   100% {
     transform: scale(1);
   }
@@ -2095,6 +2023,7 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   from {
     opacity: 0;
   }
+
   to {
     opacity: 0.3;
   }
@@ -2110,10 +2039,11 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   align-items: center;
   gap: 8px;
 }
-.callout-type-container .setting-item
-{
+
+.callout-type-container .setting-item {
   width: 100%;
 }
+
 .callout-icon-container {
   display: flex;
   width: 24px;
@@ -2126,31 +2056,33 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   height: 16px;
   color: rgb(var(--callout-color));
 }
-.insert-link-modal .setting-item
-{
- border-top: none;
+
+.insert-link-modal .setting-item {
+  border-top: none;
 }
-.insert-link-modal   input{
-     width: 100%;
+
+.insert-link-modal input {
+  width: 100%;
 }
-.modal .insert-link-modal-title{
+
+.modal .insert-link-modal-title {
   font-size: 12px;
   color: var(--text-muted);
 }
-.insert-link-modal .preview-setting 
-{
+
+.insert-link-modal .preview-setting {
   display: block;
 }
-.insert-link-modal .preview-setting input{
+
+.insert-link-modal .preview-setting input {
   width: 100%;
   background-color: transparent;
   border: none;
   color: var(--text-muted);
   font-size: 12px;
 }
- 
 
- .position-style-info{
+.position-style-info {
   margin-bottom: 1rem;
   padding: 0.5rem;
   border-radius: 4px;
@@ -2160,38 +2092,41 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   color: white;
   background-color: rgba(var(--color-purple-rgb), 0.8);
   top: 0;
- }
- .position-style-info.following{
+}
+
+.position-style-info.following {
   background-color: rgba(var(--color-green-rgb), 0.8);
- }
- .position-style-info.fixed{
+}
+
+.position-style-info.fixed {
   background-color: rgba(var(--color-blue-rgb), 0.8);
- }
- .position-style-info.top{
+}
+
+.position-style-info.top {
   background-color: rgba(var(--color-yellow-rgb), 0.8);
- }
- 
- .command-lists-container.following{
+}
+
+.command-lists-container.following {
   background-color: rgba(var(--color-green-rgb), 0.1);
   border: 1px solid rgba(var(--color-green-rgb), 0.3);
- }
- .command-lists-container.fixed{
+}
+
+.command-lists-container.fixed {
   background-color: rgba(var(--color-blue-rgb), 0.1);
   border: 1px solid rgba(var(--color-blue-rgb), 0.3);
- }
- .command-lists-container.top{
+}
+
+.command-lists-container.top {
   background-color: rgba(var(--color-yellow-rgb), 0.1);
   border: 1px solid rgba(var(--color-yellow-rgb), 0.3);
- }
- 
+}
 
-
- @media screen and (max-width: 1024px) {
+@media screen and (max-width: 1024px) {
   .editing-toolbar-tabs .editing-toolbar-tab:not(.active)>span {
     display: none;
   }
- }
- 
+}
+
 /* 命令类型标签 */
 .command-type-badge {
   display: inline-block;
@@ -2205,21 +2140,24 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 .command-type-badge.regex {
   background-color: var(--text-accent);
   color: var(--text-on-accent);
-} 
+}
+
 .custom-commands-container .command-list-container .setting-item-name {
   display: flex;
   gap: 8px;
 }
+
 .custom-commands-modal {
- 
+
   width: auto;
   max-width: 800px;
- 
+
 }
+
 .custom-commands-modal input {
- 
- width: 100%;
- max-width: 300px;
+
+  width: 100%;
+  max-width: 300px;
 }
 
 .command-buttons-container {
@@ -2239,7 +2177,7 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   gap: 10px;
   align-items: center;
 }
- 
+
 /* 工具栏预览样式 */
 .toolbar-preview {
   background-color: var(--editing-toolbar-background-color);
@@ -2251,18 +2189,18 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   height: var(--toolbar-icon-size);
 }
 
-
- .toolbar-preview-container #editingToolbarModalBar{
-  visibility:visible !important;
+.toolbar-preview-container #editingToolbarModalBar {
+  visibility: visible !important;
   position: relative;
- }
+}
 
- .confirm-modal .confirm-modal-buttons {
+.confirm-modal .confirm-modal-buttons {
   gap: 8px;
   display: flex;
   justify-content: flex-end;
 }
-.confirm-modal p{
+
+.confirm-modal p {
   margin: 0;
   line-height: 1.6;
 }
@@ -2349,7 +2287,7 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   border-radius: 8px;
 }
 
-.editing-toolbar-text-input-context-item + .editing-toolbar-text-input-context-item {
+.editing-toolbar-text-input-context-item+.editing-toolbar-text-input-context-item {
   margin-top: 4px;
 }
 
@@ -2407,7 +2345,7 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   cursor: pointer;
 }
 
-.editing-toolbar-text-input-mention-item + .editing-toolbar-text-input-mention-item {
+.editing-toolbar-text-input-mention-item+.editing-toolbar-text-input-mention-item {
   border-top: 1px solid var(--background-modifier-border-hover);
 }
 
@@ -2521,12 +2459,13 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   gap: 8px;
   padding-top: 4px;
 }
+
 .format-brush-cursor .cm-content {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024' width='18' height='18'%3E%3Cpath d='M786.285714 56.888889h121.93727A20.280889 20.280889 0 0 0 928.507937 36.591746v-16.294603A20.284952 20.284952 0 0 0 908.222984 0h-398.287238A20.280889 20.280889 0 0 0 489.650794 20.297143v16.294603A20.284952 20.284952 0 0 0 509.935746 56.888889H635.936508v910.222222h-126.000762A20.280889 20.280889 0 0 0 489.650794 987.408254v16.294603a20.284952 20.284952 0 0 0 20.284952 20.297143h398.287238a20.280889 20.280889 0 0 0 20.284953-20.297143v-16.294603a20.284952 20.284952 0 0 0-20.284953-20.297143H786.285714V56.888889zM359.619048 903.233016H310.857143V690.793651H266.15873v213.577143H217.396825V690.793651H172.698413v213.577143h-29.415619c-49.290159 0-42.573206-44.901587-42.573207-44.901588S97.076825 722.306032 97.10527 642.031746H480.467302c-0.008127 80.428698-3.604317 216.299683-3.604318 216.299683s6.716952 44.901587-42.57727 44.901587H404.31746V690.793651H359.619048v212.439365zM97.828571 597.333333l0.065016-1.235301c2.816-50.704254-5.640127-98.588444 66.186159-123.936508 71.830349-25.35619 47.896381-35.210159 54.934349-83.098413 7.037968-47.88419-18.310095-71.826286-18.310095-207.034921 0-109.04381 51.301587-125.456254 79.766349-127.723682 0.353524-0.934603 0.723302-1.414095 1.113397-1.414095 16.420571 0 95.288889-7.200508 95.288889 128 0 135.208635-25.348063 159.15073-18.314159 207.03492 7.037968 47.888254-16.891937 57.742222 54.938413 83.098413 71.822222 25.348063 63.370159 73.236317 66.186159 123.936508l0.121904 2.373079H97.824508zM288.507937 166.603175a34.539683 34.539683 0 1 0 0-69.079365 34.539683 34.539683 0 0 0 0 69.079365z' fill='%235c5c5c'/%3E%3C/svg%3E") 16 16, auto;
 }
-.format-brush-cursor button[aria-label="Format Brush"]
-{
-    background-color: var(--background-modifier-hover) !important ;
+
+.format-brush-cursor button[aria-label="Format Brush"] {
+  background-color: var(--background-modifier-hover) !important;
 }
 
 .theme-dark.format-brush-cursor .cm-content {
@@ -2540,12 +2479,12 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   border-radius: var(--radius-m);
 }
 
-
 /* 2) FOLLOWING – small floating pill in the middle */
 .preview-toolbar-wrapper.preview-following {
   display: flex;
   justify-content: center;
 }
+
 .preview-toolbar-wrapper.preview-following #editingToolbarModalBar {
   position: center;
   justify-content: center;
@@ -2553,68 +2492,56 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   border-radius: var(--radius-m);
 }
 
-
 /* 3) FIXED – compact grid at the bottom */
 .preview-toolbar-wrapper.preview-fixed {
   display: flex;
   justify-content: center;
 }
+
 .preview-toolbar-wrapper.preview-fixed #editingToolbarModalBar {
   margin: 8px auto 8px auto;
   align-self: flex-end;
   border-radius: var(--radius-m);
 }
+
 /* 3) FIXED – For Mobile */
+.is-phone.is-hidden-nav #editingToolbarModalBar.top {
+  margin-top: calc(var(--safe-area-inset-top));
 
-.is-phone.is-hidden-nav #editingToolbarModalBar.top
-{
-    margin-top: calc(var(--safe-area-inset-top) );
-  
 }
 
-.is-phone:not(.is-hidden-nav) #editingToolbarModalBar.top
-{
-    margin-top: calc(var(--safe-area-inset-top) + var(--view-header-height));
-  
-}
-.is-phone #editingToolbarModalBar.top
-{
-    margin-right:0px;  
-    padding:0;
+.is-phone:not(.is-hidden-nav) #editingToolbarModalBar.top {
+  margin-top: calc(var(--safe-area-inset-top) + var(--view-header-height));
+
 }
 
- 
+.is-phone #editingToolbarModalBar.top {
+  margin-right: 0px;
+  padding: 0;
+}
+
 .is-phone #editingToolbarModalBar.top::-webkit-scrollbar {
   display: none;
 }
 
- 
-
-.is-phone .mod-root .workspace-leaf-content[data-type="markdown"] .view-content:has(.editingToolbarModalBar){
+.is-phone .mod-root .workspace-leaf-content[data-type="markdown"] .view-content:has(.editingToolbarModalBar) {
   mask-image: none;
-} 
-
- 
-.is-mobile.is-hidden-nav .mod-root .workspace-leaf-content[data-type="markdown"]:has(.editingToolbarModalBar) .view-header
-{
-
-    display:none;
 }
 
- 
+.is-mobile.is-hidden-nav .mod-root .workspace-leaf-content[data-type="markdown"]:has(.editingToolbarModalBar) .view-header {
+  display: none;
+}
 
 .is-phone .markdown-source-view.mod-cm6 #editingToolbarPopoverBar {
-    /* margin-top: calc(var(--toolbar-icon-size) + var(--view-header-height) + 20px); */
-     margin-top: calc(var(--safe-area-inset-top) + var(--view-header-height) + var(--toolbar-icon-size) + 10px);
+  /* margin-top: calc(var(--toolbar-icon-size) + var(--view-header-height) + 20px); */
+  margin-top: calc(var(--safe-area-inset-top) + var(--view-header-height) + var(--toolbar-icon-size) + 10px);
 }
 
-.is-phone .mod-root .workspace-leaf-content .view-content:has(.editingToolbarModalBar) .markdown-source-view > .cm-editor > .cm-scroller {
+.is-phone .mod-root .workspace-leaf-content .view-content:has(.editingToolbarModalBar) .markdown-source-view>.cm-editor>.cm-scroller {
   padding-top: 0px;
 }
- 
 
-.is-phone .mod-root .workspace-leaf-content .view-content:has(.editingToolbarModalBar) .markdown-reading-view > .markdown-preview-view
- {
+.is-phone .mod-root .workspace-leaf-content .view-content:has(.editingToolbarModalBar) .markdown-reading-view>.markdown-preview-view {
   padding-top: calc(var(--safe-area-inset-top) + var(--view-header-height) + 36px);
 }
 
@@ -2623,6 +2550,7 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
     opacity: 0;
     transform: translateY(4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -2633,16 +2561,20 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
 }
 
 @keyframes cm-ai-pill-breathe {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
     box-shadow: 0 6px 20px color-mix(in srgb, var(--interactive-accent) 8%, transparent), inset 0 1px 0 color-mix(in srgb, white 18%, transparent);
   }
+
   50% {
     transform: translateY(-0.5px);
     box-shadow: 0 10px 28px color-mix(in srgb, var(--interactive-accent) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 10%, transparent), inset 0 1px 0 color-mix(in srgb, white 26%, transparent);
@@ -2650,10 +2582,13 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 }
 
 @keyframes cm-ai-breathe {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.88);
     opacity: 0.72;
   }
+
   50% {
     transform: scale(1.05);
     opacity: 1;
@@ -2661,10 +2596,13 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 }
 
 @keyframes cm-ai-toolbar-breathe {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.9);
     opacity: 0.78;
   }
+
   50% {
     transform: scale(1.06);
     opacity: 1;
@@ -2672,10 +2610,13 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 }
 
 @keyframes cm-ai-toolbar-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.62;
     transform: scale(0.985);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.015);
@@ -2683,10 +2624,13 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 }
 
 @keyframes cm-ai-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.9);
     opacity: 0.24;
   }
+
   50% {
     transform: scale(1.28);
     opacity: 0.56;
@@ -2694,9 +2638,12 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
 }
 
 @keyframes cm-ai-label-breathe {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.78;
   }
+
   50% {
     opacity: 1;
   }
@@ -2707,22 +2654,25 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
     transform: translateX(-140%) skewX(-24deg);
     opacity: 0;
   }
+
   18% {
     opacity: 0;
   }
+
   38% {
     opacity: 0.62;
   }
+
   58% {
     opacity: 0;
   }
+
   100% {
     transform: translateX(180%) skewX(-24deg);
     opacity: 0;
   }
 }
 
- 
 .cm-tooltip {
   z-index: 1000;
 }
@@ -2823,7 +2773,7 @@ body.auto-hide-header .workspace-tab-header-container + .workspace-tab-container
   padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid var(--background-modifier-border);
-  
+
   color: var(--text-normal);
   cursor: pointer;
 }

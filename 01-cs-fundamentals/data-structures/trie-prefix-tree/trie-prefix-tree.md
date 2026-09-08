@@ -1,39 +1,32 @@
 ---
 ---
 # trie-prefix-tree
-
-`Trie` basically comes from the word **“retrieval”** as the main purpose of using this structure is that it provides fast retrieval. Tries are mostly used for searching words in the dictionary.  It provides auto-suggestions in search engines, and IP routing as well.
-
+`Trie` basically comes from the word **"retrieval"** as the main purpose of using this structure is that it provides fast retrieval. Tries are mostly used for searching words in the dictionary. It provides auto-suggestions in search engines, and IP routing as well.
 > [!note]+ Properties
 > - Tries are similar to graphs as they are a combination of nodes where **each node represents a unique alphabet**.
 > - Each node can point to `None` or other children nodes.
 > - The size of a trie depends upon the number of alphabets. For example, in English, there are **26** letters in the alphabet. Therefore, the number of unique `nodes` cannot exceed 26.
 > - The depth of a trie depends on the **longest word** that it stores.
-> - Another important property of a trie is that it provides the same path for words that share a common prefix. For example, **“there”** and **“their”** have a common prefix of **“the.”** Hence, they will share the same path until ***"e."*** After that, the path will split into two branches. This is the backbone of the trie functionality.
-
+> - Another important property of a trie is that it provides the same path for words that share a common prefix. For example, **"there"** and **"their"** have a common prefix of **"the."** Hence, they will share the same path until ***"e."*** After that, the path will split into two branches. This is the backbone of the trie functionality.
 > [!note]+ Total number of words
-> ![](images/trie-prefix-tree-01.png)
-
+>![](images/trie-prefix-tree-01.png)
 > [!note]+ Find all words
-> ![](images/trie-prefix-tree-02.png)
-
+>![](images/trie-prefix-tree-02.png)
 > [!note]+ Sort array of string
-> ![](images/trie-prefix-tree-03.png)
-
+>![](images/trie-prefix-tree-03.png)
 > [!note]+ Word formation
-> ![](images/trie-prefix-tree-04.png)
-
+>![](images/trie-prefix-tree-04.png)
 > [!note]+ Implementation
 > ```c#
 > using System.Text;
-> 
+>
 > class TrieNode
 > {
 >     const int ALPHABET_SIZE = 26;
-> 
+>
 >     public TrieNode[] children = new TrieNode[ALPHABET_SIZE];
 >     public bool isEndWord;
-> 
+>
 >     public TrieNode()
 >     {
 >         this.isEndWord = false;
@@ -52,7 +45,7 @@
 >     {
 >         this.isEndWord = false;
 >     }
-> 
+>
 > }
 > class Trie
 > {
@@ -77,20 +70,20 @@
 >         //Empty string is not allowed
 >         if (key == string.Empty)
 >             return;
-> 
+>
 >         //using transform() function and ::tolower in STL to convert 'key' to lowercase
 >         //transform(key.begin(), key.end(), key.begin(), ::tolower);
 >         key = key.ToLower();
 >         TrieNode currentNode = root;
 >         int index = 0;
-> 
+>
 >         //Iterate the trie with the given character index,
 >         //If the index points to NULL
 >         //simply create a TrieNode and go down a level
 >         for (int level = 0; level < key.Length; level++)
 >         {
 >             index = getIndex(key[level]);
-> 
+>
 >             if (currentNode.children[index] == null)
 >             {
 >                 currentNode.children[index] = new TrieNode();
@@ -98,7 +91,7 @@
 >             }
 >             currentNode = currentNode.children[index];
 >         }
-> 
+>
 >         //Mark the end character as leaf node
 >         currentNode.markAsLeaf();
 >         Console.WriteLine("'" + key + "' inserted");
@@ -108,11 +101,11 @@
 >     {
 >         if (key == string.Empty)
 >             return false;
-> 
+>
 >         key = key.ToLower();
 >         TrieNode currentNode = root;
 >         int index = 0;
-> 
+>
 >         //Iterate the Trie with given character index,
 >         //If it is NULL at any point then we stop and return false
 >         //We will return true only if we reach leafNode and have traversed the
@@ -120,7 +113,7 @@
 >         for (int level = 0; level < key.Length; level++)
 >         {
 >             index = getIndex(key[level]);
-> 
+>
 >             if (currentNode.children[index] == null)
 >                 return false;
 >             currentNode = currentNode.children[index];
@@ -129,7 +122,7 @@
 >         {
 >             return true;
 >         }
-> 
+>
 >         return false;
 >     }
 >     //Helper Function to return true if currentNode does not have any children
@@ -146,13 +139,13 @@
 >     public bool deleteHelper(string key, TrieNode currentNode, int length, int level)
 >     {
 >         bool deletedSelf = false;
-> 
+>
 >         if (currentNode == null)
 >         {
 >             Console.WriteLine("Key does not exist");
 >             return deletedSelf;
 >         }
-> 
+>
 >         //Base Case: If we have reached at the node which points to the alphabet at the end of the key.
 >         if (level == length)
 >         {
@@ -160,11 +153,11 @@
 >             //Then we can delete this node
 >             if (hasNoChildren(currentNode))
 >             {
-> 
+>
 >                 currentNode = null; //clear the pointer by pointing it to NULL
 >                 deletedSelf = true;
 >             }
->             //If there are nodes ahead of currentNode in this path 
+>             //If there are nodes ahead of currentNode in this path
 >             //Then we cannot delete currentNode. We simply unmark this as leaf
 >             else
 >             {
@@ -206,7 +199,7 @@
 >         }
 >         return deletedSelf;
 >     }
-> 
+>
 >     //Function to delete given key from Trie
 >     public void deleteNode(string key)
 >     {
@@ -217,21 +210,21 @@
 >         }
 >         deleteHelper(key, root, key.Length, 0);
 >     }
-> 
+>
 >     public int totalWords(TrieNode parentRoot)
 >     {
 >         int result = 0;
-> 
+>
 >         // Leaf denotes end of a word
 >         if (parentRoot.isEndWord)
 >             result++;
-> 
+>
 >         for (int i = 0; i < 26; i++)
 >             if (parentRoot.children[i] != null)
 >                 result += totalWords(parentRoot.children[i]);
 >         return result;
 >     }
-> 
+>
 >     public void getWords(TrieNode root, List<string> result, int level, ref string word)
 >     {
 >         //Leaf denotes end of a word
@@ -270,33 +263,33 @@
 >         getWords(root, result, 0, ref word);
 >         return result;
 >     }
-> 
+>
 >     public List<string> sortArray(string[] arr, int arr_length)
 >     {
 >         List<string> result = new List<string>();
-> 
+>
 >         //Creating Trie and Inserting words from array
 >         Trie trie = new Trie();
 >         for (int x = 0; x < arr_length; x++)
 >             trie.insertNode(arr[x]);
-> 
+>
 >         string str = string.Empty;
 >         trie.getWords(trie.getRoot(), result, 0, ref str);
 >         return result;
 >     }
-> 
+>
 >     public bool isFormationPossible(List<string> list, string word)
 >     {
 >         //Create Trie and insert vector elements in it
 >         Trie trie = new Trie();
-> 
+>
 >         for (int x = 0; x < list.Count; x++)
 >         {
 >             trie.insertNode(list[x]);
 >         }
-> 
+>
 >         TrieNode currentNode = trie.getRoot();
-> 
+>
 >         for (int i = 0; i < word.Length; i++)
 >         {
 >             char index = (Char)trie.getIndex(word[i]);
@@ -314,54 +307,54 @@
 >         }
 >         return false;
 >     }
-> 
+>
 > }
 > class TrieExample
 > {
 >     public void Insert()
 >     {
 >         string[] keys = { "the", "a", "there", "answer", "any", "by", "bye", "their", "abc" };
-> 
+>
 >         Trie t = new Trie();
-> 
+>
 >         Console.WriteLine("Keys to insert:");
 >         for (int i = 0; i < 9; i++)
 >         {
 >             Console.Write(keys[i] + ", ");
 >         }
 >         Console.WriteLine("");
-> 
->         // Construct trie       
+>
+>         // Construct trie
 >         for (int i = 0; i < 9; i++)
 >         {
 >             t.insertNode(keys[i]);
 >             Console.WriteLine("\"" + keys[i] + "\"" + "Inserted.");
 >         }
-> 
-> 
+>
+>
 >     }
-> 
+>
 >     public void Search()
 >     {
 >         string[] keys = { "the", "a", "there", "answer", "any", "by", "bye", "their", "abc" };
-> 
+>
 >         string[] output = { "Not present in the trie", "Present in the trie" };
-> 
+>
 >         Trie t = new Trie();
-> 
+>
 >         Console.WriteLine("Keys to insert:");
 >         for (int i = 0; i < 9; i++)
 >         {
 >             Console.Write(keys[i] + ", ");
 >         }
 >         Console.WriteLine("");
-> 
->         // Construct trie       
+>
+>         // Construct trie
 >         for (int i = 0; i < 9; i++)
 >         {
 >             t.insertNode(keys[i]);
 >         }
-> 
+>
 >         //Search for different keys
 >         if (t.searchNode("the") == true)
 >             Console.WriteLine("the --- " + output[1]);
@@ -376,28 +369,28 @@
 >         else
 >             Console.WriteLine("abc --- " + output[0]);
 >     }
-> 
+>
 >     public void Delete()
 >     {
 >         string[] keys = { "the", "a", "there", "answer", "any", "by", "bye", "their", "abc" };
-> 
+>
 >         string[] output = { "Not present in the trie", "Present in the trie" };
-> 
+>
 >         Trie t = new Trie();
-> 
+>
 >         Console.WriteLine("Keys to insert:");
 >         for (int i = 0; i < 9; i++)
 >         {
 >             Console.Write(keys[i] + ", ");
 >         }
 >         Console.WriteLine("");
-> 
->         // Construct trie       
+>
+>         // Construct trie
 >         for (int i = 0; i < 9; i++)
 >         {
 >             t.insertNode(keys[i]);
 >         }
-> 
+>
 >         //Search for different keys
 >         if (t.searchNode("the") == true)
 >             Console.WriteLine("the --- " + output[1]);
@@ -411,7 +404,7 @@
 >             Console.WriteLine("abc --- " + output[1]);
 >         else
 >             Console.WriteLine("abc --- " + output[0]);
-> 
+>
 >         t.deleteNode("abc");
 >         Console.WriteLine("Deleted key \"abc\"");
 >         if (t.searchNode("abc") == true)
@@ -419,55 +412,55 @@
 >         else
 >             Console.WriteLine("abc --- " + output[0]);
 >     }
-> 
+>
 >     public void TotalNumberOfWord()
 >     {
 >         string[] keys = { "the", "a", "there", "answer", "any", "by", "bye", "their", "abc" };
-> 
+>
 >         Trie t = new Trie();
-> 
->         // Construct trie       
+>
+>         // Construct trie
 >         for (int i = 0; i < 9; i++)
 >         {
 >             t.insertNode(keys[i]);
 >         }
-> 
+>
 >         Console.WriteLine(t.totalWords(t.getRoot()));
 >     }
-> 
+>
 >     public void FindAllWords()
 >     {
 >         string[] keys = { "the", "a", "there", "answer", "any", "by", "bye", "their", "abc" };
-> 
+>
 >         Trie t = new Trie();
-> 
->         // Construct trie       
+>
+>         // Construct trie
 >         for (int i = 0; i < 9; i++)
 >         {
 >             t.insertNode(keys[i]);
 >         }
-> 
+>
 >         List<string> ans = t.findWords(t.getRoot());
-> 
+>
 >         for (int i = 0; i < ans.Count; i++)
 >         {
 >             Console.WriteLine(ans[i]);
 >         }
 >     }
-> 
+>
 >     public void SortArray()
 >     {
 >         string[] keys = { "the", "a", "there", "answer", "any", "by", "bye", "their", "abc" };
-> 
+>
 >         Trie trie = new Trie();
 >         List<string> ans = trie.sortArray(keys, 9);
-> 
+>
 >         for (int i = 0; i < ans.Count; i++)
 >         {
 >             Console.WriteLine(ans[i]);
 >         }
 >     }
-> 
+>
 >     public void WordFormation()
 >     {
 >         Trie trie = new Trie();
@@ -476,7 +469,7 @@
 >             Console.WriteLine("true");
 >         else
 >             Console.WriteLine("false");
-> 
+>
 >         if (trie.isFormationPossible(keys, "hellofriend"))
 >             Console.WriteLine("true");
 >         else

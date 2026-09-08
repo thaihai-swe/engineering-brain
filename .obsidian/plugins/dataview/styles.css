@@ -5,41 +5,41 @@
 /*****************/
 /** Table Views **/
 /*****************/
-
 /* List View Default Styling; rendered internally as a table. */
 .table-view-table {
     width: 100%;
 }
 
-.table-view-table > thead > tr, .table-view-table > tbody > tr {
+.table-view-table>thead>tr,
+.table-view-table>tbody>tr {
     margin-top: 1em;
     margin-bottom: 1em;
     text-align: left;
 }
 
-.table-view-table > tbody > tr:hover {
+.table-view-table>tbody>tr:hover {
     background-color: var(--table-row-background-hover);
 }
 
-.table-view-table > thead > tr > th {
+.table-view-table>thead>tr>th {
     font-weight: 700;
     font-size: larger;
     border-top: none;
     border-left: none;
     border-right: none;
     border-bottom: solid;
-
     max-width: 100%;
 }
 
-.table-view-table > tbody > tr > td {
+.table-view-table>tbody>tr>td {
     text-align: left;
     border: none;
     font-weight: 400;
     max-width: 100%;
 }
 
-.table-view-table ul, .table-view-table ol {
+.table-view-table ul,
+.table-view-table ol {
     margin-block-start: 0.2em !important;
     margin-block-end: 0.2em !important;
 }
@@ -63,7 +63,6 @@
 /*******************/
 /** Inline Fields **/
 /*******************/
-
 .dataview.inline-field-key {
     padding-left: 8px;
     padding-right: 8px;
@@ -91,14 +90,15 @@
 /***************/
 /** Task View **/
 /***************/
-
-.dataview.task-list-item, .dataview.task-list-basic-item {
+.dataview.task-list-item,
+.dataview.task-list-basic-item {
     margin-top: 3px;
     margin-bottom: 3px;
     transition: 0.4s;
 }
 
-.dataview.task-list-item:hover, .dataview.task-list-basic-item:hover {
+.dataview.task-list-item:hover,
+.dataview.task-list-basic-item:hover {
     background-color: var(--text-selection);
     box-shadow: -40px 0 0 var(--text-selection);
     cursor: pointer;
@@ -107,7 +107,6 @@
 /*****************/
 /** Error Views **/
 /*****************/
-
 div.dataview-error-box {
     width: 100%;
     min-height: 150px;
@@ -125,7 +124,6 @@ div.dataview-error-box {
 /*************************/
 /** Additional Metadata **/
 /*************************/
-
 .dataview.small-text {
     font-size: smaller;
     color: var(--text-muted);
@@ -133,9 +131,9 @@ div.dataview-error-box {
 }
 
 .dataview.small-text::before {
-	content: "(";
+    content: "(";
 }
 
 .dataview.small-text::after {
-	content: ")";
+    content: ")";
 }

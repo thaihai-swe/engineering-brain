@@ -1,7 +1,6 @@
 ---
 ---
 # database-vs-file-system
-
 | **Aspect** | **File System** | **Database System** |   |
 | --- | --- | --- | --- |
 | **Data Storage and Organization** | Data is stored in files within a hierarchical directory structure. Data can be unstructured or semi-structured. | <br>Data is stored in tables with rows and columns in a structured format, supporting complex relationships. |   |

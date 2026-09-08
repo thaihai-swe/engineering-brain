@@ -1,5 +1,4 @@
 Version: 1
-
 | Misspelled Word | Corrected Word |
 | --------------- | -------------- |
 | 1nd | 1st |

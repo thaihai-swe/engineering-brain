@@ -1,22 +1,18 @@
 # data-type-decision-tree
 ## Decision Tree: Selecting SQL Server Data Types
-
 Follow this structured process to choose the optimal data type based on data characteristics, query patterns, and application needs.
-
 ### Step 1: Identify Data Category
 - **Is the data numeric?** → Go to Numeric Data Types.
 - **Is it text-based?** → Go to Text Data Types.
 - **Is it date or time?** → Go to Date/Time Data Types.
 - **Is it binary or boolean?** → Go to Binary Data Types.
 - **Is it specialized (e.g., UUID, XML, geospatial)?** → Go to Other Data Types.
-
 ### Step 2: Additional Considerations
 - **Expected data volume?** (e.g., small dataset vs. millions of rows)
 - **Query patterns?** (e.g., frequent filtering, sorting, joins)
 - **Collation needs?** (e.g., case-sensitive, accent-sensitive)
 - **Security requirements?** (e.g., encryption for PII)
 - **Regulatory compliance?** (e.g., GDPR, HIPAA)
-
 ### Decision Flowchart (Text-Based)
 ```
 Start
@@ -41,15 +37,12 @@ Check: Volume, Queries, Compliance
   v
 Apply: Constraints, Indexes, Defaults
 ```
-
 ## Numeric Data Types
-
 ### Decision Path
 - **Is it a whole number?** → Choose `tinyint`, `smallint`, `int`, or `bigint` based on range.
 - **Does it need decimal precision?** → Choose `decimal`, `float`, or `money`.
 - **Will it be used in calculations?** (e.g., aggregations)
 - **Is it for large datasets?** → Consider partitioning or compression.
-
 ### Integer Types
 - **tinyint**
   - **C# Mapping**: `byte`
@@ -79,7 +72,6 @@ Apply: Constraints, Indexes, Defaults
   - **Disadvantages**: Larger storage, slower indexing.
   - **Byte Size**: 8 bytes.
   - **Indexing**: Use for large tables with partitioning.
-
 ### Decimal/Floating-Point Types
 - **decimal/numeric** (synonymous)
   - **C# Mapping**: `decimal`
@@ -116,15 +108,12 @@ Apply: Constraints, Indexes, Defaults
   - **Disadvantages**: Limited range.
   - **Byte Size**: 4 bytes.
   - **Indexing**: Suitable for small tables.
-
 ## Text Data Types
-
 ### Decision Path
 - **Fixed or variable length?**
 - **Unicode support needed?** (e.g., multilingual data)
 - **Expected length?** (e.g., codes vs. articles)
 - **Full-text search required?** → Consider `varchar(max)` or `nvarchar(max)`.
-
 ### Text Types
 - **char(n)**
   - **C# Mapping**: `string`
@@ -142,7 +131,7 @@ Apply: Constraints, Indexes, Defaults
   - **Indexing**: Good for non-clustered indexes.
 - **nchar(n)**
   - **C# Mapping**: `string`
-  - **Use Cases**: Multilingual codes (e.g., "日本").
+  - **Use Cases**: Multilingual codes (e.g., " 日本 ").
   - **Advantages**: Unicode support, predictable storage.
   - **Disadvantages**: Doubles storage for ASCII.
   - **Byte Size**: `2n` bytes.
@@ -182,15 +171,12 @@ Apply: Constraints, Indexes, Defaults
   - **Disadvantages**: Deprecated, use `nvarchar(max)`.
   - **Byte Size**: Up to 2^30-1 bytes.
   - **Indexing**: Not indexable.
-
 ## Date/Time Data Types
-
 ### Decision Path
 - **Date only, time only, or both?**
 - **Timezone support needed?**
 - **Precision required?** (e.g., nanoseconds)
 - **Temporal tables?** → Use `datetime2` for system versioning.
-
 ### Date/Time Types
 - **date**
   - **C# Mapping**: `DateOnly`
@@ -234,15 +220,12 @@ Apply: Constraints, Indexes, Defaults
   - **Disadvantages**: Largest storage.
   - **Byte Size**: 10 bytes.
   - **Indexing**: Use for global applications.
-
 ## Binary Data Types
-
 ### Decision Path
 - **Boolean value?** → Use `bit`.
 - **Fixed or variable-length binary?**
 - **Large binary data?** → Use `varbinary(max)` or file storage.
 - **Encrypted data?** → Use `varbinary` with Always Encrypted.
-
 ### Binary Types
 - **bit**
   - **C# Mapping**: `bool`
@@ -279,15 +262,12 @@ Apply: Constraints, Indexes, Defaults
   - **Disadvantages**: Deprecated, use `varbinary(max)`.
   - **Byte Size**: Up to 2^31-1 bytes.
   - **Indexing**: Not indexable.
-
 ## Other Data Types
-
 ### Decision Path
 - **Unique identifier?** → Use `uniqueidentifier`.
 - **Structured data?** → Use `xml` or JSON (via `nvarchar`).
 - **Geospatial data?** → Use `geometry` or `geography`.
 - **Hierarchical data?** → Use `hierarchyid`.
-
 ### Other Types
 - **uniqueidentifier**
   - **C# Mapping**: `Guid`
@@ -331,25 +311,20 @@ Apply: Constraints, Indexes, Defaults
   - **Disadvantages**: Specialized, complex.
   - **Byte Size**: Variable (typically < 892 bytes).
   - **Indexing**: Use for hierarchical queries.
-
 ## Comparison of Text Data Types
-
 | **Property**        | **char**                   | **varchar**                 | **nchar**                         | **nvarchar**            | **varchar(max)**             | **nvarchar(max)**            | **text** (Deprecated)    |
 | ------------------- | -------------------------- | --------------------------- | --------------------------------- | ----------------------- | ---------------------------- | ---------------------------- | ------------------------ |
 | **Definition**      | Fixed-length non-Unicode   | Variable-length non-Unicode | Fixed-length Unicode              | Variable-length Unicode | Large non-Unicode            | Large Unicode                | Legacy large non-Unicode |
 | **Storage**         | `n` bytes                  | `n` bytes + 2 bytes         | `2n` bytes                        | `2n` bytes + 2 bytes    | Up to 2^31-1 bytes + 2 bytes | Up to 2^30-1 bytes + 2 bytes | Up to 2^31-1 bytes       |
 | **Unicode Support** | No                         | No                          | Yes                               | Yes                     | No                           | Yes                          | No                       |
-| **Use Cases**       | Country codes (e.g., "US") | Emails, usernames           | Multilingual codes (e.g., "日本") | Multilingual names      | Articles, logs               | Multilingual documents       | Legacy text              |
+| **Use Cases**       | Country codes (e.g., "US") | Emails, usernames           | Multilingual codes (e.g., " 日本 ") | Multilingual names      | Articles, logs               | Multilingual documents       | Legacy text              |
 | **Performance**     | Fast searches              | Efficient storage           | Fast, high storage                | Flexible, high storage  | Slow, no direct indexing     | Slow, no direct indexing     | Poor, deprecated         |
 | **C# Mapping**      | `string`                   | `string`                    | `string`                          | `string`                | `string`                     | `string`                     | `string`                 |
-
 **Guidance**:
-
 - **char/nchar**: Use for fixed-length data (e.g., codes); `nchar` for Unicode.
 - **varchar/nvarchar**: Use for variable-length text; `nvarchar` for multilingual.
 - **varchar(max)/nvarchar(max)**: Use for large text; prefer file storage for massive data.
 - **text/ntext**: Avoid; migrate to `varchar(max)` or `nvarchar(max)`.
-
 ## Best Practices and Advanced Considerations
 - **Primary Keys**: Use `int` or `bigint` for performance; `uniqueidentifier` for distributed systems.
 - **Date/Time**: Use `datetime2` for modern apps; `datetimeoffset` for global apps.
@@ -363,7 +338,6 @@ Apply: Constraints, Indexes, Defaults
 - **Temporal Tables**: Use `datetime2` for `SysStartTime` and `SysEndTime`.
 - **Full-Text Search**: Use `varchar(max)` or `nvarchar(max)` with full-text indexes.
 - **Tools**: Use SQL Server Data Tools (SSDT) for schema validation.
-
 ## Common Pitfalls and Troubleshooting
 - **Implicit Conversions**: Avoid mixing `varchar` and `nvarchar` in joins (e.g., causes index scans).
 - **Collation Mismatches**: Ensure database and column collations align.

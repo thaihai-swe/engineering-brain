@@ -1,7 +1,6 @@
 ---
 ---
 # different-database-models
-
 | **Aspect** | **Hierarchical Model** | **Network Model** | **Relational Model** | **Entity-Relationship (ER) Model** | **Object-Oriented Model** |
 | --- | --- | --- | --- | --- | --- |
 | **Structure** | Tree-like structure with parent-child relationships. | Graph-like structure with interconnected records. | Tables (relations) with rows and columns. | Entities (objects) and relationships between them. | Objects with attributes and methods. |
@@ -12,5 +11,4 @@
 | **Ease of Implementation** | Simple for hierarchical data; complex for other structures. | More complex due to intricate relationships and pointers. | Widely used and standardized; relatively straightforward. | Conceptual design is clear; requires additional steps for implementation. | Can be complex; and relies on object-oriented principles. |
 | **Performance** | Good for hierarchical queries; performance can vary with complexity. | Can handle complex queries; performance depends on network complexity. | Optimized with indexing and query optimization; generally good performance. | Performance depends on translation from ER diagrams to the schema. | Performance can vary based on object management and complexity. |
 | **Use Cases** | File systems, corporate organizational structures. | Telecommunication networks, supply chain management. | Relational databases (e.g., MySQL, PostgreSQL). | Database design and visualization (e.g., database schema design). | Object-oriented databases (e.g., ObjectDB, db4o). |
-
 This table provides a comparative overview of the **Hierarchical**, **Network**, **Relational**, **Entity-Relationship (ER)**, and **Object-Oriented** database models, focusing on their structure, data relationships, retrieval methods, flexibility, data integrity, implementation ease, performance, and typical use cases. Each model has its strengths and limitations, making it suitable for different types of applications and requirements. Understanding these differences helps in selecting the appropriate model based on the needs of the database system and application.

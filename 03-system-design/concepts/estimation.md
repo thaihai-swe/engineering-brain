@@ -3,14 +3,13 @@
 # estimation
 > [!note]+ CPU calculation
 > Task duration: Time to process a request
-> 
+>
 > ```markup
 > RPS = No of CPU * (1 / Task duration)
 > No of CPU = RPS * Task duration
 > Example: 1 request takes 1ms to process
 > 				No of CPU = 10000 request * 0.008 = 80
 > ```
-
 > [!note]+ Memory calculation
 > ```markup
 > RPS = (Total RAM / Task memory usage) * (1 / Task duration)

@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 """Regenerate README Structure + Topic Index from the filesystem. Usage: python generate_readme_index.py [README.md]"""
 import os, re, sys
-
 SKIP_DIRS = {".git", "__pycache__", ".venv", "node_modules", "assets"}
 SKIP_FILES = {"README.md", "Roadmap.md"}  # ponytail: ceiling is top-level docs; add when index should include them
 ACRONYMS = {"cs": "CS", "sql": "SQL", "api": "API", "ood": "OOD", "os": "OS", "dsa": "DSA", "cmu": "CMU"}
-
-
 def humanize(name):
     name = re.sub(r"^\d+[-_]", "", name)  # strip 01- prefix
     words = re.sub(r"[-_]+", " ", name).strip().split()
     return " ".join(ACRONYMS.get(w.lower(), w.title()) for w in words)
-
-
 def section_title(top):
     m = re.match(r"(\d+)[-_](.+)", top)
     return f"{m.group(1)} · {humanize(m.group(2))}" if m else humanize(top)
-
-
 def doc_title(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -27,8 +20,6 @@ def doc_title(path):
     except OSError:
         pass
     return humanize(os.path.splitext(os.path.basename(path))[0])
-
-
 def scan(root):
     me = os.path.basename(__file__)
     out = {}  # (section, sub) -> [(title, rel)]
@@ -48,8 +39,6 @@ def scan(root):
             key = (section_title(top), sub or humanize(os.path.splitext(fn)[0]))
             out.setdefault(key, []).append((doc_title(full), rel))
     return out
-
-
 def build_index(root):
     groups = scan(root)
     lines, cur = [], None
@@ -62,8 +51,6 @@ def build_index(root):
         links = ", ".join(f"[{t}]({p})" for t, p in groups[(sec, sub)])
         lines.append(f"- **{sub}** — {links}")
     return "\n".join(lines) + "\n"
-
-
 def build_tree(root):
     me = os.path.basename(__file__)
     lines = [os.path.basename(os.path.abspath(root)) + "/"]
@@ -96,14 +83,10 @@ def build_tree(root):
     if os.path.exists(os.path.join(root, "Roadmap.md")) and not any("Roadmap.md" in l for l in lines):
         lines.insert(1, "├── Roadmap.md")
     return "\n".join(lines) + "\n"
-
-
 def replace_block(text, header, new_body):
     pat = re.compile(rf"(## {re.escape(header)}\s*\n)(.*?)(?=\n## |\Z)", re.S)
     m = pat.search(text)
     return pat.sub(lambda _: f"## {header}\n\n{new_body}", text, count=1) if m else text.rstrip() + f"\n\n## {header}\n\n{new_body}"
-
-
 def main(readme="README.md"):
     root = os.path.dirname(os.path.abspath(readme))
     with open(readme, encoding="utf-8") as f:
@@ -113,7 +96,5 @@ def main(readme="README.md"):
     with open(readme, "w", encoding="utf-8") as f:
         f.write(text)
     print(f"Updated {readme}")
-
-
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "README.md")

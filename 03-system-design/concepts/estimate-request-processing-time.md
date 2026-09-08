@@ -1,9 +1,7 @@
 ---
 ---
 # estimate-request-processing-time
-
 The key to calculating RPS is determining how long it takes to process a single request. This time includes all stages of request handling.
-
 1. **Network Latency**:
 	- Time to receive the request and send the response.
 	- Internal latency (e.g., between load balancer and server): ~1 ms.

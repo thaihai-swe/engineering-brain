@@ -1,7 +1,6 @@
 ---
 ---
 # concluding
-
 | Design Problem | Unique Aspect of Design |
 | --- | --- |
 | YouTube | Building custom data stores like Vitess and BigTable to meet scalability needs |

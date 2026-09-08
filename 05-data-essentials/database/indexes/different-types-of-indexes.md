@@ -1,7 +1,6 @@
 ---
 ---
 # different-types-of-indexes
-
 | **Aspect** | **B-Tree Index** | **Hash Index** | **Bitmap Index** |
 | --- | --- | --- | --- |
 | **Definition** | A balanced tree data structure where all leaf nodes are at the same depth that maintains sorted order of keys. | Uses a hash function to map search keys to specific locations. Use hash functions to determine the location of data in hash table. The hash function compute an address from the key and find the data that is stored in that address | Uses bitmaps to represent the presence or absence of values for a given column. |
@@ -15,7 +14,6 @@
 | **Examples** | Common implementations include primary and secondary indexes in relational databases. | Used in databases for indexing unique columns or those with few distinct values, such as IDs. | Often used in data warehousing applications and for indexing columns with categorical data. |
 | **Advantages** | Well-suited for diverse query types, including range queries and ordered scans. | Extremely fast for exact match queries with a well-distributed hash function. | Efficient for queries involving columns with few unique values and can be compressed effectively. |
 | **Disadvantages** | Less efficient for very large datasets if the tree becomes very deep. | Not useful for non-equality searches or range queries; hash collisions can affect performance. | May consume a lot of space, and bitmap operations can be slow with large datasets or frequent updates. |
-
 | **Aspect** | **B-Tree Index** | **Hash Index** | **Bitmap Index** | **Clustered Index** | **Non-Clustered Index** |
 | --- | --- | --- | --- | --- | --- |
 | **Definition** | A balanced tree data structure where all leaf nodes are at the same depth that maintains sorted order of keys. | Uses a hash function to map search keys to specific locations. Use hash functions to determine the location of data in hash table. The hash function compute an address from the key and find the data that is stored in that address | Uses bitmaps to represent the presence of values. | Defines the physical order of data rows based on the indexed column. | A separate index structure mapping keys to data locations. |
@@ -28,5 +26,4 @@
 | **Maintenance** | Regular maintenance needed for balancing and reorganization. | Periodic resizing and collision management; less maintenance if hash function is effective. | Maintenance involves updating bitmaps during insertions and deletions; can be complex. | Requires reordering during data modifications; maintenance is essential to maintain performance. | Easier to maintain compared to clustered indexes; involves updating index entries. |
 | **Advantages** | Supports diverse queries; maintains sorted order for efficient retrieval. | Very fast for exact match queries with a well-distributed hash function. | Efficient for columns with few unique values; space-efficient with compression. | Provides efficient access for range queries and sorting due to ordered storage. | Allows multiple indexes; can significantly improve query performance on specific columns. |
 | **Disadvantages** | Less efficient for very large datasets if the tree becomes very deep. | Not suitable for range queries; collisions can degrade performance. | Space-consuming; not optimal for columns with high cardinality or frequent updates. | Only one per table; costly in terms of space and performance for large tables. | Can lead to slower performance for updates; requires careful index selection to balance performance. |
-
-### 
+###

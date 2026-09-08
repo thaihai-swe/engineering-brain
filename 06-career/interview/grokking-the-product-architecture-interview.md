@@ -3,14 +3,15 @@ Tags: []
 ---
 # grokking-the-product-architecture-interview
 > [!note]+ **Types of APIs**
+>
 > | **API type** | **Authentication type** | **Potential users** | **Examples** |
 > | --- | --- | --- | --- |
 > | Public APIs | Publicly accessible with API keys | B2C (business-to-consumer) | Google Maps, Weather APIs |
 > | Private APIs | No authentication | B2B (business-to-business), B2C, B2E (business-to-employee) | Educative APIs for creating courses |
 > | Partner APIs | Authorized access with access tokens/license | B2B, B2C | Amazon APIs for partners |
-> | Composite APIs | Depends on the connected API’s authentication | B2B, B2C, B2E | Payment APIs (Stripe, PayPal) |
-
+> | Composite APIs | Depends on the connected API's authentication | B2B, B2C, B2E | Payment APIs (Stripe, PayPal) |
 > [!note]+ Characteristics of a good API
+>
 > | **Characteristics** | **Explanation** |
 > | --- | --- |
 > | Separation between API specification and its implementation | • Includes separation between the specification and its implementation, that is, the behavior with the internal structural details<br>• Clean designs allow iterative improvements and changes to the API implementation |

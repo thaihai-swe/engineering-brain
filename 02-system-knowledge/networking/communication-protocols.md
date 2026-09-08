@@ -2,7 +2,6 @@
 Tags:
 ---
 # communication-protocols
-
 | Protocol | Description | Advantages | Disadvantages | Use Cases | When to Use | Example | Authentication | Exception Handling (Client-Side) | Exception Handling (Server-Side) | Resiliency | Pattern |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HTTP | Transfers data with request-response model | Simple, widely supported | Stateless, limited data types | Web communication, APIs | General web interactions | Downloading a webpage | Headers, cookies | Check HTTP status codes, retry on specific errors | Log errors, return appropriate status codes | Retries, timeouts | Request-Response |
@@ -17,7 +16,6 @@ Tags:
 | AMQP | Reliable messaging for enterprise applications | Robust messaging platform, task queues | Complex setup and management | High-throughput messaging systems | Stock trading platforms | Username/password, certificates | Check for message delivery failures, handle connection errors | Log errors, send messages to dead letter queues | Retries, dead letter queues | Publish-Subscribe |   |
 | GraphQL | Data query language for APIs | Efficient data retrieval | Requires server-side implementation | Building modern APIs, complex data requests | Fetching data from multiple sources | GraphQL servers and clients | API keys, tokens | Check for GraphQL errors, handle parsing errors | Log errors, return appropriate error codes | Retries | Request-Response |
 | Kafka (Publish-Subscribe) | Scalable messaging with topics | High-throughput, real-time data feeds | Requires message broker setup | Event streaming, data pipelines | Large-scale data processing | Apache Kafka | - | Check for producer/consumer errors, handle message delivery failures | Log errors, send messages to dead letter queues | Retries, dead letter queues | Publish-Subscribe |
-
 | Pattern | Description | Advantages | Disadvantages | Use Cases | When to Use | Example | Authentication Method | Exception Handling | Resiliency |   |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Request-Response | Sender sends a specific request message and waits for a corresponding response message from the receiver. | - Simple, easy to understand and implement. | - Blocking: sender waits for response, can impact performance if requests are frequent. | - Remote procedure calls (RPCs), database interactions, file transfers, API calls. | - Need confirmation from receiver, one-to-one communication required. | - Web APIs (REST, SOAP), database clients (JDBC, ODBC). | - Credentials (username/password, tokens) | - Retries (with backoff) on failures, timeouts for unresponsive receivers. | - Retries, failover to secondary server. |   |
@@ -26,7 +24,6 @@ Tags:
 | Long Polling | Client sends a request to the server, and the server holds the connection open until an update is available. | - Reduces server load compared to short polling. | - More complex to implement than short polling. | - Real-time data updates with less frequent changes (e.g., social media feeds, news alerts). | - Balance between request frequency and server load, updates are expected but may not be frequent. | - Comet (server-push) implementations, social media feeds with updates at varying intervals. | - Credentials (username/password, tokens) | - Retries on failures, timeouts for unresponsive servers. | - Retries, failover to secondary server. |   |
 | Push | Server initiates message delivery to connected clients (push notifications). | - Real-time updates, lower latency. | - Requires server-side knowledge of clients (device IDs) and may incur charges from push notification providers. | - Mobile app updates, news alerts, social media notifications, real-time chat with low latency. | - Lower latency requirements for real-time interaction, updates need to be delivered immediately to clients. | - Firebase Cloud Messaging (FCM), Apple Push Notification service (APNs). | - Tokens (specific to each device or client) | - Error codes included in push messages for debugging. | - Retry logic on client-side for failed deliveries. |   |
 | Real-time (WebSocket) | Full-duplex, persistent connection between client and server for bi-directional communication. | Low latency, ideal for real-time data exchange | Requires browser support, higher server resource usage | Interactive, bi-directional communication | Need continuous, low-latency data flow | Multiplayer games, collaborative editingpen_spark |   |   |   |   |
-
 | **Feature** | **Synchronous Communication** | **Asynchronous Communication** |
 | --- | --- | --- |
 | **Definition** | Real-time interaction where services wait for responses | Communication where services send messages without waiting |

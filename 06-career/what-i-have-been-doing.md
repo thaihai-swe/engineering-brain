@@ -2,23 +2,14 @@
 Tags: []
 ---
 # what-i-have-been-doing
-
-Enhance performance: bulk insert, optimize query , index
-
+Enhance performance: bulk insert, optimize query, index
 Team: UAM, db middleware, dashboard, common lib, data explorer, social service
-
 ToQueryString EF
-
 Bulk update EF (Execute Update)
-
 Instead of using NGROK, can use dev tunnel in VS
-
 Default implementation in interface
-
 New EF core features be the end of Dapper: Raw query returning unmapped types
-
-Payment, PIP, DEFAULTER,  refund work item, INC: WHat is the issue, where is it com from, how to prevent, how to recover, walk thorugh solution ,solution, fix
-
+Payment, PIP, DEFAULTER, refund work item, INC: WHat is the issue, where is it com from, how to prevent, how to recover, walk thorugh solution,solution, fix
 > [!note]+ RCA
 > - Define the event
 >     - What happened?

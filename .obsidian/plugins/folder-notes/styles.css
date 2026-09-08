@@ -1,7 +1,6 @@
 /* ==========================================================================
    General States & Utilities
    ========================================================================== */
-
 .hide,
 .hide-folder .folder-name,
 .hide-folder-note .is-folder-note {
@@ -9,7 +8,7 @@
 }
 
 /* make.md plugin integration */
-.hide-folder-note .mk-tree-node > .mk-tree-wrapper > .dropzone > .mk-tree-item.is-folder-note {
+.hide-folder-note .mk-tree-node>.mk-tree-wrapper>.dropzone>.mk-tree-item.is-folder-note {
     opacity: 40%;
     display: flex;
 }
@@ -27,7 +26,6 @@
     display: none !important;
 }
 
-
 .fn-warning-text {
     color: #fb464c
 }
@@ -35,7 +33,6 @@
 /* ==========================================================================
    Tree Items
    ========================================================================== */
-
 body:not(.is-grabbing) .tree-item-self.fn-is-active:hover,
 body:not(.disable-folder-highlight) .tree-item-self.fn-is-active {
     color: var(--nav-item-color-active);
@@ -43,11 +40,9 @@ body:not(.disable-folder-highlight) .tree-item-self.fn-is-active {
     font-weight: var(--nav-item-weight-active);
 }
 
-
 /* ==========================================================================
    Exclude Folder Settings
    ========================================================================== */
-
 .fn-excluded-folder-heading {
     margin-top: 0 !important;
     border-top: 1px solid var(--background-modifier-border);
@@ -76,11 +71,9 @@ body:not(.disable-folder-highlight) .tree-item-self.fn-is-active {
     width: 100%;
 }
 
-
 /* ==========================================================================
    Modal Styles
    ========================================================================== */
-
 .fn-backup-warning-modal .fn-modal-button-container {
     display: flex;
     gap: 0.5rem;
@@ -124,11 +117,9 @@ body:not(.disable-folder-highlight) .tree-item-self.fn-is-active {
     margin-top: 10px;
 }
 
-
 /* ==========================================================================
    Folder Overview
    ========================================================================== */
-
 .folder-overview-container.fv-remove-edit-button .folder-overview-edit-button {
     display: none;
 }
@@ -141,7 +132,6 @@ li:has(.fv-link-list-item),
 .fv-hide-overview {
     display: none !important;
 }
-
 
 .folder-overview-list {
     margin-top: 0 !important;
@@ -199,11 +189,9 @@ li:has(.fv-link-list-item),
     padding: 0;
 }
 
-
 /* ==========================================================================
    File Explorer & Path Styling
    ========================================================================== */
-
 .folder-note-underline .has-folder-note .nav-folder-title-content {
     text-decoration-line: underline;
     text-decoration-color: var(--text-faint);
@@ -227,14 +215,13 @@ li:has(.fv-link-list-item),
 .folder-note-cursive-path .has-folder-note.view-header-breadcrumb {
     font-style: italic;
 }
+
 .folder-note-hide-name-path .hide-folder-note-title-in-path .is-last-separator,
 .folder-note-hide-name-path .hide-folder-note-title-in-path .path-is-folder-note {
     display: none;
 }
 
-
 /* Collapse Icon Handling */
-
 .fn-folder-overview-collapse-icon {
     display: block !important;
 }
@@ -243,17 +230,14 @@ li:has(.fv-link-list-item),
 .fn-hide-collapse-icon .has-folder-note.only-has-folder-note .tree-item-icon,
 body.fn-hide-collapse-icon.fn-ignore-attachment-folder .only-has-folder-note .fn-empty-folder.fn-has-attachment-folder .tree-item-icon,
 body.fn-hide-collapse-icon .only-has-folder-note .fn-empty-folder:not(.fn-has-attachment-folder) .tree-item-icon,
-body.fn-hide-empty-collapse-icon :not(.only-has-folder-note) > .fn-empty-folder:not(.fn-has-attachment-folder) .tree-item-icon,
+body.fn-hide-empty-collapse-icon :not(.only-has-folder-note)>.fn-empty-folder:not(.fn-has-attachment-folder) .tree-item-icon,
 body.fn-hide-collapse-icon.only-has-folder-note:not(.is-collapsed):not(.show-folder-note-in-explorer)>.nav-folder-children {
     display: none;
 }
 
-
-
 /* ==========================================================================
    Settings Tabs
    ========================================================================== */
-
 .fn-settings-tab-bar {
     display: flex;
     flex-direction: row;
@@ -282,11 +266,9 @@ body.fn-hide-collapse-icon.only-has-folder-note:not(.is-collapsed):not(.show-fol
     display: flex;
 }
 
-
 /* ==========================================================================
    Suggestion Container
    ========================================================================== */
-
 .fn-suggestion-container {
     position: absolute;
     overflow: hidden;
@@ -301,11 +283,9 @@ body.fn-hide-collapse-icon.only-has-folder-note:not(.is-collapsed):not(.show-fol
     z-index: var(--layer-notice);
 }
 
-
 /* ==========================================================================
    Whitelist Folder Input (Desktop & Mobile)
    ========================================================================== */
-
 /* Default Desktop Layout */
 .fn-whitelist-folder-input-container {
     display: flex;

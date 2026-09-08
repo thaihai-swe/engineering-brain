@@ -1,23 +1,15 @@
 # Bit Manipulation in C#
-
 ## Definition
-
-Bit manipulation involves performing logical operations on individual bits of data to achieve specific results. It’s a powerful technique in C# for tasks requiring low-level control, optimization, or compact data representation. Bitwise operations are **constant-time (O(1))** and directly supported by hardware, making them fast and efficient.
-
+Bit manipulation involves performing logical operations on individual bits of data to achieve specific results. It's a powerful technique in C# for tasks requiring low-level control, optimization, or compact data representation. Bitwise operations are **constant-time (O(1))** and directly supported by hardware, making them fast and efficient.
 Bit manipulation is used in:
-
-- **Low-level device control** (e.g., GPIO pins in .NET IoT).
+- **Low-level device control** (e.g., GPIO pins in.NET IoT).
 - **Error detection/correction** (e.g., parity checks, CRC).
 - **Data compression** (e.g., packing RGB colors).
 - **Encryption** (e.g., XOR-based algorithms).
 - **Optimization** (e.g., replacing arithmetic with shifts).
-
 This document focuses on C# bitwise operators, their applications, and interview preparation tips.
-
 ## Bitwise Operators
-
 C# supports six bitwise operators for integer types (`int`, `uint`, `byte`, etc.). Below is a summary:
-
 | Operator | Name        | Description                                                                   | Example (a=47, b=19)                           |
 | -------- | ----------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
 | `&`      | AND         | Sets bit to 1 if both bits are 1. Used for masking or checking bits.          | `47 & 19` = `0b00101111 & 0b00010011` = `3`    |
@@ -26,25 +18,15 @@ C# supports six bitwise operators for integer types (`int`, `uint`, `byte`, etc.
 | `^`      | XOR         | Sets bit to 1 if bits differ. Used for toggling or detecting differences.     | `47 ^ 19` = `0b00101111 ^ 0b00010011` = `60`   |
 | `<<`     | Left Shift  | Shifts bits left, filling right with 0s. Multiplies by \(2^n\).               | `47 << 2` = `188`                              |
 | `>>`     | Right Shift | Shifts bits right. For `int`, sign bit is preserved; for `uint`, 0s are used. | `47 >> 2` = `11`                               |
-
 • | with 1 is useful for turning select bits on
-
 • & with 0 is useful for turning select bits off
-
 • | is useful for taking the union of bits
-
 • & is useful for taking the intersection of bits
-
 • ^ is useful for flipping isolated bits
-
 • ~ is useful for flipping all bits
-
 ## Operations
-
 ### Right Shift (`>>`)
-
-Shifts bits right by \(n\) positions. For `int`, it’s an **arithmetic shift** (sign bit is copied to preserve sign). For `uint`, it’s a **logical shift** (0s are shifted in).
-
+Shifts bits right by \(n\) positions. For `int`, it's an **arithmetic shift** (sign bit is copied to preserve sign). For `uint`, it's a **logical shift** (0s are shifted in).
 - **Effect**: Equivalent to integer division by \(2^n\).
 - **Example**:
   ```csharp
@@ -65,11 +47,8 @@ Shifts bits right by \(n\) positions. For `int`, it’s an **arithmetic shift** 
   | ----- | ----- | ----------------------------------- |
   | 0     | >> 1  | 0                                   |
   | 1     | >> 1  | 0 (unsigned) / 1 (signed, negative) |
-
 ### Left Shift (`<<`)
-
 Shifts bits left by \(n\) positions, filling right with 0s. Equivalent to multiplying by \(2^n\).
-
 - **Example**:
   ```csharp
   int x = 10; // 0b00001010
@@ -86,13 +65,9 @@ Shifts bits left by \(n\) positions, filling right with 0s. Equivalent to multip
   | ----- | ----- | ------------------------- |
   | 0     | << 1  | 0                         |
   | 1     | << 1  | 0 (shifted out, 0 filled) |
-
 ### AND (`&`)
-
 Sets a bit to 1 only if both corresponding bits are 1.
-
 Use case: Check if a specific bit is set, clear bits, extract bits.
-
 - **Uses**:
   1. **Masking**: Extract specific bits.
      ```csharp
@@ -120,13 +95,9 @@ Use case: Check if a specific bit is set, clear bits, extract bits.
   | 0       | 1       | 0     | False    | True     | False        |
   | 1       | 0       | 0     | True     | False    | False        |
   | 1       | 1       | 1     | True     | True     | True         |
-
 ### OR (`|`)
-
 Sets a bit to 1 if at least one corresponding bit is 1.
-
 Use case: Set specific bits to 1.
-
 - **Uses**:
   1. **Set Bits**: Turn on specific bits.
      ```csharp
@@ -147,13 +118,9 @@ Use case: Set specific bits to 1.
   | 0       | 1       | 1      | False    | True     | True          |
   | 1       | 0       | 1      | True     | False    | True          |
   | 1       | 1       | 1      | True     | True     | True          |
-
 ### XOR (`^`)
-
-Sets a bit to 1 if the bits differ, 0 if they’re the same.
-
+Sets a bit to 1 if the bits differ, 0 if they're the same.
 Use case: Toggle bits, find unique elements, swap values.
-
 - **Uses**:
   1. **Toggle Bits**: Flip specific bits.
      ```csharp
@@ -181,11 +148,8 @@ Use case: Toggle bits, find unique elements, swap values.
   | 0       | 1       | 1     | False    | True     | True         |
   | 1       | 0       | 1     | True     | False    | True         |
   | 1       | 1       | 0     | True     | True     | False        |
-
 ### NOT (`~`)
-
-Inverts all bits. For `int`, this affects the sign bit, producing a negative number in two’s complement.
-
+Inverts all bits. For `int`, this affects the sign bit, producing a negative number in two's complement.
 - **Example**:
   ```csharp
   int x = 47; // 0b00101111
@@ -206,11 +170,8 @@ Inverts all bits. For `int`, this affects the sign bit, producing a negative num
   | ------- | -------- |
   | 0       | 1        |
   | 1       | 0        |
-
 ## Applications
-
 Bitwise operators are widely used in C# for:
-
 | Operation | Use Case                                     | Example                                 |
 | --------- | -------------------------------------------- | --------------------------------------- |
 | `&`       | Test bits (e.g., check flags, even/odd)      | Check if a permission is set.           |
@@ -219,7 +180,6 @@ Bitwise operators are widely used in C# for:
 | `~`       | Invert bits, clear bits with AND             | Clear specific flags.                   |
 | `<<`      | Multiply by \(2^n\), pack data               | Scale numbers or encode RGB colors.     |
 | `>>`      | Divide by \(2^n\), extract bits              | Parse network addresses or decode data. |
-
 ### C# Example: Managing Permissions
 ```csharp
 [Flags]
@@ -231,7 +191,6 @@ public enum Permissions
     Execute = 1 << 2, // 0b0100 (4)
     Delete = 1 << 3   // 0b1000 (8)
 }
-
 Permissions perms = Permissions.Read | Permissions.Execute; // 0b0101 (5)
 Console.WriteLine(perms); // Read, Execute
 // Check Write permission
@@ -247,33 +206,24 @@ Console.WriteLine(perms); // Read, Execute
 perms ^= Permissions.Write; // 0b0111 (7)
 Console.WriteLine(perms); // Read, Write, Execute
 ```
-
 ### Networking Example: Subnet Mask
-
 Calculate the network address from an IP and subnet mask:
-
 ```csharp
 uint ip = 0xC0A80064; // 192.168.0.100
 uint mask = 0xFFFFFF00; // 255.255.255.0
 uint network = ip & mask; // 192.168.0.0 (0xC0A80000)
 Console.WriteLine($"Network: {network:X8}"); // C0A80000
 ```
-
 ### BitArray Example
-
 Use `System.Collections.BitArray` for high-level bit manipulation:
-
 ```csharp
 using System.Collections;
 BitArray bits = new BitArray(new[] { true, false, true, true }); // 0b1011 (11)
 bits[1] = true; // Set bit 1: 0b1111 (15)
 Console.WriteLine(bits.Cast<bool>().Aggregate(0, (acc, b) => (acc << 1) | (b ? 1 : 0))); // 15
 ```
-
 ### Advanced Example: Bit Counting
-
 Count the number of 1s in a number (Hamming weight):
-
 ```csharp
 int CountSetBits(int n)
 {
@@ -287,11 +237,8 @@ int CountSetBits(int n)
 }
 Console.WriteLine(CountSetBits(47)); // 6 (0b00101111 has 6 ones)
 ```
-
 ### Unity Example: Player States
-
 In Unity, manage player states efficiently:
-
 ```csharp
 [Flags]
 public enum PlayerState
@@ -301,13 +248,11 @@ public enum PlayerState
     IsJumping = 1 << 1,  // 2
     HasPowerUp = 1 << 2  // 4
 }
-
 PlayerState state = PlayerState.IsAlive | PlayerState.IsJumping; // 0b0011
 bool isJumping = (state & PlayerState.IsJumping) != 0; // True
 state &= ~PlayerState.IsJumping; // Remove jumping: 0b0001
 Console.WriteLine(state); // IsAlive
 ```
-
 ## Common Interview Questions
 1. **Check if a Number is a Power of 2**:
    ```csharp
@@ -318,15 +263,13 @@ Console.WriteLine(state); // IsAlive
    Console.WriteLine(IsPowerOfTwo(8)); // True (0b1000)
    Console.WriteLine(IsPowerOfTwo(10)); // False (0b1010)
    ```
-   - **Explanation**: A power of 2 has one bit set. `n & (n-1)` clears the lowest set bit; if 0, it’s a power of 2.
-
+   - **Explanation**: A power of 2 has one bit set. `n & (n-1)` clears the lowest set bit; if 0, it's a power of 2.
 2. **Swap Two Numbers Without a Temporary Variable**:
    ```csharp
    int x = 10, y = 20;
    x ^= y; y ^= x; x ^= y;
    Console.WriteLine($"x={x}, y={y}"); // x=20, y=10
    ```
-
 3. **Reverse Bits of a Number**:
    ```csharp
    uint ReverseBits(uint n)
@@ -341,7 +284,6 @@ Console.WriteLine(state); // IsAlive
    }
    Console.WriteLine(ReverseBits(0b1011)); // 0b1101
    ```
-
 4. **Find the Single Number**:
    Given an array where every number appears twice except one, find the single number:
    ```csharp
@@ -353,17 +295,15 @@ Console.WriteLine(state); // IsAlive
    }
    Console.WriteLine(SingleNumber(new[] { 4, 1, 2, 1, 2 })); // 4
    ```
-
 ## Edge Cases and Interview Tips
 - **Signed vs. Unsigned**: Use `uint` for logical operations to avoid sign-bit issues (e.g., `~47` is negative in `int`).
 - **Overflow**: Left shifts can overflow `int` or `uint`, causing unexpected results.
-- **Common Mistake**: Don’t confuse `&` (bitwise) with `&&` (logical). Bitwise operates on all bits; logical evaluates to a boolean.
+- **Common Mistake**: Don't confuse `&` (bitwise) with `&&` (logical). Bitwise operates on all bits; logical evaluates to a boolean.
 - **Interview Tip**: Explain bitwise operations step-by-step with binary examples:
   - Write the binary representation (e.g., `47 = 0b00101111`).
   - Show each bit operation (e.g., `47 & 19 = 0b00101111 & 0b00010011 = 0b00000011`).
   - Verify the decimal result (3).
 - **C# Tip**: Use binary literals (`0b`) and `[Flags]` enums for readability. Avoid `unsafe` code unless necessary (e.g., hardware access).
-
 ## Cheat Sheet
 - **AND (`&`)**: Mask bits, check flags, even/odd (`n & 1`).
 - **OR (`|`)**: Set bits, combine flags (`flag1 | flag2`).
