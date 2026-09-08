@@ -1,5 +1,7 @@
 ---
 ---
+# execution-plan-1
+
 It refers to the detailed sequence of steps that the DBMS follows to execute a SQL query, translating it from a high-level query language into specific operations on the database. Here's a comprehensive deep dive into the detailed aspects of an execution plan:
 
 ### **1. Definition and Purpose**

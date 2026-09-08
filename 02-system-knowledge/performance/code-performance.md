@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# code-performance
 > [!note]+ ### Measure CPU
 > 
 > Stop watch to measure

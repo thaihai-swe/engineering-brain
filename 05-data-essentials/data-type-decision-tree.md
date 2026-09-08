@@ -1,3 +1,4 @@
+# data-type-decision-tree
 ## Decision Tree: Selecting SQL Server Data Types
 
 Follow this structured process to choose the optimal data type based on data characteristics, query patterns, and application needs.
@@ -343,6 +344,7 @@ Apply: Constraints, Indexes, Defaults
 | **C# Mapping**      | `string`                   | `string`                    | `string`                          | `string`                | `string`                     | `string`                     | `string`                 |
 
 **Guidance**:
+
 - **char/nchar**: Use for fixed-length data (e.g., codes); `nchar` for Unicode.
 - **varchar/nvarchar**: Use for variable-length text; `nvarchar` for multilingual.
 - **varchar(max)/nvarchar(max)**: Use for large text; prefer file storage for massive data.

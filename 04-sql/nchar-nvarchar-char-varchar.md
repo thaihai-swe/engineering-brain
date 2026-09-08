@@ -1,6 +1,8 @@
 ---
 Tags: []
 ---
+# nchar-nvarchar-char-varchar
+
 nchar/nvarchar store Unicode characters
 
 char/varchar can not store Unicode characters

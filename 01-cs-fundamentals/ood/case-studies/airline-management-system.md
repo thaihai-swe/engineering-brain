@@ -1,5 +1,6 @@
 ---
 ---
+# airline-management-system
 > [!note]+ Definition
 > An airline management system is software that streamlines airline operations by digitizing key processes.
 > 
@@ -70,7 +71,7 @@
 > > - **Crew:** This actor can view the schedules of the assigned flights.
 > 
 > > [!note]+ Use cases
-> > > [!note]+ Customer — front desk officer
+> > > [!note]+ Customer—front desk officer
 > > > - **Update/cancel reservation: **To update or cancel a flight reservation of the customer
 > > > - **Login/logout: **To log in or log out of the airline system
 > > > - **Reset password:** To reset the password of the account

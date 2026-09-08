@@ -205,7 +205,7 @@ Tags:
 > 
 > **Amazon S3 Select is designed to help analyze and process data within an object in Amazon S3 buckets, faster and cheaper.** It works by providing the ability to retrieve a subset of data from an object in Amazon S3 using simple SQL expressions
 > 
-> Amazon Athena is an interactive query service that makes it easy to analyze data in Amazon S3 using standard SQL. Athena is serverless, so there is no infrastructure to manage, and you pay only for the queries that you run — this satisfies the requirement to minimize infrastructure costs for infrequent queries.
+> Amazon Athena is an interactive query service that makes it easy to analyze data in Amazon S3 using standard SQL. Athena is serverless, so there is no infrastructure to manage, and you pay only for the queries that you run—this satisfies the requirement to minimize infrastructure costs for infrequent queries.
 > 
 > **AWS Data Pipeline is used to process and move data**. You can move data into DynamoDB, but this is not a good storage solution for these log files. Also, there is no analytics solution in this option.
 > 
@@ -222,8 +222,8 @@ Tags:
 > 
 > **Provisioned IOPS EBS volumes allow you to specify the amount of IOPS you require up to 50 IOPS per GB.** Within this limitation you can therefore choose to select the IOPS required to improve the performance of your volume.
 >     RAID can be used to increase IOPS, however RAID 1 does not. For example:
->     – RAID 0 = 0 striping – data is written across multiple disks and increases performance but no redundancy.
->     – RAID 1 = 1 mirroring – creates 2 copies of the data but does not increase performance, only redundancy.
+>–RAID 0 = 0 striping–data is written across multiple disks and increases performance but no redundancy.
+>–RAID 1 = 1 mirroring–creates 2 copies of the data but does not increase performance, only redundancy.
 > 
 
 > [!note]+ **Message Queue**
@@ -402,13 +402,15 @@ Tags:
 -  All outbound traffic is **authorized **by default
 
 NOTE:
--  one Placement group is only for a single AZ
-- **out-of-the-box metrics for EC2** – the disk ( read/writes ), CPU Utilization, network (high level) for memory utilization, etc, custom metrics need to be set up
 
+-  one Placement group is only for a single AZ
+- **out-of-the-box metrics for EC2**–the disk ( read/writes ), CPU Utilization, network (high level) for memory utilization, etc, custom metrics need to be set up
 - The EC2 instance launched from the oldest launch configuration will be terminated first in ASG
 
 Get EC2’s enhanced network capabilities through Elastic Network Adapter ( ENA ).
+
 Elastic Fabric Adapter ( EFA ) is similar to ENA with OS bypass functionality.
+
 In the Windows instance, only ENA is supported. If you attach EFA, it will act as ENA.
 
 | EC2 Instance Type | Description | Trick to Remember |
@@ -441,6 +443,7 @@ different types of EBS volumes:
 **EBS Multi-Attach** in the io1/io2 family allows multiple EC2 instances in the same AZ to concurrently read and write to the same high-performance volume, enabling **higher application availability for clustered Linux applications** (e.g., Teradata), supporting up to 16 EC2 instances, and requiring a cluster-aware file system.
 
 **RAID 0:** Improve **performance**/throughput of storage volumes
+
 **RAID 1:** Improve **data availability** by mirroring data in multiple volumes for critical applications
 
 ### **EFS:**
@@ -479,8 +482,10 @@ The a**pplication Load balance**r can link to different **Target Groups** ( EC2s
 
 **SNI ( Server Name Indication ) **solves the problem of loading multiple SSL certificates onto one web server (to serve multiple websites) -** it does not work for ClassicLB**
 
-**Connection Draining – for CLB
-Deregistration Delay – for ALB & NLB**
+**Connection Draining–for CLB
+
+Deregistration Delay–for ALB & NLB**
+
 Time to complete “in-flight requests” while the instance is de-registering or unhealthy
 
 **Values:** 1-3600s, default 300s, can be disabled
@@ -490,7 +495,9 @@ Time to complete “in-flight requests” while the instance is de-registering o
 # Auto Scaling Types
 
 After a scaling activity happens, you are in the **cooldown period** **(default 300 seconds)**
+
 • During the cooldown period, the ASG will not launch or terminate additional
+
 instances (to allow for metrics to stabilize)
 
 | Scaling Type | Description | Trick to Remember |
@@ -593,13 +600,14 @@ S3 can handle up to **3500 PUT requests/sec** and **5500 GET requests/second**
 | S3 Batch Operations | Perform **bulk operations **on **existing **S3 objects with a single request.<br>ex: Encrypt un-encrypted objects |
 
 **S3 encryption types**
+
 | S3 Encryption Type | Use Case | Trick to Remember |
 | --- | --- | --- |
 | SSE-S3 | Server-side encryption using S3-managed keys ( AES-256 )<br><br>*x-amz-server-side-encryption *header must be used | The encryption is managed by S3, so it's easy to use |
 | SSE-KMS | Server-side encryption using KMS-managed keys<br><br>If you use SSE-KMS, you may be impacted by the KMS limits | The encryption is managed by KMS, providing more control and security |
 | SSE-C | Server-side encryption using customer-provided keys<br><br>HTTPS must be used | The encryption is managed by the customer, providing maximum control and security |
 | Client-Side Encryption | Client-side encryption before uploading to S3 | The encryption is done on the client side, providing additional security |
-| In transit Encryption<br>( SSL/TLS)  | HTTP Endpoint – non-encrypted<br>HTTPS Endpoint – encryption in flight<br><br>Force Encryption in Transit using<br>**aws:SecureTransport ** set to true in the bucket policy | - |
+| In transit Encryption<br>( SSL/TLS)  | HTTP Endpoint–non-encrypted<br>HTTPS Endpoint–encryption in flight<br><br>Force Encryption in Transit using<br>**aws:SecureTransport ** set to true in the bucket policy | - |
 
 | Concepts | Explanation |
 | --- | --- |
@@ -627,15 +635,25 @@ S3 can handle up to **3500 PUT requests/sec** and **5500 GET requests/second**
 	- When using Cloudfront, for member-only content access features, can use **signed cookies ( for multiple files ) and Signed URLs for individual objects.**
 
 **AWS Global Accelerator**
+
 	- Leverage the AWS internal network to route your application
+
 	- Two **AnycastIP** are created for your application
+
 	- Improves performance for a wide range of applications over TCP or UDP
+
 	- Good fit for non-HTTP use cases, such as gaming (UDP), IoT (MQTT), or Voice over IP
+
 	- Good for HTTP use cases that require **static IP** addresses
+
 	- Good for HTTP use cases that require deterministic, fast regional failover
+
 	- Not affected by the client's** DNS caching ( because anycast/static IPs )**
+
     **NOTE:** 
+
 	- Unicast IP: one server holds one IP address
+
 	- Anycast IP: all servers hold the same IP address and the client is routed to the nearest one
 
 # AWS Snow Family
@@ -734,12 +752,12 @@ Amazon EKS supports using AWS KMS keys for envelope encryption of Kubernetes sec
 
 | Service/Concept | Explanation |
 | --- | --- |
-| Lambda | Memory allocation: 128 MB – 10GB (1 MB increments)<br>• Maximum execution time: 900 seconds (15 minutes)<br>• Environment variables (4 KB)<br>• Disk capacity in the “function container” (in /tmp): 512 MB to 10GB<br>• Concurrency executions: 1000 (can be increased)<br><br>By default, your Lambda function is<br>launched **outside your own VPC<br><br>VPC-enabled lambdas can’t access anything. Network settings necessary<br><br>Encryption of ENV variables **is not by default. You need to enable encryption using KMS<br><br>**Lambda Layer** for reusable code across lambdas |
+| Lambda | Memory allocation: 128 MB–10GB (1 MB increments)<br>• Maximum execution time: 900 seconds (15 minutes)<br>• Environment variables (4 KB)<br>• Disk capacity in the “function container” (in /tmp): 512 MB to 10GB<br>• Concurrency executions: 1000 (can be increased)<br><br>By default, your Lambda function is<br>launched **outside your own VPC<br><br>VPC-enabled lambdas can’t access anything. Network settings necessary<br><br>Encryption of ENV variables **is not by default. You need to enable encryption using KMS<br><br>**Lambda Layer** for reusable code across lambdas |
 | Lambda@Edge | Many modern applications **execute **some form of** logic at the edge<br><br>**written in** NodeJS or Python<br><br>Viewer Request/Response<br>Origin Request/Response** |
 | CloudFront Functions | Lightweight functions are written in **JavaScript**<br>• For **high-scale, latency-sensitive **CDN customizations<br><br>**Viewer Request/Response** |
 | DynamoDB | **NoSQL**<br>Fully managed, highly available with replication across multiple AZs<br><br>Rapidly **evolve schemas<br><br>PITR 35 days **( manual backup retention unlimited )<br><br>To increase DB performance by distributing workload: Use partition keys with **high-cardinality** attributes, which have a **large number of distinct values for each item<br><br>ACID compliant** |
 | DynamoDB Accelerator (DAX) | Fully-managed, highly available, seamless **in-memory cache** for DynamoDB<br>• Help solve read congestion by caching<br>• **Microseconds latency** for cached data |
-| DynamoDB – Stream Processing | Ordered stream of **item-level modifications **(create/update/delete) in a table<br><br>**Invoke AWS Lambda** on changes<br>Works only on already present items<br><br> |
+| DynamoDB–Stream Processing | Ordered stream of **item-level modifications **(create/update/delete) in a table<br><br>**Invoke AWS Lambda** on changes<br>Works only on already present items<br><br> |
 | DynaoDB global tables | Make a DynamoDB table accessible with low latency in **multiple-regions**<br>**Active-Active** replication<br><br>Enabling DynamoDB streams are prerequisite |
 | AWS API Gateway | **Scalable APIs**<br>also supports **WebSockets**<br><br>link to Lambda/HTTP/AWS Service<br><br>Types:<br>Edge-Optimized ( default )<br>Regional ( clients within the region )<br>Private ( accessed with only VPC endpoint ENI ) |
 | AWS Step Functions | Build a **serverless visual workflow** to<br>orchestrate your Lambda functions<br><br>( old: simple workflow service - SWF ) |
@@ -789,7 +807,7 @@ Amazon EKS supports using AWS KMS keys for envelope encryption of Kubernetes sec
 | --- | --- | --- |
 | CloudWatch | Service for monitoring and collecting operational data in real time from AWS resources, applications, and services. It provides metrics, logs, and alarms to monitor performance and troubleshoot issues.<br><br>Sources: SDK, **CloudWatch Logs Agent ( install in EC2 ),** CloudWatch Unified Agent ( new version for additional metrics )<br><br>**CloudWatch Container Insights**<br>• ECS, EKS, Kubernetes on EC2, Fargate, needs agent for Kubernetes<br>• Metrics and logs<br>**CloudWatch Lambda Insights**<br>• Detailed metrics to troubleshoot serverless applications<br>**CloudWatch Contributors Insights**<br>• Find “Top-N” Contributors through CloudWatch Logs<br>**CloudWatch Application Insights**<br>• Automatic dashboard to troubleshoot your application and related AWS services<br><br>Note: can’t directly set CloudWatch Alarms to update the ECS task count for example. EventBridge is needed in between. | Think of it as watching over your cloud environment like a hawk. |
 | CloudTrail | Service for** logging and auditing API activity across your AWS account**. It records and stores API calls, including who made the call, when it was made, and what resources were accessed. It enables governance, compliance, and security analysis.<br><br>Enable **CloudTrail Insights** to detect unusual activity in your account<br><br>Events are stored for **90 days** in CloudTrail ( for more use S3/Athena )<br><br>By default log files are encrypted with S3-Server Side Encryption ( SSE-S3 )<br><br>Event types:<br>**Management events: **events that modify AWS resources<br>**Data Events:** Events that modify data | Think of it as a trail of breadcrumbs that helps you track and analyze who did what in your AWS account. |
-| AWS Config | Service for **assessing, auditing, and evaluating the configuration** of AWS resources. It provides a detailed view of the configuration changes and **compliance **status of resources over time, helping with compliance auditing, troubleshooting, and security analysis.<br><br>Solves:<br>- Is there unrestricted SSH access to my security groups?<br>• Do my buckets have any public access?<br>• How has my ALB configuration changed over time?<br><br>Config Rules – **Remediations **possible | Think of it as a detailed map of your AWS resources and their configurations that helps you maintain compliance and security. |
+| AWS Config | Service for **assessing, auditing, and evaluating the configuration** of AWS resources. It provides a detailed view of the configuration changes and **compliance **status of resources over time, helping with compliance auditing, troubleshooting, and security analysis.<br><br>Solves:<br>- Is there unrestricted SSH access to my security groups?<br>• Do my buckets have any public access?<br>• How has my ALB configuration changed over time?<br><br>Config Rules–**Remediations **possible | Think of it as a detailed map of your AWS resources and their configurations that helps you maintain compliance and security. |
 | AWS Artifact  | go-to, central resource for **compliance-related information** that matters to you. It provides on-demand access to AWS’ security and **compliance reports** and selects online agreements. Reports available in AWS Artifact include our Service Organization Control (SOC) reports, Payment Card Industry (PCI) reports etc | Someone asks to provide a compliance-related report to management, use AWS artifact  |
 
 While CloudWatch focuses on **real-time monitoring** and performance data, CloudTrail is focused on auditing API activity and providing logs for governance and compliance. AWS Config, on the other hand, is more about tracking and evaluating the configuration changes of AWS resources for compliance and security purposes.
@@ -805,7 +823,7 @@ AWS Config tracks changes in the configuration of your AWS resources, and it reg
 | AWS Oranizations | Allows to manage multiple AWS accounts<br>The main account is the management account<br>Other accounts are member accounts<br><br>**Security: Service Control Policies (SCP)**<br>• IAM policies applied to OU or Accounts to restrict Users and Roles |
 | AWS IAM Identity Center | successor to AWS Single Sign-On<br><br>One login (single sign-on) for all your<br>• AWS accounts in AWS Organizations<br>• Business cloud applications (e.g., Salesforce, Box, Microsoft 365, …)<br>• SAML2.0-enabled applications<br>• EC2 Windows Instances |
 | AWS Directory Services | **AWS Managed Microsoft AD**<br>• Create your own AD in AWS, manage users<br>locally, supports MFA<br>• Establish “trust” connections with your on-premises AD<br>Can use both on-premise and AWS ADs<br>**AD Connector**<br>• Directory Gateway (proxy) to redirect to on-premises AD, supports MFA<br>• Users are managed on the **on-premises AD only**<br>**Simple AD**<br>• AD-compatible managed directory on AWS<br>• Cannot be joined with on-premises AD<br>use when you don't have on-premise AD |
-| AWS Control Tower | Easy way to set up and govern a secure and **compliant multi-account AWS environment based on best practices<br><br>Uses AWS Organization to create accounts<br><br>Preventive Guardrail – **using SCPs (e.g., Restrict Regions across all your accounts)**<br>Detective Guardrail – **using AWS Config (e.g., identify untagged resources) |
+| AWS Control Tower | Easy way to set up and govern a secure and **compliant multi-account AWS environment based on best practices<br><br>Uses AWS Organization to create accounts<br><br>Preventive Guardrail–**using SCPs (e.g., Restrict Regions across all your accounts)**<br>Detective Guardrail–**using AWS Config (e.g., identify untagged resources) |
 | AWS Security Token Service ( STS ) | Service to provide **trusted users with temporary security credentials** that can control access to your AWS resources |
 
 # AWS Security
@@ -839,7 +857,7 @@ AWS Config tracks changes in the configuration of your AWS resources, and it reg
 
 | AWS VPC Component | Summary | Trick to Remember |
 | --- | --- | --- |
-| CIDR | **IP range** assigned to the VPC.<br><br>WW.XX.YY.ZZ/32 => **one IP**<br>0.0.0.0/0 => **all IPs**<br>192.168.0.0/26 =>192.168.0.0 – 192.168.0.63 (64 IPs)<br><br>**(32-26)^2** | CIDR: "Create IP ranges." |
+| CIDR | **IP range** assigned to the VPC.<br><br>WW.XX.YY.ZZ/32 => **one IP**<br>0.0.0.0/0 => **all IPs**<br>192.168.0.0/26 =>192.168.0.0–192.168.0.63 (64 IPs)<br><br>**(32-26)^2** | CIDR: "Create IP ranges." |
 | VPC | **Virtual Private Cloud** that defines a list of IPv4 and IPv6 CIDR blocks. | VPC: "Virtual Private Cloud - the foundation of your network infrastructure in AWS." |
 | Subnets | Tied to an Availability Zone (AZ) and defined by a CIDR block.<br><br>AWS **reserves 5 IP addresses** (first 4 & last 1) in each subnet, so when calculating the number of IP addresses needed, consider this | Subnets: "Slice and dice your VPC into smaller networks with unique CIDR blocks." |
 | Internet Gateway | Provides IPv4 and IPv6 internet access at the VPC level.<br>**Connects VPC → Internet<br>One VPC can be attached to one IGW** | Internet Gateway: "The gateway to the World Wide Web for your VPC." |
@@ -848,7 +866,7 @@ AWS Config tracks changes in the configuration of your AWS resources, and it reg
 | NAT Instances | Provides internet access to EC2 instances in private subnets. Must be set up in a public subnet with the Source/Destination check disabled.<br><br>**Outdated<br>Supports port forwarding<br>Can be used as a bastion server** | NAT Instances: "The old guard of providing internet access to private instances." |
 | NAT Gateway | **Managed by AWS**, provides scalable internet access to private EC2 instances** (IPv4 only)**.<br><br>**Single AZ**, create **multiple **NAT GW for **resiliency<br><br>no need for security groups<br>cannot be used as a bastion server** | NAT Gateway: "AWS takes care of scaling your NAT for IPv4 traffic." |
 | Private DNS + Route 53 | Enables DNS Resolution and DNS Hostnames within the VPC. | Private DNS + Route 53: "Navigating the internal network with DNS magic." |
-| NACL | **Stateless subnet rules** for inbound and outbound traffic, including ephemeral ports.<br><br>Default accepts everything ( but supports **allow/deny rules **). By default, the newly created NACL will **DENY **everything<br><br>The first rule drives the decision<br>ex: 100 has priority over 110<br><br>Clients connect to a defined port and expect a response on an **ephemeral port ( Linux 32768 – 60999)** | NACL: "Notorious Access Control List - blocking or allowing traffic at the subnet level." |
+| NACL | **Stateless subnet rules** for inbound and outbound traffic, including ephemeral ports.<br><br>Default accepts everything ( but supports **allow/deny rules **). By default, the newly created NACL will **DENY **everything<br><br>The first rule drives the decision<br>ex: 100 has priority over 110<br><br>Clients connect to a defined port and expect a response on an **ephemeral port ( Linux 32768–60999)** | NACL: "Notorious Access Control List - blocking or allowing traffic at the subnet level." |
 | Security Groups | **Stateful**, operate at the EC2 **instance level.**<br><br>Allows **allow **rules only ( no deny )<br>all rules are evaluated! | Security Groups: "Secure your instances with a virtual security force." |
 | Reachability Analyzer | Performs **network connectivity testing** between AWS resources. | Reachability Analyzer: "Checking the paths and connections across your AWS network." |
 | VPC Peering | **Connects two VPCs** with non-overlapping CIDR blocks in a non-transitive manner. | VPC Peering: "Bridging the gap between separate VPCs with overlapping interests." |
@@ -900,7 +918,7 @@ More concepts:
 | CloudFormation | Like terraform, manage **Infra-as-Code** |
 | Amazon Simple Email Service (Amazon SES) | Fully managed service to **send emails securely, globally,** and at scale |
 | Amazon Pinpoint | Scalable **2-way **(outbound/inbound) **marketing **communications service |
-| Systems Manager – SSM Session Manager | Allows you to start a **secure shell on your EC2** and<br>on-premises servers<br><br>If there is SSM, it is managed instance. You can use **RunCommand **to configure them |
+| Systems Manager–SSM Session Manager | Allows you to start a **secure shell on your EC2** and<br>on-premises servers<br><br>If there is SSM, it is managed instance. You can use **RunCommand **to configure them |
 | Cost Explorer | Visualize, understand, and manage your **AWS costs and usage over time** |
 | Amazon Elastic Transcoder | Elastic Transcoder is used to convert media files **stored in S3 into media<br>files in the formats required** by consumer playback devices (phones etc..) |
 | Amazon AppFlow | SaaS ↔ AWS data flow |

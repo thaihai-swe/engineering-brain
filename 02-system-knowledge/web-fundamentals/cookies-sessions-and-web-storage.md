@@ -131,6 +131,7 @@ A: If a cookie is stolen (typically through XSS, man-in-the-middle attacks, or m
 - **Data Theft:** Access personal or financial data
 
 **Mitigation Strategies:**
+
 - Use `Secure` flag to ensure HTTPS-only transmission
 - Use `HttpOnly` flag to prevent JavaScript access
 - Implement `SameSite` attribute to prevent CSRF attacks
@@ -196,6 +197,7 @@ A: If a cookie is stolen (typically through XSS, man-in-the-middle attacks, or m
 ## Sessions
 
 ### Definition
+
 Sessions are server-side storage mechanisms that maintain state and user data across multiple HTTP requests. Unlike cookies (which store data on the client), sessions store data on the server, with only a session identifier (session ID) stored in a cookie on the client side.
 
 ### How Sessions Work
@@ -334,6 +336,7 @@ Sessions are server-side storage mechanisms that maintain state and user data ac
 ## Session Storage
 
 ### Definition
+
 Session Storage is part of the Web Storage API, providing a key-value storage mechanism that persists only for the duration of a page session. Data is isolated to the specific browser tab or window.
 
 ### Technical Characteristics
@@ -393,6 +396,7 @@ Session Storage is part of the Web Storage API, providing a key-value storage me
 ## Local Storage
 
 ### Definition
+
 Local Storage is part of the Web Storage API, providing persistent key-value storage that remains available even after the browser is closed and reopened.
 
 ### Technical Characteristics

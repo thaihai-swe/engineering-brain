@@ -1,5 +1,6 @@
 ---
 ---
+# linkedin
 > [!note]+ Definition
 > LinkedIn is an **employment-focused social network** designed to manage professional identities and foster career development.
 > 

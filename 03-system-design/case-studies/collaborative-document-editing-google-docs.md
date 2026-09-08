@@ -1,5 +1,6 @@
 ---
 ---
+# collaborative-document-editing-google-docs
 > [!note]+ Functional requirements
 > - **Document collaboration**: Multiple users should be able to edit a document simultaneously. Also, a large number of users should be able to view a document.
 > - **Conflict resolution**: The system should push the edits done by one user to all the other collaborators. The system should also resolve conflicts between users if they’re editing the same portion of the document.

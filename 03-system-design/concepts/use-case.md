@@ -1,5 +1,6 @@
 ---
 ---
+# use-case
 > [!note]+ Background job
 > - Event driven trigger
 > - Schedule driven trigger

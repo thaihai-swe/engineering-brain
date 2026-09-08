@@ -1,5 +1,6 @@
 ---
 ---
+# parking-lot
 1. ParkingFloor and ParkingLot: The ParkingLot class would have a composition relationship with the ParkingFloor class. This means that the ParkingLot class is composed of multiple ParkingFloor objects. Each ParkingLot object would contain a list of ParkingFloor objects. The ParkingFloor objects would not exist without the ParkingLot object, indicating a strong ownership.
 2. ParkingFloor and Admin: The ParkingFloor class would have an association relationship with the Admin class. This means that the ParkingFloor class uses the Admin class, but the Admin class does not necessarily use the ParkingFloor class. The Admin class might need to interact with the ParkingFloor class to manage the parking spots on each floor.
 3. Admin and ParkingLot: The Admin class would have an association relationship with the ParkingLot class. This means that the Admin class uses the ParkingLot class, but the ParkingLot class does not necessarily use the Admin class. The Admin class might need to interact with the ParkingLot class to manage the overall operations of the parking lot.

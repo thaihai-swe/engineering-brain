@@ -1,5 +1,6 @@
 ---
 ---
+# decision
 > [!note]+ seanprashad
 > ```plain text
 > If input array is sorted then

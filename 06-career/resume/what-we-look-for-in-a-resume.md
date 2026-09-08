@@ -1,7 +1,8 @@
 ---
 Created: 2023-03-18T12:25:00
 ---
-When we actively hire, our startup gets 150 - 200 applications each month. I read every single one of them. Sometimes, I’d talk to a candidate and see that what we perceived as their strongest aspects actually weren’t included in their resume. Occasionally, a candidate would tell me that they didn’t expect their resume to still be screened by humans – had they known, they would have written their resume differently.
+
+When we actively hire, our startup gets 150 - 200 applications each month. I read every single one of them. Sometimes, I’d talk to a candidate and see that what we perceived as their strongest aspects actually weren’t included in their resume. Occasionally, a candidate would tell me that they didn’t expect their resume to still be screened by humans–had they known, they would have written their resume differently.
 
 The resume evaluation process is pretty much a black box for most candidates. And it is so because few hiring managers have publicly discussed this. I thought I should start the conversation.
 
@@ -94,7 +95,7 @@ Your unique perspective can be demonstrated in your career/life choices, your wr
 
 Recently, I had a panel discussing resume screening on our MLOps Discord, and Kyle Kranen, a senior deep learning engineer from NVIDIA, discouraged candidates from listing cookie-cutter projects on their resumes, as they take away space for things that are uniquely your strengths.
 
-Cookie-cutter projects happen when someone simply replicates a common solution to a popular project – titanic, sentiment analysis of tweets, stock trading, chatbots – without any new approach or insight. I see them in about ⅓ of all the resumes we’ve received. These projects are good to practice on. I myself practiced on them when I started. However, they won’t help you stand out as a candidate.
+Cookie-cutter projects happen when someone simply replicates a common solution to a popular project–titanic, sentiment analysis of tweets, stock trading, chatbots–without any new approach or insight. I see them in about ⅓ of all the resumes we’ve received. These projects are good to practice on. I myself practiced on them when I started. However, they won’t help you stand out as a candidate.
 
 Examples of interesting projects that I’ve seen:
 
@@ -165,7 +166,7 @@ What I find a lot harder is for candidates new to the field to have sufficient t
 ### Some tips to shorten your resume
 
 15. Find repetition and remove them. For example, do you need to list all 5 of your personal projects, or the top 3 would suffice?
-16. Remove irrelevant experience, even if that creates gaps in your resume. Personally, I don’t care about gaps – everyone needs time to recharge and take care of personal matters.
+16. Remove irrelevant experience, even if that creates gaps in your resume. Personally, I don’t care about gaps–everyone needs time to recharge and take care of personal matters.
 17. Most resumes I’ve seen can have shorter education sections.
 18. Remove common skills, e.g. git, notebook, MS Word/Excel.
 19. Find a more efficient format, e.g. using multiple columns.

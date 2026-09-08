@@ -1,5 +1,6 @@
 ---
 ---
+# characteristics
 
 A highly available system is one that aims to be online as often as possible. While downtime can still occur in a highly available system, the aim of high availability is to limit the duration of the downtime, not to completely eliminate it. Availability is the probability that a system will be able to respond to a request.
 

@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# transaction-outbox-pattern
 > [!note]+ Workflow
 > 1. App insert data to OUTBOX table
 > 2. Background service pending events

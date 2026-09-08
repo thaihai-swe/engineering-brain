@@ -1,5 +1,6 @@
 ---
 ---
+# library-management
 > [!note]+ Expectation
 > > [!note]+ Searching
 > > - Would the user be able to search for a book using attributes other than the book name?

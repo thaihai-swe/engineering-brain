@@ -4,20 +4,22 @@
     "type": "split",
     "children": [
       {
-        "id": "f71580015e427f73",
+        "id": "0e2734c5f80aed7f",
         "type": "tabs",
         "children": [
           {
-            "id": "60e4e4fb7709be60",
+            "id": "b9019952a3183092",
             "type": "leaf",
             "state": {
-              "type": "bases",
+              "type": "markdown",
               "state": {
-                "file": "90-inbox/tasks.base",
-                "viewName": ""
+                "file": "Base Roadmap.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "icon": "lucide-layout-list",
-              "title": "tasks"
+              "icon": "lucide-file",
+              "title": "Base Roadmap"
             }
           }
         ]
@@ -54,7 +56,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "[\"aliases\"]",
+                "query": "",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -155,7 +157,8 @@
               "title": "Mermaid Toolbar"
             }
           }
-        ]
+        ],
+        "currentTab": 4
       }
     ],
     "direction": "horizontal",
@@ -170,48 +173,48 @@
       "command-palette:Open command palette": false,
       "bases:Create new base": false,
       "table-editor-obsidian:Advanced Tables Toolbar": false,
-      "notion-bases:Notion Bases": false,
-      "markdown-importer:Open format converter": false,
       "mermaid-tools:Open Mermaid Toolbar": false
     }
   },
-  "active": "60e4e4fb7709be60",
+  "active": "bd103ea225979cb3",
   "lastOpenFiles": [
+    "README.md",
+    "Base Roadmap.md",
+    "Roadmap/ref roadmap.md",
+    "Roadmap/Ref roadmp.md",
+    "Roadmap/Learning Road map.md",
+    "Roadmap",
+    "90-inbox/tasks.base",
+    "90-inbox/cmu-courses 2.base",
     "90-inbox/all-cmu-course.md",
+    "90-inbox/tasks/Crack Coding Interview.md",
+    "90-inbox/tasks/Algorithms Specialization.md",
+    "90-inbox/Base Tag Filter.base",
+    "90-inbox/tasks/Untitled.md",
+    "90-inbox/cmu-courses/15-351 15-650 02-613Algorithms & Advanced Data Structures.md",
+    "90-inbox/tasks/Grokking DP Deep Dive.md",
+    "90-inbox/Untitled.base",
+    "90-inbox/tasks/DSA Specialization.md",
+    "90-inbox/tasks/A Common-Sense Guide to DSA.md",
+    "90-inbox/Untitled.md",
+    "Untitled.canvas",
     "90-inbox/cmu-courses.md",
     "90-inbox/tasks.md",
-    "90-inbox/tasks.base",
-    "Untitled.base",
-    "Untitled 1.base",
-    "05-data-essentials/database/introduction/data-abstraction.md",
-    "05-data-essentials/database/concurrency-control.md",
-    "06-career/resume/how-to-write-a-good-resume.md",
-    "06-career/resume/chat-gpt-to-write-resume.md",
-    "06-career/experience.md",
-    "06-career/what-i-have-been-doing.md",
-    "06-career/job-search/job-board.md",
-    "06-career/job-search/note-when-change-job.md",
-    "06-career/job-search/sing-job.md",
-    "90-inbox/learning-log.md",
-    "README.md",
-    "Roadmap.md",
-    "trackings/Task Tracking cc5692beadd14eb79c7db106541f7582.md",
-    "90-inbox/task-tracking",
-    "01-cs-fundamentals/ood/case-studies/airline-management-system.md",
-    "01-cs-fundamentals/ood/ood-overview.md",
-    "01-cs-fundamentals/ood/oop.md",
-    "01-cs-fundamentals/ood/solid-principles.md",
-    "01-cs-fundamentals/ood/ood-analysis.md",
-    "trackings/Task Tracking/CMU 243de7fb6343804b9f8bc005f437a432.csv",
-    "trackings/Task Tracking/CMU 243de7fb6343804b9f8bc005f437a432_all.csv",
-    "trackings/Task Tracking/Tasks 479f25be5902415dbc1bdf4bb1a89c2e_all.csv",
-    "trackings/Task Tracking/Tasks 479f25be5902415dbc1bdf4bb1a89c2e.csv",
-    "trackings/Task Tracking",
-    "trackings",
-    "04-sql/optimize.md",
-    "04-sql/analytical-function.md",
-    "04-sql/_database.md",
-    "90-inbox/_database.md",
+    "90-inbox/tasks/Algorithm Toolbox.md",
+    "90-inbox/tasks/Request Timeout Delivery Timeout.md",
+    "90-inbox/tasks/Concurrency in C Cookbook.md",
+    "90-inbox/tasks/Data Structure.md",
+    "90-inbox/tasks/Block Chain Specialization.md",
+    "90-inbox/tasks/Computer Networking.md",
+    "90-inbox/tasks/Database Systems Specialization.md",
+    "90-inbox/tasks/CS 186 Berkeley.md",
+    "90-inbox/tasks/Cloud Computing Specialization.md",
+    "90-inbox/tasks/Computer Networking Top-Down.md",
+    "90-inbox/tasks",
+    "90-inbox/cmu-courses.base",
+    "90-inbox/cmu-courses",
+    "90-inbox/cmu-courses.md.469b8e85c211.tmp",
+    "90-inbox/cmu-courses.base.0b81a649f2f2.tmp",
     "90-inbox/unfiled-assets/image-3.png",
     "90-inbox/unfiled-assets/image-4.png",
     "90-inbox/learning-log/images/task-tracking.jpeg",

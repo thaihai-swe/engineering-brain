@@ -1,6 +1,8 @@
 ---
 Tags: []
 ---
+# architecture
+
 ![](images/architecture-02.png)
 
 > [!note]+ Query processor

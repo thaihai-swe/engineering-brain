@@ -1,5 +1,7 @@
 ---
 ---
+# asynchronous-programming
+
 Asynchronous programming in .NET **allows a program to perform tasks without blocking the main thread,** enabling the program to remain responsive. This is particularly useful for tasks that might take some time, such as f**ile I/O operations, network requests, or any other long-running processes.**
 
 Asynchronous* *programming* *is a means of parallel programming in which a unit of work runs separately from the main application thread and notifies the calling thread of its completion,* *failure* *or progress. An asynchronous program doesn’t wait for a task to complete before moving on to the next task.

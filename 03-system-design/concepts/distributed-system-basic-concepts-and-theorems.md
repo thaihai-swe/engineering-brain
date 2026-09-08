@@ -1,5 +1,6 @@
 ---
 ---
+# distributed-system-basic-concepts-and-theorems
 > [!note]+ Fallacies
 > > [!note]+ Network is reliable
 > > Networking protocols like [TCP](https://www.educative.io/collection/page/10370001/4891237377638400/5278678164963328#tcp) can make us believe that the network is reliable and never fails. However, this is just an illusion with significant repercussions. Also, we build network connections on top of hardware that will also fail at some point. Hence, we should design our systems accordingly.

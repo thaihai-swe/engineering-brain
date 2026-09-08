@@ -1,5 +1,6 @@
 ---
 ---
+# distributed-file-system-hdfs-gfs
 > [!note]+ Overview
 > This distributed file system is designed to handle large-scale data storage and retrieval across multiple servers. It splits files into smaller chunks, distributes them across different servers for redundancy and scalability, and uses a manager to coordinate access and metadata. The key components are:
 > 

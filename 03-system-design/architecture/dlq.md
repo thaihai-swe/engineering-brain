@@ -1,6 +1,8 @@
 ---
 Tags:
 ---
+# dlq
+
 |   | STO  Stop on Error | DLQ |
 | --- | --- | --- |
 | Definition | Retry the failed message automatically until the error is resolved. Other messages will be tucked in partition/queue | Send error message to other topic then continue processing other messages |

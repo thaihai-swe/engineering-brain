@@ -1,6 +1,7 @@
 ---
 Tags: []
 ---
+# concurrency-control
 > [!note]+ Definition
 > - Concurrency control refers to the techniques used to manage the execution of multiple transactions concurrently while ensuring database consistency and isolation. Concurrency control problems arise when multiple transactions interact with the database simultaneously. These problems can lead to inconsistencies, anomalies, and incorrect results if not properly managed
 > - **Importance**:

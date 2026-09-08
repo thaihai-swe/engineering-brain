@@ -1,6 +1,8 @@
 ---
 Tags:
 ---
+# kafka-and-rabbit-mq
+
 | **Aspect** | **RabbitMQ** | **Apache Kafka** |
 | --- | --- | --- |
 | **Overview** | General-purpose message broker using AMQP | Distributed event streaming platform designed for high-throughput, low-latency data ingestion |

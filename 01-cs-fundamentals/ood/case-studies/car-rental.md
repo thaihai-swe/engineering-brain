@@ -1,5 +1,6 @@
 ---
 ---
+# car-rental
 > [!note]+ Definition
 > The car rental system is an application designed to manage short-term vehicle rentals, ranging from hours to weeks, with offices in multiple city locations, primarily near airports or urban areas.
 > 

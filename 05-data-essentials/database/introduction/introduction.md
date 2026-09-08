@@ -1,6 +1,7 @@
 ---
 Tags: []
 ---
+# introduction
 > [!note]+ Definition
 > - **Database**: An organized collection of related data stored in a manner that allows for efficient retrieval, modification, and management. Data is typically structured in tables and can be accessed and manipulated through a database management system (DBMS).
 > 

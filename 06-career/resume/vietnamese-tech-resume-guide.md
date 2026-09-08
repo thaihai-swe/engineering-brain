@@ -2,6 +2,8 @@
 URL: https://www.facebook.com/groups/1177470863076165/posts/1284503475706236/
 Created: 2023-03-18T12:25:00
 ---
+# vietnamese-tech-resume-guide
+
 **[Chia sẻ tất tần tật cách viết resume và nộp đơn cho mọi vị trí liên quan đến Tech (Software, Hardware, Data, Quant)]**
 
 Chào mọi người ạ,
@@ -139,9 +141,7 @@ Công thức mình áp dụng là: tập trung toàn lực (sao cho bạn gặp 
 [Achieving, Past Tense Verb] + [What] + [Number] + [How] / [What makes achievement special]
 
 - Bullet point 1: 1 dòng miêu tả sản phẩm bạn đã làm và ý nghĩa của nó.
-
 - Bullet point 2: 1-2 dòng miêu tả bạn đã áp dụng kiến thức nào trong những môn học được liệt kê ở phần C1 / tự nghĩ giải pháp -> để giải quyết vấn đề nào hoặc để làm sản phẩm của bạn đặc biệt.
-
 - Bullet point 3: 1-2 dòng miêu tả bạn đã áp dụng kiến thức nào trong những môn học được liệt kê ở phần C1 / tự nghĩ giải pháp -> để tối ưu / làm tốt hơn tính năng nào, hoặc làm giống bullet point 2.
 
 **Bình luận 1:** Mình nghĩ recruiters không phải kỹ sư phần mềm, không phải nhà khoa học dữ liệu, cũng không phải quản lý phần mềm. Công việc của họ là thu thập càng nhiều ứng viên họ nghĩ sẽ vượt qua vòng phỏng vấn và đạt tỉ lệ ứng viên nhận offers cao nhất có thể. Để đạt được điều đó, họ cần đối chiếu độ hợp của resume với Job Description một cách nhanh nhất có thể.

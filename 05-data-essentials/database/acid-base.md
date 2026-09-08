@@ -1,6 +1,8 @@
 ---
 Tags: []
 ---
+# acid-base
+
 A **database transaction** represents a logical unit of work. It is a sequence of operations executed as a single unit so that the database either executes all the operations successfully or rolls back.
 
 The main goal of a transaction is to ensure that the database maintains consistency and integrity
@@ -9,7 +11,7 @@ The main goal of a transaction is to ensure that the database maintains consiste
 > > [!note]+ **Atomicity** ensures the database executes a sequence of operations as one logical unit of work. The database either executes all the operations successfully or rolls back all the operations undoing the changes.
 > > A **transaction** refers to the entire sequence of operations being executed together as one unit of work.
 > > 
-> > **Atomicity** is a property of a transaction that ensures it behaves as a single, indivisible unit — meaning all changes are made, or none are, ensuring the database remains consistent.
+> > **Atomicity** is a property of a transaction that ensures it behaves as a single, indivisible unit—meaning all changes are made, or none are, ensuring the database remains consistent.
 > > 
 > > > [!note]+ **Implementation**
 > > > - Shadow copy: transaction wnt to change database ⇒ create a new copy of db file ⇒ db update the copy of db file.  

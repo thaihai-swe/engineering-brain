@@ -1,0 +1,19 @@
+filters:
+  and:
+    - file.folder == "90-inbox/cmu-courses"
+    - file.ext == "md"
+properties:
+  Link:
+    displayName: Link
+  Status:
+    displayName: Status
+views:
+  - type: table
+    name: Table
+    order:
+      - file.name
+      - Link
+      - Status
+    sort:
+      - property: Status
+        direction: ASC

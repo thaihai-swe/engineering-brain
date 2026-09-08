@@ -1,5 +1,6 @@
 ---
 ---
+# twitter
 > [!note]+ Functional requirements
 > - **Post Tweets**: Registered users can post one or more Tweets on Twitter.
 > - **Delete Tweets**: Registered users can delete one or more of their Tweets on Twitter.

@@ -1,5 +1,6 @@
 ---
 ---
+# monitor
 > [!note]+ Introduction
 > **Distributed Systems Complexity**: Modern IT infrastructure consists of interconnected hardware, distributed services, and network resources spread across multiple locations, making it challenging to maintain smooth operation and avoid application downtime.
 > **Failure Modes**: Components in distributed systems can experience failures such as hardware overload, unreachable servers, resource exhaustion in containers, or response latency issues, which can cascade and cause broader service disruptions.

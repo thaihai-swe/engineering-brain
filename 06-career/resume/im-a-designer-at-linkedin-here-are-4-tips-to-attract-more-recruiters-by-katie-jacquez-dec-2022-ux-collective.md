@@ -1,6 +1,7 @@
 ---
 Created: 2023-03-18T12:25:00
 ---
+
 [https://uxdesign.cc/im-a-designer-at-linkedin-here-are-4-tips-to-attract-recruiters-with-your-linkedin-profile-91c080b6740b](https://uxdesign.cc/im-a-designer-at-linkedin-here-are-4-tips-to-attract-recruiters-with-your-linkedin-profile-91c080b6740b)
 
 Understand how recruiters source candidates on LinkedIn and how to optimize your profile to improve your chances of being found
@@ -74,7 +75,7 @@ Reorder your skills so the top three skills shown on your profile align with you
 
 If you’re shifting careers, remove skills that are no longer relevant. For example, I removed most skills related to marketing and replaced them with UX design skills. After making this change I received more messages from recruiters for UX roles than marketing roles.
 
-Finally, you can have up to 50 skills. Max them out — it only increases your chances of appearing in recruiters search results.
+Finally, you can have up to 50 skills. Max them out—it only increases your chances of appearing in recruiters search results.
 
 # Next steps
 
@@ -88,6 +89,6 @@ Looking for a new role during industry wide layoffs can be discouraging. But hav
 
 # Further reading
 
-[How to Effectively Network For a Job While You Are Remote](https://www.linkedin.com/pulse/how-effectively-network-job-while-you-remote-maggie-bedrosian/) — Maggie Bedrosian
+[How to Effectively Network For a Job While You Are Remote](https://www.linkedin.com/pulse/how-effectively-network-job-while-you-remote-maggie-bedrosian/)—Maggie Bedrosian
 
-[How to Get Recruited on LinkedIn + Tips from Recruiters](https://www.jobscan.co/blog/recruiters-find-linkedin/#:~:text=LinkedIn%20Recruiter%20allows%20recruiters%20and,job%20titles%2C%20and%20other%20keywords.) — Hannah Baes, Jobscan
+[How to Get Recruited on LinkedIn + Tips from Recruiters](https://www.jobscan.co/blog/recruiters-find-linkedin/#:~:text=LinkedIn%20Recruiter%20allows%20recruiters%20and,job%20titles%2C%20and%20other%20keywords.)—Hannah Baes, Jobscan

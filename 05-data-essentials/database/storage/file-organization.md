@@ -1,5 +1,7 @@
 ---
 ---
+# file-organization
+
 Heap is the data structure where table is stored with all its pages one after another
 
 This is where the actual data is stored

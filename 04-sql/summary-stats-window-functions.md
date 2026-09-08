@@ -1,6 +1,8 @@
+# summary-stats-window-functions
 
 ### Fetching
 #### LAG
+
 -`LAG(column, n)` return column's value at the row N `BEFORE` the current window
 
 ``` sql
@@ -23,6 +25,7 @@ ORDER BY Year ASC;
 #### LEAD
 
 -`LEAD(column, n)` return column's value at the row N `AFTER` the current window
+
 ``` sql
 WITH Hosts AS (
   SELECT DISTINCT Year, City
@@ -37,6 +40,7 @@ SELECT
 FROM Hosts
 ORDER BY Year ASC;
 ```
+
 ![](images/LEAD.png)
 
 #### FIRST / LAST
@@ -61,10 +65,12 @@ SELECT
 FROM Hosts
 ORDER BY Year ASC;
 ```
+
 ![](images/first-last.png)
 
 ### RANKING
 #### Row Number
+
 `ROW_NUMBER()` always assigns unique numbers even if 2 row's valueas are the same
 
 ``` sql
@@ -77,9 +83,11 @@ SELECT
 FROM Country_Games
 ORDER BY Games DESC;
 ```
+
 ![](images/row-number.png)
 
 #### Rank
+
 `RANK()` assigns the sam enumber to rows with identical values, skipping over the next numbers in such cases
 
 ``` sql
@@ -93,9 +101,11 @@ SELECT
 FROM Country_Games
 ORDER BY Games DESC, Country ASC;
 ```
+
 ![](images/rank.png)
 
 #### Dense Rank
+
 `DENSE_RANK()` assigns the sam enumber to rows with identical values, does not skip over the next numbers in such cases
 
 ``` sql
@@ -109,6 +119,7 @@ SELECT
 FROM Country_Games
 ORDER BY Games DESC, Country ASC;
 ```
+
 ![](images/dense-rank.png)
 
 ##### Without partitioning
@@ -192,6 +203,7 @@ SELECT
   MAX(Medals) OVER (ORDER BY Year ASC) AS Max_Medals
 FROM Brazil_Medals;
 ```
+
 ![](images/max-window-function.png)
 
 #### SUM window function
@@ -215,9 +227,11 @@ SELECT
   SUM(Medals) OVER (ORDER BY Year ASC) AS Medals_RT -- RT stands for Running Total
 FROM Brazil_Medals;
 ```
+
 ![](images/sum-window-function.png)
 
 With aggregate window functions, you can also use PARTITION BY to reset the calculation for each group.
+
 ``` sql
 WITH Brazil_Medals AS (
   -- This CTE is assumed to select the Year and the total number of medals for Brazil.
@@ -235,9 +249,11 @@ SELECT
   SUM(Medals) OVER (PARTITION BY Country ORDER BY Year ASC) AS Medals_RT -- RT stands for Running Total
 FROM Brazil_Medals;
 ```
+
 ![](images/sum-window-function-partition.png)
 
 #### FRAMES
+
 Frames define the subset of rows within the partition that the window function should consider for its calculation.
 
 Frames allow you to restrict the rows passed as input to your window function to a sliding window for you to define the start and finish.
@@ -333,6 +349,7 @@ SELECT
 FROM Russia_Medals
 ORDER BY Year ASC;
 ```
+
 | Year | Medals | Max_Medals | Max_Medals_Last |
 |------|--------|------------|------------------|
 | 1996 | 26     | 26         | 26               |
@@ -359,6 +376,7 @@ SELECT
 FROM Russia_Medals
 ORDER BY Year ASC;
 ```
+
 | Year | Medals | Max_Medals | Max_Medals_Next |
 |------|--------|------------|------------------|
 | 1996 | 26     | 26         | 32               |
@@ -399,6 +417,7 @@ SELECT
   ) AS Moving_Total_3
 FROM Brazil_Medals;
 ```
+
 | Year | Medals | Moving_Avg_3 | Moving_Total_3 |
 |------|--------|---------------|------------------|
 | 1996 | 15     | 15.0          | 15               |
@@ -412,11 +431,11 @@ FROM Brazil_Medals;
 - ROW vs RANGE:
     - ROWS: counts physical rows, regardless of their values
     - RANGE: counts logical rows, based on the values in the ORDER BY clause. If multiple rows have the same value in the ORDER BY column, they are all included in the frame.
-
         - RANGE treats duplicated values as a single entity, so if two rows have the same value in OVER's ORDER BY column, they are both included in the frame when using RANGE.
         - Functions much the same as ROWS, but RANGE considers all rows with the same ORDER BY value as part of the frame.
 
     // Generate sql examples to illustrate the difference between ROWS and RANGE, output the results in a markdown table. Explain the query and results in a few sentences after the table.
+
 ``` sql
 WITH Sample_Data AS (
   SELECT 1 AS ID, 10 AS Value UNION ALL
@@ -439,6 +458,7 @@ SELECT
 FROM Sample_Data
 ORDER BY ID;
 ```
+
 | ID | Value | Sum_Rows | Sum_Range |
 |----|-------|----------|-----------|
 | 1  | 10    | 10       | 10        |
@@ -448,6 +468,7 @@ ORDER BY ID;
 | 5  | 40    | 70       | 70        |
 
 ### PIVOT
+
 Definition: Transforming rows into columns
 
 #### CROSS TAB
@@ -475,6 +496,7 @@ FROM crosstab(
   "2020" INT
 );
 ```
+
 This query first enables the `tablefunc` extension, which provides the `crosstab` function. The main part of the query uses `crosstab` to pivot the data from the `Summer_Medals` table. The first argument to `crosstab` is a SQL query that selects the country, year, and count of medals, grouped by country and year. The second argument is a SQL query that selects distinct years to define the columns of the resulting table. The final part of the query defines the structure of the output table, specifying the country as a text column and each year as an integer column.
 
 | Country | 1996 | 2000 | 2004 | 2008 | 2012 | 2016 | 2020 |
@@ -518,6 +540,7 @@ $$) AS ct (Country VARCHAR,
 
 Order by Country ASC;
 ```
+
 This query first enables the `tablefunc` extension, which provides the `crosstab` function. The main part of the query uses `crosstab` to pivot the data from the `Summer_Medals` table. The first argument to `crosstab` is a SQL query that selects the country, year, and rank of gold medals won by France (FRA), Great Britain (GBR), and Germany (GER) in the years 2004, 2008, and 2012. The final part of the query defines the structure of the output table, specifying the country as a varchar column and each year as an integer column.
 
 | Country | 2004 | 2008 | 2012 |
@@ -529,6 +552,7 @@ This query first enables the `tablefunc` extension, which provides the `crosstab
 #### ROLLUP and CUBE
 
 -`ROLLUP(column1, column2, ...)` : generates subtotals that roll up from the most detailed level to a grand total
+
 -`CUBE(column1, column2, ...)` : generates subtotals for all combinations of the specified columns
 
 ``` sql
@@ -541,6 +565,7 @@ WHERE Country IN ('USA', 'CHN', 'RUS')
 GROUP BY ROLLUP(Country, Year)
 ORDER BY Country ASC NULLS LAST, Year ASC NULLS LAST;
 ```
+
 This query retrieves the total number of medals won by the USA, China (CHN), and Russia (RUS) in each year, along with subtotals for each country and a grand total across all countries and years. The `ROLLUP` function is used in the `GROUP BY` clause to create these hierarchical totals. The results are ordered by country and year, with NULLs (representing subtotals and grand totals) appearing last.
 
 | Country | Year | Medals |
@@ -569,6 +594,7 @@ This query retrieves the total number of medals won by the USA, China (CHN), and
 | USA     | NULL | 747    |
 
 The old way
+
 ```sql
 -- First Query: Counts medals by type for each country
 SELECT
@@ -620,6 +646,7 @@ ORDER BY Country ASC, Medal ASC;
 | RUS     | Gold   | 23     |
 | RUS     | Silver | 21     |
 | RUS     | NULL   | 57     |
+
 - CUBE:
     CUBE is used to create subtotals for all combinations of the specified columns. It generates a result set that includes all possible combinations of the grouping columns, plus an additional row for each combination.
 
@@ -635,6 +662,7 @@ GROUP BY Country, Medal
 WITH ROLLUP
 ORDER BY Country ASC, Medal ASC;
 ```
+
 | Country | Medal  | Awards |
 |---------|--------|--------|
 | CHN     | Bronze | 20     |
@@ -647,6 +675,7 @@ ORDER BY Country ASC, Medal ASC;
 | RUS     | NULL   | 57     |
 
 // Generate sql examples to illustrate the difference between ROLLUP and CUBE, output the results in a markdown table. Explain the query and results in a few sentences after the table.
+
 ```sql
 SELECT
   Country,
@@ -657,6 +686,7 @@ WHERE Country IN ('USA', 'CHN', 'RUS')
 GROUP BY ROLLUP(Country, Year)
 ORDER BY Country ASC NULLS LAST, Year ASC NULLS LAST;
 ```
+
 | Country | Year | Medals |
 |---------|------|--------|
 | CHN     | 1996 | 16     |
@@ -681,6 +711,7 @@ ORDER BY Country ASC NULLS LAST, Year ASC NULLS LAST;
 | USA     | 2016 | 121    |
 | USA     | 2020 | 113    |
 | USA     | NULL | 747    |
+
 This query uses the `ROLLUP` function to generate a hierarchical summary of medals won by the USA, China (CHN), and Russia (RUS) across different years. The result set includes the total medals for each country in each year, subtotals for each country, and a grand total across all countries and years. The NULL values in the Country and Year columns represent these subtotals and grand totals.
 
 ```sql
@@ -693,6 +724,7 @@ WHERE Country IN ('USA', 'CHN', 'RUS')
 GROUP BY CUBE(Country, Year)
 ORDER BY Country ASC NULLS LAST, Year ASC NULLS LAST;
 ```
+
 | Country | Year | Medals |
 |---------|------|--------|
 | CHN     | 1996 | 16     |
@@ -717,6 +749,7 @@ ORDER BY Country ASC NULLS LAST, Year ASC NULLS LAST;
 | USA     | 2016 | 121    |
 | USA     | 2020 | 113    |
 | USA     | NULL | 747    |
+
 This query uses the `CUBE` function to generate a comprehensive summary of medals won by the USA, China (CHN), and Russia (RUS) across different years. The result set includes the total medals for each country in each year, subtotals for each country, subtotals for each year, and a grand total across all countries and years. The NULL values in the Country and Year columns represent these subtotals and grand totals. Unlike `ROLLUP`, which creates a hierarchical summary, `CUBE` provides a more exhaustive set of combinations for the specified columns.
 
 ![](images/rollup-cube.png)

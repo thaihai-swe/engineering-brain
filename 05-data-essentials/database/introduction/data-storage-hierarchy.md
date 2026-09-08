@@ -1,5 +1,6 @@
 ---
 ---
+# data-storage-hierarchy
 - **Definition**: Data storage hierarchy refers to the various levels of storage that data passes through from the highest-level cache to the lowest-level persistent storage.
 - **Levels of Storage**:
 	- **Cache**: High-speed storage directly accessible by the CPU. Used to hold frequently accessed data.

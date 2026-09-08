@@ -1,5 +1,6 @@
 ---
 ---
+# ticket-booking-system
 > [!note]+ Definition
 > **Summary**: The movie ticket booking system enables customers to reserve seats for movie shows across various cinemas in different cities. It provides details on cinemas, halls, and movie schedules, allowing users to search and select movies, view seating layouts, choose available seats, make payments, and receive email confirmations.
 > 

@@ -1,6 +1,8 @@
 ---
 Tags: []
 ---
+# temp-table-and-cte
+
 **TempTables** and **Common Table Expressions (CTEs)** are both used to store temporary data in SQL Server, but they have distinct characteristics and use cases.
 
 ### TempTables

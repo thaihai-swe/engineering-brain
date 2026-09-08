@@ -1,5 +1,7 @@
 ---
 ---
+# ood-analysis
+
 Observer system ⇒ Determine object ⇒ Establish the  relationship between objects ⇒ Model and build design
 
 > [!note]+ OOA
@@ -107,7 +109,7 @@ Observer system ⇒ Determine object ⇒ Establish the  relationship between obj
 > > 
 > > | Relationship Type | Symbol | Direction | Use Case | Purpose |
 > > | --- | --- | --- | --- | --- |
-> > | Association | Solid line | — | Actor ↔ Use Case | Shows participation |
+> > | Association | Solid line |—| Actor ↔ Use Case | Shows participation |
 > > | Include | Dashed arrow + `<<include>>` | Base → Included | Use Case → Use Case | Reuse common logic |
 > > | Extend | Dashed arrow + `<<extend>>` | Extension → Base | Use Case → Use Case | Optional behaviour |
 > > | Generalization | Solid line with hollow arrow | Child → Parent | Actor → Actor / Use Case → Use Case | Inheritance |

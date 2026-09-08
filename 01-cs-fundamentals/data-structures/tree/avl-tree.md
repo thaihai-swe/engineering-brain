@@ -1,11 +1,13 @@
 ---
 ---
+# avl-tree
+
 To put it simply, for each node, the height of the left and right-subtrees in an AVL tree can differ at most by one or the tree is *balanced*. If at any point, their difference becomes more than one, then steps are taken to rebalance the tree.
 
 > [!note]+ Insert - Balance
-> - Node U – An unbalanced node
-> - Node C – Child node of node U
-> - Node G – Grandchild node of node U
+> - Node U–An unbalanced node
+> - Node C–Child node of node U
+> - Node G–Grandchild node of node U
 > 
 > To rebalance the tree, you will perform rotations on the subtree with node U being the root node. There are two types of rotations (left and right). You came across four different scenarios based on the arrangements of nodes U, C, and G:
 > 

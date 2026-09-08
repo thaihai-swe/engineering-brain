@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# event-sourcing
 > [!note]+ Definition
 > Event Sourcing is a design pattern in which the results of business operations are stored as a series of events.
 > 

@@ -1,5 +1,7 @@
 ---
 ---
+# different-types-of-indexes
+
 | **Aspect** | **B-Tree Index** | **Hash Index** | **Bitmap Index** |
 | --- | --- | --- | --- |
 | **Definition** | A balanced tree data structure where all leaf nodes are at the same depth that maintains sorted order of keys. | Uses a hash function to map search keys to specific locations. Use hash functions to determine the location of data in hash table. The hash function compute an address from the key and find the data that is stored in that address | Uses bitmaps to represent the presence or absence of values for a given column. |

@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# sing-job
 > [!note]+ Job market
 > - [Linkedin](https://www.linkedin.com/): Job trên này khá legit, chủ yếu là các công ty tự đăng lên đây nên nếu apply mà họ gọi đi phỏng vấn là high chance đấy
 > - [TechInAsia](https://www.techinasia.com/jobs): Khá nhiều job về IT, nhiều công ty start up hay đăng lên đây nên cơ hội cũng nhiều.

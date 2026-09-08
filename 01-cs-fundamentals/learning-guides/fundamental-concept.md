@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# fundamental-concept
 
 > [!note]+ Mutable - unmutable 
 > Data types can be modified without reassignment call MUTABLE
@@ -299,9 +300,9 @@ Tags:
 > 
 > - Vì sao thread switch nhanh hơn process switch?
 > 
-> **Scheduling trong kernel (CFS – Completely Fair Scheduler)**
+> **Scheduling trong kernel (CFS–Completely Fair Scheduler)**
 > 
-> - **Scheduling trong kernel (CFS – Completely Fair Scheduler)**
+> - **Scheduling trong kernel (CFS–Completely Fair Scheduler)**
 > 
 > Linux CFS phân bổ CPU dựa trên red-black tree thế nào?
 > 

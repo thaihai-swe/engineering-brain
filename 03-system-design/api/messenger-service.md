@@ -1,10 +1,7 @@
 # Functional requirements
 - Conversation: The Messenger API should allow users to send one-to-one messages, as well as group messages.
-
 - Sharing of media files: The API should allow the sharing of media files, including audio, images, and videos.
-
 - Message status: The API should allow users to check the status of a message, such as sent, failed, delivered, and read.
-
 - A paginated list of chats: The Messenger API should provide a paginated list of messages from a chat. These messages should be able to be viewed without an internet connection, so they should be stored locally on the client side.
 
 # Non-functional requirements#
@@ -35,6 +32,7 @@
 | **API gateway** | • Authenticates and authorizes a user request<br>• Performs request throttling and caches responses to frequently made API calls. For example, data related to specific conversations or user profiles can be cached to reduce the load on the backend servers. |
 
 ## Work flow
+
 Login: Initiated via API gateway, authenticated by user data service.
 
 Message Sending: A WebSocket connection is established between sender and a chat server. The WebSocket manager updates user-port mapping. Zookeeper monitors server health.
@@ -43,9 +41,10 @@ Messaging Queue: Acts as an intermediate buffer, delivering messages to the rece
 
 Media Sharing: Files are uploaded to persistent storage via the asset service, and their URIs are shared in chat. Receivers download via the asset service after validation.
 
-## 1-1 chat — detailed workflow and explanations
+## 1-1 chat—detailed workflow and explanations
 
 ![alt text](images/1-1-message-flow.png)
+
 This expands the short workflow into a step-by-step flow showing what happens from connection setup through delivery, persistence, and client synchronization. Focus areas: correctness (ordering, deduplication), reliability (persist/ack/retry), and UX (low-latency delivery, statuses).
 
 1. Connection & authentication
@@ -123,6 +122,7 @@ This expands the short workflow into a step-by-step flow showing what happens fr
 - Pagination and local caching: fetch message history from local storage first, then sync newer messages from server for seamless offline/online experience.
 
 Summary (concise)
+
 - Sender persists locally → sends to chat server → server assigns canonical ID and persists to durable queue → queue/persistence stores message → recipient server attempts delivery (real-time if online; else queued) → delivery and read ACKs flow back to update sender and other devices. Throughout, maintain ordering, idempotency, retries, and privacy (E2EE/TLS) to ensure a consistent and reliable 1:1 chat experience.
 
 Remember: Each user will establish a single connection with a chat server. Each new message sent from the client side will have a senderID, receiverID, messageID, orderNumber according to the session, and the corresponding message text. The chat servers will use this information to deliver the message in the right sequence.
@@ -193,6 +193,7 @@ type message
   ]
 }
 ```
+
 When a client sends a media file in a message, the attachment attribute is set to true, and the file is uploaded to the blob store via the asset service. The URI of the file is also mentioned in the attachmentURI attribute. On the receiver side, the attachment is downloaded using the same URI as the media file.
 
 ### Retrieving offline messages
@@ -229,11 +230,13 @@ When the presence server determines that some user's status is offline, the mess
 ```
 
 # Q & A
+
 `How do we determine whether a user is disconnected and has no active Internet connection?`
 
 The user disconnection is determined via the presence server. When a user has an active Internet connection, and the client application runs in the background, they send periodic heartbeat events to the presence server. A user is considered disconnected if the presence server doesn’t receive any heartbeat event within a specified time, say 5 seconds. The presence server also shows the status of a user to their online contacts.
 
 `How do we determine whether a user is online?`
+
 When a user opens the client application, it establishes a WebSocket connection with a chat server. Hence, the online or offline status is determined by checking whether the client has an active WebSocket connection with the chat server. We then store the most recent availability timestamp of a user in the database. This is because we want to display the last seen online status of the user to their online contacts. Note that we store this information in the database because we want to ensure the durability of the service.
 
 The WebSocket connection remains open when the user is online. However, as the user goes offline, the connection is automatically terminated.

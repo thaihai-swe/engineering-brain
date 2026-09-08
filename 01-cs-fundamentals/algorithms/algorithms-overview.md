@@ -1,5 +1,6 @@
 ---
 ---
+# algorithms-overview
 > [!note]+ Sort
 > > [!note]+ Bubble Sort (N2)
 > > In each pass-through, the highest unsorted value “bubbles” up to its correct position.

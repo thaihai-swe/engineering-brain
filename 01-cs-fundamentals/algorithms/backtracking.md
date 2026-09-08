@@ -1,5 +1,6 @@
 
 # Definition
+
 Backtracking is a systematic search technique that builds candidate solutions incrementally and abandons a candidate ("backtracks") as soon as it determines the candidate cannot lead to a valid solution. It is built on recursion plus explicit state management and is commonly used for combinatorial search, constraint satisfaction, and puzzle solving.
 
 # Key characteristics
@@ -72,7 +73,9 @@ public class BacktrackingTemplate
 ```
 
 # Visualizing Backtracking
+
 Choose → Explore → Unchoose Visualization
+
 ```plaintext
           Start
             |
@@ -114,7 +117,9 @@ UNCHOOSE: Remove 'B' → State: []
 ```
 
 # Generate subsets
+
 Problem: Given an array of distinct integers, generate all possible subsets
+
 Example: [1,2,3] → [[], [1], [2], [3], [1,2], [1,3], [2,3], [1,2,3]]
 
 ```csharp
@@ -241,7 +246,9 @@ BacktrackSubsets([1,2,3], 0, [])
 ```
 
 # Permutation generation
+
 Problem: Given an array of distinct integers, generate all possible permutations
+
 Example: [1,2,3] → [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]
 
 ```csharp
@@ -395,7 +402,9 @@ Key Differences from Subsets:
 ```
 
 # Combinations (Fixed Size)
+
 Combinations are like subsets but with a fixed size constraint.
+
 ```csharp
 public class CombinationGeneration
 {
@@ -548,6 +557,7 @@ Key Observations:
 ```
 
 Pruning Optimization Visualization:
+
 ```
 When building combination from [1,2,...,n=5] with k=3:
 
@@ -645,7 +655,9 @@ Order MATTERS: [1,2,3] and [3,2,1] are DIFFERENT permutations
 ```
 
 # Grid Backtracking Fundamentals
+
 When backtracking on a 2D grid (matrix), the core principles remain the same, but we need to manage two-dimensional coordinates and often a visited state for each cell.
+
 ## Key Considerations
 - **Coordinates**: Use (row, col) to track position.
 - **Directions**: Define possible moves (up, down, left, right, diagonals).
@@ -1098,8 +1110,11 @@ Final successful path marked with *:
 ### 2. Word Search Problem: Given a 2D grid of letters and a word, determine if the word exists in the grid by moving horizontally or vertically.
 
 Problem: Given a 2D board and a word, find if the word exists in the grid.
+
 The word can be constructed from letters of sequentially adjacent cells,where "adjacent" cells are horizontally or vertically neighboring.
+
 The same letter cell may not be used more than once.
+
 ```csharp
 public class WordSearch
 {

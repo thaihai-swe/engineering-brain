@@ -1,5 +1,7 @@
 ---
 ---
+# different-database-models
+
 | **Aspect** | **Hierarchical Model** | **Network Model** | **Relational Model** | **Entity-Relationship (ER) Model** | **Object-Oriented Model** |
 | --- | --- | --- | --- | --- | --- |
 | **Structure** | Tree-like structure with parent-child relationships. | Graph-like structure with interconnected records. | Tables (relations) with rows and columns. | Entities (objects) and relationships between them. | Objects with attributes and methods. |

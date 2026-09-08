@@ -1,5 +1,6 @@
 ---
 ---
+# locker-service
 > [!note]+ Definition
 > **Amazon** is an online retail platform that allows its customers to place orders and buy products online. There are times when the customer is not available in the particular location to pick up the order. In such a case, Amazon Locker can be one of the most secure way of delivery.
 > 

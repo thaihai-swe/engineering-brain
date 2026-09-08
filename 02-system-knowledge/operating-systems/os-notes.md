@@ -1,6 +1,8 @@
 ---
 Tags:
 ---
+# os-notes
+
 ![](images/os-notes-01.png)
 
 > [!note]+ Race condition - Critical section

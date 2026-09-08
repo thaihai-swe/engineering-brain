@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# microservice-challenges
 > [!note]+ Dependency Failure
 > One microservice crucial for the application’s functionality is frequently experiencing downtime or delays, causing disruptions across the entire system.
 > 

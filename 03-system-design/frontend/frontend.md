@@ -32,12 +32,9 @@ By addressing these non-functional requirements during the front-end system desi
 - **Render-blocking Resources**: External scripts and stylesheets that prevent content from being displayed, resulting in performance issues. A website with multiple large CSS files may delay rendering until all styles are loaded, causing users to see a blank screen.
 - **Asset Size**: The size of images, scripts, and stylesheets that need to be downloaded by the browser.
 - **JavaScript Execution**: The time taken to execute JavaScript code on the client side.
-
 - **Server Response Time**: The time taken by the server to process requests and send responses.
 - **Client-Side Rendering**: The time taken by the browser to render the application on the client side.
-
 - **Third-Party Scripts**: The impact of external scripts on load times and performance.
-
 - **Rendering Performance**: The efficiency of the browser in rendering the application.
 
 # Fundamental Front-end System Design Concepts
@@ -46,6 +43,7 @@ By addressing these non-functional requirements during the front-end system desi
 When a user requests a web page, the browser goes through several steps to render the content on the screen. Here is a high-level overview of the content rendering process in browsers
 
 ### 1. **HTML Parsing**:
+
 The browser receives the HTML document from the server and begins parsing it to create the Document Object Model (DOM) tree, which represents the structure of the web page.
 
 The browser reads the HTML file and converts it into the DOM, a tree-like structure representing all HTML document elements. The DOM is the foundation for everything displayed, and errors can break the rendering process. Each HTML tag becomes a node in this hierarchical structure.
@@ -59,34 +57,40 @@ Simultaneously, the browser fetches and parses CSS files to create the CSS Objec
 After the DOM, the browser fetches and parses CSS files to construct the CSSOM, a structured representation of all style rules. The CSSOM acts as a style guide, mapping rules like colors, fonts, sizes, and layouts to specific elements in the DOM, enabling correct display according to defined styles.
 
 ### 3. **Constructing the Render Tree**:
+
 The browser combines the DOM and CSSOM trees to create the render tree, which contains only the visible elements and their styles.
 
 ### 4. **Layout: Calculating posiution and size**:
+
 The browser calculates the exact position and size of each element in the render tree based on the styles defined in the CSSOM.
 
 In the layout phase, the browser determines the exact position and size of each visible element based on dimensions, CSS rules, and relationships between elements. It computes element dimensions, positioning rules, display properties, and inter-element dependencies. Complex layouts can increase computation time.
 
 ### 5. **Painting: Drawing elements on the screen**:
+
 The browser paints the pixels on the screen based on the information in the render tree.
 
 The browser takes the layout information and begins filling in pixels on the screen. Text, colors, borders, and images are drawn based on computed styles from the CSSOM. Each visual element is converted into paint commands processed by the GPU or CPU.
 
 ### 6. **Compositing: Assembling layers**:
+
 The browser assembles different layers of the page (e.g., background, text, images) into a final image that is displayed to the user.
 
 The browser combines multiple painted layers into a final image to display on the screen. Modern browsers break elements into separate layers, allowing specific parts of the page to update without redrawing everything (e.g., fixed headers, animations, scrolling elements). This ensures seamless changes, reduces flickering, and improves visual stability.
 
 ## DOM and virtual DOM
+
 Imagine a real-time social feed where posts update, and users can instantly react to content. Every scroll, click, or like triggers an update to the page’s content. However, if these updates are inefficient, the interface may lag, freeze, or feel unresponsive, leading to user frustration. You might have noticed this sluggish behavior when interacting with highly dynamic web applications. This mainly occurs when rendering and update processes are not optimized, affecting the overall user experience.
 
 One way to ensure a smooth user experience is to understand how the DOM and virtual DOM handle rendering to efficiently manage large-scale UI updates. However, optimizing performance also involves strategies beyond the DOM, such as asynchronous rendering, efficient state management, and minimizing unnecessary reflows. This lesson will equip us with key techniques to keep interfaces responsive, maintainable, and scalable.
 
 - **Document Object Model (DOM)**: A structured, hierarchical representation of a web page's content. Direct manipulation is powerful but costly due to frequent reflows and repaints.
-
 - **Virtual DOM (VDOM)**: An in-memory abstraction of the real DOM used by modern frameworks (e.g., React, Vue). Changes are first applied to the VDOM, then compared (diffing) with the previous VDOM, and finally, only the necessary changes are batched and applied to the real DOM. This minimizes reflows and improves responsiveness.
 
 ### Example of reducing DOM updates:
+
 While we’ve covered strategies like batching updates and minimizing repaints to improve user experience, it’s equally important to see how these are applied in practice. Let’s walk through some concrete examples to understand how each technique works in real scenarios:
+
 1. Minimizing unnecessary reflows and repaints
 ```javascript
 // Inefficient: multiple reflows
@@ -143,9 +147,11 @@ document.getElementById('parent').addEventListener('click', function(e) {
 2. Incremental rendering: For large lists or feeds, consider rendering items incrementally as the user scrolls (infinite scrolling) or using pagination to load content in chunks.
 
 ## State Management
+
 State management controls how data changes over time in frontend systems and how those changes are reflected in the user interface. The "state" represents dynamic information determining an application's behavior. Inefficient state management can cause slow UIs, unpredictable behavior, scalability challenges, increased debugging complexity, memory leaks, excessive API calls, and synchronization issues.
 
 As applications scale, handling state transitions inefficiently can lead to issues like:
+
 - Slow user interfaces
 - Unpredictable behavior
 - Scalability challenges
@@ -157,6 +163,7 @@ As applications scale, handling state transitions inefficiently can lead to issu
 ![alt text](images/state-flow.png)
 
 ### State transition
+
 State transitions occur when the application state changes due to user interactions, API responses, or other events. Efficiently managing these transitions is crucial for maintaining a responsive UI.
 
 #### Types of State

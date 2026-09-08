@@ -1,3 +1,4 @@
+# disjoint-set-union
 
 ## **Disjoint Set Union (DSU) — Complete Mastery Guide**
 
@@ -8,13 +9,16 @@
 #### **The Core Problem: What Problem Does DSU Solve?**
 
 Imagine you have a group of people, and you want to track which people are friends with each other (connected). You need to efficiently answer two questions:
+
 - **"Are person A and person B friends (directly or indirectly)?"** → **Find**
 - **"Make person A and person B friends."** → **Union**
 
 This is exactly what DSU does.
 
 **Real-World Analogy:**
+
 Think of it as **company mergers**:
+
 - Initially, each person works for their own company.
 - When two companies merge, all employees are now in the same mega-company.
 - When someone asks "Are employee X and employee Y in the same company?", you need to check if they're in the same merged entity.
@@ -22,6 +26,7 @@ Think of it as **company mergers**:
 #### **Core Concepts**
 
 **1. Parent Pointer Representation:**
+
 Each element maintains a pointer to its "parent" in a forest structure. All elements in the same set share the same root (representative).
 
 ```
@@ -54,6 +59,7 @@ After union(0,1) and union(2,3):
 The magic is in two **optimization techniques**:
 
 **A. Path Compression**
+
 When we find an element's root, we update all elements on the path to point directly to the root. This flattens the tree structure.
 
 ```
@@ -70,6 +76,7 @@ All now directly point to root
 ```
 
 **B. Union by Rank**
+
 When merging two trees, attach the smaller tree under the larger one's root. This prevents creating tall, skewed trees.
 
 ```
@@ -503,20 +510,23 @@ Randomized Prim's Algorithm uses DSU:
 #### **LeetCode Problem Progression**
 
 **Easy (Build Foundation):**
-1. [547] Number of Provinces — DSU basics
-2. [1319] Number of Operations to Make Network Connected — Connected components
-3. [1382] Balance a Binary Search Tree — Different context but similar patterns
+
+1. [547] Number of Provinces—DSU basics
+2. [1319] Number of Operations to Make Network Connected—Connected components
+3. [1382] Balance a Binary Search Tree—Different context but similar patterns
 
 **Medium (Core Concepts):**
-4. [200] Number of Islands — Connected components in grid
-5. [261] Graph Valid Tree — Cycle detection + components
-6. [399] Evaluate Division — DSU with weighted edges
-7. [684] Redundant Connection — Find cycle by edge
+
+4. [200] Number of Islands—Connected components in grid
+5. [261] Graph Valid Tree—Cycle detection + components
+6. [399] Evaluate Division—DSU with weighted edges
+7. [684] Redundant Connection—Find cycle by edge
 
 **Hard (Advanced Mastery):**
-8. [765] Couples Holding Hands — DSU with creative modeling
-9. [1579] Remove Max Number of Edges to Keep Graph Fully Connected — MST variant
-10. [1697] Checking Existence of Edge Length Limited Paths — DSU + sorting
+
+8. [765] Couples Holding Hands—DSU with creative modeling
+9. [1579] Remove Max Number of Edges to Keep Graph Fully Connected—MST variant
+10. [1697] Checking Existence of Edge Length Limited Paths—DSU + sorting
 
 #### **Problem-Solving Framework for DSU Problems**
 
@@ -834,7 +844,7 @@ public void PerformanceComparison()
 
 #### **Mock Interview Problem**
 
-**Problem:** LeetCode 547 – Number of Provinces
+**Problem:** LeetCode 547–Number of Provinces
 
 ```
 Input: isConnected = [[1,1,0],[1,1,1],[0,1,1]]

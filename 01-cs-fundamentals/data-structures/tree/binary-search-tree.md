@@ -1,5 +1,6 @@
 ---
 ---
+# binary-search-tree
 > [!note]+ Delete a node
 > ### **1. Deleting an empty tree**
 > 

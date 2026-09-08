@@ -1,6 +1,7 @@
 ---
 Tags: []
 ---
+# sql-pattern
 > [!note]+ Aggregation
 > > [!note]+ Tally count
 > > **Intent:**

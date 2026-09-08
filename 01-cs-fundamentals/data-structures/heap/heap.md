@@ -1,7 +1,9 @@
 # Theoretical Foundation
 
 ## Core Concepts
+
 A heap is a specialized tree-based data structure that satisfies the heap property:
+
 - **Min Heap:** Parent node ≤ all children (smallest element at root)
 - **Max Heap:** Parent node ≥ all children (largest element at root)
 
@@ -11,7 +13,9 @@ A heap is a specialized tree-based data structure that satisfies the heap proper
 - **Array Representation:** Most efficient implementation using a single array
 
 ## Mathematical Foundations
+
 For a node at index `i` in a 0-based array:
+
 - **Parent:** `(i - 1) / 2`
 - **Left Child:** `2 * i + 1`
 - **Right Child:** `2 * i + 2`
@@ -19,6 +23,7 @@ For a node at index `i` in a 0-based array:
 
 ## Visual Representation
 ### Min Heap Example:
+
 1
 
 /\

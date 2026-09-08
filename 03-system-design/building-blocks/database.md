@@ -1,5 +1,6 @@
 ---
 ---
+# database
 > [!note]+ Compare SQL and No-SQL
 > | Characteristics | SQL Databases | NoSQL Database |
 > | --- | --- | --- |

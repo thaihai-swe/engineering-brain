@@ -1,6 +1,8 @@
 ---
 Tags: []
 ---
+# materialized-view
+
 Is self- refreshing view that stores data results like a table, also a snapshot
 
 Used to replicate data multiple servers
@@ -8,6 +10,7 @@ Used to replicate data multiple servers
 Used to build aggregate table from detailed data to improve performance
 
 <!-- Column 1 -->
+
 MV
 
 Is executed when the MV is refreshed
@@ -21,6 +24,7 @@ Do not reflect real time data. Only update as up to last date time was refreshed
 Where: Hide implementation details of complex que
 
 <!-- Column 2 -->
+
 View
 
 Is executed at runtime. 
@@ -50,6 +54,7 @@ Views are not only used to query data; they can also be used to update data in t
 The change is visible in the view as well as the underlying Actors table.
 
 The **WITH CHECK OPTION**
+
  clause restricts users to update or insert data which is visible through the view
 
 <!-- Column 1 -->

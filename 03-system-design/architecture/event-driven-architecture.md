@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# event-driven-architecture
 > [!note]+ Microservice
 > A microservices architecture is an approach to building a server application as a set of small services. 
 > 

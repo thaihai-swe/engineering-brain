@@ -1,5 +1,7 @@
 ---
 ---
+# stack-heap-memory-gc-and-unmanaged-resources
+
 There’s a significant difference in how value and reference types are stored in memory. 
 
 When we create a value-type variable, the value behind the variable is stored on the method stack. When the method returns (finishes running), the stack is cleared.

@@ -1,5 +1,6 @@
 ---
 ---
+# uber
 > [!note]+ Functional requirements
 > - **Update driver location**: The driver is a moving entity, so the driver’s location should be automatically updated at regular intervals.
 > - **Find nearby drivers**: The system should find and show the nearby available drivers to the rider.

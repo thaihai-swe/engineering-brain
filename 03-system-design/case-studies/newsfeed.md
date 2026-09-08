@@ -1,5 +1,6 @@
 ---
 ---
+# newsfeed
 > [!note]+ Functional requirements
 > - **Newsfeed generation:** The system will generate newsfeeds based on pages, groups, and followers that a user follows. A user may have many friends and followers. Therefore, the system should be capable of generating feeds from all friends and followers. The challenge here is that there is potentially a huge amount of content. Our system needs to decide which content to pick for the user and rank it further to decide which to show first.
 > - **Newsfeed contents:** The newsfeed may contain text, images, and videos.

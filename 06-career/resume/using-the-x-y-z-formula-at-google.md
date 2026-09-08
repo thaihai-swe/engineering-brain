@@ -1,6 +1,8 @@
 ---
 Created: 2023-03-18T12:25:00
 ---
+# using-the-x-y-z-formula-at-google
+
 [https://youtu.be/BYUy1yvjHxE](https://youtu.be/BYUy1yvjHxE)
 
 ![](images/using-the-x-y-z-formula-at-google-01.png)

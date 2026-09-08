@@ -1,5 +1,6 @@
 ---
 ---
+# online-stock-brokerage-system
 > [!note]+ Definition
 > An online stock brokerage system serves as an intermediary for buying and selling stocks online, streamlining trading processes.
 > 

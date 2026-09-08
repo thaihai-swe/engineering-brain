@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# idempotent-handling
 > [!note]+ Definition
 > It guarantees that a specific request can be retried many times without side effects.
 > 

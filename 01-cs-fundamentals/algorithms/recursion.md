@@ -1,6 +1,7 @@
 # Recursion
 
 ## Definition
+
 Recursion is a programming technique where a function calls itself to solve smaller instances of the same problem until it reaches a base case. It is often used for problems that can be broken down into smaller, similar subproblems.
 
 ## Components of Recursion
@@ -12,16 +13,17 @@ The condition under which the recursion stops. It prevents infinite recursion an
 
 Every recursive function should satisfy these three rules to be safe and correct:
 
-1. **Reachability** — Every possible input must eventually reach a base case.
+1. **Reachability**—Every possible input must eventually reach a base case.
     Ensure recursive progress (e.g., decreasing n, shrinking input size) so calls cannot loop forever.
 
-2. **Simplicity** — Base cases should be trivially solvable without recursion.
+2. **Simplicity**—Base cases should be trivially solvable without recursion.
     Keep them minimal: direct returns or simple computations (e.g., return 0, return 1, return input).
 
-3. **Correctness** — Base cases must return the correct result for their inputs.
+3. **Correctness**—Base cases must return the correct result for their inputs.
     Test edge inputs explicitly (empty list, zero, negative where applicable).
 
 `Common base cases patterns`
+
 ```csharp
 using System;
 
@@ -133,7 +135,9 @@ Result: 1 + 0 + 1 + 1 + 1 + 0 = 3
 ```
 
 ## Call Stack Visualization
+
 Every time a recursive function is called, a new frame is added to the call stack. The call stack grows with each recursive call until the base case is reached, at which point the stack unwinds as each function call returns its result. Here's a simple visualization of the call stack for a recursive function that calculates the factorial of a number
+
 ```
 Call Stack (grows downward):
 ┌─────────────────────┐
@@ -148,13 +152,17 @@ Call Stack (grows downward):
 ```
 
 ## Memory Management
+
 Recursion can lead to high memory usage due to the accumulation of function calls on the call stack. Each recursive call consumes stack space, and deep recursion can result in stack overflow errors. To mitigate this, techniques such as tail recursion optimization or converting recursive algorithms to iterative ones can be employed.
 
 ## Connect to Dynamic Programming
+
 Recursion is often used in dynamic programming to solve problems that exhibit overlapping subproblems and optimal substructure. In dynamic programming, recursion is combined with memoization or tabulation to store the results of subproblems, avoiding redundant calculations and improving efficiency.
 
 -Dynamic Programming is optimized recursion
+
 -Backtracking uses recursive exploration
+
 -Understanding call stack helps debug complex DP problems
 
 ## Examples
@@ -223,7 +231,9 @@ public class BaseCasesSolutions
 2. Tower of Hanoi
 
 Move n-1 disks from A to B (using C as auxiliary)
+
 Move the bottom disk from A to C
+
 Move n-1 disks from B to C (using A as auxiliary)
 
 ```csharp
@@ -289,20 +299,27 @@ public class MultipleRecursion
 - Mathematical Analysis:
 
 T(n) = 2 × T(n-1) + 1
+
 T(1) = 1
 
 - Solving step by step:
 
 T(1) = 1
+
 T(2) = 2×T(1) + 1 = 2×1 + 1 = 3
+
 T(3) = 2×T(2) + 1 = 2×3 + 1 = 7
+
 T(4) = 2×T(3) + 1 = 2×7 + 1 = 15
 
 - Why This Formula Works:
 
 Each level doubles the work of the previous level
+
 Plus one additional move for the bottom disk
+
 This creates the pattern: 1, 3, 7, 15, 31, ...
+
 Each term is 2^n - 1
 
 Pattern: T(n) = 2^n - 1
@@ -939,6 +956,7 @@ public class RecursionOptimizationSolutions
 ```
 
 9.Island Counting
+
 ```csharp
 public class GridAlgorithmsSolutions
 {
@@ -1570,7 +1588,7 @@ public class ComplexStateMemoization
 
 ### 2. Memoization (Top-down DP)
 
-* ⏰ **Time:** `O(states)` — polynomial
+* ⏰ **Time:** `O(states)`—polynomial
 * 💾 **Space:** `O(states)` + `O(depth)` recursion stack
 * ✅ **Pros:** Easy conversion from recursion, only computes needed states
 * ❌ **Cons:** Recursion overhead, more complex cache management
@@ -1579,8 +1597,8 @@ public class ComplexStateMemoization
 
 ### 3. Iterative DP (Bottom-up)
 
-* ⏰ **Time:** `O(states)` — same as memoization
-* 💾 **Space:** `O(states)` — no recursion stack
+* ⏰ **Time:** `O(states)`—same as memoization
+* 💾 **Space:** `O(states)`—no recursion stack
 * ✅ **Pros:** No recursion overhead, predictable space usage
 * ❌ **Cons:** Must compute all states, less intuitive
 
@@ -1588,7 +1606,7 @@ public class ComplexStateMemoization
 
 ### 4. Space-Optimized DP
 
-* ⏰ **Time:** `O(states)` — same complexity
+* ⏰ **Time:** `O(states)`—same complexity
 * 💾 **Space:** `O(1)` to `O(smaller dimension)`
 * ✅ **Pros:** Minimal memory usage, production-ready
 * ❌ **Cons:** Most complex to implement and debug
@@ -1651,8 +1669,11 @@ public class ComplexStateMemoization
 ## 🔄 The Optimization Journey
 
 `Recursion → Identify overlapping subproblems`
+
 `Memoization → Add caching layer`
+
 `Iterative DP → Remove recursion overhead`
+
 `Optimized DP → Minimize space complexity`
 
 ---

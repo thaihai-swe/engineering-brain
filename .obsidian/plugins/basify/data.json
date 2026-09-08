@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "outputFolderMode": "folder",
+    "fixedOutputFolder": "",
+    "baseFolderMode": "folder",
+    "fixedBaseFolder": ""
+  },
+  "memory": {
+    "lastFolder": "90-inbox/tasks",
+    "lastBaseFolder": "90-inbox",
+    "lastColumns": [
+      "Task",
+      "Category",
+      "Priority",
+      "Status",
+      "Tags",
+      "Notes"
+    ],
+    "lastNameColumn": 0,
+    "lastStatusField": "status",
+    "lastMode": "file",
+    "lastEmbedBase": false,
+    "lastExtractTags": true,
+    "lastExtractDates": true,
+    "lastExtractDynamic": false,
+    "lastNameSeparator": "space",
+    "lastFileNameField": "",
+    "lastFileNameFieldSeparator": "space",
+    "lastLowercaseNames": false,
+    "lastLowercaseNameField": false,
+    "lastLowercaseYamlFields": false,
+    "lastSourceMode": "converted",
+    "lastConflictMode": "suffix",
+    "lastConflictSuffix": "copy",
+    "lastRepeatedFieldMode": "list",
+    "lastLongFilenameMode": "shorten",
+    "lastMaxFilenameLength": 120,
+    "lastAdvancedOptions": true
+  },
+  "fileMemories": {}
+}

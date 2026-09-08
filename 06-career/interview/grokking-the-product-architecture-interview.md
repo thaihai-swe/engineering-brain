@@ -1,6 +1,7 @@
 ---
 Tags: []
 ---
+# grokking-the-product-architecture-interview
 > [!note]+ **Types of APIs**
 > | **API type** | **Authentication type** | **Potential users** | **Examples** |
 > | --- | --- | --- | --- |

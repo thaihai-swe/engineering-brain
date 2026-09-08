@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# communication-protocols
 
 | Protocol | Description | Advantages | Disadvantages | Use Cases | When to Use | Example | Authentication | Exception Handling (Client-Side) | Exception Handling (Server-Side) | Resiliency | Pattern |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

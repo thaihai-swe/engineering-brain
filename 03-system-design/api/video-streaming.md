@@ -39,16 +39,20 @@
 
 # How does streaming work
 ## Codec
+
 This is the first layer, where we encode and decode the video and audio data. The codecs describe the actual bit-level detail of the media file. We have already mentioned some popular video and audio encoding schemes above.
 
 ## Container formta
+
 The encoded video and audio data are then packed into a container format. The container format defines how the different data streams (video, audio, subtitles, metadata) are organized within a single file. Popular container formats include MP4, MKV, AVI, and MOV. The choice of container format can affect compatibility with different devices and platforms.
 
 ## Transport protocol
+
 The container file is then transmitted over the network using a transport protocol. Common transport protocols for video streaming include HTTP, HTTPS, RTMP, and WebRTC. The choice of transport protocol can impact latency, reliability, and compatibility with different devices and networks.
 
 # Design decision
 ## Over view
+
 ![alt text](images/youtube-streaming-high-overview.png)
 
 | Component or Service | Details |
@@ -63,19 +67,24 @@ The container file is then transmitted over the network using a transport protoc
 
 ## Workflow
 ### Video publishing
+
 The video publishing process begins by first capturing a video and uploading it to the back-end storage. During this process, complex operations are performed over raw data, such as the encoding, compression, and segmentation of videos and their associated audio files. Moreover, the segments are stored in multiple formats to provide flexibility and an uninterrupted streaming experience to end users. These video segments are later sent to edge servers, like CDN, for the viral and most-watched videos, providing a better user experience.
+
 ![alt text](images/video-publishing.png)
 
 ### Video streaming
+
 When a user requests a video, the streaming server sends a manifest file to the client before the video. Using the manifest file, the client fetches video segments with different bitrates based on the network condition and type of the device. The manifest file also includes advertisement information that is played at different intervals during a video via the advertisement service.
 
 A single video consists of many segments; therefore, the client sends multiple requests for each video segment. The segments are generated with different bitrates in the publishing stage; therefore, the streaming service (CDN, in the illustration below) supports different devices and network conditions. On the client side, the video is decoded, decompressed, and played in a video player.
 
 Note that we use CDN in the illustration below to show that many clients requesting the same stream can be served simultaneously via CDN.
+
 ![alt text](images/video-streaming-process.png)
 
 # API model
 ## Endpoints
+
 | Feature | Method | Endpoint Path | Protocol |
 | :--- | :--- | :--- | :--- |
 | Streaming - Manifest file | GET | `v1.0/videos/[videoId]` | HTTP/2 |
@@ -219,6 +228,7 @@ Content-Type: application/json
 ```
 
 # Q & A
+
 `How much data should be buffered to avoid streaming lag or playback stall?`
 
 The answer to this question depends upon several factors. Ideally, the buffer size allocation should be large enough to support a smooth playback. Of course, the playback device will need a good RAM size to support a large buffer size. The amount of buffered media should be balanced so that it neither overflows the buffer nor falls too low. If it overflows, the media will have to be sent back, whereas, if little content is buffered, there is a chance of streaming lag.
@@ -226,6 +236,7 @@ The answer to this question depends upon several factors. Ideally, the buffer si
 Therefore, we must define some thresholds for the available buffers to avoid overflow or lag. To achieve this behavior, an algorithm will be devised in the player on the client side that will request media segments depending on the latency of segment arrival and availability of buffer space. For example, in the figure below, the lower boundary of the threshold would initiate a request from the client to the server for segments, whereas the higher threshold boundary would halt further requests because we have enough content for playback.
 
 `Why are segmentation and adaptive bitrate streaming (ABR) important in media streaming, and do they need to be used together?`
+
 Segmentation and adaptive bitrate streaming (ABR) are crucial components in modern media streaming systems, each serving distinct but complementary roles.
 
 Segmentation involves breaking down a video into smaller, manageable chunks or segments, typically ranging from 2 to 10 seconds in duration. This approach allows for more efficient data transfer over the internet, as clients can download and buffer smaller pieces of content rather than waiting for an entire video file to download. Segmentation also facilitates easier handling of network fluctuations and reduces latency, as clients can start playback sooner by downloading the initial segments while subsequent ones continue to load in the background.
@@ -235,9 +246,11 @@ Adaptive Bitrate Streaming (ABR), on the other hand, is a technique that dynamic
 While segmentation and ABR serve different purposes, they are often used together in modern streaming architectures. Segmentation provides the necessary structure for ABR to function effectively, as it allows for multiple bitrate versions of each segment to be available for selection based on real-time network performance. This combination enhances the overall user experience by ensuring that viewers receive the best possible video quality without interruptions, regardless of their network conditions.
 
 `Despite the transcoding and ABR, why do we still require codecs?`
+
 Even though transcoding reduces the size of the media files, its main goal is to support the different clients and ABR. That’s why, in many cases, these media files are still too large to be transmitted over the network. Therefore, it is imperative to compress these raw files through encoding to reduce their sizes and avoid extra bandwidth consumption during transmission.
 
 `Is the manifest file generated statically during video processing or dynamically depending on the requests of individual users?`
+
 Manifest files can be generated statically or dynamically, depending upon the requirements and choice of video streaming services. It also depends on the complexity of the streamed content.
 
 Static (one-time) manifest files are pre-generated and delivered to clients as soon as the streaming session begins. This means that the same manifest file is shared with all the users requesting the stream.
@@ -247,6 +260,7 @@ In contrast, dynamic manifest files are generated on-the-fly as soon as the requ
 Although dynamic manifest files produce a better user experience and are suitable for dynamic ad insertion, their generation is resource-intensive and complex as compared to the static approach.
 
 `What happens if a user pauses a video, goes away for an extended time, comes back, and plays it again?`
+
 Since streaming is accomplished through a reliable transmission control protocol (TCP) connection, it will be terminated after the user goes away for a while. When a user resumes playback, only the buffered media will be played, after which the client playback device will request to establish a new TCP connection and request the next chunk/segment in the sequence.
 
 `What happens if the connection is lost while streaming a video?`

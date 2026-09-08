@@ -1,5 +1,7 @@
 ---
 ---
+# sequencer
+
 Auto increment feature in databases won't work for a distributed database, where different nodes independently generate the identifiers. For this case, we need a unique ID generator that acts as a primary key in a distributed setting—for example, a horizontally-sharded table.
 
 There can be millions of events happening per second in a large distributed system. We need a mechanism to distinguish these events from each other. One such mechanism is the assignment of globally unique IDs to each of these events.

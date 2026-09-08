@@ -1,6 +1,8 @@
 ---
 Created: 2023-03-18T12:25:00
 ---
+# this-is-what-a-good-resume-should-look-like
+
 [https://www.careercup.com/resume](https://www.careercup.com/resume)
 
 ![](images/resume-careercup-markedup.gif)

@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# fundamental-concept-comparison
 > [!note]+ Heartbeat - Health Check
 > | **Aspect** | **Heartbeat** | **Health Check** |
 > | --- | --- | --- |

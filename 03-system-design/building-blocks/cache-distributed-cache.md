@@ -1,5 +1,6 @@
 ---
 ---
+# cache-distributed-cache
 
 > [!note]+ **Definition**
 > A **cache** is a **nonpersistent** **storage** area used to keep repeatedly read and written data, which provides the end user with lower latency. Therefore, a cache must serve data from a storage component that is fast, has enough storage, and is affordable in terms of dollar cost as we scale the caching service.

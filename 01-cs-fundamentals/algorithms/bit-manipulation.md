@@ -1,9 +1,11 @@
 # Bit Manipulation in C#
 
 ## Definition
+
 Bit manipulation involves performing logical operations on individual bits of data to achieve specific results. It’s a powerful technique in C# for tasks requiring low-level control, optimization, or compact data representation. Bitwise operations are **constant-time (O(1))** and directly supported by hardware, making them fast and efficient.
 
 Bit manipulation is used in:
+
 - **Low-level device control** (e.g., GPIO pins in .NET IoT).
 - **Error detection/correction** (e.g., parity checks, CRC).
 - **Data compression** (e.g., packing RGB colors).
@@ -13,6 +15,7 @@ Bit manipulation is used in:
 This document focuses on C# bitwise operators, their applications, and interview preparation tips.
 
 ## Bitwise Operators
+
 C# supports six bitwise operators for integer types (`int`, `uint`, `byte`, etc.). Below is a summary:
 
 | Operator | Name        | Description                                                                   | Example (a=47, b=19)                           |
@@ -39,6 +42,7 @@ C# supports six bitwise operators for integer types (`int`, `uint`, `byte`, etc.
 ## Operations
 
 ### Right Shift (`>>`)
+
 Shifts bits right by \(n\) positions. For `int`, it’s an **arithmetic shift** (sign bit is copied to preserve sign). For `uint`, it’s a **logical shift** (0s are shifted in).
 
 - **Effect**: Equivalent to integer division by \(2^n\).
@@ -63,6 +67,7 @@ Shifts bits right by \(n\) positions. For `int`, it’s an **arithmetic shift** 
   | 1     | >> 1  | 0 (unsigned) / 1 (signed, negative) |
 
 ### Left Shift (`<<`)
+
 Shifts bits left by \(n\) positions, filling right with 0s. Equivalent to multiplying by \(2^n\).
 
 - **Example**:
@@ -83,6 +88,7 @@ Shifts bits left by \(n\) positions, filling right with 0s. Equivalent to multip
   | 1     | << 1  | 0 (shifted out, 0 filled) |
 
 ### AND (`&`)
+
 Sets a bit to 1 only if both corresponding bits are 1.
 
 Use case: Check if a specific bit is set, clear bits, extract bits.
@@ -116,6 +122,7 @@ Use case: Check if a specific bit is set, clear bits, extract bits.
   | 1       | 1       | 1     | True     | True     | True         |
 
 ### OR (`|`)
+
 Sets a bit to 1 if at least one corresponding bit is 1.
 
 Use case: Set specific bits to 1.
@@ -142,6 +149,7 @@ Use case: Set specific bits to 1.
   | 1       | 1       | 1      | True     | True     | True          |
 
 ### XOR (`^`)
+
 Sets a bit to 1 if the bits differ, 0 if they’re the same.
 
 Use case: Toggle bits, find unique elements, swap values.
@@ -175,6 +183,7 @@ Use case: Toggle bits, find unique elements, swap values.
   | 1       | 1       | 0     | True     | True     | False        |
 
 ### NOT (`~`)
+
 Inverts all bits. For `int`, this affects the sign bit, producing a negative number in two’s complement.
 
 - **Example**:
@@ -199,6 +208,7 @@ Inverts all bits. For `int`, this affects the sign bit, producing a negative num
   | 1       | 0        |
 
 ## Applications
+
 Bitwise operators are widely used in C# for:
 
 | Operation | Use Case                                     | Example                                 |
@@ -239,7 +249,9 @@ Console.WriteLine(perms); // Read, Write, Execute
 ```
 
 ### Networking Example: Subnet Mask
+
 Calculate the network address from an IP and subnet mask:
+
 ```csharp
 uint ip = 0xC0A80064; // 192.168.0.100
 uint mask = 0xFFFFFF00; // 255.255.255.0
@@ -248,7 +260,9 @@ Console.WriteLine($"Network: {network:X8}"); // C0A80000
 ```
 
 ### BitArray Example
+
 Use `System.Collections.BitArray` for high-level bit manipulation:
+
 ```csharp
 using System.Collections;
 BitArray bits = new BitArray(new[] { true, false, true, true }); // 0b1011 (11)
@@ -257,7 +271,9 @@ Console.WriteLine(bits.Cast<bool>().Aggregate(0, (acc, b) => (acc << 1) | (b ? 1
 ```
 
 ### Advanced Example: Bit Counting
+
 Count the number of 1s in a number (Hamming weight):
+
 ```csharp
 int CountSetBits(int n)
 {
@@ -273,7 +289,9 @@ Console.WriteLine(CountSetBits(47)); // 6 (0b00101111 has 6 ones)
 ```
 
 ### Unity Example: Player States
+
 In Unity, manage player states efficiently:
+
 ```csharp
 [Flags]
 public enum PlayerState

@@ -1,5 +1,7 @@
 ---
 ---
+# decision-technique-and-patterns
+
 ![](images/w2s0myiuq78f1.jpeg)
 
 > [!note]+ Analyze problem

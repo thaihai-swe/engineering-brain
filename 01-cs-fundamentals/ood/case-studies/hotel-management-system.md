@@ -1,5 +1,6 @@
 ---
 ---
+# hotel-management-system
 > [!note]+ Definition
 > The hotel management system is software designed to streamline hotel operations by digitizing processes like room bookings, staff management, and other essential tasks.
 > 

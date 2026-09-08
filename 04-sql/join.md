@@ -1,6 +1,8 @@
 ---
 Tags: []
 ---
+# join
+
 Inner join
 
 Full outer join

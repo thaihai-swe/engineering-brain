@@ -1,5 +1,6 @@
 ---
 ---
+# distributed-logging
 > [!note]+ Definition
 > A **log file** records details of events occurring in a software application. The details may consist of microservices, transactions, service actions, or anything helpful to debug the flow of an event in the system. Logging is crucial to monitor the application’s flow
 > 

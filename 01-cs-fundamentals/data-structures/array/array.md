@@ -1,5 +1,7 @@
 ---
 ---
+# array
+
 A contiguous block of memory storing elements of the same type
 
 Collection of items of some data type stored at contiguous (one after another) memory locations.

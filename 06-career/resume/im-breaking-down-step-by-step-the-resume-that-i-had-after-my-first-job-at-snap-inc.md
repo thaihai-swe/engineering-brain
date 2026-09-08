@@ -2,6 +2,8 @@
 URL: https://www.linkedin.com/posts/jonathan-wonsulting_resume-jobsearch-jwow-activity-6848632858454695936-CFjV
 Created: 2023-03-18T12:25:00
 ---
+# im-breaking-down-step-by-step-the-resume-that-i-had-after-my-first-job-at-snap-inc
+
 ![](images/im-breaking-down-step-by-step-the-resume-that-i-had-after-my-first-job-at-snap-inc-01.png)
 
 Let’s break it down below, as I've color coordinated it so you can find parts of the resume easier👇

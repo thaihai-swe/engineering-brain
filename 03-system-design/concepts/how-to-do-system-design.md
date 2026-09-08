@@ -1,5 +1,6 @@
 ---
 ---
+# how-to-do-system-design
 > [!note]+ Requirement
 > During this step, we gather all the requirements of the design problem and define its scope. Requirements include understanding what the service is, how it works, and what its main features are. Our goal in this step is to gather the functional and non-functional requirements of a service we are about to design.
 > 

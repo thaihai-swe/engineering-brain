@@ -1,6 +1,7 @@
 ---
 Tags: []
 ---
+# index
 > [!note]+ Definition
 > - **Definition**: Indexing is a technique used to improve the speed of data retrieval operations on a database table. It involves creating a data structure (index) that allows for efficient access to records.
 > Index tells you EXACTLY which page to fetch in heap instead of taking the hit to scan every page in the heap

@@ -1,17 +1,12 @@
 # Functional Requirements
 - Searching: The API should return data relevant to the user query.
-
 - Sorting: The API should sort data as per the client's preference.
-
 - Pagination: The API should allow pagination functionality if the number of returned entries is large.
 
 # Non-Functional Requirements
 - Availability: The API should be highly available to the users.
-
 - Scalability: The API should have the ability to scale with the increasing amount of data and the number of search queries.
-
 - Security: APIs should allow users to obtain results tailored to individual user behavior in a secure manner.
-
 - Low latency: Our API should focus on generating responses with low latency irrespective of the size of the query and data set to search.
 - Consistency: The API should ensure that the search results are consistent across multiple requests for the same query.
 - Monitoring: The API should have monitoring in place to track performance, usage patterns, and potential issues.
@@ -27,12 +22,15 @@
 - Versioning: The API should support versioning to manage changes and updates without disrupting existing users
 
 # High level
+
 ![](images/search-service-high-level.png)
 
 # Design decision
+
 ![](images/end-to-end%20architecture%20of%20the%20search%20API.png)
 
 ### Design detail
+
 | Component or Service | Details |
 | :--- | :--- |
 | Search service | • Performs searching, pagination, and sorting |
@@ -51,9 +49,11 @@ The search service generates results, incorporating information from the user se
 Ads and recommendation services provide their respective responses.
 
 The API gateway consolidates all responses and presents them to the user.
+
 Each query is stored for future intelligence.
 
 ### Data format
+
 We employ JSON data formats for the communication between the interacting entities: client, API gateway, and back-end services. Query requests via the search API are made via the GET HTTP method, which contains no body; however, the data received should be readable to humans for debugging purposes and easily renderable by the browsers. The data in the response contains the searched and filtered data, including media files; therefore, a suitable option for REST is to go with the JSON data format.
 
 # API model
@@ -121,9 +121,11 @@ Techniques include high-speed caches in the API gateway for generic queries, set
 
 ### Latency Budget
 #### Request Size:
+
 Assumed to be 1.5 KB (due to query parameters like query, sort, filter).
 
 #### Response Size:
+
 Estimated based on 10 search results (1KB each), 5 recommendations (5KB), and 2 ads (5KB), totaling 20 KB.
 
 `Size_response = (Size_results × Number_results) + Size_recommendations + Size_ads`
@@ -131,6 +133,7 @@ Estimated based on 10 search results (1KB each), 5 recommendations (5KB), and 2 
 `Size_response = (1 × 10) + 5 + 5 = 20 KB`
 
 #### Latency:
+
 Based on "Back-of-the-Envelope Calculations for Latency," average Round-Trip Time (RTT) is consistent for GET requests, and response download time is `~0.4 ms per KB`.
 
 `Time_latency_min = Time_base_min + RTT_get + (0.4 * size_of_response_in_KBs) = 120.5+70+0.4×20=198.5 ms`
@@ -138,6 +141,7 @@ Based on "Back-of-the-Envelope Calculations for Latency," average Round-Trip Tim
 `Time_latency_max = Time_base_max + RTT_get + (0.4 * size_of_response_in_KBs) = 201.5+70+0.4×20=279.5 ms`
 
 #### Response Time Calculation:
+
 `Time_Response = Time_latency + Time_processing`
 
 `Time_Response_min = Time_latency_min + Time_processing_min = 198.5 ms+4 ms=202.5 ms`

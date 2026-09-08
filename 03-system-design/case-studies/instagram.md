@@ -1,5 +1,6 @@
 ---
 ---
+# instagram
 > [!note]+ Functional
 > - **Post photos and videos**: The users can post photos and videos on Instagram.
 > - **Follow and unfollow users**: The users can follow and unfollow other users on Instagram.

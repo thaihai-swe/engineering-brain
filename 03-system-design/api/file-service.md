@@ -1,6 +1,9 @@
 # Definition
+
 File or cloud storage services offer reliable and cheaper storage for various media like photos, videos, and documents, allowing users to upload and download data on demand. These services abstract complex backend systems into simple API calls for clients.
+
 ![](images/file-service-high-level.png)
+
 # Non-functional requirements
 - Upload: Securely upload files to remote storage.
 - Download: Retrieve uploaded files from remote storage.
@@ -15,9 +18,11 @@ File or cloud storage services offer reliable and cheaper storage for various me
 - Low latency: Achieve fast upload and download speeds.
 
 # Design decision
+
 ![alt text](images/file-service-workflow.png)
 
 ## Components and services detail
+
 | Component or Service | Details |
 | :--- | :--- |
 | File servers | • Accept and process file API requests forwarded by the API gateway<br>• Split requests into metadata (user and file information) and file content |
@@ -35,8 +40,8 @@ File or cloud storage services offer reliable and cheaper storage for various me
 - Client to API gateway:
 
     Client authentication and authorization for read/write access. After verification, clients can upload, download, list, or delete files via HTTP requests.
-- API gateway to downstream services:
 
+- API gateway to downstream services:
     - Upload: Gateway forwards requests to the application server. Metadata (user ID, file name, size, location) is extracted and sent to UFMS, which stores it in a SQL database. File content is stored in temporary storage, processed (compressed, encrypted), and then moved to blob storage. Multiple copies are made for reliability and faster delivery (CDN, backup).
     - Download: Client requests reach the gateway, forwarded to the application server, which queries UFMS for information. The server retrieves file contents from blob storage (or CDN), compiles the response, and returns it.
 
@@ -56,6 +61,7 @@ The discussion above suggests we should use REST because it has better support f
 The actual file content is transmitted in binary format. Only the requests and responses are formatted in JSON for processing.
 
 ### HTTP version
+
 ![alt text](images/file-service-http.png)
 
 -`Chunk and frame`
@@ -93,7 +99,9 @@ type file
 ## Upload file
 
 ### Overview
+
 File upload is a critical operation that transfers file content and metadata from client to server. The process involves:
+
 1. **Authentication & Authorization**: Verify user identity and permissions
 2. **Metadata Extraction**: Parse file information (name, size, type, owner)
 3. **Content Processing**: Validate, scan, compress, and encrypt file data
@@ -103,6 +111,7 @@ File upload is a critical operation that transfers file content and metadata fro
 ### Basic Upload Request
 
 Request:
+
 ```http
 POST /files HTTP/1.1
 Host: api.fileservice.com
@@ -128,14 +137,13 @@ Content-Type: image/png
 ```
 
 **Request Breakdown:**
+
 - **Content-Type header**: `multipart/mixed` allows sending both structured metadata (JSON) and binary content in a single request
   - **Boundary token**: Separates different parts of the multipart body
   - Alternative: `multipart/form-data` (common for browser form submissions)
-
 - **Authorization**: Bearer token for authentication/authorization
   - Validated by API gateway before downstream processing
   - Should include scope/permissions for file operations
-
 - **Metadata part** (`name="metadata"`):
   - JSON structure with file information
   - Used to create database records, set permissions, determine storage location
@@ -144,7 +152,6 @@ Content-Type: image/png
     - `ownerId`: User identifier (validated against auth token)
     - `mimeType`: File format for content-type validation
     - `fileSize`: Total bytes (used for quota checks and progress tracking)
-
 - **File part** (`name="file"`):
   - Binary payload containing actual file content
   - `filename` attribute preserves original name
@@ -152,6 +159,7 @@ Content-Type: image/png
   - Server computes checksum during streaming for integrity verification
 
 **Why multipart/mixed vs multipart/form-data?**
+
 - `multipart/mixed`: Better for API design with explicit metadata + binary separation
 - `multipart/form-data`: Traditional browser form submission; either works, but mixed is clearer
 
@@ -172,6 +180,7 @@ Location: https://api.fileservice.com/files/12345
 ```
 
 **Response Details:**
+
 - **201 Created**: Indicates new resource created successfully
 - **Location header**: URI of the newly created resource
 - **fileId**: Unique identifier for future operations (download, delete, list)
@@ -271,6 +280,7 @@ Content-Type: application/json
 **Use Case**: Handle network interruptions, allow pause/resume for large files (>100MB)
 
 **Initial Request** (Initiate Upload Session):
+
 ```http
 POST /files/upload-session HTTP/1.1
 Host: api.fileservice.com
@@ -286,6 +296,7 @@ Content-Type: application/json
 ```
 
 **Response**:
+
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
@@ -299,6 +310,7 @@ Content-Type: application/json
 ```
 
 **Upload Chunk**:
+
 ```http
 PUT /files/upload-session/session-xyz-789 HTTP/1.1
 Host: api.fileservice.com
@@ -310,6 +322,7 @@ Content-Range: bytes 0-5242879/524288000
 ```
 
 **Chunk Response**:
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -322,6 +335,7 @@ Content-Type: application/json
 ```
 
 **Final Chunk Response**:
+
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
@@ -406,13 +420,9 @@ Content-Type: application/json
 # Design evaluation
 ## Non-functional Requirements
 - Reliability: Achieved through shadow copies of service components (API gateways, app servers, UFMS), geographically distributed data backups, circuit breakers, and proactive monitoring.
-
 - Security: Ensures authorized access for authenticated users (credentials, OAuth 2.0/OIDC with PKCE flow). Data is always encrypted at rest, and intrusion detection mechanisms are assumed.
-
 - Scalability: UFMS decouples metadata from file content, allowing independent scaling. A flexible storage scheme handles diverse structures and schemas efficiently. Storage is horizontally scalable, and adherence to REST principles enhances long-term stability.
-
 - Availability: Utilizes an API gateway to separate public/private endpoints. Rate limits and quota limits prevent DoS attacks and service abuse. Maximum file upload size limits are enforced, and critical endpoints avoid single points of failure.
-
 - Low Latency: Employs temporary storage for fast uploads and CDN servers for quick downloads. Streaming encryption/decryption reduces processing delays. HTTP/2.0 connections are supported for compatible clients to further minimize latency.
 
 | Non-Functional Requirements | Approaches |
@@ -438,6 +448,7 @@ Total Upload Time = Network Transfer Time + Server Processing Time + Storage Wri
 ```
 
 More specifically:
+
 ```
 Total Time = Request Preparation + Network RTT + Server Processing + Response Generation + Response Transfer
 ```
@@ -460,6 +471,7 @@ Before the file is sent, the client must prepare the HTTP request. This includes
 **Key Insight:** For large files (>1 MB), the overhead is negligible (<0.1%). For small files (<10 KB), overhead can be 25-50% of total request size.
 
 **Example Request Structure:**
+
 ```http
 POST /files HTTP/1.1                          # ~0.05 KB
 Host: api.fileservice.com                     # ~0.03 KB
@@ -485,6 +497,7 @@ Content-Type: image/png
 #### 2. Network Transfer Time
 
 Network transfer time depends on three factors:
+
 1. **Bandwidth**: How much data can be sent per second
 2. **Round-Trip Time (RTT)**: Time for signal to travel from client → server → client
 3. **Protocol Overhead**: TCP/IP, TLS handshakes, HTTP framing
@@ -492,22 +505,27 @@ Network transfer time depends on three factors:
 **Formula Components:**
 
 **a) Base Round-Trip Time (RTT):**
+
 - **RTT_base** = 260 ms (assumed typical internet connection)
 - This is the time for an empty packet to go client → server → client
 - Includes: propagation delay, router processing, queuing delay
 
 **b) Transfer Time (Data Size Effect):**
+
 - Formula: `1.15 ms per KB` (empirically derived from TCP throughput modeling)
 - For 10,242.5 KB: `1.15 × 10,242.5 = 11,778.875 ms`
 
 **Why 1.15 ms/KB?**
+
 ```
 Assumed bandwidth: ~870 KB/s (7 Mbps)
 Transfer time per KB = 1,000 KB / 870 KB/s ≈ 1.15 ms/KB
 ```
+
 This accounts for real-world TCP behavior: congestion control, packet loss recovery, ACK delays.
 
 **c) Total Network Latency:**
+
 ```
 Network_Latency = RTT_base + (Transfer_coefficient × Request_size)
                 = 260 ms + (1.15 ms/KB × 10,242.5 KB)
@@ -567,6 +585,7 @@ Move to Blob Storage → Update Database → Generate Response
 **Detailed Processing Time Formula:**
 
 Using typical values:
+
 ```
 Processing_Time = Auth + Validation + Stream + Checksum + VirusScan +
                   Encryption + TempWrite + DBInsert + Response
@@ -575,6 +594,7 @@ Processing_Time = Auth + Validation + Stream + Checksum + VirusScan +
 ```
 
 **Original Document's Simplified Formula:**
+
 ```
 Processing_Time = Base_Processing + Encryption_Time
                 = 4 ms + 6.191 ms
@@ -582,6 +602,7 @@ Processing_Time = Base_Processing + Encryption_Time
 ```
 
 **Why the Discrepancy?**
+
 - The original document uses a simplified model focusing only on base request processing + encryption
 - Real-world processing includes virus scanning, compression, database operations, which dominate latency
 - The original formula may assume asynchronous processing (some operations happen after response is sent)
@@ -596,12 +617,14 @@ Processing_Time = Base_Processing + Encryption_Time
 | **Trade-off** | Reliability > Speed | Speed > Immediate reliability |
 
 **Best Practice:** Use asynchronous processing for non-critical operations:
+
 - **Synchronous**: Authentication, validation, temp storage write, DB insert (minimal metadata)
 - **Asynchronous**: Virus scan, compression, encryption, blob storage move, CDN replication
 
 #### 4. Total Upload Latency Calculation
 
 **Synchronous Processing Model:**
+
 ```
 Total_Time = Network_Latency + Processing_Time + Response_Transfer
 
@@ -621,6 +644,7 @@ Total_Time = 12,038.875 + 266 + 262.3
 ```
 
 **Asynchronous Processing Model:**
+
 ```
 Total_Time = Network_Latency + Fast_Processing + Response_Transfer
 
@@ -636,6 +660,7 @@ Total_Time = 12,038.875 + 22.5 + 262.3
 **Key Insight:** Network transfer dominates total time (~95-98%). Optimizing server processing from 266 ms to 22 ms only saves ~240 ms (~2% improvement).
 
 **Original Document's Calculation:**
+
 ```
 Time_latency_min = Base_min + RTT_POST + Response_overhead
                  = 120.5 + (260 + 1.15 × 10,242) + 0.4
@@ -653,6 +678,7 @@ Total_Response_max = 12,240.2 + 10.191 = 12,250.39 ms
 ```
 
 **Where do 120.5 and 201.5 come from?**
+
 - These are likely base latency values for minimal HTTP requests (empty POST)
 - `120.5 ms`: Best-case scenario (no congestion, optimal routing)
 - `201.5 ms`: Worst-case scenario (some congestion, suboptimal routing)
@@ -671,6 +697,7 @@ Total_Response_max = 12,240.2 + 10.191 = 12,250.39 ms
 | **Chunked parallel upload** | 2-4× faster | Split file into chunks, upload in parallel |
 
 **Example: HTTP/2 Improvement**
+
 ```
 HTTP/1.1: 2 RTT for handshake (TCP + TLS) = 520 ms
 HTTP/2: 1 RTT (reuse connection) = 260 ms
@@ -678,6 +705,7 @@ Savings: 260 ms (not huge for 10 MB upload, but significant for many small files
 ```
 
 **Example: Compression Improvement**
+
 ```
 Original file: 10 MB (uncompressed image)
 Compressed (gzip): 3 MB (70% reduction)
@@ -707,6 +735,7 @@ Savings: 12,038.875 - 3,532.8 = 8,506 ms (68% faster)
 #### 6. Comparative Analysis: Upload Scenarios
 
 **Scenario 1: Small File (100 KB image)**
+
 ```
 Request size = 2 KB overhead + 100 KB = 102 KB
 Network time = 260 + (1.15 × 102) = 377.3 ms
@@ -718,12 +747,14 @@ Network: 96% | Processing: 3% | Response: 40%
 ```
 
 **Scenario 2: Medium File (10 MB image - our example)**
+
 ```
 Total = 12,323.675 ms ≈ 12.32 seconds
 Network: 98% | Processing: 0.2% | Response: 2%
 ```
 
 **Scenario 3: Large File (1 GB video)**
+
 ```
 Request size = 2 KB + 1,048,576 KB = 1,048,578 KB
 Network time = 260 + (1.15 × 1,048,578) = 1,205,124.7 ms ≈ 20 minutes
@@ -739,7 +770,9 @@ Network: 99.9% | Processing: 0.02% | Response: 0.02%
 ### Download request
 
 #### Overview
+
 File download is the process of retrieving stored files from the server to the client. Unlike upload, download is typically read-only and focuses on fast content delivery. The process involves:
+
 1. **Authentication & Authorization**: Verify user has permission to access the file
 2. **File Lookup**: Query UFMS for file metadata and storage location
 3. **Content Retrieval**: Fetch file from blob storage or CDN
@@ -749,6 +782,7 @@ File download is the process of retrieving stored files from the server to the c
 #### Basic Download Request
 
 **Request:**
+
 ```http
 GET /files/12345 HTTP/1.1
 Host: api.fileservice.com
@@ -759,6 +793,7 @@ If-None-Match: "sha256-a3b2c1d4e5f6..."
 ```
 
 **Request Breakdown:**
+
 - **GET method**: Standard HTTP method for retrieving resources
 - **fileId in path**: `12345` identifies the specific file to download
 - **Authorization**: Bearer token to verify user has read access
@@ -788,6 +823,7 @@ Accept-Ranges: bytes
 ```
 
 **Response Details:**
+
 - **200 OK**: Successful retrieval
 - **Content-Type**: MIME type of the file (from metadata)
 - **Content-Length**: Total file size in bytes (for progress tracking)
@@ -807,6 +843,7 @@ Accept-Ranges: bytes
 #### Partial Download Response (Range Request)
 
 **Request:**
+
 ```http
 GET /files/12345 HTTP/1.1
 Host: api.fileservice.com
@@ -815,6 +852,7 @@ Range: bytes=5242880-10485759
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 206 Partial Content
 Content-Type: image/png
@@ -827,6 +865,7 @@ Accept-Ranges: bytes
 ```
 
 **Response Details:**
+
 - **206 Partial Content**: Indicates partial response
 - **Content-Range**: Specifies which bytes are being sent
   - Format: `bytes start-end/total`
@@ -834,6 +873,7 @@ Accept-Ranges: bytes
 - **Content-Length**: Size of this chunk (not total file size)
 
 **Use Cases:**
+
 - **Resumable downloads**: Client downloads in chunks, can resume if interrupted
 - **Video streaming**: Download file progressively as user watches
 - **Large file optimization**: Download in parallel chunks for faster transfer
@@ -841,6 +881,7 @@ Accept-Ranges: bytes
 #### Error Responses
 
 **1. Unauthorized Access**
+
 ```http
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
@@ -853,6 +894,7 @@ Content-Type: application/json
 ```
 
 **2. Forbidden (User doesn't own file)**
+
 ```http
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
@@ -866,6 +908,7 @@ Content-Type: application/json
 ```
 
 **3. File Not Found**
+
 ```http
 HTTP/1.1 404 Not Found
 Content-Type: application/json
@@ -879,6 +922,7 @@ Content-Type: application/json
 ```
 
 **4. Not Modified (Cached Version Valid)**
+
 ```http
 HTTP/1.1 304 Not Modified
 ETag: "sha256-a3b2c1d4e5f6..."
@@ -888,6 +932,7 @@ Cache-Control: public, max-age=31536000
 **Use Case**: Client sends `If-None-Match: "sha256-a3b2c1d4e5f6..."`. Server checks if file changed. If not, returns 304 (no body) to save bandwidth.
 
 **5. Range Not Satisfiable**
+
 ```http
 HTTP/1.1 416 Range Not Satisfiable
 Content-Range: bytes */10485760
@@ -902,6 +947,7 @@ Content-Range: bytes */10485760
 ```
 
 **6. File Corrupted or Missing in Storage**
+
 ```http
 HTTP/1.1 500 Internal Server Error
 Content-Type: application/json
@@ -918,11 +964,13 @@ Content-Type: application/json
 #### Server-Side Processing Flow
 
 **1. API Gateway Stage:**
+
    - Validate Authorization header and extract user identity
    - Rate-limit check (prevent abuse, especially for large downloads)
    - Route request to file server
 
 **2. File Server Stage:**
+
    - Parse fileId from request path
    - Query UFMS for file metadata (ownerId, fileTitle, fileSize, mimeType, storageLocation, checksum)
    - **Authorization check**: Verify requesting user has permission to access file
@@ -933,6 +981,7 @@ Content-Type: application/json
    - Return 404 Not Found if file doesn't exist in database
 
 **3. Content Retrieval Stage:**
+
    - Check if file is available in CDN (nearest geographic location)
      - **CDN hit**: Serve directly from CDN (fastest path)
      - **CDN miss**: Fetch from blob storage
@@ -942,11 +991,13 @@ Content-Type: application/json
      - Optionally cache in CDN for future requests
 
 **4. Processing Stage (if needed):**
+
    - **Decryption**: If file is encrypted at-rest, decrypt while streaming
    - **Decompression**: If file was compressed server-side, decompress
    - **Format conversion**: Optional (e.g., resize image, transcode video)
 
 **5. Response Generation Stage:**
+
    - Set appropriate headers:
      - Content-Type (from metadata)
      - Content-Length (file size)
@@ -961,6 +1012,7 @@ Content-Type: application/json
 Understanding download performance is critical for user experience. Let's analyze the time to download a 10 MB image.
 
 **Total Download Time Formula:**
+
 ```
 Total_Time = Request_Processing + Content_Retrieval + Network_Transfer + Decryption
 ```
@@ -978,6 +1030,7 @@ Total_Time = Request_Processing + Content_Retrieval + Network_Transfer + Decrypt
 **2. Content Retrieval Time**
 
 **Scenario A: CDN Hit (Best Case)**
+
 ```
 CDN retrieval = Network latency to CDN + Data transfer
               = 10-30 ms (nearby CDN node)
@@ -986,6 +1039,7 @@ File is already cached at geographically close CDN node.
 ```
 
 **Scenario B: CDN Miss → Blob Storage (Common Case)**
+
 ```
 Blob storage retrieval = Network latency to storage + Data transfer
                        = 50-200 ms (depends on region)
@@ -996,6 +1050,7 @@ Total = 50 ms latency + 80 ms transfer = 130 ms
 ```
 
 **Scenario C: Blob Storage Failure → Backup Replica (Rare)**
+
 ```
 Fallback retrieval = Failed attempt + Retry to backup
                    = 200-500 ms (includes timeout and retry)
@@ -1010,11 +1065,13 @@ Network_Transfer = RTT_base + (Transfer_coefficient × File_size)
 ```
 
 **Download is typically faster than upload due to:**
+
 - **Asymmetric bandwidth**: Most ISPs provide faster download (10-100 Mbps) than upload (1-10 Mbps)
 - **CDN acceleration**: Content served from geographically nearby servers
 - **Optimized routing**: CDN providers use better network paths
 
 **Example: 10 MB Download on Home Broadband**
+
 ```
 Assumed download bandwidth: 50 Mbps (6.25 MB/s)
 Transfer time = 10 MB / 6.25 MB/s = 1.6 seconds
@@ -1056,6 +1113,7 @@ Total = 20 + 20 + 1,638 + 20 = 1,698 ms ≈ 1.7 seconds
 ```
 
 **Breakdown:**
+
 - Network transfer: 96%
 - CDN retrieval: 1.2%
 - Decryption: 1.2%
@@ -1091,6 +1149,7 @@ Total = 20 + 130 + 1,638 + 20 = 1,808 ms ≈ 1.81 seconds
 | **Adaptive bitrate streaming** | Better UX | Serve different quality based on bandwidth |
 
 **Example: CDN Geographic Distribution**
+
 ```
 Without CDN (origin server in US West):
 - User in Asia: 250 ms RTT + 1,638 ms transfer = 1,888 ms
@@ -1135,6 +1194,7 @@ For small files (100 KB):
 #### Comparative Analysis: Download Scenarios
 
 **Scenario 1: Small File (100 KB thumbnail) - CDN Hit**
+
 ```
 Request processing = 20 ms
 CDN retrieval = 20 ms
@@ -1146,12 +1206,14 @@ CDN impact: 20 ms (18% of total) — significant for small files
 ```
 
 **Scenario 2: Medium File (10 MB image) - CDN Hit**
+
 ```
 Total = 1,698 ms ≈ 1.7 seconds (as calculated above)
 CDN impact: 20 ms (1.2% of total) — minimal for large files
 ```
 
 **Scenario 3: Large File (1 GB video) - CDN Hit, 100 Mbps Connection**
+
 ```
 Request processing = 20 ms
 CDN retrieval = 30 ms
@@ -1163,6 +1225,7 @@ Network transfer: 99.6% (completely dominates)
 ```
 
 **Scenario 4: Video Streaming (Range Requests)**
+
 ```
 Instead of downloading entire 1 GB video:
 - Download first 10 MB chunk: 1.7 seconds
@@ -1187,6 +1250,7 @@ Instead of downloading entire 1 GB video:
 #### Best Practices
 
 **1. Client-Side:**
+
    - Implement retry logic with exponential backoff for transient failures
    - Verify checksum (ETag/Digest) after download to detect corruption
    - Use Range requests for large files (enable pause/resume)
@@ -1194,6 +1258,7 @@ Instead of downloading entire 1 GB video:
    - Show download progress to user
 
 **2. Server-Side:**
+
    - Always serve downloads through CDN (not directly from blob storage)
    - Use streaming responses (don't load entire file in memory)
    - Set appropriate Cache-Control headers based on file mutability
@@ -1202,6 +1267,7 @@ Instead of downloading entire 1 GB video:
    - Implement conditional requests (If-None-Match, If-Modified-Since)
 
 **3. CDN Configuration:**
+
    - Cache immutable files for 1 year: `Cache-Control: public, max-age=31536000, immutable`
    - Cache mutable files for shorter periods: `Cache-Control: public, max-age=3600`, purge cache on update
    - Purge CDN cache when file is updated or deleted
@@ -1209,6 +1275,7 @@ Instead of downloading entire 1 GB video:
    - Enable compression at CDN level (gzip, brotli)
 
 **4. Performance Monitoring:**
+
    - Track CDN hit rate (target: >90% for popular files)
    - Monitor download latency by region
    - Alert on high error rates (404, 500, 503)
@@ -1253,7 +1320,6 @@ Instead of downloading entire 1 GB video:
    - Example: 10 Mbps upload, 50-100 Mbps download
 
 2. **CDN acceleration**: Downloads served from nearby CDN edge nodes (10-50 ms RTT) vs uploads to origin server (100-300 ms RTT)
-
 3. **Optimized infrastructure**: CDN providers use premium network paths, peering, and caching
 
 Result: 10 MB file takes ~12 seconds to upload, ~1.7 seconds to download (7× faster)
@@ -1287,17 +1353,20 @@ Result: 10 MB file takes ~12 seconds to upload, ~1.7 seconds to download (7× fa
 **A:** Range requests allow downloading file in chunks:
 
 **Mechanism:**
+
 - Client sends `Range: bytes=0-1023` header
 - Server responds with `206 Partial Content` and `Content-Range: bytes 0-1023/10485760`
 - Client can request multiple ranges or continue from where it left off
 
 **Use cases:**
+
 1. **Video streaming**: Download first few seconds, start playback immediately
 2. **Resumable downloads**: If connection drops, resume from last byte received
 3. **Parallel downloads**: Request multiple ranges simultaneously (faster)
 4. **Large file optimization**: Download in chunks to avoid memory issues
 
 **Example:**
+
 ```http
 GET /files/12345 HTTP/1.1
 Range: bytes=0-5242879
@@ -1317,13 +1386,15 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q: What's the trade-off between CDN caching and data freshness?**
 
 **A:**
+
 - **Aggressive caching** (long TTL): Faster downloads, lower origin load, but stale content risk
 - **Short caching** (short TTL): Always fresh, but slower, higher origin load
 
 **Best practice:**
+
 - **Immutable files** (never change): Cache for 1 year with `Cache-Control: public, max-age=31536000, immutable`
 - **Mutable files** (can change): Cache for 1 hour with `Cache-Control: public, max-age=3600`, purge cache on update
-- **Use versioned URLs**: `/files/12345?v=2024-01-15` — change URL when file changes, cache aggressively
+- **Use versioned URLs**: `/files/12345?v=2024-01-15`—change URL when file changes, cache aggressively
 
 **Q: How do you handle file corruption detection during download?**
 
@@ -1342,6 +1413,7 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q1: How would you handle uploading very large files (>1GB)?**
 
 **A:** Implement resumable uploads using chunked transfer:
+
 - Client splits file into chunks (5-10MB each)
 - Each chunk uploaded separately with Content-Range header
 - Server tracks progress via upload session
@@ -1352,6 +1424,7 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q2: How do you ensure file integrity during upload?**
 
 **A:** Multiple mechanisms:
+
 1. **Client-side checksum**: Compute SHA-256 hash before upload
 2. **Server-side verification**: Recompute hash after receiving file, compare
 3. **Content-MD5 header**: Include in request for intermediate validation
@@ -1362,6 +1435,7 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q3: What's the difference between multipart/form-data and multipart/mixed?**
 
 **A:**
+
 - **multipart/form-data**: Designed for HTML form submissions; each part represents a form field; commonly used by browsers
 - **multipart/mixed**: General-purpose; parts are independent entities; better for API design with explicit metadata + binary separation
 - Both work technically, but multipart/mixed is clearer for APIs expecting JSON metadata + binary content
@@ -1369,12 +1443,12 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q4: How would you implement upload quotas and rate limiting?**
 
 **A:**
+
 - **Storage Quota**:
   - Track user's total storage usage in database
   - Before upload, check: `currentUsage + fileSize <= userQuota`
   - Update usage atomically after successful upload
   - Return 507 Insufficient Storage if quota exceeded
-
 - **Rate Limiting**:
   - Use token bucket or sliding window algorithm at API Gateway
   - Limit: uploads per minute/hour per user
@@ -1384,6 +1458,7 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q5: How do you handle concurrent uploads of the same file?**
 
 **A:**
+
 - **Idempotency**: Use client-generated request ID or file content hash
 - **Deduplication**: Compute checksum; if file with same hash exists, return existing fileId
 - **Optimistic locking**: Use version numbers or timestamps in metadata
@@ -1393,6 +1468,7 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q6: Why separate metadata storage from file content storage?**
 
 **A:**
+
 1. **Query performance**: Metadata needs frequent queries (list, search, filter); SQL databases optimized for this
 2. **Scalability**: File content is immutable, large, and rarely accessed; blob storage is cheaper and scales better
 3. **Sharing**: Metadata shared with multiple services (auth, user service); keeping it in SQL allows efficient joins
@@ -1402,6 +1478,7 @@ Content-Range: bytes 5242880-10485759/10485760
 **Q7: How would you optimize upload performance?**
 
 **A:**
+
 1. **Client-side**:
    - Compress before upload (gzip, deflate)
    - Use HTTP/2 for multiplexing
@@ -1419,10 +1496,11 @@ Content-Range: bytes 5242880-10485759/10485760
    - Optimize TLS handshake (session resumption, 0-RTT)
 
 **Q8: How do we ensure that uploaded data is not corrupted enroute to the service and also when downloading?**
+
 **A:**
 
 - Transport-layer integrity
-    - Enforce HTTPS/TLS for all client↔server traffic — TLS provides encryption and message integrity (MAC/HMAC).
+    - Enforce HTTPS/TLS for all client↔server traffic—TLS provides encryption and message integrity (MAC/HMAC).
 - End-to-end, application-level checksums
     - Client computes a strong checksum (SHA-256) before upload and sends it with the request (e.g., Digest: sha-256=<base64> or a custom X-Checksum-Sha256 header).
     - Server recomputes checksum while streaming the upload (no full buffering) and compares against the client-provided value before accepting the file.
@@ -1443,6 +1521,7 @@ Content-Range: bytes 5242880-10485759/10485760
     - Log request IDs and checksum mismatches for debugging and auditing.
 
 Example headers:
+
 - Upload: Authorization, Content-Type, Digest: sha-256=<base64>
 - Chunk PUT: Content-Range, Digest: sha-256=<base64>
 - Download response: ETag: "sha256-<hex>" or Digest: sha-256=<base64>
@@ -1450,7 +1529,9 @@ Example headers:
 **Q9: Will file encryption and decryption affect the response time of the API?**
 
 **A:**
+
 Yes, encrypting and decrypting files before storing and sending them back to the user, respectively, results in increased processing time. The extent of the impact depends on several factors:
+
 1. **Algorithm Complexity**: Stronger encryption algorithms (e.g., AES-256) require more computational resources and time compared to lighter algorithms (e.g., AES-128).
 2. **File Size**: Larger files take longer to encrypt and decrypt, increasing overall processing time.
 3. **Hardware Acceleration**: Utilizing hardware-based encryption (e.g., AES-NI) can significantly reduce latency compared to software-only implementations.

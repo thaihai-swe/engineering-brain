@@ -1,6 +1,8 @@
 ---
 Tags:
 ---
+# entity-framework
+
 **ToQueryString**
 
 Execute bulk delete

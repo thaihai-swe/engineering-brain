@@ -1,5 +1,6 @@
 ---
 ---
+# blob-storage
 > [!note]+ Definition
 > **Blob (binary large object) store** is a storage solution for unstructured data. We can store photos, audio, videos, binary executable codes, or other multimedia items in a blob store.
 > 

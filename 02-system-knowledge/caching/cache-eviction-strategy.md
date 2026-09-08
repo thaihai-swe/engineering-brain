@@ -1,4 +1,5 @@
 ## Definition
+
 A cache eviction strategy is a set of rules or algorithms used to determine which items should be removed from a cache when it reaches its capacity limit. The goal of these strategies is to optimize the performance of the cache by retaining the most useful data while evicting less useful data.
 
 - **Purpose**: Manage limited cache space by deciding which entries to evict when adding a new item would exceed capacity.

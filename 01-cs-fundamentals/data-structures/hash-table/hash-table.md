@@ -23,12 +23,12 @@ A hash function takes an item's key and returns the corresponding index in the a
         return key % size;    // return the index
     }
     ```
+
     The `index` will always stay between `0` and `tableSize - 1`.
 
 - **Truncation**
     - Select a part of the key as the index rather than the whole key
     - Example: key=123456 → index=3456
-
 - **Folding**
     - Divide the key into small chunks, and apply a different arithmetic strategy at each chunk
     - Example: key=456789, chunk=2 → index=45+67+89
@@ -77,7 +77,9 @@ Collision occurs when two keys have been assigned the same slot. When you map la
    - Reduces collisions but the resize operation itself is costly
 
 ### 1.3 Load Factor
+
 Load factor is the ratio of number of elements in the hash table to the number of buckets.
+
 Load factor measures how full your hash table is:
 
 ```
@@ -101,6 +103,7 @@ The size of the hash table is set as *n***m* where *n* is the number of keys it 
 - When you need frequent insertions and deletions
 
 **Disadvantages:**
+
 - Unordered storage
 - Slow key iteration (must traverse entire memory space)
 - Requires a reliable collision solution

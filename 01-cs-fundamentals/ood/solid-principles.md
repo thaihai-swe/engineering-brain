@@ -1,5 +1,6 @@
 ---
 ---
+# solid-principles
 > [!note]+ Possible issue without following SOLID
 > - The code may become tightly coupled with several components, which makes it difficult to integrate new features or bug fixes and sometimes leads to unidentified problems.
 > - The code will be untestable, which effectively means that every change will need end-to-end testing.

@@ -1,5 +1,6 @@
 ---
 ---
+# vending-machine
 > [!note]+ Expectation
 > > [!note]+ Money handling
 > > - What should the system do if we pay less money than the product price?

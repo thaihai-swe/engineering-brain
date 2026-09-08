@@ -1,5 +1,6 @@
 ---
 ---
+# graph
 > [!note]+ Structure
 > A **vertex** is the most essential part of a graph. A collection of vertices forms a graph. In that sense, vertices are similar to linked list nodes.
 > 

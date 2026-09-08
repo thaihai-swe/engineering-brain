@@ -1,6 +1,7 @@
 ---
 Tags:
 ---
+# networking
 
 > [!note]+ Network Stack
 > ![](images/networking-03.png)
@@ -243,104 +244,203 @@ Tags:
 (computers, printers, routers, etc.) that communicate and share 
 resources with each other.
 - 
+
 	**Explain the OSI model and its seven layers.**
+
 	Answer: The OSI (Open Systems Interconnection) model is a conceptual 
+
 framework that standardizes the functions of a telecommunication or 
+
 computing system. The seven layers are: Physical, Data Link, Network, 
+
 Transport, Session, Presentation, and Application.
+
 - 
+
 	**What is the difference between a LAN and a WAN?**
+
 	Answer: A LAN (Local Area Network) is a network that connects devices 
+
 within a limited geographical area, such as a home or office. A WAN 
+
 (Wide Area Network) covers a larger geographical area and connects 
+
 multiple LANs or devices over long distances, often across different 
+
 cities or countries.
+
 - 
+
 	**Explain the role of IP addresses in computer networks.**
+
 	Answer: IP addresses uniquely identify devices on a network, enabling 
+
 data to be routed between them. They are essential for establishing 
+
 communication and ensuring data delivery to the correct destination.
+
 - 
+
 	**What is a subnet mask, and how is it used with IP addresses?**
+
 	Answer: A subnet mask is used to divide an IP address into a network 
+
 address and host address. It helps determine which part of the IP 
+
 address represents the network and which part represents the specific 
+
 device.
+
 - 
+
 	**What is DNS (Domain Name System)?**
+
 	Answer: DNS is a system that translates human-readable domain names (e.g., [www.example.com](http://www.example.com/)) into numerical IP addresses used by computers to locate resources on the internet.
+
 - 
+
 	**Explain the difference between TCP (Transmission Control Protocol) and UDP (User Datagram Protocol).**
+
 	Answer: TCP is a connection-oriented protocol that ensures reliable data
+
  transmission with error checking and flow control. UDP is a 
+
 connectionless protocol that provides fast and lightweight data 
+
 transmission without error recovery or retransmission.
+
 - 
+
 	**What is a router, and what is its role in computer networks?**
+
 	Answer: A router is a network device that connects multiple networks and
+
  forwards data packets between them. It determines the best path for 
+
 data to reach its destination.
+
 - 
+
 	**What is a firewall, and how does it enhance network security?**
+
 	Answer: A firewall is a security device or software that monitors and 
+
 controls incoming and outgoing network traffic based on predefined 
+
 rules. It helps protect a network from unauthorized access and potential
+
  threats.
+
 - 
+
 	**Explain the concept of port numbers in computer networks.**
+
 	Answer: Port numbers are used to identify specific services or processes
+
  running on a device within a network. They enable proper data routing 
+
 to the correct application or service.
+
 - 
+
 	**What is NAT (Network Address Translation)?**
+
 	Answer: NAT is a technique that allows multiple devices on a private 
+
 network to share a single public IP address when accessing the internet.
+
  It enhances security and conserves IP addresses.
+
 - 
+
 	**What is the purpose of the MAC address in a network?**
+
 	Answer: The MAC (Media Access Control) address is a unique identifier 
+
 assigned to a network interface card (NIC) of a device. It is used to 
+
 ensure data delivery within a local network segment.
+
 - 
+
 	**What is the difference between half-duplex and full-duplex communication?**
+
 	Answer: In half-duplex communication, data can be transmitted in both 
+
 directions, but not simultaneously. In full-duplex communication, data 
+
 can be transmitted simultaneously in both directions.
+
 - 
+
 	**Explain the concept of packet switching.**
+
 	Answer: Packet switching is a method of data transmission where data is 
+
 broken down into small packets, sent independently through the network, 
+
 and reassembled at the destination. It enables efficient use of network 
+
 resources.
+
 - 
+
 	**What is QoS (Quality of Service) in computer networks?**
+
 	Answer: QoS refers to the ability to prioritize certain types of network
+
  traffic over others, ensuring that critical services or applications 
+
 receive preferential treatment to meet specific performance 
+
 requirements.
+
 - 
+
 	**What are the different types of network topologies?**
+
 	Answer: The main network topologies include star, bus, ring, mesh, and 
+
 tree. Each topology has its advantages and disadvantages based on 
+
 factors like scalability and fault tolerance.
+
 - 
+
 	**Explain the purpose of ARP (Address Resolution Protocol) in computer networks.**
+
 	Answer: ARP is used to map an IP address to the corresponding MAC 
+
 address on a local network, facilitating communication between devices.
+
 - 
+
 	**What is a proxy server, and how does it work?**
+
 	Answer: A proxy server acts as an intermediary between clients and 
+
 servers, forwarding requests and responses to provide anonymity, 
+
 caching, and content filtering.
+
 - 
+
 	**What is a VPN (Virtual Private Network)?**
+
 	Answer: A VPN creates a secure and encrypted connection over a public 
+
 network, enabling users to access resources on a private network as if 
+
 they were directly connected to it.
+
 - 
+
 	**What is the role of ICMP (Internet Control Message Protocol) in computer networks?**
+
 	Answer: ICMP is used to send error messages, test network connectivity, 
+
 and provide feedback about network issues, such as unreachable hosts or 
+
 network congestion.
 
 [[Operating_System_Interview_Questions_compressed.pdf]]

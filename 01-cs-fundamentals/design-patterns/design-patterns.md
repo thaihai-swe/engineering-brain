@@ -61,32 +61,39 @@ Design patterns are reusable, customizable solutions to common software design c
 **Solution**: Introduce an abstract Creator class with a factory method that subclasses override to create specific Product objects, decoupling client code from concrete classes and enabling extensibility.
 
 **When to Use**:
+
 1. When the exact objects to be created are unknown in advance (e.g., UI components for different platforms).
 2. When delegating object creation to subclasses for flexibility.
 3. When encapsulating creation logic to simplify client code.
 
 **Applicability**:
+
 - When a class cannot anticipate the type of objects it needs to create.
 - When delegating object creation to subclasses for extensibility.
 - When isolating creation logic for testability or maintainability.
 
 **Key Aspects**:
+
 - Encapsulates object creation, adhering to the [Open/Closed Principle](#object-oriented-design-principles) by allowing new product types without modifying existing code.
 - Uses inheritance to enable subclasses to define object types, supporting the [Dependency Inversion Principle](#object-oriented-design-principles) by depending on abstractions.
 - Promotes [Loose Coupling](#object-oriented-design-principles) by decoupling client code from concrete classes.
 
 **Benefits**:
+
 - Simplifies adding new product types without modifying client code.
 - Enhances testability by isolating creation logic.
 - Reduces coupling between client and concrete classes.
 
 **Structure**:
+
 ![](images/Factory-Method.png)
+
 - **Description**: The `Product` interface defines the object type with methods like `Render()`. `ConcreteProduct` (e.g., `WindowsButton`) implements it. `Creator` declares an abstract `factoryMethod()` returning `Product`, and `ConcreteCreator` (e.g., `WindowsDialog`) overrides it to instantiate `ConcreteProduct`. The arrow indicates `Creator`’s dependency on `Product`. If rendered in a platform supporting images, a PlantUML diagram would visually depict these relationships with labeled classes and arrows.
 
 **Real-World Example**: Imagine a cross-platform application needing to render buttons for Windows or Mac. Java’s `Calendar.getInstance()` uses Factory Method, where subclasses create region-specific calendars (e.g., Gregorian, Japanese) based on locale, without clients specifying the type, ensuring seamless extensibility.
 
 **Code Examples**:
+
 ```csharp
 public interface IButton {
     void Render();
@@ -110,11 +117,13 @@ public class MacDialog : Dialog {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Can lead to complex inheritance hierarchies if many product types exist, increasing maintenance effort.
 - **Pitfalls**: Overusing for simple object creation adds unnecessary complexity; use direct instantiation for trivial cases.
 - **Performance**: Minimal overhead, but subclass proliferation can increase memory usage.
 
 **Related Patterns**:
+
 - **Abstract Factory**: Composes multiple Factory Methods to create object families.
 - **Template Method**: Factory Method is a specialization, often a step in Template Method.
 - **Prototype**: Can use cloning instead of instantiation in Factory Method.
@@ -132,21 +141,25 @@ public class MacDialog : Dialog {
 **Solution**: Define an abstract factory interface with methods to create each product type, implemented by concrete factories for specific families (e.g., Mac or Windows UI), allowing clients to create compatible objects.
 
 **When to Use**:
+
 1. When creating multiple related objects that must work together.
 2. When switching between product families easily.
 3. When hiding creation details of related objects.
 
 **Applicability**:
+
 - Ensuring families of related products are used together.
 - Abstracting object creation for multiple related objects.
 - Making systems independent of product creation details.
 
 **Key Aspects**:
+
 - Uses composition, encapsulating multiple Factory Methods, supporting [Favor Composition Over Inheritance](#object-oriented-design-principles).
 - Ensures compatibility among product families, adhering to [Single Responsibility Principle](#object-oriented-design-principles)  by separating conditional logic from the implementation of the logic inside each condition..
 - Promotes [Loose Coupling](#object-oriented-design-principles) by isolating creation logic.
 
 **Benefits**:
+
 - Guarantees consistent product families.
 - Simplifies swapping entire product families.
 - Promotes loose coupling by isolating creation logic.
@@ -159,6 +172,7 @@ public class MacDialog : Dialog {
 **Real-World Example**: Imagine a GUI framework needing consistent widgets for different operating systems. .NET’s `DbProviderFactory` uses Abstract Factory to create database-specific objects (e.g., connections, commands) for providers like SQL Server or Oracle, ensuring compatibility across components.
 
 **Code Examples**:
+
 ```csharp
 public interface IButton { void Render(); }
 public interface ITextBox { void ShowText(); }
@@ -175,11 +189,13 @@ public class MacUiFactory : IUiFactory {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Increases complexity with additional factory classes.
 - **Pitfalls**: Misusing when a single product is needed; use Factory Method instead.
 - **Performance**: Factory creation adds slight overhead.
 
 **Related Patterns**:
+
 - **Factory Method**: Abstract Factory uses multiple Factory Methods.
 - **Builder**: Focuses on step-by-step construction.
 - **Singleton**: May ensure a single factory instance.
@@ -197,26 +213,31 @@ public class MacUiFactory : IUiFactory {
 **Solution**: Define a Builder interface with methods for setting each part of the object, implemented by concrete builders that construct the product incrementally, orchestrated by an optional Director for predefined configurations.
 
 **When to Use**:
+
 1. When constructing objects with many optional or complex parameters.
 2. When creating different configurations using the same process.
 3. When hiding construction complexity from clients.
 
 **Applicability**:
+
 - Creating objects with many optional parameters.
 - Making construction independent of object parts.
 - Hiding complexity in DOM or query building.
 
 **Key Aspects**:
+
 - Constructs objects incrementally via method chaining, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 - Maintains internal state during construction, adhering to [Encapsulate What Varies](#object-oriented-design-principles).
 - Separates construction logic, promoting [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies creation of complex objects by build an object step by step, which reduces complexity in the code and enforces the single responsibility principle.
 - Supports multiple object representations.
 - Reduces constructor complexity.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Product]
@@ -235,6 +256,7 @@ public class MacUiFactory : IUiFactory {
 **Real-World Example**: Imagine a pizza shop crafting custom orders with various toppings. Java’s `StringBuilder` uses Builder to construct strings incrementally, avoiding the overhead of repeated string concatenation.
 
 **Code Examples**:
+
 ```csharp
 public class Pizza {
     public string Dough { get; set; }
@@ -262,11 +284,13 @@ public class PizzaDirector {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Requires additional classes, increasing complexity.
 - **Pitfalls**: Overusing for simple objects; use constructors instead.
 - **Performance**: Method chaining adds negligible overhead.
 
 **Related Patterns**:
+
 - **Abstract Factory**: Creates families, Builder focuses on construction.
 - **Chain of Responsibility**: Builder constructs, Chain passes requests.
 - **Composite**: Builder can construct Composites.
@@ -284,26 +308,31 @@ public class PizzaDirector {
 **Solution**: Restrict instantiation to a single object using a private constructor and a static method to access the instance, often with lazy initialization.
 
 **When to Use**:
+
 1. When exactly one instance is needed for a shared resource.
 2. When a single object coordinates system-wide actions.
 3. When lazy initialization is needed for resource-intensive objects.
 
 **Applicability**:
+
 - System-wide coordination (e.g., configurations).
 - Controlling access to shared resources.
 - Lazy initialization for resource-intensive objects.
 
 **Key Aspects**:
+
 - Restricts instantiation, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 - Provides global access, but risks violating [Loose Coupling](#object-oriented-design-principles) if overused.
 - Uses lazy initialization, aligning with [Encapsulate What Varies](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Reduces memory usage with a single instance.
 - Simplifies access to shared resources.
 - Prevents inconsistencies from multiple instances.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Singleton]
@@ -316,6 +345,7 @@ public class PizzaDirector {
 **Real-World Example**: Imagine a system needing a single point for runtime configurations. Java’s `Runtime.getRuntime()` uses Singleton to ensure a single instance manages system resources, preventing conflicts.
 
 **Code Examples**:
+
 ```csharp
 public class DatabaseConnection {
     private static DatabaseConnection _instance;
@@ -333,11 +363,13 @@ public class DatabaseConnection {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Complicates unit testing due to global state.
 - **Pitfalls**: Misusing for non-shared resources increases coupling.
 - **Performance**: Synchronization in multithreaded environments adds overhead.
 
 **Related Patterns**:
+
 - **Object Pool**: Often a Singleton to manage pools.
 - **Abstract Factory**: May use Singleton for a single factory.
 - **Prototype**: Can create Singleton instances.
@@ -355,27 +387,32 @@ public class DatabaseConnection {
 **Solution**: Define a Prototype interface with a clone method, implemented by concrete prototypes to create copies, avoiding costly initialization.
 
 **When to Use**:
+
 1. When object creation is resource-intensive.
 2. When needing multiple copies with minor variations.
 3. When caching and reusing objects from a repository.
 
 **Applicability**:
+
 - Expensive object creation (e.g., database queries).
 - Creating copies with slight variations.
 - Cloning objects from a cache.
 
 **Key Aspects**:
+
 - Supports cloning, aligning with [Encapsulate What Varies](#object-oriented-design-principles).
 - Minimizes initialization costs, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 - Often uses a factory, promoting [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Speeds up object creation via copying.
 - Simplifies creation of complex objects.
 - Enables flexible duplication.
 - Because cloning of an object is performed inside the object itself, private fields can be copied too
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Prototype]«interface»
@@ -390,6 +427,7 @@ public class DatabaseConnection {
 **Real-World Example**: Imagine a document editor duplicating templates for new files. Java’s `Object.clone()` uses Prototype to duplicate objects like `ArrayList`, avoiding re-initialization.
 
 **Code Examples**:
+
 ```csharp
 public interface IPrototype {
     IPrototype Clone();
@@ -401,11 +439,13 @@ public class Document : IPrototype {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Deep cloning is complex for nested objects.
 - **Pitfalls**: Shallow cloning risks shared state.
 - **Performance**: Cloning is faster but may increase memory usage.
 
 **Related Patterns**:
+
 - **Object Pool**: Combines with Prototype for reuse.
 - **Factory Method**: May use Prototype for creation.
 - **Builder**: Prototype clones, Builder constructs.
@@ -425,26 +465,31 @@ public class Document : IPrototype {
 **Solution**: Create an Adapter that implements the target interface, wrapping the adaptee to translate calls, preserving existing code.
 
 **When to Use**:
+
 1. When integrating legacy systems with new applications.
 2. When using third-party libraries with incompatible interfaces.
 3. When converting data formats (e.g., XML to JSON).
 
 **Applicability**:
+
 - Using third-party libraries with incompatible interfaces.
 - Reusing functionality without modifying code.
 - Converting data formats.
 
 **Key Aspects**:
+
 - Wraps an object to adapt its interface, supporting [Open/Closed Principle](#object-oriented-design-principles).
 - Encapsulates conversion logic, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 - Promotes [Program to Interfaces](#object-oriented-design-principles) by defining a target interface.
 
 **Benefits**:
+
 - Enables integration of incompatible systems.
 - Simplifies client code with a unified interface.
 - Reduces coupling between client and adaptee.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ![](images/adapter.png)
 
@@ -453,6 +498,7 @@ public class Document : IPrototype {
 **Real-World Example**: Imagine an app integrating a legacy payment system with a modern API. Java’s `Arrays.asList()` uses Adapter to adapt arrays to the `List` interface, enabling seamless use in collections.
 
 **Code Examples**:
+
 ```csharp
 public interface ITarget {
     string GetRequest();
@@ -468,11 +514,13 @@ public class Adapter : ITarget {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Adds an extra layer, increasing complexity.
 - **Pitfalls**: Overusing for minor mismatches; refactor if possible.
 - **Performance**: Minimal overhead from delegation.
 
 **Related Patterns**:
+
 - **Decorator**: Enhances behavior, Adapter changes interface.
 - **Proxy**: Controls access, Adapter converts interfaces.
 - **Facade**: Simplifies multiple classes, Adapter converts one.
@@ -490,28 +538,33 @@ public class Adapter : ITarget {
 **Solution**: Define a Decorator that implements the same interface as the component, wrapping it to add behavior, allowing recursive composition.
 
 **When to Use**:
+
 1. When adding features dynamically.
 2. When subclassing creates too many combinations.
 3. When keeping responsibilities separate.
 
 **Applicability**:
+
 - Adding behaviors at runtime.
 - Avoiding combinatorial subclassing.
 - Adhering to Single Responsibility.
 
 **Key Aspects**:
+
 - It strongly enforces the open-closed principle, so nothing that uses the original objects will have to be modified.[Open/Closed Principle](#object-oriented-design-principles).
 - Uses recursive composition, aligning with [Favor Composition Over Inheritance](#object-oriented-design-principles).
 - It enforces the single responsibility principle because each Decorator implementation is responsible for specific functionality. [Single Responsibility Principle](#object-oriented-design-principles).
 - Modify the functionality of existing objects without modifying the objects themselves
 
 **Benefits**:
+
 - Enables dynamic behavior modification.
 - Simplifies code by isolating responsibilities.
 - Reduces subclassing needs.
 - a\Allows us to modify the behavior of objects without having access to the internal functionality of those objects.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ![](images/decorator.png)
 
@@ -520,6 +573,7 @@ public class Adapter : ITarget {
 **Real-World Example**: Imagine a coffee shop customizing drinks with add-ons. Java’s `BufferedReader` uses Decorator to wrap `FileReader`, adding buffering for efficient reading.
 
 **Code Examples**:
+
 ```csharp
 public abstract class Coffee {
     public abstract double Cost();
@@ -543,11 +597,13 @@ public class MilkDecorator : CoffeeDecorator {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Multiple decorators increase complexity.
 - **Pitfalls**: Overusing for simple enhancements.
 - **Performance**: Recursive calls add slight overhead.
 
 **Related Patterns**:
+
 - **Adapter**: Changes interface, Decorator enhances.
 - **Proxy**: Controls access, Decorator adds responsibilities.
 - **Composite**: Both use recursive structures.
@@ -565,26 +621,31 @@ public class MilkDecorator : CoffeeDecorator {
 **Solution**: Create a Proxy that implements the same interface as the real object, managing its lifecycle and adding pre/post-processing.
 
 **When to Use**:
+
 1. When delaying object creation to save resources.
 2. When restricting access based on permissions.
 3. When logging or caching interactions.
 
 **Applicability**:
+
 - Deferring object creation (lazy loading).
 - Controlling access via permissions.
 - Logging or caching to reduce workload.
 
 **Key Aspects**:
+
 - Provides the same interface, supporting [Program to Interfaces](#object-oriented-design-principles).
 - Manages object lifecycle, aligning with [Single Responsibility Principle](#object-oriented-design-principles).
 - Adds processing, supporting [Encapsulate What Varies](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Enhances performance via lazy loading.
 - Simplifies access control and logging.
 - Abstracts implementation details.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Subject]«interface»
@@ -599,6 +660,7 @@ public class MilkDecorator : CoffeeDecorator {
 **Real-World Example**: Imagine a system loading large images only when needed. .NET’s Entity Framework uses Proxy for lazy loading, deferring database queries until data is accessed.
 
 **Code Examples**:
+
 ```csharp
 public interface ISubject {
     void Request();
@@ -622,11 +684,13 @@ public class Proxy : ISubject {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Adds complexity and potential latency.
 - **Pitfalls**: Overusing for simple access control.
 - **Performance**: Lazy loading improves startup but may delay runtime.
 
 **Related Patterns**:
+
 - **Decorator**: Adds responsibilities, Proxy controls access.
 - **Adapter**: Changes interface, Proxy maintains it.
 - **Facade**: Simplifies subsystems, Proxy focuses on one object.
@@ -644,21 +708,25 @@ public class Proxy : ISubject {
 **Solution**: Create a Facade class that encapsulates subsystem interactions, offering a single entry point for clients.
 
 **When to Use**:
+
 1. When simplifying interactions with complex subsystems.
 2. When reducing client exposure to subsystem changes.
 3. When needing a single entry point for operations.
 
 **Applicability**:
+
 - Simplifying complex class interactions.
 - Shielding clients from subsystem changes.
 - Unifying access to subsystems.
 
 **Key Aspects**:
+
 - Wraps multiple classes, supporting [Principle of Least Knowledge](#object-oriented-design-principles).
 - Centralizes interactions, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 - Reduces coupling, aligning with [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies client code.
 - Reduces coupling.
 - Facilitates maintenance.
@@ -666,6 +734,7 @@ public class Proxy : ISubject {
 - Allows this complex coordinating logic to be easily reused.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 
 ![](images/facade.png)
@@ -675,6 +744,7 @@ public class Proxy : ISubject {
 **Real-World Example**: Imagine a home theater system simplifying multiple device controls. Java’s `JDBC` `Connection` uses Facade to provide a unified interface for database operations, hiding underlying complexity.
 
 **Code Examples**:
+
 ```csharp
 public class SubsystemA {
     public string OperationA() => "SubsystemA: OperationA";
@@ -694,11 +764,13 @@ public class Facade {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Can become a “god object” if overused.
 - **Pitfalls**: Misusing as a catch-all interface.
 - **Performance**: Minimal overhead, but large facades increase maintenance.
 
 **Related Patterns**:
+
 - **Adapter**: Converts one interface, Facade simplifies many.
 - **Mediator**: Manages interactions, Facade simplifies access.
 - **Proxy**: Controls access, Facade unifies.
@@ -716,26 +788,31 @@ public class Facade {
 **Solution**: Separate intrinsic (shared) and extrinsic (context-specific) state, using a factory to manage shared Flyweight objects.
 
 **When to Use**:
+
 1. When creating many similar objects consumes memory.
 2. When separating shared and context-specific state.
 3. When caching immutable data.
 
 **Applicability**:
+
 - High memory usage from similar objects.
 - Extrinsic state to reduce duplication.
 - Caching immutable data.
 
 **Key Aspects**:
+
 - Separates intrinsic/extrinsic state, supporting [Encapsulate What Varies](#object-oriented-design-principles).
 - Uses a factory, aligning with [Single Responsibility Principle](#object-oriented-design-principles).
 - Reduces memory, promoting [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Reduces memory usage.
 - Improves performance.
 - Enables scalability.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Flyweight]«interface»
@@ -750,6 +827,7 @@ public class Facade {
 **Real-World Example**: Imagine a text editor rendering thousands of characters. Java’s `String.intern()` uses Flyweight to share string literals, reducing memory usage.
 
 **Code Examples**:
+
 ```csharp
 public interface IFlyweight {
     void Operation(string extrinsicState);
@@ -771,11 +849,13 @@ public class FlyweightFactory {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Managing extrinsic state increases complexity.
 - **Pitfalls**: Misapplying to low-redundancy objects.
 - **Performance**: Memory savings significant, factory lookups add overhead.
 
 **Related Patterns**:
+
 - **Singleton**: FlyweightFactory often a Singleton.
 - **Prototype**: Flyweight shares, Prototype clones.
 - **Object Pool**: Both reuse objects.
@@ -793,26 +873,31 @@ public class FlyweightFactory {
 **Solution**: Define a common Component interface for leaves and composites, allowing recursive composition and uniform operations.
 
 **When to Use**:
+
 1. When representing hierarchical structures.
 2. When treating individual and composite objects uniformly.
 3. When building recursive data structures.
 
 **Applicability**:
+
 - Building complex hierarchies (e.g., GUI components).
 - Consistent treatment of objects.
 - Tree-like structures.
 
 **Key Aspects**:
+
 - Uses recursive composition, supporting [Open/Closed Principle](#object-oriented-design-principles).
 - Defines a common interface, aligning with [Program to Interfaces](#object-oriented-design-principles).
 - Simplifies client code, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies handling hierarchies.
 - Enables recursive operations.
 - Supports adding new components.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Component]«interface»
@@ -828,6 +913,7 @@ public class FlyweightFactory {
 **Real-World Example**: Imagine a GUI framework managing panels and buttons uniformly. Java’s `Swing` uses Composite, with `Container` and `JButton` sharing the `Component` interface for recursive rendering.
 
 **Code Examples**:
+
 ```csharp
 public interface IComponent {
     void Operation();
@@ -846,11 +932,13 @@ public class Composite : IComponent {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Blurs leaf-composite distinctions.
 - **Pitfalls**: Overusing for non-hierarchical structures.
 - **Performance**: Recursive operations slower for deep hierarchies.
 
 **Related Patterns**:
+
 - **Decorator**: Both use recursive composition.
 - **Iterator**: Traverses Composites.
 - **Flyweight**: Optimizes Composite memory.
@@ -868,26 +956,31 @@ public class Composite : IComponent {
 **Solution**: Use composition to separate abstraction and implementation, with an interface for implementations that abstractions use.
 
 **When to Use**:
+
 1. When separating UI from backend logic.
 2. When supporting multiple implementations.
 3. When switching implementations at runtime.
 
 **Applicability**:
+
 - Independent evolution of frontend/backend.
 - Extending classes in multiple dimensions.
 - Runtime implementation changes.
 
 **Key Aspects**:
+
 - Uses composition, supporting [Favor Composition Over Inheritance](#object-oriented-design-principles).
 - Supports runtime changes, aligning with [Open/Closed Principle](#object-oriented-design-principles).
 - Reduces coupling, adhering to [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Independent development of abstraction/implementation.
 - Simplifies adding new abstractions/implementations.
 - Reduces code duplication.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Abstraction] ----> [Implementor]«interface»
@@ -902,6 +995,7 @@ public class Composite : IComponent {
 **Real-World Example**: Imagine a graphics app supporting multiple rendering engines. Java’s AWT `Component` uses Bridge with platform-specific peers, allowing UI logic to evolve independently of rendering.
 
 **Code Examples**:
+
 ```csharp
 public interface IImplementor {
     void OperationImpl();
@@ -921,11 +1015,13 @@ public class RefinedAbstraction : Abstraction {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Increases complexity with interfaces.
 - **Pitfalls**: Misusing when no variation needed.
 - **Performance**: Composition adds minimal overhead.
 
 **Related Patterns**:
+
 - **Adapter**: Converts interfaces, Bridge separates.
 - **Facade**: Simplifies subsystems, Bridge varies implementations.
 - **Strategy**: Bridge focuses on structure, Strategy on behavior.
@@ -945,26 +1041,31 @@ public class RefinedAbstraction : Abstraction {
 **Solution**: Encapsulate algorithms in separate Strategy classes, allowing a Context to swap them via composition.
 
 **When to Use**:
+
 1. When multiple ways to perform a task exist.
 2. When changing algorithms at runtime.
 3. When avoiding conditional logic.
 
 **Applicability**:
+
 - Multiple algorithm variants.
 - Dynamic algorithm switching.
 - Isolating algorithm implementation.
 
 **Key Aspects**:
+
 - Encapsulates algorithms, supporting [Encapsulate What Varies](#object-oriented-design-principles).
 - Uses composition, aligning with [Favor Composition Over Inheritance](#object-oriented-design-principles).
 - Supports [Open/Closed Principle](#object-oriented-design-principles) for new strategies.
 
 **Benefits**:
+
 - Enables runtime algorithm switching.
 - Simplifies testing.
 - Reduces conditional logic.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Context] ----> [Strategy]«interface»
@@ -979,6 +1080,7 @@ public class RefinedAbstraction : Abstraction {
 **Real-World Example**: Imagine an e-commerce app switching payment methods. .NET’s `IComparer<T>` uses Strategy for sorting collections, allowing dynamic algorithm selection.
 
 **Code Examples**:
+
 ```csharp
 public interface ISortStrategy {
     void Sort(int[] data);
@@ -994,11 +1096,13 @@ public class SortContext {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Increases class count.
 - **Pitfalls**: Overusing for single algorithms.
 - **Performance**: Composition adds negligible overhead.
 
 **Related Patterns**:
+
 - **State**: Changes behavior internally, Strategy externally.
 - **Template Method**: Uses inheritance, Strategy composition.
 - **Factory Method**: Creates Strategy objects.
@@ -1016,26 +1120,31 @@ public class SortContext {
 **Solution**: Use a publish-subscribe model with a Subject maintaining Observer instances, notifying them via a common interface.
 
 **When to Use**:
+
 1. When notifying multiple objects of state changes.
 2. When building event-driven systems.
 3. When maintaining consistency between objects.
 
 **Applicability**:
+
 - Maintaining object consistency.
 - Event-driven systems.
 - Reacting to state changes.
 
 **Key Aspects**:
+
 - Uses publish-subscribe, supporting [Loose Coupling](#object-oriented-design-principles).
 - Allows dynamic observer changes, aligning with [Open/Closed Principle](#object-oriented-design-principles).
 - Simplifies communication, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies communication.
 - Enhances flexibility.
 - Reduces coupling.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Subject] ----> [Observer]«interface»
@@ -1052,6 +1161,7 @@ public class SortContext {
 **Real-World Example**: Imagine a weather app updating displays when data changes. Java’s `Observable` uses Observer for GUI updates, notifying components of state changes.
 
 **Code Examples**:
+
 ```csharp
 public interface IObserver {
     void Update(string message);
@@ -1067,11 +1177,13 @@ public class ConcreteObserver : IObserver {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Risks memory leaks if observers not detached.
 - **Pitfalls**: Overusing for simple notifications.
 - **Performance**: Notification overhead with many observers.
 
 **Related Patterns**:
+
 - **Mediator**: Manages interactions, Observer notifies.
 - **Command**: Triggers observer updates.
 - **Memento**: Stores subject state.
@@ -1089,26 +1201,31 @@ public class ConcreteObserver : IObserver {
 **Solution**: Define a Command interface with an execute method, implemented by concrete commands that invoke receiver actions.
 
 **When to Use**:
+
 1. When parameterizing actions.
 2. When queuing or scheduling operations.
 3. When supporting undo/redo.
 
 **Applicability**:
+
 - Parameterizing actions.
 - Queuing requests.
 - Supporting undo/redo.
 
 **Key Aspects**:
+
 - Decouples sender/receiver, supporting [Loose Coupling](#object-oriented-design-principles).
 - Supports command history, aligning with [Single Responsibility Principle](#object-oriented-design-principles).
 - Enables flexible handling, adhering to [Encapsulate What Varies](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies operation management.
 - Enhances extensibility.
 - Supports transactions.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Command]«interface»  [Receiver]
@@ -1123,6 +1240,7 @@ public class ConcreteObserver : IObserver {
 **Real-World Example**: Imagine a remote control app issuing appliance commands. .NET’s `ICommand` in WPF uses Command for MVVM, enabling flexible UI interactions.
 
 **Code Examples**:
+
 ```csharp
 public interface ICommand {
     void Execute();
@@ -1146,11 +1264,13 @@ public class RemoteControl {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Increases class count.
 - **Pitfalls**: Overusing for one-off actions.
 - **Performance**: Command objects add memory overhead.
 
 **Related Patterns**:
+
 - **Chain of Responsibility**: Passes requests, Command encapsulates.
 - **Memento**: Complements Command for undo.
 - **Observer**: Notifies command execution.
@@ -1168,26 +1288,31 @@ public class RemoteControl {
 **Solution**: Define an Iterator interface for traversal, implemented by concrete iterators for specific collections, created by aggregates.
 
 **When to Use**:
+
 1. When traversing collections without revealing structure.
 2. When supporting multiple traversal methods.
 3. When iterating over different collection types.
 
 **Applicability**:
+
 - Traversing collections without exposing structure.
 - Supporting multiple traversals.
 - Uniform interface for collections.
 
 **Key Aspects**:
+
 - Separates iteration logic, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 - Supports concurrent iterations, aligning with [Loose Coupling](#object-oriented-design-principles).
 - Abstracts traversal, adhering to [Program to Interfaces](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies traversal.
 - Enables flexible iteration.
 - Reduces coupling.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Aggregate]«interface»  [Iterator]«interface»
@@ -1204,6 +1329,7 @@ public class RemoteControl {
 **Real-World Example**: Imagine a menu app iterating over items. C#’s `IEnumerable<T>` uses Iterator for `foreach` loops, abstracting collection traversal.
 
 **Code Examples**:
+
 ```csharp
 public interface IIterator {
     bool HasNext();
@@ -1227,11 +1353,13 @@ public class MenuIterator : IIterator {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Adds complexity for simple collections.
 - **Pitfalls**: Overusing for small datasets.
 - **Performance**: Iterator creation adds slight overhead.
 
 **Related Patterns**:
+
 - **Composite**: Iterator traverses Composites.
 - **Visitor**: Performs operations on iterated elements.
 - **Factory Method**: Creates Iterators.
@@ -1249,26 +1377,31 @@ public class MenuIterator : IIterator {
 **Solution**: Define a Handler interface with a method to handle requests and link to the next handler, implemented by concrete handlers.
 
 **When to Use**:
+
 1. When multiple objects can handle a request.
 2. When dynamically configuring handlers.
 3. When decoupling sender from receiver.
 
 **Applicability**:
+
 - Unknown handler in advance.
 - Dynamic handler sets.
 - Event bubbling.
 
 **Key Aspects**:
+
 - Promotes [Loose Coupling](#object-oriented-design-principles) between sender/receiver.
 - Supports dynamic chains, aligning with [Open/Closed Principle](#object-oriented-design-principles).
 - Requests may remain unhandled, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies handling logic.
 - Enhances flexibility.
 - Reduces coupling.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Handler]«interface»
@@ -1283,6 +1416,7 @@ public class MenuIterator : IIterator {
 **Real-World Example**: Imagine a support system escalating tickets. ASP.NET Core’s middleware pipeline uses Chain of Responsibility to process HTTP requests sequentially.
 
 **Code Examples**:
+
 ```csharp
 public abstract class Handler {
     protected Handler _next;
@@ -1304,11 +1438,13 @@ public class SeniorHandler : Handler {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Requests may go unhandled.
 - **Pitfalls**: Overusing for simple workflows.
 - **Performance**: Chaining adds latency.
 
 **Related Patterns**:
+
 - **Command**: Encapsulates requests, Chain passes them.
 - **Decorator**: Chain focuses on handling.
 - **Observer**: Notifies handlers.
@@ -1326,26 +1462,31 @@ public class SeniorHandler : Handler {
 **Solution**: Encapsulate state-specific behavior in separate State classes, with a Context delegating to the current state.
 
 **When to Use**:
+
 1. When behavior changes based on state.
 2. When avoiding complex conditionals.
 3. When managing state transitions.
 
 **Applicability**:
+
 - State-dependent behavior.
 - Encapsulating state behavior.
 - Complex state transitions.
 
 **Key Aspects**:
+
 - Encapsulates state behavior, supporting [Encapsulate What Varies](#object-oriented-design-principles).
 - Supports transitions, aligning with [Open/Closed Principle](#object-oriented-design-principles).
 - Simplifies logic, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Isolates state logic.
 - Simplifies transitions.
 - Eliminates conditionals.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [State]«interface»
@@ -1360,6 +1501,7 @@ public class SeniorHandler : Handler {
 **Real-World Example**: Imagine a traffic light system changing signals. Java’s `TCPConnection` uses State to manage connection states (e.g., open, closed).
 
 **Code Examples**:
+
 ```csharp
 public interface IState {
     void Handle(TrafficLight light);
@@ -1382,11 +1524,13 @@ public class TrafficLight {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Increases class count.
 - **Pitfalls**: Overusing for few states.
 - **Performance**: Transitions add minimal overhead.
 
 **Related Patterns**:
+
 - **Strategy**: Strategy externally controlled, State internal.
 - **Memento**: Stores state snapshots.
 - **Flyweight**: Optimizes state objects.
@@ -1404,26 +1548,31 @@ public class TrafficLight {
 **Solution**: Define a Mediator to centralize interactions, with colleagues communicating through it.
 
 **When to Use**:
+
 1. When many objects interact complexly.
 2. When centralizing communication.
 3. When reducing direct dependencies.
 
 **Applicability**:
+
 - Avoiding tight coupling.
 - Improving readability.
 - Centralizing communication.
 
 **Key Aspects**:
+
 - Centralizes interactions, supporting [Loose Coupling](#object-oriented-design-principles).
 - Reduces dependencies, aligning with [Principle of Least Knowledge](#object-oriented-design-principles).
 - Simplifies logic, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies interactions.
 - Enhances maintainability.
 - Improves readability.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Mediator]«interface»
@@ -1438,6 +1587,7 @@ public class TrafficLight {
 **Real-World Example**: Imagine a chat app coordinating user messages. ASP.NET Core’s `IMediator` (MediatR) uses Mediator for CQRS, centralizing command handling.
 
 **Code Examples**:
+
 ```csharp
 public interface IMediator {
     void SendMessage(string message, Colleague sender);
@@ -1463,11 +1613,13 @@ public class User : Colleague {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Mediator can become a “god object.”
 - **Pitfalls**: Misusing for simple interactions.
 - **Performance**: Centralized logic adds slight overhead.
 
 **Related Patterns**:
+
 - **Observer**: Mediator manages, Observer notifies.
 - **Facade**: Simplifies access, Mediator coordinates.
 - **Command**: Encapsulates Mediator requests.
@@ -1485,26 +1637,31 @@ public class User : Colleague {
 **Solution**: Define a Visitor interface with methods for each element type, with elements accepting visitors to perform operations.
 
 **When to Use**:
+
 1. When performing operations on complex structures.
 2. When adding functionality to libraries.
 3. When applying different operations to object types.
 
 **Applicability**:
+
 - Similar operations on different objects.
 - Adding extensibility to libraries.
 - Separating behavior from structure.
 
 **Key Aspects**:
+
 - Defines operations in visitors, supporting [Open/Closed Principle](#object-oriented-design-principles).
 - Uses double dispatch, aligning with [Single Responsibility Principle](#object-oriented-design-principles).
 - Separates algorithms, promoting [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Simplifies adding operations.
 - Separates algorithm logic.
 - Enhances extensibility.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Visitor]«interface»  [Element]«interface»
@@ -1520,6 +1677,7 @@ public class User : Colleague {
 **Real-World Example**: Imagine a compiler processing AST nodes. Java’s `Annotation` processing uses Visitor for code generation, applying operations without modifying classes.
 
 **Code Examples**:
+
 ```csharp
 public interface IVisitor {
     void Visit(Book book);
@@ -1543,11 +1701,13 @@ public class PricingVisitor : IVisitor {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Adding elements requires updating visitors.
 - **Pitfalls**: Overusing for simple operations.
 - **Performance**: Double dispatch adds slight overhead.
 
 **Related Patterns**:
+
 - **Composite**: Visitor operates on Composites.
 - **Iterator**: Traverses for Visitor.
 - **Strategy**: Visitor defines multiple operations.
@@ -1565,26 +1725,31 @@ public class PricingVisitor : IVisitor {
 **Solution**: Create a Memento to store state, with a Caretaker managing it and an Originator creating/restoring it.
 
 **When to Use**:
+
 1. When saving state for restoration.
 2. When implementing undo/redo.
 3. When preserving state without exposing details.
 
 **Applicability**:
+
 - Saving state snapshots.
 - Supporting undo/redo.
 - Preserving state encapsulation.
 
 **Key Aspects**:
+
 - Stores state in Memento, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 - Restricts state access, aligning with [Encapsulate What Varies](#object-oriented-design-principles).
 - Simplifies restoration, adhering to [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Enables undo/redo without violating encapsulation.
 - Simplifies state management.
 - Enhances flexibility.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [Originator]  [Memento]
@@ -1599,6 +1764,7 @@ public class PricingVisitor : IVisitor {
 **Real-World Example**: Imagine a text editor supporting undo. .NET’s serialization uses Memento for state restoration, preserving object states without exposing internals.
 
 **Code Examples**:
+
 ```csharp
 public class Memento {
     public string State { get; }
@@ -1617,11 +1783,13 @@ public class History {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Storing mementos consumes memory.
 - **Pitfalls**: Misusing for non-reversible operations.
 - **Performance**: Memory usage grows with history.
 
 **Related Patterns**:
+
 - **Command**: Complements Memento for undo.
 - **State**: Memento stores, State manages behavior.
 - **Prototype**: Clones state for Memento.
@@ -1639,26 +1807,31 @@ public class History {
 **Solution**: Define a template method in an abstract class that calls abstract steps, implemented by subclasses for specific behavior.
 
 **When to Use**:
+
 1. When algorithms have fixed steps but variable details.
 2. When reusing common logic across subclasses.
 3. When controlling subclass extensions.
 
 **Applicability**:
+
 - Factoring common behavior.
 - Fixed algorithm with variable steps.
 - Controlling extensions.
 
 **Key Aspects**:
+
 - Uses inheritance, supporting [Inversion of Control](#object-oriented-design-principles).
 - Defines algorithm structure, aligning with [Open/Closed Principle](#object-oriented-design-principles).
 - Promotes reuse, adhering to [Single Responsibility Principle](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Promotes code reuse.
 - Enhances flexibility.
 - Simplifies maintenance.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [AbstractClass]«abstract»
@@ -1676,6 +1849,7 @@ public class History {
 **Real-World Example**: Imagine a data pipeline with fixed processing stages. .NET’s `HttpClient` uses Template Method for base methods with customizable steps, ensuring consistent request handling.
 
 **Code Examples**:
+
 ```csharp
 public abstract class DataProcessor {
     public void Process() {
@@ -1695,11 +1869,13 @@ public class CsvProcessor : DataProcessor {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Relies on inheritance, limiting flexibility.
 - **Pitfalls**: Overusing for variable algorithms.
 - **Performance**: Inheritance adds no significant overhead.
 
 **Related Patterns**:
+
 - **Strategy**: Uses composition, Template Method inheritance.
 - **Factory Method**: Specialization for creation.
 - **State**: Template Method fixed, State dynamic.
@@ -1717,26 +1893,31 @@ public class CsvProcessor : DataProcessor {
 **Solution**: Maintain a pool of pre-instantiated objects, providing methods to acquire and release them.
 
 **When to Use**:
+
 1. When object creation is expensive.
 2. When limiting object numbers for resource control.
 3. When reusing objects across the application.
 
 **Applicability**:
+
 - Expensive object creation.
 - Resource control.
 - Object reuse.
 
 **Key Aspects**:
+
 - Maintains reusable objects, supporting [Single Responsibility Principle](#object-oriented-design-principles).
 - Limits pool size, aligning with [Encapsulate What Varies](#object-oriented-design-principles).
 - Enhances performance, promoting [Loose Coupling](#object-oriented-design-principles).
 
 **Benefits**:
+
 - Reduces creation overhead.
 - Improves performance.
 - Controls resources.
 
 **Structure**:
+
 - **UML Diagram (ASCII)**:
 ```
   [ObjectPool]
@@ -1750,6 +1931,7 @@ public class CsvProcessor : DataProcessor {
 **Real-World Example**: Imagine a web server reusing database connections. .NET’s `ThreadPool` uses Object Pool to manage tasks, reducing thread creation overhead.
 
 **Code Examples**:
+
 ```csharp
 public class ObjectPool<T> where T : new() {
     private List<T> _pool = new List<T>();
@@ -1770,11 +1952,13 @@ public class ObjectPool<T> where T : new() {
 ```
 
 **Trade-Offs and Pitfalls**:
+
 - **Drawbacks**: Managing pools adds complexity.
 - **Pitfalls**: Misusing for cheap objects.
 - **Performance**: Improves creation, requires memory for idle objects.
 
 **Related Patterns**:
+
 - **Singleton**: Pool often a Singleton.
 - **Prototype**: Creates pool objects.
 - **Flyweight**: Optimizes shared state.
@@ -1798,6 +1982,7 @@ These principles underpin design patterns, ensuring robust, extensible designs. 
 9. **Loose Coupling** ([Loose Coupling](#object-oriented-design-principles)): Minimize interdependencies (e.g., [Observer](#observer), [Mediator](#mediator), [Chain of Responsibility](#chain-of-responsibility)).
 
 **Principles-to-Patterns Mapping**:
+
 | Principle                    | Patterns                                                                                                               |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Encapsulate What Varies      | [Strategy](#strategy), [State](#state), [Builder](#builder), [Memento](#memento)                                       |

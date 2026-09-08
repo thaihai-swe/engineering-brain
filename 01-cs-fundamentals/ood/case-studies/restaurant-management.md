@@ -1,5 +1,6 @@
 ---
 ---
+# restaurant-management
 > [!note]+ Definition
 > A restaurant management system (RMS) is software that assists restaurant owners and managers in organizing operations like food and beverage sales, employee scheduling, and customer reservations across various dining settings.
 > 

@@ -1,6 +1,8 @@
 ---
 Tags:
 ---
+# interview-general-behavioral-questions
+
 To reply behavioral questions, use STAR method (situation, task, action, result)
 
 > [!note]+ **When are you available to start**

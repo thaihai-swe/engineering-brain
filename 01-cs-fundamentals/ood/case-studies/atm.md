@@ -1,5 +1,6 @@
 ---
 ---
+# atm
 > [!note]+ Definition
 > An ATM enables bank customers to conduct financial transactions remotely, eliminating the need for a teller or bank branch.
 > 

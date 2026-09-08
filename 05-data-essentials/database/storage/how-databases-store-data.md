@@ -1,6 +1,7 @@
 ---
 Tags: []
 ---
+# how-databases-store-data
 > [!note]+ Definition
 > **A filesystem generally defines its own unit of data, a "block," that it reads/writes at a time.**
 > 

@@ -1,5 +1,7 @@
 ---
 ---
+# trie-prefix-tree
+
 `Trie` basically comes from the word **“retrieval”** as the main purpose of using this structure is that it provides fast retrieval. Tries are mostly used for searching words in the dictionary.  It provides auto-suggestions in search engines, and IP routing as well.
 
 > [!note]+ Properties

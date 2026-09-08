@@ -1,5 +1,7 @@
 ---
 ---
+# load-balancing
+
 The job of the load balancer is to fairly divide all clients’ requests among the pool of available servers. Load balancers perform this job to avoid overloading or crashing servers.
 
 The load balancing layer is the first point of contact within a data center after the firewall. A load balancer may not be required if a service entertains a few hundred or even a few thousand requests per second. However, for increasing client requests, load balancers provide the following capabilities:
@@ -9,11 +11,17 @@ The load balancing layer is the first point of contact within a data center afte
 - **Performance**: Load balancers can forward requests to servers with a lesser load so the user can get a quicker response time. This not only improves performance but also improves resource utilization.
 
 Other services offered by LB:
+
     **Health checking:** LBs use the heartbeat protocol to monitor the health and, therefore, reliability of end-servers. Another advantage of health checking is the improved user experience.
+
 **TLS termination**: LBs reduce the burden on end-servers by handling TLS termination with the client.
+
 **Predictive analytics**: LBs can predict traffic patterns through analytics performed over traffic passing through them or using statistics of traffic obtained over time.
+
 **Reduced human intervention**: Because of LB automation, reduced system administration efforts are required in handling failures.
+
 **Service discovery**: An advantage of LBs is that the clients’ requests are forwarded to appropriate hosting servers by inquiring about the service registry.
+
 **Security**: LBs may also improve security by mitigating attacks like denial-of-service (DoS) at different layers of the OSI model (layers 3, 4, and 7).
 
 > [!note]+ 👉What if load balancers fail? Are they not a single point of failure (SPOF)?

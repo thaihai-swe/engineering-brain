@@ -1,5 +1,7 @@
 ---
 ---
+# linked-list
+
 A linked list is a common data structure made of one or more nodes. Each node contains a value and a pointer to the previous/next node forming the chain-like structure. These nodes are stored randomly in the system's memory, which improves its space complexity compared to the array.
 
 **Linked Lists Good at 😀:**

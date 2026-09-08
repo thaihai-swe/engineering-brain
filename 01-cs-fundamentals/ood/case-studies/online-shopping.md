@@ -1,5 +1,6 @@
 ---
 ---
+# online-shopping
 > [!note]+ Definition
 > Online retail platform enabling users to buy and sell products across various categories.
 > 

@@ -1,6 +1,8 @@
 ---
 Tags:
 ---
+# chat-gpt-to-write-resume
+
 Rewrite this section using professional language
 
 I will provide you with additional information about my work history. Please update the resume and incorporate the most relevant information as bullet points in the work experience section.
