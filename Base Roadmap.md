@@ -1,8 +1,7 @@
 # Base Roadmap
 ### The End-to-End FAANG Engineering Roadmap for Self-Taught Engineers
 ```
-Continuous Dual-Track: Daily Algorithmic Problem Solving (LeetCode / NeetCode) & Idiomatic Language Mastery
-   │
+
 Phase 1: Language Runtime Internals, Memory Topology, & Primitive Implementations
    │
 Phase 2: CS Systems, OS Concurrency, Network Plumbing, & Tooling
@@ -15,15 +14,6 @@ Phase 5: Proof-of-Competence Capstone & Open-Source Engineering Credentials
    │
 Phase 6: High-Yield Interview Execution, Referral Sourcing, & Behavioral Mastery
 ```
-### Dual-Track: Continuous Algorithmic Problem Solving (Day 1 to Offer)
-Algorithmic pattern recognition requires spatial spaced repetition over months. Do not defer this to later phases; run this concurrently with systems study (e.g., 70% systems, 30% algorithmic problem solving).
-
-- **Phase-Aligned Problem Progression:**
-    - _Weeks 1–4:_ Two Pointers (collision, fast/slow cycle detection), Sliding Window (expansion and contraction invariants), and Universal Binary Search (bounds, monotonic solution spaces).
-    - _Weeks 5–8:_ Monotonic Stacks and Queues (next greater/smaller queries), Hash Table lookups, and Linked List manipulations using sentinel/dummy nodes.
-    - _Weeks 9–14:_ Graphs (BFS level-order, DFS cycle detection, Kahn's topological sort, Disjoint Set Union / Union-Find with path compression and rank heuristics).
-    - _Weeks 15–20:_ Dynamic Programming (the 4-step framework: State Variables $\rightarrow$ Choices $\rightarrow$ Base Cases $\rightarrow$ State Transitions across Knapsack, LCS, and interval variants).
-- **Core Curated Resource:** NeetCode 150, Grind 75, and `labuladong/fucking-algorithm`.
 
 ### Phase 1: Language Runtime Internals, Memory Models, & Software Craftsmanship
 Pick **one** primary statically typed language (Go, Java, or C++) to anchor your interviews and implementations. Master its runtime mechanics rather than treating it as abstract syntax.
