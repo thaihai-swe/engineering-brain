@@ -32,3 +32,7 @@ Contiguous memory allocation
 > | Delete (at head) | O(1) | O(n) |
 > | Insert (at tail) | O(n) | O(n) |
 > | Delete (at tail) | O(n) | O(n) |
+> 
+![](images/array-02.png)
+
+![[array-access-element.png]]

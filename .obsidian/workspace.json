@@ -4,22 +4,22 @@
     "type": "split",
     "children": [
       {
-        "id": "0e2734c5f80aed7f",
+        "id": "2a6dd7a46fb49e9c",
         "type": "tabs",
         "children": [
           {
-            "id": "b9019952a3183092",
+            "id": "cd752ed67780fb43",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Base Roadmap.md",
+                "file": "01-cs-fundamentals/algorithms/backtracking.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "Base Roadmap"
+              "title": "backtracking"
             }
           }
         ]
@@ -146,19 +146,9 @@
               "icon": "links-going-out",
               "title": "Outgoing links"
             }
-          },
-          {
-            "id": "cef557c0d5f8cd00",
-            "type": "leaf",
-            "state": {
-              "type": "mermaid-toolbar-view",
-              "state": {},
-              "icon": "trident-custom",
-              "title": "Mermaid Toolbar"
-            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
@@ -172,14 +162,29 @@
       "canvas:Create new canvas": false,
       "command-palette:Open command palette": false,
       "bases:Create new base": false,
-      "table-editor-obsidian:Advanced Tables Toolbar": false,
-      "mermaid-tools:Open Mermaid Toolbar": false
+      "table-editor-obsidian:Advanced Tables Toolbar": false
     }
   },
-  "active": "bd103ea225979cb3",
+  "active": "cd752ed67780fb43",
   "lastOpenFiles": [
-    "README.md",
+    "01-cs-fundamentals/algorithms/bit-manipulation.md",
+    "01-cs-fundamentals/learning-guides/dsa-learning.md",
+    "01-cs-fundamentals/design-patterns/design-patterns.md",
+    "01-cs-fundamentals/data-structures/tree/tree.md",
+    "01-cs-fundamentals/data-structures/tree/binary-search-tree.md",
+    "01-cs-fundamentals/data-structures/hash-table/hash-table.md",
+    "01-cs-fundamentals/data-structures/linked-list/linked-list.md",
     "Base Roadmap.md",
+    "01-cs-fundamentals/data-structures/overview.md",
+    "01-cs-fundamentals/data-structures/heap/heap.md",
+    "01-cs-fundamentals/data-structures/linked-list/images/high-level.png",
+    "01-cs-fundamentals/data-structures/linked-list/images",
+    "01-cs-fundamentals/data-structures/images/overview-01.png",
+    "01-cs-fundamentals/data-structures/array/array.md",
+    "01-cs-fundamentals/data-structures/array/images/array-access-element.png",
+    "01-cs-fundamentals/data-structures/array/images/array-02.png",
+    "01-cs-fundamentals/data-structures/array/images/array-01.png",
+    "README.md",
     "Roadmap/ref roadmap.md",
     "Roadmap/Ref roadmp.md",
     "Roadmap/Learning Road map.md",
@@ -200,30 +205,14 @@
     "Untitled.canvas",
     "90-inbox/cmu-courses.md",
     "90-inbox/tasks.md",
-    "90-inbox/tasks/Algorithm Toolbox.md",
-    "90-inbox/tasks/Request Timeout Delivery Timeout.md",
-    "90-inbox/tasks/Concurrency in C Cookbook.md",
-    "90-inbox/tasks/Data Structure.md",
-    "90-inbox/tasks/Block Chain Specialization.md",
-    "90-inbox/tasks/Computer Networking.md",
-    "90-inbox/tasks/Database Systems Specialization.md",
-    "90-inbox/tasks/CS 186 Berkeley.md",
-    "90-inbox/tasks/Cloud Computing Specialization.md",
-    "90-inbox/tasks/Computer Networking Top-Down.md",
     "90-inbox/tasks",
     "90-inbox/cmu-courses.base",
     "90-inbox/cmu-courses",
     "90-inbox/cmu-courses.md.469b8e85c211.tmp",
-    "90-inbox/cmu-courses.base.0b81a649f2f2.tmp",
     "90-inbox/unfiled-assets/image-3.png",
     "90-inbox/unfiled-assets/image-4.png",
     "90-inbox/learning-log/images/task-tracking.jpeg",
     "01-cs-fundamentals/learning-guides/images/fundamental-concept-05.gif",
-    "03-system-design/concepts/images/overview-08.gif",
-    "03-system-design/building-blocks/images/cache-distributed-cache-11.gif",
-    "06-career/resume/images/resume-careercup-markedup.gif",
-    "01-cs-fundamentals/data-structures/array/images/array-01.png",
-    "03-system-design/architecture/images/polling-long-polling-03.png",
-    "02-system-knowledge/networking/images/networking-03.png"
+    "03-system-design/concepts/images/overview-08.gif"
   ]
 }
