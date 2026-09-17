@@ -17,3 +17,5 @@ views:
     sort:
       - property: Status
         direction: ASC
+    columnSize:
+      file.name: 923
