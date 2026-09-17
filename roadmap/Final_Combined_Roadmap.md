@@ -1,6 +1,9 @@
-# FAANG SWE Roadmap — Unified Edition
+# FAANG SWE Roadmap — Complete Unified Edition
 ### The End-to-End Engineering Roadmap for Self-Taught Engineers
 
+**Edition:** systems, craft, design, production.  
+**Merged from:** Base Roadmap, SWE Roadmap (`another-roadmap.md` / `swe-rodmap.md`), FAANG SWE Roadmap Consolidated, FAANG SWE Roadmap Unified Edition.  
+**Out of this edition:** pillar **C** (DSA / LeetCode / NeetCode / Grind 75 / family calendars). Structures you implement under **H** are memory and runtime labs, not a puzzle syllabus.  
 **Language:** Pick **one** primary statically typed language — **Go, Java, or C++** — and stay with it for all interviews and implementations. Use C only for labs that require it.  
 **Pace:** Unset. Checkpoints are binary — fail means stay.  
 **Philosophy:** Self-taught applicants cannot lean on university pedigree. This roadmap replaces generic demo apps with artifacts you can draw, implement from memory, and defend.
@@ -18,6 +21,8 @@ Phase 5  Production capstone & open-source credentials               [Pillar:  T
    │
 Phase 6  Interview execution, referrals & behavioral mastery         [Pillar:  U]
 ```
+
+Self-taught applicants cannot rely on university pedigree to pass the initial resume screen. You must replace generic demo apps with non-trivial engineering artifacts you can draw, implement from memory, and defend.
 
 ---
 
@@ -47,12 +52,16 @@ Phase 6  Interview execution, referrals & behavioral mastery         [Pillar:  U
 **Suggested pillar order:**  
 A → B → Q → H → I → E → D → J → L → K → V → W → M → N → R → F → G → O → S → P → T → U
 
+Pillar **C** is omitted on purpose.
+
 ---
 
 # Phase 1 — Runtime, Memory, Primitives & Craft
 
 **Pillars: A B H I E D Q**  
 **Focus:** Hardware, virtual address space, memory structures, object-oriented/modular design, testing.
+
+Bridge your chosen language with hardware mental models, primitive implementations, and software craftsmanship before touching the operating system.
 
 ---
 
@@ -67,32 +76,32 @@ Pick **one** primary language and master its runtime rather than treating it as 
 - Stdlib: I/O, time, containers, concurrency entry points.
 - A clean clone must run.
 
-**Language-specific runtime**
-- **Java:** Object header, TLAB, mark-sweep + generational collectors (G1, ZGC), virtual vs platform threads, JMM happens-before.
-- **Go:** Work-stealing scheduler, growable goroutine stacks, channels as happens-before, GC tri-color marking.
+**Language-specific runtime (your language only)**
+- **Java:** Object header, TLAB, mark-sweep + generational collectors (G1, ZGC idea), virtual vs platform threads, JMM happens-before.
+- **Go:** Work-stealing scheduler, growable / dynamic goroutine stacks, channels as happens-before, GC tri-color marking (GC coloring cartoon).
 - **C++:** RAII, lifetime, move semantics, undefined behavior, `std::atomic` memory model.
 
 **Universal runtime models (all languages)**
 - Execution models: Native machine-code compilation vs bytecode interpretation vs Just-In-Time (JIT) compilation.
-- Memory lifecycle: Deterministic manual allocation/deallocation (RAII, scope lifetimes) vs automatic GC (mark-sweep, compacting, generational, reference counting with cycle detection).
-- Thread execution models: 1:1 kernel threading (OS threads) vs M:N cooperative green threading (user-space scheduling, work-stealing runtimes).
+- Memory lifecycle: Deterministic manual allocation/deallocation (RAII, scope lifetimes) vs automatic Garbage Collection (mark-sweep, compacting, generational, and reference counting with cycle detection).
+- Thread execution models: 1:1 kernel threading (OS threads) vs M:N cooperative green threading (user-space scheduling, work-stealing runtimes). Channel mechanics and synchronization primitives.
 - Concurrency semantics: Memory models, happens-before guarantees, instruction reordering by compilers/CPUs, and atomics.
 
-**Resources:** *Effective Java* (Bloch) **or** *The Go Programming Language* (Donovan & Kernighan) **or** C++ Core Guidelines.
+**Resources:** *Effective Java* (Joshua Bloch) **or** *The Go Programming Language* (Alan Donovan & Brian Kernighan) **or** C++ Core Guidelines.
 
-**Checkpoint:** Idiomatic repo with tests. Contrast your lightweight concurrency primitive with a raw OS thread.
+**Checkpoint:** Idiomatic repo with tests + wrapper. Contrast your lightweight concurrency primitive (goroutine / virtual thread / green thread) with a raw OS thread.
 
 ---
 
 ### B — Math + Complexity
 
-Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set track.
+Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set track. Rigorous definitions, then applied to hardware.
 
 - Recurrences for divide-and-conquer and geometric growth.
 - Induction and loop invariants.
 - Hashing and Bloom filter expectations.
-- Stack-frame space vs heap space.
-- Asymptotic cost applied to hardware latencies: CPU cycles → memory bus → disk I/O → network RTT.
+- Stack-frame space costs in deep recursion vs heap dynamic allocations.
+- Asymptotic cost applied to hardware latencies: CPU cycles → memory bus traffic → disk I/O → network RTT.
 - Graphs as mathematics.
 
 > This is the cost language used in pillars H, I, M, and O.
@@ -105,7 +114,7 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 **Address space and layout**
 - Process Virtual Address Space (VAS): Text segment, data/BSS segments, dynamic heap, execution call stack, memory-mapped (`mmap`) regions.
-- Data representations: Two's complement integer encoding, IEEE-754 floating-point, byte endianness (Big vs Little Endian), struct padding, data boundary alignment, object/array headers.
+- Data representations: Two's complement integer encoding, IEEE-754 floating-point specifications, byte endianness (Big vs Little Endian), struct padding, data boundary alignment, object/array headers.
 - Memory allocators: Bump allocation, free lists, slab allocation, internal vs external fragmentation, geometric resizing growth factors.
 - GC or ownership model for your chosen language.
 - Physical layout trade-offs: Cache-friendly contiguous flat layouts (dynamic arrays) vs pointer-chased fragmented layouts (linked lists).
@@ -114,11 +123,11 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 | Structure | Key Mechanics |
 |---|---|
-| Dynamic array | O(1) amortized geometric resizing |
+| Dynamic array | $O(1)$ amortized geometric resizing |
 | Linked lists | Singly, doubly, and circular with sentinel/dummy boundary nodes |
-| Stacks, Queues, Deques | Circular-buffer bounded queues, double-ended queues |
-| Hash tables | Custom hash functions, load-factor resize thresholds, separate chaining vs open addressing (linear probing / Robin Hood) |
-| BST / Heaps | AVL/Red-Black rotation mechanics; array-backed binary heaps (sift-up, sift-down, O(n) heapify) |
+| Stacks, Queues, Deques | Circular-buffer bounded queues, double-ended queues (deques) |
+| Hash tables | Custom hash functions, load-factor resize thresholds, collision resolution: separate chaining vs open addressing (linear probing / Robin Hood hashing) |
+| BST / Heaps | Binary search tree invariants; what AVL/Red-Black rotations are *for*; array-backed binary min/max heaps (sift-up, sift-down, $O(n)$ heapify) |
 
 **Checkpoint:** Hash table + heap + dynamic array from memory. Draw a list-walk cache miss on paper. Recite structural invariants for dynamic-array resizing, hash-table rehashing, and binary-heap balancing.
 
@@ -127,10 +136,10 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 ### I — Computer Architecture
 
 - Stack frames and calling conventions.
-- L1/L2/L3 caches, ~64-byte cache lines, spatial vs temporal locality, pointer chasing, MESI coherence protocol, false sharing across cores.
+- Hardware cache hierarchy: L1/L2/L3 caches, ~64-byte cache lines, spatial vs temporal locality, pointer chasing (how it causes cache misses), MESI coherence protocol, false sharing across cores.
 - Latency hierarchy: register < L1 < LLC < DRAM < SSD < network RTT.
 
-**Do:** Row-major vs column-major timing experiment; blocked-walk or tiny cache simulator. Draw on paper a CPU cache miss caused by pointer chasing and a false-sharing scenario across two cores.
+**Do:** Row-major vs column-major timing experiment; blocked-walk or tiny cache simulator. Draw on paper a CPU cache miss caused by pointer chasing and a false-sharing scenario across two processor cores.
 
 **Checkpoint:** A drawing that correctly predicts a cache miss and a false-share.
 
@@ -139,8 +148,8 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 ### Q — Testing Strategy
 
 - Test pyramid: Unit → Integration → **Contract** → End-to-End.
-- TDD as a short, tight loop.
-- Test doubles: Fakes, stubs, mocks, spies — know when to use each.
+- TDD as a short, tight loop (Test-Driven Development cycles).
+- Test doubles: Fakes, stubs, mocks, spies — know when to use each. Mocking frameworks for your language.
 - Dependency Injection (DI) to isolate clocks, file systems, and network boundaries.
 - Property-based tests where the invariant is stable.
 - **Load, soak, and chaos** experiments — define the hypothesis and metric here; execute them on the capstone under Pillar P.
@@ -152,22 +161,22 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 ### E — OOP + Low-Level Design
 
 **Principles & Refactoring**
-- SOLID with one deliberate violation of each principle.
+- SOLID principles applied to isolate dependencies and minimize coupling — with one deliberate violation of each principle.
 - GRASP: Information expert, controller, cohesion, coupling.
 - Dependency injection.
-- UML to interview level: class, sequence, state diagrams.
+- UML to interview level: class diagrams, sequence diagrams, state diagrams / state machines, interfaces.
 - Named refactorings: extract method/class, replace conditional with polymorphism, introduce parameter object, move method, replace temp with query, decompose god class. Practice on a tangled ~80-line service.
 
 **Machine-coding drills (thread-safe, timed 35–45 min)**
 
+Structuring clean OOP schemas, class diagrams, interfaces, and state machines under time constraints. Protect shared state, minimize the critical section, prevent deadlocks in every drill.
+
 1. In-memory key-value store with TTL and eviction (LRU / LFU)
-2. Local token-bucket rate limiter
+2. Local / distributed token-bucket rate limiter
 3. Multi-level parking lot
 4. Concurrent seat-reservation / movie-ticket booking engine
-5. Elevator controller
+5. Elevator controller system
 6. Logger with pluggable sinks
-
-> Protect shared state, minimize the critical section, prevent deadlocks in every drill.
 
 **Checkpoint:** One drill completed in ~35 minutes — types, invariant, thread-safety, full/empty/conflict tests. One named refactoring applied with tests still green.
 
@@ -178,7 +187,7 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 - **GoF Creational/Structural/Behavioral:** Factory Method, Builder, Adapter, Decorator, Proxy, Strategy, Observer, State, Command. Singleton only as a counterexample.
 - **Concurrency patterns:** Thread pool, producer-consumer, future/promise.
 - **Resilience patterns:** Retry with full jitter, timeout, circuit breaker, bulkhead, dead-letter queue (DLQ).
-- **Enterprise patterns:** Repository, Unit of Work, DTO, transactional outbox, Saga, BFF/API gateway.
+- **Enterprise patterns:** Repository, Unit of Work, DTO, transactional outbox, Saga, BFF / API gateway.
 
 **Checkpoint:** Implement Decorator + State + circuit breaker, each with a clear "do not use when" rationale.
 
@@ -198,6 +207,8 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 **Pillars: J K L V W**  
 **Focus:** OS kernels, network stacks, systems introspection, cryptography, web platform.
 
+Bridge your chosen language with operating system fundamentals, network mechanics, and low-level tools.
+
 ---
 
 ### J — Operating Systems
@@ -205,7 +216,7 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 - **Processes vs threads:** Virtual address space isolation, Process Control Blocks (PCB), Thread Control Blocks (TCB), context-switch overhead.
 - **Kernel synchronization:** Mutexes, condition variables, counting semaphores, spinlocks, atomic Compare-And-Swap (CAS) instructions.
 - **Concurrency hazards:** Data race conditions, priority inversion, thread starvation, lost wakeups, the 4 Coffman deadlock conditions.
-- **Memory virtualization:** Multi-level page tables, Translation Lookaside Buffers (TLB), page faults, page replacement algorithms.
+- **Memory virtualization:** Virtual-to-physical address translation, multi-level page tables, Translation Lookaside Buffers (TLB), page faults, page replacement algorithms / policies.
 - **Container isolation:** Linux kernel namespaces and control groups (`cgroups`).
 
 **Labs**
@@ -213,7 +224,7 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 - Bounded buffer using condition variables with predicate loop guards (prevents lost wakeups).
 - Label `/proc/self/maps` — identify each segment.
 
-**Resource:** *Operating Systems: Three Easy Pieces (OSTEP)* (Arpaci-Dusseau).
+**Resource:** *Operating Systems: Three Easy Pieces (OSTEP)* (Remzi & Andrea Arpaci-Dusseau).
 
 **Checkpoint:** Narrate the full lifecycle of `ls`; name deadlock by all 4 Coffman conditions; demonstrate no lost wakeup in your bounded buffer.
 
@@ -221,17 +232,17 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### K — Networking
 
-- **Transport:** TCP 3-way handshake (`SYN` → `SYN-ACK` → `ACK`), 4-way teardown, `TIME_WAIT` socket state, sliding-window flow control, congestion control (slow start, congestion avoidance).
+- **Transport:** TCP 3-way handshake (`SYN` → `SYN-ACK` → `ACK`), 4-way teardown / termination, `TIME_WAIT` socket state, sliding-window flow control, congestion control algorithms (slow start, congestion avoidance).
 - **I/O multiplexing:** Blocking vs non-blocking I/O, event-driven reactive loops (`epoll`, `kqueue`, Java NIO), level-triggered vs edge-triggered notification.
-- **Application protocols:** DNS resolution lifecycle; HTTP/1.1 head-of-line blocking vs HTTP/2 binary framing and multiplexed streams vs HTTP/3/QUIC over UDP.
+- **Application protocols:** DNS resolution lifecycle; HTTP/1.1 head-of-line blocking vs HTTP/2 binary framing and multiplexed streams vs HTTP/3 / QUIC over UDP.
 - **Bidirectional comms:** WebSockets vs HTTP long-polling vs Server-Sent Events (SSE).
-- **Proxies & load balancers:** Idle timeouts, keep-alive semantics. TLS construction lives in Pillar V.
+- **Proxies & load balancers:** Idle timeouts, keep-alive semantics. TLS sits above TCP — constructions live in Pillar V.
 
 **Labs**
 - Framed TCP echo server that respects sequential stream boundaries (1000 messages intact).
 - Minimal HTTP/1.1 static file server.
 
-**Resource:** *Computer Networking: A Top-Down Approach* (Kurose & Ross).
+**Resource:** *Computer Networking: A Top-Down Approach* (James Kurose & Keith Ross), selected chapters.
 
 **Checkpoint:** 1000 framed messages intact. Articulate the precise network lifecycle that produces a `TIME_WAIT` socket.
 
@@ -239,13 +250,13 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### L — Tooling
 
-- **POSIX filesystem:** `/proc` virtual filesystem, file descriptors, `stdin`/`stdout`/`stderr`, pipes, redirection.
-- **Diagnostics:** `htop` (process states), `vmstat` (memory paging), `iostat` (disk I/O), `ss`/`netstat` (sockets), `lsof` (open files), `strace` (system call interception).
+- **POSIX filesystem:** `/proc` virtual filesystem, file descriptors, `stdin`/`stdout`/`stderr`, pipes, file redirection.
+- **Diagnostics & process introspection:** `htop` (process states), `vmstat` (memory paging), `iostat` (disk I/O), `ss`/`netstat` (sockets), `lsof` (open files), `strace` (system call interception).
 - **Debuggers:** `gdb` (C/Go) or `jdb`/`jcmd` (Java) — breakpoints, backtrace, watchpoints.
-- **Profilers:** `perf`/pprof/JFR, flame graphs. Sanitizers: ASan, TSan, UBSan.
-- **Git DAG internals:** Blobs, trees, commits, annotated tags as SHA-hashed objects; detached HEAD; interactive rebase (`git rebase -i`); squash; cherry-pick; disaster recovery via `git reflog`. CI pipelines.
+- **Profilers:** `perf` / pprof / JFR, CPU flame graphs, memory leak detection, thread contention analysis. Sanitizers: ASan, TSan, UBSan.
+- **Git DAG internals:** Immutable objects — blobs, trees, commits, annotated tags stored as SHA-hashed objects; detached HEAD; interactive rebase (`git rebase -i`); squash; cherry-pick; disaster recovery via `git reflog`. CI pipelines.
 
-**Resources:** *Pro Git* Chapter 10; MIT *The Missing Semester of Your CS Education*.
+**Resources:** *Pro Git* (Scott Chacon & Ben Straub), specifically Chapter 10: *Git Internals*; MIT *The Missing Semester of Your CS Education*.
 
 **Checkpoint:** `gdb`/`jdb` backtrace on a crash you deliberately caused; a before/after performance number in a lab note; a lost dangling commit recovered via `git reflog`.
 
@@ -254,10 +265,10 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 ### V — Cryptography Essentials
 
 - **Threat model:** Confidentiality, integrity, authenticity. CSPRNG.
-- **Symmetric/asymmetric primitives:** AEAD (AES-GCM), collision-resistant cryptographic hashes, public-key key exchange (Diffie-Hellman / ECC).
-- **Critical distinctions:** Password hashing (Argon2, bcrypt + salt) ≠ general message digests; HMAC ≠ digital signatures.
+- **Symmetric/asymmetric primitives:** Authenticated Encryption with Associated Data (AEAD / AES-GCM), collision-resistant cryptographic hashes, public-key key exchange (Diffie-Hellman / Elliptic Curve).
+- **Critical distinctions:** Password hashing (Argon2, bcrypt + salt) ≠ general message digests; Hash-based Message Authentication Codes (HMAC) ≠ digital signatures.
 - **PKI:** Certificate chains, Certificate Authorities (CA), CSR, hostname verification, revocation.
-- **TLS 1.3:** What is encrypted, what is authenticated, what SNI leaks.
+- **TLS 1.3:** Handshake mechanics; what is encrypted, what is authenticated, what SNI leaks.
 - **Footguns:** Roll-your-own crypto, ECB mode, unauthenticated ciphertext, JWT `alg=none`, missing hostname verification.
 
 **Checkpoint:** 90-second contrast of AEAD vs hash vs MAC vs signature vs TLS. Hostname verification named and explained.
@@ -266,9 +277,9 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### W — Web Platform
 
-- **Browser navigation pipeline:** URL resolution → DNS → TCP/TLS → HTTP request/response → DOM/CSSOM construction → Layout → Paint → Composite.
-- **Browser security models:** Same-Origin Policy (SOP); CORS as a **browser** enforcement fence (not a server fence); XSS; CSRF; open redirect.
-- **State & storage:** Cookies (`HttpOnly`, `Secure`, `SameSite`), LocalStorage, SessionStorage, IndexedDB.
+- **Browser navigation pipeline:** URL resolution → DNS → TCP/TLS → HTTP request/response → DOM/CSSOM tree construction → Layout → Paint → Composite.
+- **Browser security models:** Same-Origin Policy (SOP); CORS as a **browser** enforcement fence (not a server fence); Cross-Site Scripting (XSS); Cross-Site Request Forgery (CSRF); open redirect.
+- **State & storage:** HTTP cookies (`HttpOnly`, `Secure`, `SameSite`), LocalStorage, SessionStorage, IndexedDB.
 - **HTTP cache:** `Cache-Control`, `ETag`, `Vary`.
 - **JS event loop:** Macro tasks vs micro tasks.
 
@@ -290,34 +301,36 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 **Pillars: M N R**  
 **Focus:** Physical disk layout, relational theory, ACID transactions, distributed API contracts, OWASP.
 
+Master how data is laid out on physical disk, queried under high concurrency, and communicated across services.
+
 ---
 
 ### M — Storage + Databases
 
 **Physical storage engines**
-- **B+ Trees:** High fan-out, shallow depth, sequential linked leaf pages — optimal for read-heavy disk I/O.
-- **LSM Trees:** Write-ahead log (WAL) for durability, mutable memtables, sequential append-only SSTables, Bloom filters to cut read amplification, tombstones, background multi-level compaction.
+- **B+ Trees:** High fan-out, shallow search depth, sequential linked leaf pages — optimal for read-heavy disk I/O.
+- **LSM Trees:** Write-ahead log (WAL) for durability, mutable memtables, sequential append-only SSTables on disk, Bloom filters to cut read amplification, tombstones, background multi-level compaction.
 
 **Relational schema & query optimization**
 - Normalization 1NF through BCNF vs pragmatic denormalization for low-latency reads.
 - Index types: Clustered vs secondary non-clustered, covering indexes, partial indexes, leftmost-prefix rule for composite indexes.
-- Execution plans: `EXPLAIN (ANALYZE, BUFFERS)` to eliminate sequential scans; hash vs nested-loop vs merge joins.
-- Primary key selection: Auto-increment vs UUIDv4 (random write fragmentation) vs time-ordered UUIDv7/ULID (index-friendly).
+- Execution plans: Interpreting `EXPLAIN (ANALYZE, BUFFERS)` output to eliminate sequential / full-table scans; hash vs nested-loop vs merge joins.
+- Primary key selection: Sequential auto-incrementing integers vs random UUIDv4 (B-Tree page fragmentation and random I/O) vs time-ordered UUIDv7 / ULID (index-friendly).
 
 **Transactions & concurrency**
 - ACID properties + WAL crash recovery for durability.
-- Isolation levels: Read Uncommitted → Read Committed → Repeatable Read → Serializable.
+- Isolation levels: Read Uncommitted → Read Committed → Repeatable Read → Serializable (ANSI SQL).
 - Concurrency anomalies: Dirty reads, non-repeatable reads, phantom reads, write skew.
-- Mechanisms: Multi-Version Concurrency Control (MVCC), pessimistic locking (`SELECT FOR UPDATE`), Optimistic Concurrency Control (OCC) with version vectors.
+- Mechanisms: Multi-Version Concurrency Control (MVCC), pessimistic row locking (`SELECT FOR UPDATE`), Optimistic Concurrency Control (OCC) with version vectors.
 
 **NoSQL models**
-- **Key-Value (Redis):** Single-threaded event loop, Strings/Hashes/Sorted Sets, eviction policies (LRU/LFU), snapshot/AOF persistence.
-- **Wide-Column (Cassandra/ScyllaDB):** Partition key (data placement) vs clustering key (on-disk sort order).
-- **Document (MongoDB):** Embed vs reference trade-offs; document-level atomicity.
+- **Key-Value (Redis):** Single-threaded event loop / threading model, primitive collections (Strings, Hashes, Sorted Sets), eviction policies (LRU / LFU), snapshot / AOF (append-only file) persistence.
+- **Wide-Column (Cassandra / ScyllaDB):** Partition key (data placement) vs clustering key (on-disk sort order); read/write paths.
+- **Document (MongoDB):** Embed vs reference trade-offs; document-level atomicity / locking.
 
 **Do:** Crash the database mid-write and prove WAL replay; produce each isolation anomaly deliberately; prove an index change with `EXPLAIN`; implement a Redis-backed rate limiter.
 
-**Resources:** *Database Internals* (Petrov); CMU 15-445/645 (Pavlo); *DDIA* ch. 2/3/7; *High Performance MySQL*.
+**Resources:** *Database Internals* (Alex Petrov); CMU 15-445/645 *Intro to Database Systems* (Andy Pavlo); *Designing Data-Intensive Applications* chapters 2, 3, 7 (Martin Kleppmann); *High Performance MySQL* (Silvia Botros & Jeremy Tinley).
 
 **Checkpoint:** Only committed data survives a crash + WAL replay. Articulate when LSM beats B+Tree and why.
 
@@ -325,9 +338,9 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### N — APIs
 
-- **REST:** Resource-oriented design, standard HTTP status codes, structured errors, keyset/cursor pagination.
-- **Reliability:** Distributed idempotency keys, safe retries, deduplication tables, conditional requests (`ETag`/`If-Match`).
-- **gRPC / Protocol Buffers:** `.proto` schema, code generation, unary vs bidirectional streaming RPCs, status-code mapping, field-number evolution for backward/forward compatibility.
+- **REST:** Resource-oriented design, standard HTTP status / response codes, structured errors, keyset/cursor pagination patterns.
+- **Reliability:** Distributed idempotency keys, safe retry semantics, deduplication tables, conditional requests (`ETag` / `If-Match`).
+- **gRPC / Protocol Buffers:** `.proto` schema / Interface Definition Language (IDL), code generation, unary vs bidirectional streaming RPCs, gRPC status-code mapping, field-number evolution / wire-format rules for backward/forward compatibility.
 - **Webhooks:** HMAC-SHA256 signature verification and delivery retries with exponential backoff.
 - **AuthN vs AuthZ:** Know the distinction; enforce authorization server-side, never as a hidden UI element.
 
@@ -337,9 +350,9 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### R — Security
 
-- **OWASP Top 10 on your API:** SQL injection (parameterized queries), XSS, CSRF, SSRF against cloud metadata endpoints, IDOR/broken object-level authorization.
+- **OWASP Top 10 on your API:** SQL injection (parameterized queries), XSS, CSRF, Server-Side Request Forgery (SSRF) against cloud metadata endpoints, Insecure Direct Object References (IDOR) / broken object-level authorization.
 - **Session & token security:** Stateful sessions vs stateless JWT failure modes (`alg=none`, lack of immediate revocation).
-- **CORS policy:** Server-side enforcement as a complement to Pillar W's browser-side model.
+- **CORS policy:** Server-side enforcement as a complement to Pillar W's browser-side model (what the server actually emits).
 - **Secrets & hygiene:** Rotation, least privilege, pinned dependencies.
 - **STRIDE threat modeling** across all API boundaries and applied to the capstone.
 
@@ -360,12 +373,14 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 **Pillars: F G O S P** (Pillar E LLD continues here)  
 **Focus:** Consensus, partitioning, scalability, high-level architecture, site reliability.
 
+Learn how to design scalable architectures under load, pass machine-coding interviews, and deploy to modern environments.
+
 ---
 
 ### F — Software Architecture
 
-- **Styles:** Layered, hexagonal (ports and adapters), modular monolith. Microservices only when failure isolation and team boundaries justify the operational cost.
-- **Domain-Driven Design (DDD):** Entities, value objects, aggregates, repositories, bounded contexts.
+- **Styles:** Layered, hexagonal (ports and adapters), modular monolith. Microservices only when failure isolation and team / domain boundaries justify the operational cost.
+- **Domain-Driven Design (DDD) tactical patterns:** Entities, value objects, aggregates, repositories, bounded contexts.
 - **Async integration:** Event-driven choreography vs orchestrator workflows, CQRS, transactional outbox pattern.
 - **Architecture Decision Records (ADRs):** Document trade-offs, constraints, and rejected alternatives for every non-trivial decision.
 
@@ -375,14 +390,14 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### G — System Design (HLD)
 
-**4-Step routine (45 minutes)**
+**4-Step Architecture Routine (45 minutes)**
 
 1. Scope, constraints, and SLAs.
-2. Back-of-the-envelope capacity: QPS, IOPS, read/write bandwidth, storage projections.
+2. Back-of-the-envelope capacity estimation: QPS, IOPS, read/write bandwidth, disk / storage projections.
 3. High-level block diagram.
 4. Deep dive: bottlenecks, data sharding, replication lag, failure cascades, observability.
 
-**Building blocks to master:** L4/L7 load balancers, consistent hashing + virtual nodes, cache-aside/write-through/write-behind + stampede control, SQL vs KV vs search vs blob storage, replication, sharding, unique ID generation, rate limiting, log queues vs message brokers, CDN, WebSocket/SSE.
+**Building blocks to master:** L4/L7 load balancers, consistent hashing + virtual nodes, cache-aside / write-through / write-behind + stampede control, SQL vs KV vs search vs blob storage, replication, sharding, unique ID generation, rate limiting, log queues vs message brokers, CDN, WebSocket / SSE.
 
 **System archetypes (timed practice)**
 
@@ -403,7 +418,7 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 | Metrics Pipeline | Cardinality, aggregation, retention |
 | Distributed Unique ID Generator | Snowflake, ULID, clock skew |
 
-**Resources:** *System Design Interview* Vols. 1 & 2 (Alex Xu); `donnemartin/system-design-primer`; *DDIA*.
+**Resources:** *System Design Interview – An Insider's Guide* Vols. 1 & 2 (Alex Xu); `donnemartin/system-design-primer`; *DDIA*.
 
 **Checkpoint:** Uninterrupted 45-minute recording with capacity numbers, one deep-dive section, and two failure modes discussed.
 
@@ -413,16 +428,16 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 - **Theorems:** CAP theorem and PACELC theorem.
 - **Consistency spectrum:** Linearizability → sequential consistency → eventual consistency → session guarantees.
-- **Data partitioning:** Consistent hashing with virtual nodes to minimize re-sharding; range-based vs hash-based shards.
-- **Replication:** Single-leader, multi-leader, leaderless quorum ($R + W > N$), vector clocks, fencing tokens.
-- **Raft consensus:** Leader election, term validation, log replication, commit rules for *the current term only*, log compaction/snapshotting.
+- **Data partitioning:** Consistent hashing with virtual nodes to minimize data migration / re-sharding overhead; range-based vs hash-based shards.
+- **Replication:** Single-leader, multi-leader, leaderless quorum ($R + W > N$), vector clocks for version tracking, fencing tokens.
+- **Raft consensus:** Leader election, term validation, log replication, commit rules for *the current term only*, log compaction / snapshotting.
 - **Distributed transactions:** Two-Phase Commit (2PC) limitations vs Saga pattern (orchestration vs choreography).
-- **Delivery semantics:** At-most-once, at-least-once, effectively-once via idempotent consumers + transactional outbox.
-- **Messaging:** Push-based broker-tracked queues (RabbitMQ — ack, routing, DLQ) vs pull-based append-only log partitions (Kafka — consumer groups, offsets, compaction).
+- **Delivery semantics:** At-most-once, at-least-once, effectively-once / exactly-once via idempotent consumers + transactional outbox.
+- **Messaging:** Push-based broker-tracked queues (RabbitMQ — message ack, routing, DLQ) vs pull-based append-only log partitions (Apache Kafka — consumer groups, offsets, compaction, offset retention).
 
 **Do:** 3-process quorum simulation; vector clock merge; Raft election + log replication; transactional outbox demo.
 
-**Resources:** *DDIA* (Kleppmann); Ongaro & Ousterhout, *In Search of an Understandable Consensus Algorithm (Raft)*.
+**Resources:** *Designing Data-Intensive Applications* (Martin Kleppmann); Ongaro & Ousterhout, *In Search of an Understandable Consensus Algorithm (Raft)*.
 
 **Checkpoint:** An isolated, partitioned leader cannot commit a previous-term entry without quorum. A retried `Put` does not double-apply.
 
@@ -430,11 +445,11 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 
 ### S — Cloud Primitives
 
-- **Topology:** Regions, Availability Zones (AZs), blast-radius isolation, VPCs, public/private subnets, security groups, least-privilege IAM.
+- **Topology:** Regions, Availability Zones (AZs), blast-radius isolation, VPCs, public/private subnets, security groups, least-privilege IAM policies.
 - **Compute spectrum:** VMs vs containers vs serverless functions.
-- **Storage spectrum:** Block storage vs object storage vs managed SQL/KV/search.
-- **Edge:** DNS, TLS termination at load balancer/CDN layer.
-- **High availability:** Multi-AZ failover design. Restore a backup at least once. Cost is a first-class requirement.
+- **Storage spectrum:** Block storage vs object storage vs managed SQL / KV / search. Managed bus / queue.
+- **Edge:** DNS, TLS termination at load balancer / CDN layer.
+- **High availability:** Multi-AZ failover design and disaster recovery validation. Restore a backup at least once. Cost is a first-class requirement.
 
 **Checkpoint:** Multi-AZ sketch of your API; identify what fails with one AZ down; define which IAM role may assume which other role.
 
@@ -443,21 +458,21 @@ Big-O, Big-Ω, Big-Θ as a language for **systems costs** — not a puzzle-set t
 ### P — Infra + SRE
 
 **Containers & Orchestration**
-- Docker internals: Linux namespaces (PID, NET, MNT), `cgroups` (CPU/memory throttling), copy-on-write union filesystems.
-- Kubernetes: Pods, Deployments, Services, Ingress, liveness/readiness probes, HPA, PDB, requests/limits.
+- Docker internals: Linux namespaces (PID, NET, MNT), `cgroups` (CPU / memory throttling), copy-on-write (CoW) union filesystems / layers.
+- Kubernetes: Pods, Deployments, Services, Ingress controllers, liveness / readiness probes, Horizontal Pod Autoscaling (HPA), PDB, requests / limits.
 - Deployment patterns: Rolling updates, blue-green cutovers, canary releases.
 
 **Reliability Engineering**
-- SLI / SLO / error budget (example: 99.9% → 43.2 min downtime / 30 days).
-- Observability three pillars: Structured logging; Prometheus counters, gauges, histograms (p50/p95/p99); OpenTelemetry + W3C Trace Context distributed tracing.
-- Stability patterns: Circuit breakers, exponential backoff with full jitter, bulkheads, dead-letter queues. Blameless postmortems.
-- Execute the load/chaos hypotheses defined in Pillar Q.
+- Service Level Indicators (SLIs) / Service Level Objectives (SLOs) / error budget (example: 99.9% → 43.2 min downtime / 30 days).
+- Observability three pillars: Structured logging; Prometheus metrics — counters, gauges, histograms (p50 / p95 / p99 latencies); OpenTelemetry + W3C Trace Context distributed tracing.
+- Cascading-failure / stability defenses: Circuit breakers, exponential backoff with full jitter, bulkheads, dead-letter queues. Blameless postmortems.
+- Execute the load / chaos hypotheses defined in Pillar Q.
 
-**Optional extension (not a locked pillar):** Retrieval-Augmented Generation (RAG), vector embeddings, vector databases (Pinecone, Qdrant), Approximate Nearest Neighbor (ANN) search via HNSW graphs.
+**Optional extension (not a locked pillar):** Applied AI Design — Retrieval-Augmented Generation (RAG), vector embeddings, vector databases (Pinecone, Qdrant), Approximate Nearest Neighbor (ANN) search via HNSW graphs.
 
 **Do:** Containerize and deploy locally; inject a staged failure + write a one-page postmortem; trace one request from API to database using a single trace ID.
 
-**Resources:** Google SRE Books (`sre.google/books`).
+**Resources:** Google Site Reliability Engineering Books (`sre.google/books`).
 
 **Checkpoint:** User-visible SLO defined; service survives a killed pod; one complete request traced end-to-end by a single trace identifier.
 
@@ -493,25 +508,25 @@ Self-taught engineers must replace pedagogical portfolio projects with verifiabl
 ### Capstone — Pick One
 
 **Option A — Distributed Consensus Engine**  
-Implement a replicated key-value store using Raft from scratch: leader election, heartbeat timeouts, replicated append-only log, snapshotting, and client session sequence numbers so retries do not double-apply.
+Implement a replicated, distributed key-value store using the Raft consensus algorithm from scratch: leader election, heartbeat timeouts, replicated append-only log, snapshotting, and client session / sequence numbers so retries do not double-apply.
 
 **Option B — High-Throughput Telemetry Aggregator**  
-A Go/Java ingest engine processing 50,000+ simulated events/second using internal ring buffers, disk-backed WAL, memory compaction, and exported Prometheus histograms. CPU/memory flame graphs live in the repo.
+A Go / Java ingest engine processing 50,000+ simulated events per second using internal ring buffers, disk-backed write-ahead logging (WAL), memory compaction, and exported Prometheus histograms / custom metrics endpoints. CPU / memory flame graphs live in the repo.
 
 **Option C — Disk-Backed Embedded LSM-Tree Engine**  
-A persistent key-value store with memtables, immutable SSTables, Bloom filters, append-only WAL, and background multi-level compaction. Crash + WAL replay must be demonstrated.
+A persistent key-value store with memtables, immutable SSTables, Bloom filters, append-only WAL, and background multi-level compaction threads. Crash + WAL replay must be demonstrated.
 
 ### Engineering Production Standards
 
-- **Self-contained setup:** `clone` + standard build/run — no hidden environment ritual.
-- **Deterministic test coverage:** Unit, integration, and chaos/failure-injection suites. Coverage is a signal, not a religion.
-- **Performance profiling:** CPU/memory flame graphs (`pprof` or JMH) and latency benchmark reports checked into the repo.
-- **Architectural documentation:** ADRs covering requirements, non-goals, data model, failure modes, and rollout plan.
-- **Automated CI** (GitHub Actions or equivalent) green on a clean clone.
+- **Self-contained setup:** `clone` + standard build / run commands — no hidden environment ritual.
+- **Deterministic test coverage:** Full unit, integration, and chaos / failure-injection suites. Coverage is a signal, not a religion (target >85% as a useful bar, not a religion).
+- **Performance profiling:** CPU / memory flame graphs (`pprof` or JMH) and latency benchmark reports checked into the repo.
+- **Architectural documentation:** ADRs covering requirements, non-goals, data model, design constraints, performance trade-offs, failure modes, and rollout plan.
+- **Automated CI/CD** (GitHub Actions or equivalent) green on a clean clone.
 
 ### Strategic Open-Source Contributions
 
-Target mature repositories: CNCF-adjacent tools, databases, distributed runtimes, language libraries (Kubernetes ecosystem, Prometheus exporters, Go/Java ORMs, LangChain/LlamaIndex core).
+Target mature repositories: CNCF-adjacent tools, databases, distributed runtimes, language / developer libraries (Kubernetes ecosystem tools, Prometheus exporters, Go / Java ORMs, LangChain / LlamaIndex core).
 
 **Contribution trajectory:**
 1. Author a deterministic bug-reproduction test case.
@@ -519,9 +534,9 @@ Target mature repositories: CNCF-adjacent tools, databases, distributed runtimes
 3. Resolve a reported functional bug.
 4. Implement an optimization backed by benchmark data.
 
-> Review comments *are* the credential. Merged PRs into established codebases demonstrate code-review competence to hiring managers.
+> Review comments *are* the credential. Listing merged PRs into established codebases demonstrates code-review competence and production-grade software collaboration to hiring managers.
 
-**Checkpoint:** Clone-and-run README works on a fresh machine. 10-minute architectural walkthrough: schema, hardest bug resolved, behavior under 10× traffic. One merged PR that changed runtime logic, tests, or performance in an external repo.
+**Checkpoint:** Clone-and-run README works on a fresh machine. 10-minute architectural walkthrough: schema, primary design trade-offs, hardest bug resolved, behavior under 10× traffic. One merged PR that changed runtime logic, tests, or performance in an external repo.
 
 ---
 
@@ -530,23 +545,25 @@ Target mature repositories: CNCF-adjacent tools, databases, distributed runtimes
 **Pillar: U**  
 **Focus:** Live technical execution, architecture defense, targeted referrals, structured storytelling.
 
-> This roadmap does not run a LeetCode queue. If an interviewer drops an isolated puzzle, treat it as a one-off.
+Transition from technical preparation to direct pipeline generation and final interview rounds.
+
+> This roadmap does not run a LeetCode queue. If an interviewer drops an isolated puzzle, treat it as a one-off — do not rebuild pillar C.
 
 ---
 
 ### Strategic Referral Sourcing
 
 - Ditch cold career-portal spray. Target **3–5 internal referrals** per open role.
-- Open-source networking: Message maintainers and engineers whose PRs you have reviewed or interacted with.
-- Targeted outreach on LinkedIn/X to Engineering Managers and Staff+ ICs — short notes that cite *their* engineering writing (blog posts, a specific migration, a latency problem), not "I'm passionate about scale."
+- Open-source networking: Message maintainers, contributors, and engineers whose PRs you have reviewed or interacted with.
+- Targeted outreach on LinkedIn / X to Engineering Managers and Staff+ ICs — short, concrete notes that cite *their* engineering writing (blog posts, a specific database migration, a latency problem), not "I'm passionate about scale."
 
 ---
 
 ### Live Interview Execution
 
-**Stranger-code navigation:** Live review, debugging, and refactoring of an unfamiliar ~150-line module. Trace execution, identify bugs, write the missing unit tests.
+**Stranger-code navigation:** Live review, debugging, and refactoring of an unfamiliar ~150-line module under observation. Trace execution flows, identify bugs, write the missing unit tests.
 
-**6-Step live coding routine**
+**6-Step live coding routine** (when a loop still asks for it)
 1. Clarify inputs and edge cases.
 2. State the brute-force solution.
 3. Propose the optimal pattern with asymptotic bounds.
@@ -554,9 +571,9 @@ Target mature repositories: CNCF-adjacent tools, databases, distributed runtimes
 5. Code clean, modular, production-level syntax.
 6. Trace edge cases aloud.
 
-**Low-level design (machine coding):** Phase 1 drills, timed 35–45 minutes, modular, thread-safe, zero deadlocks.
+**Low-level design (machine coding):** Phase 1 drills, timed 35–45 minutes, modular, domain encapsulation, thread-safe, zero deadlocks.
 
-**High-level design:** Pillar G routine, spoken, 45 minutes, with numbers.
+**High-level design:** Pillar G 4-step routine, spoken and visual, 45 minutes, with numbers — covering capacity estimations, storage engines, distributed consensus, and resilience patterns.
 
 ---
 
@@ -572,13 +589,13 @@ Prepare 6–8 authentic first-person stories covering:
 6. Ownership of a decision that went wrong.
 7. Teaching or raising the bar for a team.
 
-Use quantitative metrics (latency, error rate, throughput). Emphasize explicit personal actions — "I investigated," "I isolated," "I designed." No ambiguous group phrasing.
+Use quantitative metrics (latency reductions, error rates, throughput improvements). Emphasize explicit personal actions — "I investigated," "I isolated," "I designed." No ambiguous group phrasing.
 
 ---
 
 ### Mock Practice
 
-Pramp, interviewing.io, or peer mocks. `yangshun/tech-interview-handbook` for loop shape only.
+Pramp, interviewing.io, or peer / human mocks. `yangshun/tech-interview-handbook` for loop *shape* only.
 
 **Checkpoint:** Timed LLD in under 45 min + 45-min HLD mock + STAR stories that survive "what did *you* specifically do?" + teaching note on hash-table resize **or** MVCC visibility **or** Raft commit safety. Then apply in batches.
 
@@ -603,15 +620,15 @@ Pramp, interviewing.io, or peer mocks. `yangshun/tech-interview-handbook` for lo
 |---|-----------------------|---------|---------------------------------------------------------------------------------|
 | A | Language              | 1       | Syntax, types, collections, errors/I/O, stdlib, runtime (GC, threads, atomics) |
 | B | Math + complexity     | 1       | Cost language for systems — not a problem set                                   |
-| C | DSA                   | **OUT** | Dropped. No LeetCode / NeetCode / Grind 75                                      |
+| C | DSA                   | **OUT** | Dropped. No LeetCode / NeetCode / Grind 75 / family calendars                   |
 | D | Design patterns       | 1       | GoF + concurrency + resilience + enterprise patterns                            |
 | E | OOP + LLD             | 1, 4, 6 | SOLID, GRASP, DI, refactoring, timed machine-coding drills                      |
 | F | Software architecture | 4       | Layered, hexagonal, modular monolith, events, DDD, ADRs                         |
 | G | System design (HLD)   | 4       | Building blocks and the 45-minute problem set                                   |
 | H | Runtime + memory      | 1       | Address space, allocators, GC/ownership, structures you implement from scratch  |
-| I | Computer architecture | 1       | Caches, stack frames, latency numbers, false sharing                            |
+| I | Computer architecture | 1       | Caches, stack frames, calling conventions, latency numbers, false sharing       |
 | J | Operating systems     | 2       | Processes, threads, VM, synchronization, cgroups, container isolation           |
-| K | Networking            | 2       | TCP, epoll/NIO, HTTP/1/2/3, DNS, proxies, WebSockets                           |
+| K | Networking            | 2       | TCP, epoll/NIO, HTTP/1/2/3, DNS, proxies, WebSockets, SSE                       |
 | L | Tooling               | 2       | perf/pprof, gdb, sanitizers, Git DAG internals, CI                              |
 | M | Storage + databases   | 3       | B+Tree, LSM, WAL, MVCC, SQL planner, Redis, NoSQL                               |
 | N | APIs                  | 3       | REST contracts, gRPC, idempotency, authn/authz                                  |
@@ -649,29 +666,58 @@ Before claiming readiness, verify each bar:
 | Area                    | Primary Resources                                                                                        |
 |-------------------------|----------------------------------------------------------------------------------------------------------|
 | Language runtime        | *Effective Java* (Bloch) / *The Go Programming Language* (Donovan & Kernighan) / C++ Core Guidelines    |
-| Memory structures (H)   | Implement from H list; `krahets/hello-algo` and `jwasham/coding-interview-university` as lab references  |
-| Craft + architecture    | *Clean Code* / *Clean Architecture* (Martin, selected chapters); Refactoring.Guru                        |
+| Memory structures (H)   | Implement from H list; `krahets/hello-algo` and `jwasham/coding-interview-university` as *lab* references only |
+| Craft + architecture    | *Clean Code* / *Clean Architecture* (Robert C. Martin, selected chapters); Refactoring.Guru              |
 | Operating systems       | *Operating Systems: Three Easy Pieces (OSTEP)* (Arpaci-Dusseau)                                         |
 | Computer networking     | *Computer Networking: A Top-Down Approach* (Kurose & Ross)                                               |
-| Git + tooling           | *Pro Git* Chapter 10; MIT *The Missing Semester of Your CS Education*                                    |
-| Storage + databases     | *Database Internals* (Petrov); CMU 15-445/645 (Pavlo); *DDIA* ch. 2/3/7; *High Performance MySQL*       |
-| APIs                    | *gRPC: Up and Running* (Indrasiri)                                                                       |
+| Git + tooling           | *Pro Git* Chapter 10 (Chacon & Straub); MIT *The Missing Semester of Your CS Education*                  |
+| Storage + databases     | *Database Internals* (Petrov); CMU 15-445/645 (Pavlo); *DDIA* ch. 2/3/7; *High Performance MySQL* (Botros & Tinley) |
+| APIs                    | *gRPC: Up and Running* (Kasun Indrasiri)                                                                 |
 | Distributed systems     | *Designing Data-Intensive Applications* (Kleppmann); Ongaro Raft paper                                   |
 | System design (HLD)     | *System Design Interview* Vols. 1 & 2 (Alex Xu); `donnemartin/system-design-primer`                     |
 | LLD drills              | `ashishps1/awesome-low-level-design` (as a drill-prompt list)                                            |
 | SRE                     | Google SRE Books (`sre.google/books`)                                                                    |
 | Security + web          | OWASP Top 10; MDN Web Docs (SOP, CORS, cookies, HTTP caching)                                            |
 | Cryptography            | Boneh Crypto I (selected); Aumasson *Serious Cryptography* (selected)                                    |
-| Interview process       | Human mocks; `yangshun/tech-interview-handbook` for loop shape only                                      |
+| Interview process       | Human mocks (Pramp, interviewing.io); `yangshun/tech-interview-handbook` for loop shape only             |
 | Quick reference         | `CyC2018/CS-Notes`; `huihut/interview`                                                                   |
 
 ---
 
-## A4 — Outside This Roadmap
+## A4 — Language-Agnostic Core Reading List
+
+| Domain | Primary Text / Resource |
+| --- | --- |
+| **Operating Systems** | *Operating Systems: Three Easy Pieces (OSTEP)* (Remzi & Andrea Arpaci-Dusseau) |
+| **Computer Networking** | *Computer Networking: A Top-Down Approach* (James Kurose & Keith Ross) |
+| **Storage & Databases** | *Database Internals* (Alex Petrov); CMU 15-445 *Intro to Database Systems* (Andy Pavlo) |
+| **Distributed Systems** | *Designing Data-Intensive Applications (DDIA)* (Martin Kleppmann); *In Search of an Understandable Consensus Algorithm (Raft)* (Diego Ongaro) |
+| **System Design (HLD)** | *System Design Interview – An Insider's Guide (Vols. 1 & 2)* (Alex Xu); `donnemartin/system-design-primer` |
+| **Low-Level Design (LLD)** | `ashishps1/awesome-low-level-design` (as a drill prompt list); *Refactoring.Guru* |
+| **Systems Tooling & Git** | *Pro Git* (Chapter 10: Git Internals); MIT *The Missing Semester of Your CS Education* |
+| **Infrastructure & SRE** | Google Site Reliability Engineering Books (`sre.google/books`) |
+| **Security & Web** | OWASP Top 10 Documentation; MDN Web Docs (SOP, CORS, Cookies, HTTP Caching) |
+
+---
+
+## A5 — Outside This Roadmap
 
 The following are explicitly excluded:
 
-- Pillar **C** and all branded DSA syllabi (LeetCode, NeetCode, Grind 75).
+- Pillar **C** and all branded DSA syllabi (LeetCode, NeetCode, Grind 75, family calendars).
 - Compilers, automata theory, and a dedicated file-systems course.
 - ML/AI as a primary job track. Graphics programming.
-- RAG/HNSW/vector databases — available as an optional extension under Pillar P, not a locked requirement.
+- RAG / HNSW / vector databases — available as an optional extension under Pillar P, not a locked requirement.
+
+---
+
+## A6 — How the Source Documents Were Merged
+
+| Source | What was kept |
+|---|---|
+| **Base Roadmap** | FAANG / self-taught framing; language-runtime specifics (G1, ZGC, goroutine stacks); 6-step live-coding routine; capstone throughput target (50k events/s); referral tactics; optional applied-AI note; author names on resources (Bloch, Donovan & Kernighan, Botros & Tinley, Chacon & Straub); `>85%` coverage bar as a signal; Redis threading model; MongoDB document-level locking; Kafka offset retention |
+| **SWE Roadmap** (`another-roadmap.md` / `swe-rodmap.md`) | Binary checkpoints; labs (mini-shell, framed TCP, WAL crash); crypto + web platform; DDD / hexagonal / ADR depth; language-agnostic runtime models (JIT, RAII vs GC, 1:1 vs M:N); reading-list density; MESI, two's complement, IEEE-754, allocators, Robin Hood hashing; SSE; STRIDE; predicate loop guards; calling-convention-level cache work |
+| **FAANG SWE Roadmap Consolidated** | Pillar letters A–W; explicit drop of pillar C; "how to use a pillar"; suggested order; mastery bars; working rule; precise spoken checkpoints; Java NIO; sanitizers (ASan/TSan/UBSan); fencing tokens; session guarantees; PDB / requests / limits; JS event loop; open redirect; CSPRNG; CSRF as server-side complement |
+| **FAANG SWE Roadmap Unified Edition** | HLD archetype focus-area table (14 systems with named techniques: Snowflake, trie, stampede, double-entry); Phase 6 binary checkpoint as a checklist; diagnostic tool annotations (`htop` = process states, `vmstat` = paging, etc.); "keep-alive semantics"; "disaster recovery validation"; GRASP named roles; future/promise; tri-color marking; calling conventions |
+
+Nothing in the four sources that belonged to systems, craft, design, or production was dropped. Puzzle calendars were. `another-roadmap.md` and `swe-rodmap.md` were byte-identical, so they count as one source.
