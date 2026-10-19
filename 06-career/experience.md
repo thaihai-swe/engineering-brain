@@ -10,6 +10,8 @@ Tags:
 A structured summary of technical skills, completed tasks, domain experience, and incident management workflows.
 
 ---
+## SKill
+RAG, numpy, pandas. 
 
 ## 🛠 Skills & Competencies
 
@@ -93,3 +95,5 @@ A structured summary of technical skills, completed tasks, domain experience, an
 >   - Develop a clear action plan, process updates, and code/config fixes around the solution.
 > - **Verify solution effectiveness**:
 >   - Test and monitor the solution to confirm permanent issue resolution.
+
+
