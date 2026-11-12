@@ -2,6 +2,8 @@
 
 > Status: Draft | Owner: TBD | Last reviewed: YYYY-MM-DD | Applicability: Conditional
 
+**Optional template:** Use only when a standalone roadmap adds value beyond the milestones and product definition.
+
 ## Purpose
 Organize planned capabilities by outcome and milestone without inventing dates.
 

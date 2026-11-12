@@ -21,3 +21,8 @@ Documents can evolve iteratively. Requirements, architecture, design and tests s
 
 ## Completion bar
 A template is not complete merely because its headings exist. Review for scope, concrete decisions, rationale, consistent references, verifiable criteria and evidence.
+
+## Targeted applicability decisions
+- **Merged / removed**: `scope.md` → product definition; `project-charter.md` → project governance in product definition; `decision-log.md` → architectural decisions in ADRs and other decisions in their authoritative project records; `environment-specification.md` → deployment guide; `technical-debt.md` → backlog; `change-impact.md` → traceability matrix.
+- **Retained conditional**: `product-roadmap.md` (multi-phase direction), `technology-compatibility.md` (support commitments), `maintenance-plan.md` (ongoing support), `api-reference.md` (published API/SDK), `compliance-matrix.md` (applicable obligations).
+- Do not delete architectural decisions or required evidence merely because their standalone administrative template has been removed.

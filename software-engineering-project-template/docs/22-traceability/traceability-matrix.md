@@ -25,6 +25,14 @@ TBD
 <!-- Replace with project-specific evidence, tables, diagrams and decisions. -->
 TBD
 
+### Change assessment checklist
+For a proposed change, link the change or backlog ID and review affected requirement IDs, system/architecture/design sections, ADRs, implementation steps, tests, deployment/release constraints, and resulting risks. Record a disposition (accepted / deferred / rejected) without inventing approvals.
+
+| Change ID | Requirements affected | Designs / ADRs affected | Tests / releases affected | Risk / disposition |
+|---|---|---|---|---|
+| TBD | TBD | TBD | TBD | TBD |
+
+
 ## Coverage gaps
 
 <!-- Replace with project-specific evidence, tables, diagrams and decisions. -->

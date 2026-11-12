@@ -1,8 +1,8 @@
 {
   "template": "Universal Software Engineering Project Template",
   "document_families": 22,
-  "markdown_templates": 67,
-  "total_files": 79,
+  "markdown_templates": 60,
+  "total_files": 73,
   "folders": [
     "01-product",
     "02-governance",

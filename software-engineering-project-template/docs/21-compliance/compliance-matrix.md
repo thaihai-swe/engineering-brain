@@ -2,6 +2,8 @@
 
 > Status: Draft | Owner: TBD | Last reviewed: YYYY-MM-DD | Applicability: Conditional
 
+**Optional template:** Use only for identifiable regulatory, contractual, or organizational control obligations.
+
 ## Purpose
 Map applicable obligations to controls and evidence.
 

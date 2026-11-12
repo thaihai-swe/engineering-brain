@@ -2,6 +2,8 @@
 
 > Status: Draft | Owner: TBD | Last reviewed: YYYY-MM-DD | Applicability: Conditional
 
+**Optional template:** Use only when cross-version/platform support, deprecation commitments, or an explicit compatibility matrix is required.
+
 ## Purpose
 Record compatibility commitments and supported versions.
 

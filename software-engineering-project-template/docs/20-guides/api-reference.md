@@ -2,6 +2,8 @@
 
 > Status: Draft | Owner: TBD | Last reviewed: YYYY-MM-DD | Applicability: Conditional
 
+**Optional template:** Use for a published API or SDK; do not require it for projects without externally supported interfaces.
+
 ## Purpose
 Document stable externally supported interfaces when applicable.
 

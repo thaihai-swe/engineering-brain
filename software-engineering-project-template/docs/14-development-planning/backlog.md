@@ -25,6 +25,14 @@ TBD
 <!-- Replace with project-specific evidence, tables, diagrams and decisions. -->
 TBD
 
+## Technical debt tracking
+Track deferred engineering work in this same backlog using a type such as `technical-debt`. Record an ID, context, impact, mitigation, priority, dependencies, and disposition. Do not use a separate technical-debt register unless explicitly needed.
+
+| ID | Type | Debt / deferred work | Impact or risk | Mitigation | Priority | Status |
+|---|---|---|---|---|---|---|
+| TBD | technical-debt | TBD | TBD | TBD | TBD | TBD |
+
+
 ## Open questions and decisions
 - TBD
 

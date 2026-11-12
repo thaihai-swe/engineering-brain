@@ -2,6 +2,8 @@
 
 > Status: Draft | Owner: TBD | Last reviewed: YYYY-MM-DD | Applicability: Conditional
 
+**Optional template:** Use only when lifecycle maintenance, support windows, or planned deprecations require a standalone plan.
+
 ## Purpose
 Track maintenance, upgrades and compatibility.
 

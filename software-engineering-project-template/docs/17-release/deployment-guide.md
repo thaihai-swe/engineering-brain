@@ -35,6 +35,15 @@ TBD
 <!-- Replace with project-specific evidence, tables, diagrams and decisions. -->
 TBD
 
+## Environment specifications
+| Environment | Purpose | Infrastructure / dependencies | Access and secrets source | Configuration differences |
+|---|---|---|---|---|
+| TBD | TBD | TBD | TBD (reference only; do not store credentials) | TBD |
+
+- Provisioning and decommissioning procedure: TBD
+- Environment-specific checks and release constraints: TBD
+
+
 ## Open questions and decisions
 - TBD
 

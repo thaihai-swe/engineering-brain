@@ -40,6 +40,19 @@ TBD
 <!-- Replace with project-specific evidence, tables, diagrams and decisions. -->
 TBD
 
+## Product boundaries and scope
+- In scope: TBD
+- Out of scope: TBD
+- External interfaces and responsibility boundaries: TBD
+- Assumptions and dependencies: TBD
+- Criteria for changing scope: TBD
+
+## Project governance (when applicable)
+- Decision-making and escalation approach: TBD
+- Stakeholder responsibilities: TBD
+- Project constraints and acceptance authority: TBD
+
+
 ## Open questions and decisions
 - TBD
 
