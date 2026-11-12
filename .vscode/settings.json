@@ -1,8 +1,0 @@
-{
-    "chat.tools.terminal.autoApprove": {
-        "/^git status --short && printf '\\\\n--- nearby markdown examples ---\\\\n' && find 'data-brick/2\\. GenAI' -maxdepth 1 -type f -name '\\*\\.md' -print \\| sort \\| head -10$/": {
-            "approve": true,
-            "matchCommandLine": true
-        }
-    }
-}
