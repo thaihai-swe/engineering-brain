@@ -20,13 +20,7 @@ Now we will address the next architectural decision:
 
 **Which AI task, model type, or deterministic technique is actually appropriate for the problem?**
 
-This distinction is fundamental to the Databricks certification. The official March 18, 2026 exam guide explicitly includes selecting model tasks for business requirements, while the application-development objectives also address selecting LLMs based on task attributes and evaluation results.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26+1
-
-
+This distinction is fundamental to the Databricks certification. The official March 18, 2026 exam guide explicitly includes selecting model tasks for business requirements, while the application-development objectives also address selecting LLMs based on task attributes and evaluation results.
 
 The most important principle is:
 
@@ -76,6 +70,16 @@ Each operation has a different input/output relationship.
 
 ### **3.1 Understand the four major computational categories**
 
+```mermaid
+flowchart TD
+    Req["Business Requirement"] --> Decision{"Problem Nature"}
+    Decision -->|Exact Math / Formulaic Rules| Det["<b>Deterministic Rules / Code</b><br/>Zero hallucination, microsecond latency<br/><i>e.g. LTV, Debt-to-Income, Amortization</i>"]
+    Decision -->|Tabular / Numerical Prediction| ML["<b>Traditional Machine Learning</b><br/>Tabular scoring, calibrated probabilities<br/><i>e.g. Credit score, Default probability, Fraud</i>"]
+    Decision -->|Token Tagging / Predefined Classes| NLP["<b>Specialized NLP Models</b><br/>Lightweight BERT, spaCy, RegEx<br/><i>e.g. NER, PII Masking, Sentiment</i>"]
+    Decision -->|Unstructured Reasoning / Generation| GenAI["<b>Generative AI (LLMs)</b><br/>Contextual understanding, synthesis<br/><i>e.g. Policy RAG, Document Extraction</i>"]
+```
+
+
 **Deterministic processing**
 
 Explicit rules and algorithms produce defined results.
@@ -100,8 +104,14 @@ The behavior is explicitly defined by code or rules.
 
 Example:
 
-```
-def calculate_loan_to_value(    loan_amount: float,    property_value: float) -> float:    if property_value <= 0:        raise ValueError("Invalid property value")    return loan_amount / property_value
+```python
+def calculate_loan_to_value(
+    loan_amount: float,
+    property_value: float
+) -> float:
+    if property_value <= 0:
+        raise ValueError("Invalid property value")
+    return loan_amount / property_value
 ```
 
 For the same valid numerical inputs, the function produces the same numerical result.
@@ -118,7 +128,7 @@ Unlike deterministic rules, the prediction depends on learned model parameters.
 
 A classification model might return:
 
-```
+```json
 {
   "risk_category": "MEDIUM",
   "probability": 0.78
@@ -137,7 +147,7 @@ For example:
 
 Output:
 
-```
+```json
 [
   {
     "text": "Example Applicant",
@@ -203,7 +213,7 @@ For example:
 
 The desired result might be:
 
-```
+```json
 {
   "category": "EARLY_REPAYMENT"
 }
@@ -217,7 +227,7 @@ Exactly one label is selected.
 
 Example labels:
 
-```
+```text
 LOAN_ELIGIBILITY
 EARLY_REPAYMENT
 DOCUMENTATION
@@ -239,7 +249,7 @@ For example:
 
 Possible labels:
 
-```
+```json
 {
   "labels": [
     "APPLICATION_STATUS",
@@ -389,8 +399,25 @@ NER is different from tokenization: the tokenizer divides text into processing u
 
 This is a runnable library pattern after installing `transformers`, `torch`, and a compatible model:
 
-```
-from transformers import pipelinener = pipeline(    task="token-classification",    model="dslim/bert-base-NER",    aggregation_strategy="simple")text = (    "Example Applicant visited Example Bank "    "on 15 October 2026.")entities = ner(text)for entity in entities:    print(        entity["word"],        entity["entity_group"],        entity["score"]    )
+```python
+from transformers import pipeline
+
+ner = pipeline(
+    task="token-classification",
+    model="dslim/bert-base-NER",
+    aggregation_strategy="simple"
+)
+text = (
+    "Example Applicant visited Example Bank "
+    "on 15 October 2026."
+)
+entities = ner(text)
+for entity in entities:
+    print(
+        entity["word"],
+        entity["entity_group"],
+        entity["score"]
+    )
 ```
 
 This particular model supports a limited general-purpose entity taxonomy. It should not be assumed to extract banking-specific fields such as loan tenure or account type.
@@ -425,7 +452,7 @@ For example, from:
 
 We want:
 
-```
+```json
 {
   "product_type": "HOME_LOAN",
   "requested_amount": 250000,
@@ -460,8 +487,30 @@ This includes several operations:
 
 A reliable extraction design begins with the target schema.
 
-```
-from pydantic import BaseModel, Fieldfrom typing import Literalclass LoanApplication(BaseModel):    product_type: Literal[        "HOME_LOAN",        "PERSONAL_LOAN",        "OTHER"    ]    requested_amount: float | None = Field(        default=None,        ge=0    )    currency: str | None = None    tenure_months: int | None = Field(        default=None,        ge=1    )    monthly_income: float | None = Field(        default=None,        ge=0    )
+```python
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+class LoanApplication(BaseModel):
+    product_type: Literal[
+        "HOME_LOAN",
+        "PERSONAL_LOAN",
+        "OTHER"
+    ]
+    requested_amount: float | None = Field(
+        default=None,
+        ge=0
+    )
+    currency: str | None = None
+    tenure_months: int | None = Field(
+        default=None,
+        ge=1
+    )
+    monthly_income: float | None = Field(
+        default=None,
+        ge=0
+    )
 ```
 
 A document extraction model can produce proposed field values.
@@ -474,21 +523,19 @@ For sensitive workflows, preserve supporting spans or source references and vali
 
 ### **7.3 Databricks implementation**
 
-Databricks provides an **Information Extraction** capability within Agent Bricks. Its documentation describes extracting structured information from documents and text using defined schemas, including PDFs, images, and tables.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-Current Databricks also supports task-oriented AI Functions, including `ai_extract`, and SQL/Python batch inference through `ai_query()`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
+```mermaid
+flowchart TD
+    Doc["Input Document<br/>(PDF, scanned image, or form)"] --> Parse["Document Parsing<br/>(Extract layout, text & tables)"]
+    Parse --> AI["Schema-Driven Extraction<br/>(ai_extract / Agent Bricks)"]
+    AI --> Val["Schema & Evidence Validation<br/>(Types, ranges, citations)"]
+    Val --> Delta[("Delta Table<br/>(Structured governed records)")]
+    Val -.->|Low confidence| Review["Human-in-the-Loop Review"]
+```
 
 
+Databricks provides an **Information Extraction** capability within Agent Bricks. Its documentation describes extracting structured information from documents and text using defined schemas, including PDFs, images, and tables.
+
+Current Databricks also supports task-oriented AI Functions, including `ai_extract`, and SQL/Python batch inference through `ai_query()`.
 
 The architecture can be:
 
@@ -611,15 +658,9 @@ They should guide prompting, model selection, and validation.
 
 ### **Practical Databricks SQL example**
 
-Databricks `ai_query()` can apply a supported model to rows in a table.&#x20;
+Databricks `ai_query()` can apply a supported model to rows in a table.
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-```
+```sql
 
 SELECT
     document_id,
@@ -663,13 +704,7 @@ If the requirement is to turn a paragraph into a single-sentence gist, the prima
 
 Do not confuse summarization with sentence segmentation, classification, or general unrestricted text generation.
 
-This distinction also appears in the official exam guide's sample material.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+This distinction also appears in the official exam guide's sample material.
 
 ## **9. Text generation**
 
@@ -726,7 +761,7 @@ A production system often needs output restrictions.
 
 For example:
 
-```
+```json
 {
   "subject": "Repayment Schedule Update",
   "message": "Your repayment schedule has been updated...",
@@ -734,13 +769,7 @@ For example:
 }
 ```
 
-Databricks supports structured outputs for compatible chat models using `response_format`, including JSON schema-based formats.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks supports structured outputs for compatible chat models using `response_format`, including JSON schema-based formats.
 
 Structured outputs help control the response shape, but application code must still verify business logic and factual grounding.
 
@@ -836,7 +865,7 @@ A suitable embedding model should represent these as semantically related, even 
 
 An embedding model generally returns something like:
 
-```
+```json
 [0.12, -0.43, 0.08, 0.91, ...]
 ```
 
@@ -857,8 +886,35 @@ It is a representation that can be compared with other vectors.
 
 ### **11.3 Practical Python example**
 
-```
-from sentence_transformers import SentenceTransformerfrom sentence_transformers import utilmodel = SentenceTransformer(    "sentence-transformers/all-MiniLM-L6-v2")documents = [    "Mortgage eligibility requires income verification.",    "Home loan applicants must provide salary evidence.",    "Employees must submit annual leave requests."]query = "What salary documents are required?"document_vectors = model.encode(    documents,    convert_to_tensor=True)query_vector = model.encode(    query,    convert_to_tensor=True)scores = util.cos_sim(    query_vector,    document_vectors)[0]for index in scores.argsort(descending=True):    print(        float(scores[index]),        documents[int(index)]    )
+```python
+from sentence_transformers import SentenceTransformer, util
+
+model = SentenceTransformer(
+    "sentence-transformers/all-MiniLM-L6-v2"
+)
+documents = [
+    "Mortgage eligibility requires income verification.",
+    "Home loan applicants must provide salary evidence.",
+    "Employees must submit annual leave requests."
+]
+query = "What salary documents are required?"
+document_vectors = model.encode(
+    documents,
+    convert_to_tensor=True
+)
+query_vector = model.encode(
+    query,
+    convert_to_tensor=True
+)
+scores = util.cos_sim(
+    query_vector,
+    document_vectors
+)[0]
+for index in scores.argsort(descending=True):
+    print(
+        float(scores[index]),
+        documents[int(index)]
+    )
 ```
 
 This example uses a publicly available embedding model through a Python library.

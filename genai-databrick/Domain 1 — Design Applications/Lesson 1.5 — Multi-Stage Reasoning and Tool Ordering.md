@@ -22,21 +22,14 @@ Now we will study a more demanding architectural problem:
 
 This is directly aligned with an official 2026 exam objective:
 
-> Define and order tools that gather knowledge or take actions for multi-stage reasoning.&#x20;
+> Define and order tools that gather knowledge or take actions for multi-stage reasoning.
 >
-> [image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
 >
 > Mar26
 >
 >
 
-The exam's Design Applications domain accounts for 14% of the examination, and these concepts also support Application Development, Governance, and Evaluation and Monitoring.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Databricks
-
-
+The exam's Design Applications domain accounts for 14% of the examination, and these concepts also support Application Development, Governance, and Evaluation and Monitoring.
 
 Our central principle is:
 
@@ -187,13 +180,13 @@ A topological ordering is a valid sequence of nodes that respects all dependenci
 
 For the graph above, one possible order is:
 
-```
+```text
 A → B → C → D
 ```
 
 Another valid order is:
 
-```
+```text
 B → A → C → D
 ```
 
@@ -201,7 +194,7 @@ Because A and B are independent, both sequences are valid.
 
 But this order is invalid:
 
-```
+```text
 C → A → B → D
 ```
 
@@ -222,8 +215,19 @@ Every important tool should define:
 
 Example conceptual contract:
 
-```
-def get_application(application_id: str):    """    Preconditions:      - Application ID is valid.      - Trusted caller is authorized.    Success:      - Return a structured application record.    Failure:      - NOT_FOUND, ACCESS_DENIED,        or DEPENDENCY_ERROR.    Side effects:      - None.    """
+```python
+def get_application(application_id: str):
+    """
+    Preconditions:
+      - Application ID is valid.
+      - Trusted caller is authorized.
+    Success:
+      - Return a structured application record.
+    Failure:
+      - NOT_FOUND, ACCESS_DENIED, or DEPENDENCY_ERROR.
+    Side effects:
+      - None.
+    """
 ```
 
 The comments define expectations; an actual implementation must enforce them.
@@ -238,7 +242,7 @@ An operation needs another operation's output.
 
 Example:
 
-```
+```text
 Extract income → Validate income field
 ```
 
@@ -250,7 +254,7 @@ An action requires permission or approval established earlier.
 
 Example:
 
-```
+```text
 Request approval → Verify approval → Submit authorized action
 ```
 
@@ -262,7 +266,7 @@ An operation requires an existing workflow state.
 
 Example:
 
-```
+```text
 Create review case → Receive case ID → Attach documents
 ```
 
@@ -280,8 +284,12 @@ In a deterministic workflow, application code defines the execution sequence.
 
 For example:
 
-```
-def evaluate_application(application_id):    application = get_application(application_id)    policy = get_current_policy(        application["product_type"]    )    assessment = evaluate_requirements(        application,        policy    )    return build_review_summary(assessment)
+```python
+def evaluate_application(application_id):
+    application = get_application(application_id)
+    policy = get_current_policy(application["product_type"])
+    assessment = evaluate_requirements(application, policy)
+    return build_review_summary(assessment)
 ```
 
 The sequence is explicit.
@@ -361,16 +369,12 @@ The model may select among safe read-only tools, while a deterministic workflow 
 
 For example:
 
-```
-Agent selects evidence tools
-           ↓
-Agent prepares assessment
-           ↓
-Trusted validation
-           ↓
-Human approval
-           ↓
-Deterministic transaction workflow
+```mermaid
+flowchart TD
+    Select["Agent Selects Evidence Tools"] --> Assess["Agent Prepares Assessment"]
+    Assess --> Val["Trusted Validation"]
+    Val --> Appr["Human Approval"]
+    Appr --> Exec["Deterministic Transaction Workflow"]
 ```
 
 This combines the model's flexibility in information gathering with predictable business-process enforcement.
@@ -389,15 +393,29 @@ The model can then select a tool and propose arguments.
 
 The application receives the call, validates it, executes permitted code, and returns the result to the model.
 
-Databricks' function-calling documentation explicitly describes this model–application–tool interaction.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' function-calling documentation explicitly describes this model–application–tool interaction.
 
 ## **9. The complete function-calling lifecycle**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as User / Client
+    participant Orchestrator as Agent Orchestrator
+    participant Model as Foundation Model
+    participant Tool as Tool / UC Function
+
+    User->>Orchestrator: User Request
+    Orchestrator->>Model: Messages + Available Tools (JSON Schema)
+    Model-->>Orchestrator: tool_call (function name + JSON arguments)
+    Note over Orchestrator: Validate Tool, Schema & Permissions
+    Orchestrator->>Tool: Execute function with arguments
+    Tool-->>Orchestrator: Tool Result (Data / JSON)
+    Orchestrator->>Model: Messages + tool_call + Tool Result
+    Model-->>Orchestrator: Final Grounded Response
+    Orchestrator->>User: Synthesized Answer with Evidence
+```
+
 
 1
 
@@ -451,7 +469,7 @@ Verify status, evidence and output contract
 
 Suppose the model requests:
 
-```
+```json
 {
   "name": "calculate_ltv",
   "arguments": {
@@ -463,7 +481,7 @@ Suppose the model requests:
 
 The trusted function calculates:
 
-```
+```json
 {
   "ltv_percentage": 75.0
 }
@@ -481,8 +499,36 @@ It might attempt its own calculation or invent a result.
 
 A function schema communicates the tool's name, purpose, and expected arguments.
 
-```
-calculate_ltv_tool = {    "type": "function",    "function": {        "name": "calculate_ltv",        "description": (            "Calculate the loan-to-value percentage "            "from an authorized loan amount and "            "property valuation."        ),        "parameters": {            "type": "object",            "properties": {                "loan_amount": {                    "type": "number",                    "minimum": 0                },                "property_value": {                    "type": "number",                    "exclusiveMinimum": 0                }            },            "required": [                "loan_amount",                "property_value"            ],            "additionalProperties": False        }    }}
+```python
+calculate_ltv_tool = {
+    "type": "function",
+    "function": {
+        "name": "calculate_ltv",
+        "description": (
+            "Calculate the loan-to-value percentage "
+            "from an authorized loan amount and "
+            "property valuation."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "loan_amount": {
+                    "type": "number",
+                    "minimum": 0
+                },
+                "property_value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                }
+            },
+            "required": [
+                "loan_amount",
+                "property_value"
+            ],
+            "additionalProperties": False
+        }
+    }
+}
 ```
 
 This schema is a machine-readable declaration of the tool arguments.
@@ -520,15 +566,9 @@ Riskier vague examples:
 
 Broad, ambiguous tools make it harder to enforce least privilege and evaluate model decisions.
 
-## **11.&#x20;**`tool_choice`**, automatic selection, and parallel calls**
+## **11.**`tool_choice`**, automatic selection, and parallel calls**
 
-Databricks Foundation Model APIs expose tool-calling controls through compatible chat interfaces, including `tools`, `tool_choice`, and, for supported models, `parallel_tool_calls`. Exact behavior varies by model and endpoint.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks Foundation Model APIs expose tool-calling controls through compatible chat interfaces, including `tools`, `tool_choice`, and, for supported models, `parallel_tool_calls`. Exact behavior varies by model and endpoint.
 
 | Setting                   | Conceptual purpose                                    |
 | ------------------------- | ----------------------------------------------------- |
@@ -546,7 +586,7 @@ The application still owns scheduling, permissions, and dependency checks.
 
 Suppose the model proposes:
 
-```
+```text
 get_application(APP-1001)
 get_current_policy(HOME_LOAN)
 ```
@@ -555,7 +595,7 @@ These may be independent read operations.
 
 But if it proposes:
 
-```
+```text
 create_review_case(APP-1001)
 attach_document_to_case(case_id)
 ```
@@ -574,24 +614,64 @@ This demonstrates the function-calling protocol without giving the model permiss
 
 ### **Step 1 — Define the deterministic tool**
 
-```
-def calculate_ltv(    loan_amount: float,    property_value: float) -> dict:    if loan_amount < 0 or property_value <= 0:        raise ValueError("Invalid financial inputs")    return {        "ltv_percentage": round(            loan_amount / property_value * 100,            2        )    }
+```python
+def calculate_ltv(
+    loan_amount: float,
+    property_value: float
+) -> dict:
+    if loan_amount < 0 or property_value <= 0:
+        raise ValueError("Invalid financial inputs")
+    return {
+        "ltv_percentage": round(
+            loan_amount / property_value * 100,
+            2
+        )
+    }
 ```
 
 ### **Step 2 — Configure the Databricks client**
 
 Databricks SDK supports an OpenAI-compatible client for supported serving endpoints.
 
-```
-import osfrom databricks.sdk import WorkspaceClientworkspace = WorkspaceClient()client = workspace.serving_endpoints.get_open_ai_client()endpoint = os.environ["DATABRICKS_CHAT_ENDPOINT"]
+```python
+import os
+from databricks.sdk import WorkspaceClient
+
+workspace = WorkspaceClient()
+client = workspace.serving_endpoints.get_open_ai_client()
+endpoint = os.environ["DATABRICKS_CHAT_ENDPOINT"]
 ```
 
 This assumes configured Databricks authentication and an endpoint that supports function calling.
 
 ### **Step 3 — Send the request and tool definition**
 
-```
-messages = [    {        "role": "system",        "content": (            "You are a loan-analysis assistant. "            "Use the calculation tool when needed. "            "Do not approve loans or invent results."        )    },    {        "role": "user",        "content": (            "Calculate the LTV for a loan amount "            "of 600000 and property value of 800000."        )    }]first_response = client.chat.completions.create(    model=endpoint,    messages=messages,    tools=[calculate_ltv_tool],    tool_choice="auto")assistant_message = first_response.choices[0].message
+```python
+messages = [
+    {
+        "role": "system",
+        "content": (
+            "You are a loan-analysis assistant. "
+            "Use the calculation tool when needed. "
+            "Do not approve loans or invent results."
+        )
+    },
+    {
+        "role": "user",
+        "content": (
+            "Calculate the LTV for a loan amount "
+            "of 600000 and property value of 800000."
+        )
+    }
+]
+
+first_response = client.chat.completions.create(
+    model=endpoint,
+    messages=messages,
+    tools=[calculate_ltv_tool],
+    tool_choice="auto"
+)
+assistant_message = first_response.choices[0].message
 ```
 
 The variable `calculate_ltv_tool` refers to the schema defined in Section 10.
@@ -600,8 +680,34 @@ At this point, the model may return a tool call or a normal textual response.
 
 ### **Step 4 — Validate and execute the proposed call**
 
-```
-import jsonfrom pydantic import (    BaseModel,    ConfigDict,    Field)class LTVArgs(BaseModel):    model_config = ConfigDict(        extra="forbid",        strict=True    )    loan_amount: float | int = Field(ge=0)    property_value: float | int = Field(gt=0)def execute_proposed_tool(tool_call):    name = tool_call.function.name    if name != "calculate_ltv":        raise PermissionError(            "Tool is not on the allowed list"        )    arguments = json.loads(        tool_call.function.arguments    )    args = LTVArgs.model_validate(arguments)    return calculate_ltv(        loan_amount=args.loan_amount,        property_value=args.property_value    )
+```python
+import json
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field
+)
+
+
+class LTVArgs(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True
+    )
+    loan_amount: float | int = Field(ge=0)
+    property_value: float | int = Field(gt=0)
+
+
+def execute_proposed_tool(tool_call):
+    name = tool_call.function.name
+    if name != "calculate_ltv":
+        raise PermissionError("Tool is not on the allowed list")
+    arguments = json.loads(tool_call.function.arguments)
+    args = LTVArgs.model_validate(arguments)
+    return calculate_ltv(
+        loan_amount=args.loan_amount,
+        property_value=args.property_value
+    )
 ```
 
 This implementation accepts only the calculation tool.
@@ -612,8 +718,27 @@ It does not authorize access to real loan records; the example uses user-provide
 
 ### **Step 5 — Return tool results and obtain the final response**
 
-```
-if not assistant_message.tool_calls:    print(        "Model response:",        assistant_message.content    )else:    messages.append(        assistant_message.model_dump(            exclude_none=True        )    )    for tool_call in assistant_message.tool_calls:        result = execute_proposed_tool(tool_call)        messages.append({            "role": "tool",            "tool_call_id": tool_call.id,            "content": json.dumps(result)        })    final_response = client.chat.completions.create(        model=endpoint,        messages=messages,        tools=[calculate_ltv_tool],        tool_choice="none"    )    print(        final_response.choices[0].message.content    )
+```python
+if not assistant_message.tool_calls:
+    print("Model response:", assistant_message.content)
+else:
+    messages.append(
+        assistant_message.model_dump(exclude_none=True)
+    )
+    for tool_call in assistant_message.tool_calls:
+        result = execute_proposed_tool(tool_call)
+        messages.append({
+            "role": "tool",
+            "tool_call_id": tool_call.id,
+            "content": json.dumps(result)
+        })
+    final_response = client.chat.completions.create(
+        model=endpoint,
+        messages=messages,
+        tools=[calculate_ltv_tool],
+        tool_choice="none"
+    )
+    print(final_response.choices[0].message.content)
 ```
 
 The example deliberately allows only one model-directed tool-call round.
@@ -742,8 +867,26 @@ The correct optimization target is end-to-end quality, latency, cost, and correc
 
 For independent blocking read operations, a thread pool can be useful.
 
-```
-from concurrent.futures import ThreadPoolExecutordef gather_independent_evidence(    application_id: str,    product_type: str):    with ThreadPoolExecutor(max_workers=2) as pool:        application_future = pool.submit(            get_application,            application_id        )        policy_future = pool.submit(            get_current_policy,            product_type        )        application = application_future.result()        policy = policy_future.result()    return application, policy
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+
+def gather_independent_evidence(
+    application_id: str,
+    product_type: str
+):
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        application_future = pool.submit(
+            get_application,
+            application_id
+        )
+        policy_future = pool.submit(
+            get_current_policy,
+            product_type
+        )
+        application = application_future.result()
+        policy = policy_future.result()
+    return application, policy
 ```
 
 The functions `get_application` and `get_current_policy` are conceptual dependencies supplied by the real application.
@@ -756,7 +899,7 @@ A production implementation should also use bounded timeouts, cancellation and f
 
 Do not execute these concurrently:
 
-```
+```text
 Submit review → Obtain approval
 ```
 
@@ -764,7 +907,7 @@ if approval is required before submission.
 
 Likewise:
 
-```
+```text
 Create transaction → Verify permission
 ```
 
@@ -786,13 +929,7 @@ The principal options include:
 - Registered external MCP services.
 - Custom MCP servers hosted as Databricks Apps.
 
-Current Databricks documentation places MCP connectivity and governance under Unity Gateway / Unity AI Gateway, alongside Unity Catalog permissions and service policies.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Current Databricks documentation places MCP connectivity and governance under Unity Gateway / Unity AI Gateway, alongside Unity Catalog permissions and service policies.
 
 ### **Tool architecture**
 
@@ -828,13 +965,13 @@ It may expose predefined SQL or supported Python logic.
 
 Functions use the familiar naming pattern:
 
-```
+```text
 catalog.schema.function_name
 ```
 
 For example:
 
-```
+```text
 banking.tools.calculate_ltv
 ```
 
@@ -851,19 +988,13 @@ Potential benefits include:
 - Central management.
 - Integration with supported agent frameworks.
 
-Current Databricks documentation recommends Unity Catalog functions for predefined logic, such as parameterized SQL queries; other tool categories can start with MCP-based integration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Current Databricks documentation recommends Unity Catalog functions for predefined logic, such as parameterized SQL queries; other tool categories can start with MCP-based integration.
 
 ### **17.1 Define a simple SQL function**
 
 Assuming the catalog and schema exist and you have `CREATE FUNCTION` privilege:
 
-```
+```sql
 
 CREATE OR REPLACE FUNCTION
   banking.tools.calculate_ltv(
@@ -894,7 +1025,7 @@ Returning `NULL` for invalid values is one possible contract; a production imple
 
 ### **17.2 Query the function**
 
-```
+```sql
 SELECT banking.tools.calculate_ltv(
   600000.0,
   800000.0
@@ -913,7 +1044,7 @@ A caller generally requires the appropriate catalog and schema usage permissions
 
 For example:
 
-```
+```sql
 GRANT USE CATALOG
 ON CATALOG banking
 TO `loan_agent_service`;
@@ -937,17 +1068,30 @@ Databricks documents a Unity Catalog function toolkit that can expose selected f
 
 For example:
 
+```python
+from databricks_langchain import (
+    ChatDatabricks,
+    UCFunctionToolkit
+)
+from unitycatalog.ai.core.databricks import DatabricksFunctionClient
+from langchain.agents import create_agent
+
+function_client = DatabricksFunctionClient()
+toolkit = UCFunctionToolkit(
+    function_names=[
+        "banking.tools.calculate_ltv"
+    ],
+    client=function_client
+)
+agent = create_agent(
+    model=ChatDatabricks(
+        endpoint="YOUR_TOOL_CALLING_ENDPOINT"
+    ),
+    tools=toolkit.tools
+)
 ```
-from databricks_langchain import (    ChatDatabricks,    UCFunctionToolkit)from unitycatalog.ai.core.databricks import (    DatabricksFunctionClient)from langchain.agents import create_agentfunction_client = DatabricksFunctionClient()toolkit = UCFunctionToolkit(    function_names=[        "banking.tools.calculate_ltv"    ],    client=function_client)agent = create_agent(    model=ChatDatabricks(        endpoint="YOUR_TOOL_CALLING_ENDPOINT"    ),    tools=toolkit.tools)
-```
 
-This is an environment-dependent integration pattern drawn from the documented toolkit.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This is an environment-dependent integration pattern drawn from the documented toolkit.
 
 The endpoint must support tool calling, packages must be installed, and the executing identity needs the relevant privileges.
 
@@ -971,7 +1115,7 @@ Without a common protocol, every agent framework may require custom integrations
 
 For example:
 
-```
+```text
 Agent A → Custom SQL adapter
 Agent A → Custom search adapter
 Agent A → Custom workflow adapter
@@ -1025,13 +1169,7 @@ This is an especially important distinction for enterprise deployments.
 
 ## **19. Databricks-managed MCP servers**
 
-Databricks provides managed MCP integrations for capabilities including Genie, AI Search, Databricks SQL, and Unity Catalog functions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks provides managed MCP integrations for capabilities including Genie, AI Search, Databricks SQL, and Unity Catalog functions.
 
 | MCP/tool type           | Primary role                                        | Banking example                                |
 | ----------------------- | --------------------------------------------------- | ---------------------------------------------- |
@@ -1042,25 +1180,13 @@ Databricks on AWS
 | External MCP service    | Access registered external services                 | Work with an approved case-management system   |
 | Custom MCP server       | Expose organization-specific tools                  | Retrieve controlled application-review records |
 
-Databricks currently recommends Genie One for many natural-language business-data questions and the Databricks SQL MCP server for explicit SQL queries and development/data-engineering workflows.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks currently recommends Genie One for many natural-language business-data questions and the Databricks SQL MCP server for explicit SQL queries and development/data-engineering workflows.
 
 ### **Important SQL MCP caution**
 
 The current Databricks SQL MCP documentation describes support for both reads and writes, subject to permissions and policy. Its `disallow_writes` policy can be used to enforce read-only access.
 
-For a banking reporting assistant, do not assume the SQL MCP is inherently read-only. Explicitly configure and verify the required restrictions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For a banking reporting assistant, do not assume the SQL MCP is inherently read-only. Explicitly configure and verify the required restrictions.
 
 ## **20. External and custom MCP servers**
 
@@ -1070,7 +1196,7 @@ The organization could expose approved case-management operations through a regi
 
 A conceptual tool interface might be:
 
-```
+```json
 {
   "name": "prepare_case_review",
   "arguments": {
@@ -1084,25 +1210,13 @@ The actual MCP service is responsible for exposing the operation.
 
 Trusted application logic remains responsible for deciding whether it may be invoked.
 
-Databricks documents external MCP services as Unity Catalog securables that can be governed through grants and gateway policies.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents external MCP services as Unity Catalog securables that can be governed through grants and gateway policies.
 
 ### **Release-stage caution**
 
 MCP features have evolved during 2026, and some individual services remain in Preview or Beta.
 
-For example, current documentation lists prerequisites for managed workspace MCP endpoints and Beta features for selected SQL-related MCP tools. Verify support in the target workspace before treating a specific MCP capability as a deployment dependency.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+For example, current documentation lists prerequisites for managed workspace MCP endpoints and Beta features for selected SQL-related MCP tools. Verify support in the target workspace before treating a specific MCP capability as a deployment dependency.
 
 # **Part VII — Authorization, Trust, and Tool Safety**
 
@@ -1120,25 +1234,16 @@ These identities are not necessarily the same.
 
 For example:
 
-```
-Employee Alice
-    ↓
-Banking assistant service
-    ↓
-AI Search tool
-    ↓
-Policy documents
+```mermaid
+flowchart TD
+    Alice["Employee Alice"] --> Assistant["Banking Assistant Service"]
+    Assistant --> Tool["AI Search Tool"]
+    Tool --> Docs["Policy Documents"]
 ```
 
 If the service account can access more documents than Alice, the application must prevent that broader service privilege from leaking information to her.
 
-Databricks supports identity and governance mechanisms for agent resource access, but the exact propagation and enforcement depend on configuration and service type.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks supports identity and governance mechanisms for agent resource access, but the exact propagation and enforcement depend on configuration and service type.
 
 ### **21.1 On-behalf-of-user execution**
 
@@ -1232,7 +1337,7 @@ A multi-tool workflow can fail at many different stages.
 
 For example:
 
-```
+```text
 Retrieve application → success
 Retrieve policy      → success
 Calculate LTV        → success
@@ -1277,8 +1382,23 @@ A robust implementation may use an idempotency key to prevent duplicate creation
 
 ### **Example idempotency key**
 
-```
-import hashlibdef make_review_idempotency_key(    application_id: str,    review_type: str,    workflow_revision: str) -> str:    value = (        f"{application_id}:"        f"{review_type}:"        f"{workflow_revision}"    )    return hashlib.sha256(        value.encode("utf-8")    ).hexdigest()
+```python
+import hashlib
+
+
+def make_review_idempotency_key(
+    application_id: str,
+    review_type: str,
+    workflow_revision: str
+) -> str:
+    value = (
+        f"{application_id}:"
+        f"{review_type}:"
+        f"{workflow_revision}"
+    )
+    return hashlib.sha256(
+        value.encode("utf-8")
+    ).hexdigest()
 ```
 
 This creates a deterministic key for the specified inputs.
@@ -1293,7 +1413,7 @@ The choice of key scope also matters: two legitimate distinct reviews must not a
 
 Consider the following sequence:
 
-```
+```text
 1. Agent requests case creation.
 2. API receives request.
 3. Case is created.
@@ -1344,7 +1464,7 @@ A multi-stage agent must remember which operations have completed and which deci
 
 A useful state structure might include:
 
-```
+```json
 {    "request_id": "REQ-1001",    "application_id": "APP-1001",    "application_loaded": True,    "policy_version": 4,    "ltv_percentage": 75.0,    "assessment_status": "REVIEW_REQUIRED",    "approval_status": "PENDING",    "workflow_status": "WAITING_FOR_APPROVAL"}
 ```
 
@@ -1423,20 +1543,14 @@ LangGraph supports interrupt/resume-style patterns and checkpointers.
 
 A conceptual graph might contain:
 
-```
-load_application
-       ↓
-retrieve_policy
-       ↓
-evaluate_requirements
-       ↓
-prepare_review
-       ↓
-human_approval
-       ↓
-verify_approval
-       ↓
-execute_action
+```mermaid
+flowchart TD
+    App["load_application"] --> Pol["retrieve_policy"]
+    Pol --> Req["evaluate_requirements"]
+    Req --> Prep["prepare_review"]
+    Prep --> Human["human_approval"]
+    Human --> Ver["verify_approval"]
+    Ver --> Act["execute_action"]
 ```
 
 It is possible to implement these steps using ordinary Python and an external workflow system as well.
@@ -1497,7 +1611,7 @@ If the policy is unavailable, the completeness checker must not invent document 
 
 The correct response may be:
 
-```
+```json
 {
   "status": "DEPENDENCY_ERROR",
   "answer": null,
@@ -1597,24 +1711,16 @@ The assistant prepares an exception review and submits it only after an authoriz
 
 ### **Required workflow**
 
-```
-Retrieve case
-    ↓
-Retrieve current policy
-    ↓
-Prepare exception evidence
-    ↓
-Validate application and sources
-    ↓
-Create review draft
-    ↓
-Wait for human approval
-    ↓
-Verify approval in trusted system
-    ↓
-Submit the authorized action
-    ↓
-Confirm authoritative outcome
+```mermaid
+flowchart TD
+    Case["Retrieve Case"] --> Pol["Retrieve Current Policy"]
+    Pol --> Evid["Prepare Exception Evidence"]
+    Evid --> Val["Validate Application & Sources"]
+    Val --> Draft["Create Review Draft"]
+    Draft --> Wait["Wait for Human Approval"]
+    Wait --> Ver["Verify Approval in Trusted System"]
+    Ver --> Sub["Submit Authorized Action"]
+    Sub --> Conf["Confirm Authoritative Outcome"]
 ```
 
 ### **Architectural requirements**
@@ -1658,7 +1764,7 @@ Therefore, evaluate intermediate behavior.
 
 ### **32.1 Example evaluation record**
 
-```
+```json
 {
   "scenario": "mortgage_ltv_assessment",
   "required_tools": [
@@ -1705,13 +1811,13 @@ Consider two architectures.
 
 **Architecture A — Fixed RAG**
 
-```
+```text
 Search → Generate
 ```
 
 **Architecture B — Agentic workflow**
 
-```
+```text
 Classify → Search → Evaluate → Search again → Calculate → Generate
 ```
 
@@ -1751,13 +1857,7 @@ Avoid unnecessary multi-agent orchestration.
 
 ## **34. Worked architectural reasoning patterns**
 
-The official exam guide assesses how to define and order tools for multi-stage reasoning, and current Databricks documentation provides tool-calling, Unity Catalog function, and MCP implementations.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26+2
-
-
+The official exam guide assesses how to define and order tools for multi-stage reasoning, and current Databricks documentation provides tool-calling, Unity Catalog function, and MCP implementations.
 
 These are explanations of architectural decisions, not knowledge checks.
 

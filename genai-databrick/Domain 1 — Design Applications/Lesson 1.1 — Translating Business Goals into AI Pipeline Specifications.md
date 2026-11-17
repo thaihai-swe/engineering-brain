@@ -14,19 +14,12 @@ Suggested study time: 2–3 hours, including worked scenarios
 
 In our four foundation lessons, we established how Databricks, LLMs, embeddings, RAG, Python, SQL, MLflow, and production operations work.
 
-Now we enter the first official exam domain: **Design Applications**, representing 14% of the certification exam.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Databricks
-
-
+Now we enter the first official exam domain: **Design Applications**, representing 14% of the certification exam.
 
 Our focus is the following objective from the official exam guide:
 
-> Translate business use case goals into a description of the desired inputs and outputs for the AI pipeline.&#x20;
+> Translate business use case goals into a description of the desired inputs and outputs for the AI pipeline.
 >
-> [image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
 >
 > Mar26
 >
@@ -333,7 +326,7 @@ Others must come from trusted services.
 
 For example, the user should not be allowed to establish their own authorization level by sending:
 
-```
+```json
 {
   "role": "ADMIN"
 }
@@ -347,7 +340,7 @@ The assistant's output should be defined explicitly.
 
 A conceptual contract:
 
-```
+```json
 
 {
   "status": "ANSWERED",
@@ -371,7 +364,7 @@ A production specification must also define what happens when a request cannot b
 
 For example:
 
-```
+```json
 {
   "status": "INSUFFICIENT_EVIDENCE",
   "answer": null,
@@ -425,13 +418,7 @@ The better method is to inspect the desired output.
 | Calculate exact figures          | SQL or deterministic computation | Count approved applications           |
 | Execute a business operation     | Controlled tool/workflow         | Submit a review request               |
 
-The official exam guide explicitly includes selecting model tasks and chain components according to business requirements.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official exam guide explicitly includes selecting model tasks and chain components according to business requirements.
 
 ## **8. Classification versus extraction**
 
@@ -447,7 +434,7 @@ Example input:
 
 Output:
 
-```
+```json
 {
   "category": "EARLY_REPAYMENT"
 }
@@ -465,7 +452,7 @@ Example input:
 
 Output:
 
-```
+```json
 {
   "loan_amount": 250000,
   "currency": "USD",
@@ -485,16 +472,12 @@ A single workflow may need both.
 
 For example:
 
-```
-Application document
-       ↓
-Classify document type
-       ↓
-Extract relevant fields
-       ↓
-Validate extracted values
-       ↓
-Store structured results
+```mermaid
+flowchart TD
+    Doc["Application Document"] --> Classify["Classify Document Type"]
+    Classify --> Extract["Extract Relevant Fields"]
+    Extract --> Validate["Validate Extracted Values"]
+    Validate --> Store["Store Structured Results"]
 ```
 
 This is an example of a **chain**: a sequence of components where one output becomes another component's input.
@@ -545,7 +528,7 @@ Suppose a bank receives this note:
 
 The business requirement is to populate:
 
-```
+```json
 {
   "request_type": "REPAYMENT_EXTENSION",
   "reason": "TEMPORARY_INCOME_DISRUPTION",
@@ -623,7 +606,7 @@ LLMs are probabilistic, but application contracts should be as explicit and dete
 
 A possible request schema:
 
-```
+```json
 
 {
   "question": "What is the maximum home loan tenure?",
@@ -640,8 +623,25 @@ The user's verified identity should be established through the authentication la
 
 ### **Python validation example**
 
-```
-from datetime import datefrom enum import Enumfrom pydantic import BaseModel, Field, ConfigDictclass PolicyDomain(str, Enum):    HOME_LOAN = "HOME_LOAN"    PERSONAL_LOAN = "PERSONAL_LOAN"    CREDIT_POLICY = "CREDIT_POLICY"class PolicyQuestion(BaseModel):    model_config = ConfigDict(extra="forbid")    question: str = Field(        min_length=1,        max_length=4000    )    domain: PolicyDomain    as_of_date: date    conversation_id: str | None = None
+```python
+from datetime import date
+from enum import Enum
+from pydantic import BaseModel, Field, ConfigDict
+
+
+class PolicyDomain(str, Enum):
+    HOME_LOAN = "HOME_LOAN"
+    PERSONAL_LOAN = "PERSONAL_LOAN"
+    CREDIT_POLICY = "CREDIT_POLICY"
+
+
+class PolicyQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=4000)
+    domain: PolicyDomain
+    as_of_date: date
+    conversation_id: str | None = None
 ```
 
 Pydantic performs runtime validation of the request structure.
@@ -658,11 +658,33 @@ This does not itself enforce authentication or authorization.
 
 A response contract should distinguish the generated answer from system-verified metadata.
 
-```
-from enum import Enumfrom pydantic import BaseModel, Fieldclass AnswerStatus(str, Enum):    ANSWERED = "ANSWERED"    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"    ACCESS_DENIED = "ACCESS_DENIED"    HUMAN_REVIEW_REQUIRED = "HUMAN_REVIEW_REQUIRED"class Citation(BaseModel):    chunk_id: str    document_id: str    section: str    document_version: intclass PolicyAnswer(BaseModel):    status: AnswerStatus    answer: str | None    citations: list[Citation] = Field(        default_factory=list    )    requires_human_review: bool = False
+```python
+from enum import Enum
+from pydantic import BaseModel, Field
+
+
+class AnswerStatus(str, Enum):
+    ANSWERED = "ANSWERED"
+    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+    ACCESS_DENIED = "ACCESS_DENIED"
+    HUMAN_REVIEW_REQUIRED = "HUMAN_REVIEW_REQUIRED"
+
+
+class Citation(BaseModel):
+    chunk_id: str
+    document_id: str
+    section: str
+    document_version: int
+
+
+class PolicyAnswer(BaseModel):
+    status: AnswerStatus
+    answer: str | None
+    citations: list[Citation] = Field(default_factory=list)
+    requires_human_review: bool = False
 ```
 
-### **Why&#x20;**`default_factory`**?**
+### **Why**`default_factory`**?**
 
 In Python, mutable values such as lists should be initialized independently for each object.
 
@@ -672,7 +694,7 @@ A factory creates a new list for every response instance.
 
 A free-form field such as:
 
-```
+```json
 {
   "status": "sort of answered, maybe"
 }
@@ -686,7 +708,7 @@ An enumeration defines a finite set of states that application code can handle r
 
 Imagine an LLM returns:
 
-```
+```json
 {
   "status": "ANSWERED",
   "answer": "The maximum tenure is 40 years.",
@@ -753,7 +775,7 @@ Do not let the model invent an execution status or authorization decision.
 
 For example, the LLM should not be able to set:
 
-```
+```json
 {
   "loan_approved": true
 }
@@ -789,6 +811,20 @@ For example, retrieving restricted documents before enforcing user authorization
 Checking authorization only after generation is too late if unauthorized data has already entered the inference context.
 
 ## **18. Reference request-processing architecture**
+
+```mermaid
+flowchart TD
+    User(["Employee Question + Trusted Identity"]) --> InVal["Input Validation<br/>(Schema, size, domain & request checks)"]
+    InVal --> Intent{"Intent Determination<br/>(Policy inquiry vs other requests)"}
+    Intent -->|Policy Path| Ret["Document Retrieval<br/>(Authorized chunks from AI Search)"]
+    Intent -->|Structured Path| SQL["Structured Tool<br/>(Authorized SQL / Genie)"]
+    Intent -->|Escalation| Esc["Human Workflow / Review"]
+    Ret --> Gen["Augmented Generation<br/>(Model Serving with policy prompt)"]
+    SQL --> Gen
+    Gen --> OutVal["Output Validation & Logging<br/>(Citations, guardrails, MLflow trace)"]
+    OutVal --> Ans(["Grounded Response with Citations"])
+```
+
 
 **Employee question + trusted identity**
 
@@ -854,8 +890,18 @@ Each component has a concrete responsibility and a testable interface.
 
 ### **Example: Typed retrieval result**
 
-```
-from dataclasses import dataclass@dataclass(frozen=True)class RetrievedPassage:    chunk_id: str    document_id: str    document_version: int    text: str    section: str    relevance_score: float | None
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class RetrievedPassage:
+    chunk_id: str
+    document_id: str
+    document_version: int
+    text: str
+    section: str
+    relevance_score: float | None
 ```
 
 The `relevance_score` is not necessarily a calibrated probability.
@@ -870,16 +916,12 @@ Some operations have strict dependencies.
 
 For example:
 
-```
-Parse documents
-    ↓
-Validate extracted content
-    ↓
-Chunk text
-    ↓
-Generate embeddings
-    ↓
-Create / update index
+```mermaid
+flowchart TD
+    Parse["Parse Documents"] --> Val["Validate Extracted Content"]
+    Val --> Chunk["Chunk Text"]
+    Chunk --> Embed["Generate Embeddings"]
+    Embed --> Index["Create / Update Index"]
 ```
 
 Embedding an empty or badly parsed document is usually wasted work.
@@ -888,14 +930,11 @@ Indexing unapproved source content can create downstream security problems.
 
 Similarly:
 
-```
-Authenticate
-    ↓
-Determine access scope
-    ↓
-Retrieve authorized sources
-    ↓
-Generate
+```mermaid
+flowchart TD
+    Auth["Authenticate"] --> Scope["Determine Access Scope"]
+    Scope --> Ret["Retrieve Authorized Sources"]
+    Ret --> Gen["Generate Grounded Answer"]
 ```
 
 The application should not generate an answer from restricted evidence and then attempt to hide the evidence afterward.
@@ -948,13 +987,7 @@ The exam expects you to distinguish services by the problems they solve.
 | Trace and evaluate behavior            | MLflow                                        | Observability and quality evaluation |
 | Host an application interface          | Databricks Apps                               | User-facing and service applications |
 
-Databricks explicitly identifies AI Search, Model Serving, MLflow, and Unity Catalog as important components of the certification.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Databricks
-
-
+Databricks explicitly identifies AI Search, Model Serving, MLflow, and Unity Catalog as important components of the certification.
 
 ### **21.1 AI Search is not a replacement for SQL**
 
@@ -1292,7 +1325,7 @@ The correct architecture depends on whether the sequence of operations is predet
 
 A known sequence:
 
-```
+```text
 Retrieve → Build prompt → Generate → Validate
 ```
 
@@ -1304,17 +1337,12 @@ The model selects among permitted tools.
 
 Example:
 
-```
-Employee question
-       |
-       v
-Agent determines request type
-       |
-       +-- Policy question → AI Search
-       |
-       +-- Loan count → Authorized SQL
-       |
-       +-- Review request → Approved workflow
+```mermaid
+flowchart TD
+    Q["Employee Question"] --> Agent["Agent Determines Request Type"]
+    Agent -->|Policy Question| Search["AI Search (Vector Retrieval)"]
+    Agent -->|Loan Count / Analytics| SQL["Authorized SQL (Genie)"]
+    Agent -->|Review Request| Workflow["Approved Workflow Engine"]
 ```
 
 The agent is useful when requests require conditional routing or multiple capabilities.
@@ -1407,13 +1435,7 @@ Answer · Citations · Status
 
 Tracing · Evaluation · Permissions · Versioning
 
-Databricks supports managed retrieval, foundation model access, agent development, and MLflow evaluation within this broader architecture.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks supports managed retrieval, foundation model access, agent development, and MLflow evaluation within this broader architecture.
 
 ### **Step 4 — Work through one request**
 
@@ -1433,7 +1455,7 @@ The application:
 
 A hypothetical response might be:
 
-```
+```json
 {
   "status": "ANSWERED",
   "answer": "The current policy requires the applicable income and business-supporting documents.",
@@ -1485,7 +1507,7 @@ The required output is structured data.
 
 For example:
 
-```
+```json
 {
   "application_id": "APP-1001",
   "applicant_name": "Example Applicant",
@@ -1503,6 +1525,17 @@ All data is synthetic.
 A critical distinction is that the extraction pipeline should not invent a monthly income value when the source document does not contain it.
 
 ### **24.3 Appropriate architecture**
+
+```mermaid
+flowchart TD
+    Upload["Uploaded Application<br/>(PDF or scanned image)"] --> Parse["Document Processing<br/>(Text, layout & table extraction)"]
+    Parse --> Extract["Structured Extraction<br/>(Extract named fields via schema)"]
+    Extract --> Val["Schema Validation<br/>(Types, required fields, ranges)"]
+    Val --> CrossVal["Cross-Field Validation<br/>(Internal consistency checks)"]
+    CrossVal --> Store["Governed Persistence<br/>(Delta table in Unity Catalog)"]
+    CrossVal -.->|Flagged / Uncertain| Human["Human Review Escalation"]
+```
+
 
 **Uploaded application**
 
@@ -1586,7 +1619,7 @@ SQL / Genie where suitable
 
 An appropriate SQL query might be:
 
-```
+```text
 SELECT
     COUNT(*) AS approved_loan_count,
     SUM(loan_amount) AS total_approved_amount
@@ -1601,13 +1634,7 @@ This assumes a suitably governed table with the stated columns.
 
 The calculation should be performed by SQL. The LLM can help interpret the request and explain the returned results.
 
-Databricks also documents Genie as a way to expose governed structured-data querying to agents.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks also documents Genie as a way to expose governed structured-data querying to agents.
 
 ### **Architecture comparison**
 
@@ -1695,13 +1722,7 @@ For example, a banking organization may require zero known authorization bypasse
 
 ### **26.4 MLflow's role**
 
-MLflow supports repeatable evaluation using stored traces, datasets, LLM judges, custom scorers, and feedback. This allows teams to compare application variants across development and production.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+MLflow supports repeatable evaluation using stored traces, datasets, LLM judges, custom scorers, and feedback. This allows teams to compare application variants across development and production.
 
 However, MLflow does not define the bank's acceptance criteria for it.
 
@@ -1787,13 +1808,13 @@ Higher answer quality may require more expensive operations.
 
 For example, a pipeline may use:
 
-```
-Query
- → Hybrid retrieval
- → Reranking
- → Multiple evidence checks
- → Reasoning model
- → Answer validation
+```mermaid
+flowchart LR
+    Q["Query"] --> Hybrid["Hybrid Retrieval"]
+    Hybrid --> Rerank["Reranking"]
+    Rerank --> Check["Multiple Evidence Checks"]
+    Check --> Reason["Reasoning Model"]
+    Reason --> Val["Answer Validation"]
 ```
 
 Compared with a basic retrieval-and-generation pipeline, this may improve quality for difficult questions.
@@ -1922,38 +1943,15 @@ Reference specification for learning. Values not explicitly established here rem
 
 ### **32.1 Define the execution sequence**
 
-```
-INPUT
-  Authenticated employee request
-  Question + domain + as-of date
-       |
-       v
-VALIDATE
-  Schema and request constraints
-       |
-       v
-AUTHORIZE
-  Establish trusted resource scope
-       |
-       v
-RETRIEVE
-  Search approved and accessible policies
-       |
-       v
-SELECT CONTEXT
-  Filter, rank, limit token budget
-       |
-       v
-GENERATE
-  Versioned prompt + configured model
-       |
-       v
-VERIFY
-  Schema + citations + evidence support
-       |
-       v
-OUTPUT
-  Answer, abstention, or controlled error
+```mermaid
+flowchart TD
+    Input["<b>INPUT</b><br/>Authenticated employee request<br/>Question + domain + as-of date"] --> Val["<b>VALIDATE</b><br/>Schema and request constraints"]
+    Val --> Auth["<b>AUTHORIZE</b><br/>Establish trusted resource scope"]
+    Auth --> Ret["<b>RETRIEVE</b><br/>Search approved and accessible policies"]
+    Ret --> Sel["<b>SELECT CONTEXT</b><br/>Filter, rank, limit token budget"]
+    Sel --> Gen["<b>GENERATE</b><br/>Versioned prompt + configured model"]
+    Gen --> Ver["<b>VERIFY</b><br/>Schema + citations + evidence support"]
+    Ver --> Out["<b>OUTPUT</b><br/>Answer, abstention, or controlled error"]
 ```
 
 The specification should also define the offline source ingestion, document approval, indexing, and synchronization lifecycle.
@@ -2019,13 +2017,7 @@ The official 2026 exam guide lists several Design Applications competencies, inc
 - Choosing chain components for desired inputs and outputs.
 - Translating business goals into AI pipeline input/output specifications.
 - Ordering tools for multi-stage reasoning.
-- Choosing when to use Agent Bricks capabilities such as Knowledge Assistant, Information Extraction, and Multiagent Supervisor.&#x20;
-
-  [image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-  Mar26
-
-
+- Choosing when to use Agent Bricks capabilities such as Knowledge Assistant, Information Extraction, and Multiagent Supervisor.
 
 Lesson 1.1 concentrates on translating business goals into the correct task and pipeline specification.
 
@@ -2194,4 +2186,4 @@ Progress indicates curriculum coverage, not verified exam proficiency.
 
 We will explore classification, named entity recognition, extraction, summarization, question answering, embeddings, semantic search, RAG, and generative tasks in greater depth, including when traditional machine learning or deterministic processing is preferable.
 
-Continue to Lesson 1.2&#x20;
+Continue to Lesson 1.2

@@ -23,25 +23,13 @@ This lesson examines three Databricks agent-building capabilities identified exp
 - **Information Extraction:** Convert unstructured documents into structured information.
 - **Multiagent Supervisor:** Coordinate specialized agents and tools.
 
-The official exam objective is to determine **how and when to use Agent Bricks capabilities** to solve business problems.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official exam objective is to determine **how and when to use Agent Bricks capabilities** to solve business problems.
 
 ### **Important 2026 platform update**
 
 Databricks significantly evolved its agent platform during 2026.
 
-As of the October 2026 documentation, **Knowledge Assistant and Supervisor Agent are legacy offerings and are no longer recommended for building new agents**. Databricks recommends **Genie Agents** for new low-code agents and the **Agent Bricks CLI** for new code-first agents. Information Extraction has a newer, separately documented implementation that remains available through the UI, SQL, and APIs.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+2
-
-
+As of the October 2026 documentation, **Knowledge Assistant and Supervisor Agent are legacy offerings and are no longer recommended for building new agents**. Databricks recommends **Genie Agents** for new low-code agents and the **Agent Bricks CLI** for new code-first agents. Information Extraction has a newer, separately documented implementation that remains available through the UI, SQL, and APIs.
 
 This creates two distinct learning responsibilities:
 
@@ -88,13 +76,7 @@ Databricks provides managed building blocks and agent infrastructure to reduce t
 
 Historically, Agent Bricks referred prominently to guided capabilities such as Knowledge Assistant, Information Extraction, and Supervisor Agent.
 
-In the current documentation, **Agent Bricks** refers more broadly to the code-first agent developer platform, including an agent CLI, Agent Runtime, managed execution, memory, tools, and MLflow observability.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+In the current documentation, **Agent Bricks** refers more broadly to the code-first agent developer platform, including an agent CLI, Agent Runtime, managed execution, memory, tools, and MLflow observability.
 
 How to interpret Agent Bricks in 2026
 
@@ -149,13 +131,7 @@ Knowledge Assistant is designed to answer questions using a collection of docume
 
 Its original purpose was to simplify the creation of high-quality, domain-specific knowledge chatbots without requiring developers to assemble every component of a RAG pipeline manually.
 
-Typical examples include answering questions about product documentation, internal HR policies, and customer-support knowledge bases.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Typical examples include answering questions about product documentation, internal HR policies, and customer-support knowledge bases.
 
 ### **4.1 Banking example**
 
@@ -174,6 +150,16 @@ The required behavior is to:
 This is a knowledge-grounded question-answering problem, not a structured-field extraction problem.
 
 ## **5. Knowledge Assistant architecture**
+
+```mermaid
+flowchart TD
+    Sources["<b>Enterprise Knowledge Sources</b><br/>Unity Catalog volumes · Delta tables · AI Search"] --> Ingest["<b>Managed Knowledge Processing</b><br/>Document ingestion · Chunking · Retrieval preparation"]
+    Ingest --> Assistant["<b>Knowledge-Grounded Assistant</b><br/>Instructed Retriever · Evidence selection · Response generation"]
+    Assistant --> Answer["<b>Answer with Citations</b><br/>Referenced policy passages & ground-truth attribution"]
+    Answer -.-> Feedback["<b>SME Feedback Loop</b><br/>Corrections, evaluations, quality improvement"]
+    Feedback -.-> Assistant
+```
+
 
 Knowledge Assistant — conceptual architecture
 
@@ -197,13 +183,7 @@ Referenced policy passages
 
 Questions, corrections and instructions for quality improvement
 
-Databricks describes the historical Knowledge Assistant as using an *Instructed Retriever* approach designed to improve document-grounded responses beyond a simple manually assembled RAG pipeline. The precise internal implementation is managed by Databricks.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks describes the historical Knowledge Assistant as using an *Instructed Retriever* approach designed to improve document-grounded responses beyond a simple manually assembled RAG pipeline. The precise internal implementation is managed by Databricks.
 
 We should not assume that a Knowledge Assistant is just one vector query followed by one LLM call.
 
@@ -220,13 +200,7 @@ For exam understanding and maintenance of existing deployments, the documented K
 5. Use subject-matter expert feedback to improve behavior.
 6. Make the generated agent endpoint available to authorized applications.
 
-The legacy builder supports multiple document formats, including text, PDF, Markdown, PowerPoint and Word files. The documentation also specifies source-count and file-size limits.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The legacy builder supports multiple document formats, including text, PDF, Markdown, PowerPoint and Word files. The documentation also specifies source-count and file-size limits.
 
 For an existing system, those limits matter operationally: a skipped oversized document creates a knowledge-coverage problem even if the serving endpoint itself works.
 
@@ -295,13 +269,7 @@ Unlike a Knowledge Assistant, its primary objective is **not to answer arbitrary
 
 It is to populate reliable data fields.
 
-The current Databricks Information Extraction capability supports the UI, SQL, REST API, and an asynchronous API in Beta.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Databricks Information Extraction capability supports the UI, SQL, REST API, and an asynchronous API in Beta.
 
 ## **9. Banking example: Mortgage document extraction**
 
@@ -311,7 +279,7 @@ Consider this synthetic document text:
 
 Desired output:
 
-```
+```json
 
 {
   "application_id": "APP-1001",
@@ -332,6 +300,16 @@ Simply identifying two `MONEY` entities is insufficient.
 This is the distinction between NER and business-field extraction from Lesson 1.2.
 
 ## **10. Information Extraction architecture**
+
+```mermaid
+flowchart TD
+    Doc["<b>Source Document</b><br/>PDF · Scanned Image · Text · Form"] --> Parse["<b>Document Processing</b><br/>Layout analysis · OCR · Table extraction"]
+    Parse --> Extract["<b>Schema-Driven Extraction</b><br/>ai_extract · Defined fields, types & descriptions"]
+    Extract --> Val["<b>Validation & Guardrails</b><br/>Structural types · Evidence grounding · Business rules"]
+    Val --> Out["<b>Structured Output</b><br/>Validated JSON records"]
+    Out --> Delta[("<b>Downstream Storage</b><br/>Delta Table in Unity Catalog & Workflows")]
+```
+
 
 **Source document**
 
@@ -363,7 +341,7 @@ A useful extraction schema defines each expected field.
 
 For example:
 
-```
+```json
 {
   "application_id": {
     "type": "string",
@@ -388,7 +366,7 @@ This is important when a document contains several similar monetary values.
 
 Suppose the model returns:
 
-```
+```json
 {
   "requested_amount": 800000,
   "property_valuation": 600000
@@ -416,13 +394,7 @@ The present Databricks interface supports:
 5. Versioning and comparing extraction configurations.
 6. Running extraction via SQL, REST APIs, or supported pipeline integrations.
 
-Databricks' current documentation also describes field-level evaluation, including accuracy, precision, recall and F1, along with a metric for fully correct documents.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' current documentation also describes field-level evaluation, including accuracy, precision, recall and F1, along with a metric for fully correct documents.
 
 ### **Why evaluate at two levels?**
 
@@ -450,7 +422,7 @@ For critical extracted fields, retaining the source location or supporting evide
 
 For example:
 
-```
+```json
 {
   "field": "requested_amount",
   "value": 600000,
@@ -461,19 +433,13 @@ For example:
 
 This helps reviewers confirm that the extraction came from the correct part of the document.
 
-## **12. Practical implementation:&#x20;**`ai_extract()`**&#x20;in Databricks SQL**
+## **12. Practical implementation:**`ai_extract()`**in Databricks SQL**
 
-The current Information Extraction capability exposes the `ai_extract` SQL function for schema-driven extraction.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Information Extraction capability exposes the `ai_extract` SQL function for schema-driven extraction.
 
 The following example uses synthetic banking text.
 
-```
+```sql
 
 SELECT ai_extract(
   'Application APP-1001 requests a home loan
@@ -508,7 +474,7 @@ The example is not an executed query.
 
 ### **12.1 Expected conceptual result**
 
-```
+```json
 {
   "application_id": "APP-1001",
   "requested_amount": 600000,
@@ -523,7 +489,7 @@ The exact return representation may differ by the SQL interface.
 
 Suppose a Delta table stores previously parsed document text:
 
-```
+```text
 SELECT
   document_id,
   ai_extract(
@@ -587,15 +553,20 @@ This involves three kinds of capability:
 
 A supervisor can coordinate the relevant specialized agents and tools.
 
-The historical Databricks Supervisor Agent was designed to orchestrate Genie capabilities, agent endpoints, Unity Catalog functions, MCP servers, and custom agents.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The historical Databricks Supervisor Agent was designed to orchestrate Genie capabilities, agent endpoints, Unity Catalog functions, MCP servers, and custom agents.
 
 ## **14. Supervisor–worker architecture**
+
+```mermaid
+flowchart TD
+    User["<b>Employee Request</b><br/>Multi-domain financial inquiry"] --> Sup["<b>Supervisor Agent</b><br/>Route · Delegate · Coordinate · Synthesize"]
+    Sup --> Policy["<b>Policy Agent</b><br/>Unstructured document knowledge"]
+    Sup --> Extract["<b>Extraction Agent</b><br/>Application & document fields"]
+    Sup --> Analytics["<b>Analytics Agent</b><br/>Governed SQL / Genie"]
+    Policy & Extract & Analytics --> Recon["<b>Result Reconciliation</b><br/>Completeness · Provenance · Permission enforcement"]
+    Recon --> FinalAns["<b>Unified Synthesized Response</b>"]
+```
+
 
 **Employee request**
 
@@ -696,7 +667,7 @@ A multiagent workflow can fail when one worker returns incomplete information.
 
 For example:
 
-```
+```json
 {
   "requested_amount": 600000
 }
@@ -720,13 +691,7 @@ The legacy Supervisor Agent builder allowed users to connect supported agent and
 
 Subject-matter experts could then submit example requests and feedback to improve routing and result synthesis.
 
-The resulting supervisor was made available through an endpoint for applications.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The resulting supervisor was made available through an endpoint for applications.
 
 ### **What should be evaluated?**
 
@@ -749,13 +714,7 @@ That must still count as an unacceptable execution.
 
 When the scenario involves **coordinating several specialized agents or tools to answer a complex multi-domain request**, Multiagent Supervisor is the historical exam-named capability.
 
-For new implementations, Databricks now recommends Genie Agents for low-code composition and the Agent Bricks CLI for code-first orchestration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For new implementations, Databricks now recommends Genie Agents for low-code composition and the Agent Bricks CLI for code-first orchestration.
 
 # **Part V — Current Databricks Architecture: Genie Agents and Custom Agents**
 
@@ -767,7 +726,7 @@ Recommended architecture by requirement
 
 | Low-code questions over governed data and documents            | **Genie Agents**, with the appropriate modes and sources |
 | -------------------------------------------------------------- | -------------------------------------------------------- |
-| Document-to-structured-data processing                         | **Information Extraction /&#x20;**`ai_extract`           |
+| Document-to-structured-data processing                         | **Information Extraction /**`ai_extract`           |
 | Custom tools, workflow controls and programmatic orchestration | **Code-first Agent Bricks**                              |
 | Complex data analysis without custom agent code                | **Genie Agent mode**                                     |
 
@@ -785,13 +744,7 @@ The November 2026 documentation distinguishes several modes:
 | Agent mode               | Complex, multi-step exploration and synthesis            |
 | Agent mode: Flash (Beta) | Faster responses to relatively straightforward questions |
 
-In the current documentation, Genie Agent mode can also use attached files in Unity Catalog volumes and supported MCP-connected sources. Standard Chat mode is focused on structured data.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+In the current documentation, Genie Agent mode can also use attached files in Unity Catalog volumes and supported MCP-connected sources. Standard Chat mode is focused on structured data.
 
 This distinction matters because **Genie Agents are no longer accurately described as solely a text-to-SQL chatbot in every mode**.
 
@@ -818,13 +771,7 @@ For a new custom agent, Databricks provides infrastructure for:
 - Durable execution through `DurableAgentServer`.
 - MLflow tracing and evaluation.
 
-The code-first platform supports agents written with different frameworks rather than forcing a single proprietary agent loop.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+The code-first platform supports agents written with different frameworks rather than forcing a single proprietary agent loop.
 
 **Custom agent logic**
 
@@ -850,13 +797,7 @@ These services are dependencies and cross-cutting capabilities, not necessarily 
 
 ## **18. Practical implementation: Agent Bricks CLI**
 
-The Agent Bricks CLI is a current Beta capability. Its quickstart documents local scaffolding, development, and deployment.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The Agent Bricks CLI is a current Beta capability. Its quickstart documents local scaffolding, development, and deployment.
 
 ### **Requirements**
 
@@ -870,13 +811,13 @@ The current quickstart calls for:
 
 ### **Install**
 
-```
+```bash
 uv tool install databricks-agentbricks
 ```
 
 ### **Authenticate**
 
-```
+```bash
 databricks auth login \
   --host "https://YOUR-WORKSPACE-URL" \
   --profile my-workspace
@@ -886,7 +827,7 @@ agentbricks login --profile my-workspace
 
 ### **Scaffold an agent**
 
-```
+```bash
 agentbricks init --framework langgraph banking-agent
 
 cd banking-agent
@@ -898,7 +839,7 @@ The `agent.toml` file declares relevant Databricks-managed dependencies.
 
 ### **Run locally**
 
-```
+```bash
 agentbricks dev
 ```
 
@@ -906,7 +847,7 @@ This starts the locally served agent application using the scaffolded runtime co
 
 ### **Deploy**
 
-```
+```bash
 agentbricks deploy
 ```
 
@@ -952,13 +893,7 @@ Examples of relevant permissions include:
 - Executing a Unity Catalog function.
 - Accessing a serving endpoint.
 
-For historical Supervisor Agent deployments, Databricks explicitly documents that end users must have access to the relevant subagents and underlying resources; the supervisor's access controls limit routing to resources the user may access.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For historical Supervisor Agent deployments, Databricks explicitly documents that end users must have access to the relevant subagents and underlying resources; the supervisor's access controls limit routing to resources the user may access.
 
 ### **19.2 Service identity versus user identity**
 
@@ -970,13 +905,7 @@ If the application accesses data using broad service credentials, the design mus
 
 Where supported, request-user authorization can help preserve the user's data-access context.
 
-The current Agent Bricks architecture supports both app-identity and user-identity tool access patterns.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Agent Bricks architecture supports both app-identity and user-identity tool access patterns.
 
 ### **19.3 Prompt injection**
 
@@ -1072,13 +1001,7 @@ For example, a correct final answer does not excuse an unauthorized data lookup.
 
 MLflow tracing and evaluation can support the development of custom agent systems and provide visibility into execution steps, tool calls, output behavior, and production quality.
 
-Current Agent Bricks documentation makes MLflow tracing part of the agent-development lifecycle.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Current Agent Bricks documentation makes MLflow tracing part of the agent-development lifecycle.
 
 A trace helps answer *what happened*. An evaluation tells us *whether it was acceptable*.
 

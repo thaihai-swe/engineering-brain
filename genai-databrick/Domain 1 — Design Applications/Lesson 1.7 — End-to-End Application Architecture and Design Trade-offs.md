@@ -16,13 +16,7 @@ Suggested study time: 4–6 hours, including architectural walkthroughs
 
 This is the final lesson in Domain 1, **Design Applications**, which contributes 14% of the certification examination.
 
-The official exam guide identifies six design competencies: formatted prompts, model-task selection, chain composition, business requirements translation, tool ordering, and choosing Agent Bricks capabilities.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official exam guide identifies six design competencies: formatted prompts, model-task selection, chain composition, business requirements translation, tool ordering, and choosing Agent Bricks capabilities.
 
 We have studied each separately. The remaining challenge is combining them into a coherent production application.
 
@@ -222,7 +216,7 @@ Combine specialists and controlled business actions
 
 ### **Pattern A — Direct model call**
 
-```
+```text
 Input → Prompt → LLM → Validation → Output
 ```
 
@@ -232,7 +226,7 @@ Example: Rewrite a short approved customer-facing explanation in plain language.
 
 ### **Pattern B — Classification**
 
-```
+```text
 Input → Classifier → Label validation → Route
 ```
 
@@ -242,7 +236,7 @@ Example: Route an inquiry to `DOCUMENTATION`, `REPAYMENT`, or `ELIGIBILITY`.
 
 ### **Pattern C — Information extraction**
 
-```
+```text
 Document → Parse → Extract fields → Validate → Store
 ```
 
@@ -252,7 +246,7 @@ Example: Extract requested loan amount and tenure from an application form.
 
 ### **Pattern D — RAG**
 
-```
+```text
 Question → Retrieve evidence → Prompt → LLM → Validate
 ```
 
@@ -262,7 +256,7 @@ Example: Explain the latest approved mortgage exception rules.
 
 ### **Pattern E — Tool-using agent**
 
-```
+```text
 Request → Model selects tool → Trusted execution → Observe → Continue
 ```
 
@@ -272,7 +266,7 @@ Example: Choose between policy retrieval, authorized SQL analytics and a calcula
 
 ### **Pattern F — Multi-stage workflow**
 
-```
+```text
 Extract → Validate → Retrieve rules → Evaluate → Human approval → Act
 ```
 
@@ -325,6 +319,25 @@ The appropriate initial pattern is **deterministic RAG**, rather than a multi-ag
 
 ## **8. End-to-end architecture**
 
+```mermaid
+flowchart TD
+    subgraph Offline["A. Offline Knowledge Preparation"]
+        Docs["<b>Approved Lending Documents</b><br/>PDF · DOCX · HTML · Policy tables"] --> Ingest["<b>Ingestion & Processing</b><br/>Parse · Clean · Chunk · Provenance metadata"]
+        Ingest --> UC[("<b>Unity Catalog & Delta Lake</b><br/>Governed policy chunks table")]
+        UC --> AISearch[("<b>Databricks AI Search</b><br/>Delta Sync · Embeddings · Vector index")]
+    end
+    subgraph Online["B. Online Answering Lifecycle"]
+        User(["<b>Authenticated Employee</b><br/>Question + verified user context"]) --> Orch["<b>Application Orchestration</b><br/>Validation · Authorization · Router"]
+        Orch --> AISearch
+        AISearch --> Ctx["<b>Context Construction</b><br/>Ranked policy evidence passages"]
+        Ctx --> Serving["<b>Model Serving (LLM)</b><br/>Versioned prompt + policy evidence"]
+        Serving --> OutVal["<b>Output Verification</b><br/>JSON schema, citations, guardrails"]
+        OutVal --> Trace["<b>MLflow Tracing</b><br/>Token, latency & quality logging"]
+        Trace --> Ans(["<b>Delivered Grounded Answer</b>"])
+    end
+```
+
+
 A. OFFLINE KNOWLEDGE PREPARATION
 
 **Approved lending documents**
@@ -365,12 +378,7 @@ Schema · Citation resolution · Evidence support
 
 **Cross-cutting: Unity Catalog · MLflow · CI/CD · Monitoring**
 
-Databricks AI Search is integrated with the platform's data and governance capabilities and supports retrieval over indexed source data for RAG applications.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
+Databricks AI Search is integrated with the platform's data and governance capabilities and supports retrieval over indexed source data for RAG applications.
 
 ## **9. Data Design — Enterprise Lending Policy Assistant**
 
@@ -440,7 +448,7 @@ Grounded answers with verifiable citations
 
 ### **Suggested Unity Catalog organization**
 
-```
+```text
 banking
 ├── raw
 │   ├── policy_files/          # UC volume
@@ -461,7 +469,7 @@ This structure is illustrative. The organization should align with actual owners
 
 A source manifest records which documents exist and how they should be interpreted.
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS banking.raw.document_manifest (
     document_id STRING,
     document_version INT,
@@ -484,8 +492,12 @@ A content hash helps detect whether source bytes changed.
 
 For example:
 
-```
-import hashlibdef calculate_sha256(content: bytes) -> str:    return hashlib.sha256(content).hexdigest()
+```python
+import hashlib
+
+
+def calculate_sha256(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 ```
 
 If the source hash remains unchanged, the pipeline may be able to skip unnecessary processing.
@@ -498,7 +510,7 @@ A draft policy must not automatically be treated as an approved policy.
 
 A possible status taxonomy is:
 
-```
+```text
 DRAFT
 UNDER_REVIEW
 APPROVED
@@ -512,7 +524,7 @@ The actual bank's terminology and transition rules should be defined by its gove
 
 A chunk is a portion of document content prepared for retrieval.
 
-```
+```sql
 
 CREATE TABLE IF NOT EXISTS banking.prepared.policy_chunks (
     chunk_id STRING,
@@ -566,7 +578,7 @@ These are different information needs.
 
 ### **Current policy**
 
-```
+```text
 SELECT
     chunk_id,
     document_id,
@@ -587,7 +599,7 @@ This is an example convention, not a universally mandated policy-date rule.
 
 ### **Historical policy**
 
-```
+```text
 SELECT
     chunk_id,
     document_id,
@@ -617,7 +629,7 @@ That history should preserve the applicable effective intervals and relevant app
 
 Consider the following source:
 
-```
+```yaml
 Section 4.2 — Maximum Tenure
 
 The maximum tenure is 25 years.
@@ -628,7 +640,7 @@ An exception requires additional approval.
 
 A poor chunking algorithm might produce:
 
-```
+```yaml
 Chunk 1:
 The maximum tenure is 25 years.
 
@@ -641,7 +653,7 @@ If Chunk 2 is retrieved alone, the relevant subject may be ambiguous.
 
 A structure-aware chunk could preserve:
 
-```
+```yaml
 Document: Home Loan Policy v3
 Section: Maximum Tenure
 
@@ -672,14 +684,11 @@ Once the Delta table contains validated chunks, the system can create a supporte
 
 Conceptually:
 
-```
-Delta source table
-       ↓
-Embedding configuration
-       ↓
-Index synchronization
-       ↓
-Searchable AI Search index
+```mermaid
+flowchart TD
+    Source[("Delta Source Table<br/>(banking.prepared.policy_chunks)")] --> Embed["Embedding Configuration"]
+    Embed --> Sync["Index Synchronization"]
+    Sync --> Index[("Searchable AI Search Index<br/>(banking.prepared.policy_index)")]
 ```
 
 A common Delta Sync index design identifies:
@@ -721,7 +730,7 @@ A critical design distinction is that **metadata filtering is not equivalent to 
 
 For example, this filter:
 
-```
+```python
 filters = {"approval_status": "APPROVED"}
 ```
 
@@ -752,7 +761,7 @@ Once the data architecture is established, the application needs explicit input 
 
 ### **Example request**
 
-```
+```json
 {
   "question": "What is the maximum home-loan tenure?",
   "product_type": "HOME_LOAN",
@@ -762,7 +771,7 @@ Once the data architecture is established, the application needs explicit input 
 
 ### **Example response**
 
-```
+```json
 {
   "status": "ANSWERED",
   "answer": "The maximum home-loan tenure is 25 years.",
@@ -782,6 +791,17 @@ These are fictional banking-policy values.
 The trusted application must ensure the cited chunk was actually retrieved, authorized, and relevant to the claim.
 
 ## **11. Retrieval and generation pipeline**
+
+```mermaid
+flowchart LR
+    V["1. Request Validation"] --> A["2. Authorization"]
+    A --> R["3. Vector Retrieval"]
+    R --> C["4. Context Construction"]
+    C --> G["5. LLM Generation"]
+    G --> O["6. Output Verification"]
+    O --> D["7. Response Delivery"]
+```
+
 
 The online execution pipeline is:
 
@@ -815,7 +835,7 @@ Answer, abstain or escalate
 
 A prompt might instruct:
 
-```
+```text
 Answer the question using only the supplied
 authorized policy evidence.
 
