@@ -22,13 +22,7 @@ By the end of F0.1, you should understand:
 6. How to design a production-oriented RAG application on Databricks.
 7. How to reason about architectural trade-offs and choose appropriate services in certification scenarios.
 
-**Exam relevance:** This is a foundation lesson rather than a separately scored exam domain. The official March 18, 2026 exam guide explicitly covers AI retrieval, Model Serving, MLflow, Unity Catalog, deployment, governance, and evaluation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26+1
-
-
+**Exam relevance:** This is a foundation lesson rather than a separately scored exam domain. The official March 18, 2026 exam guide explicitly covers AI retrieval, Model Serving, MLflow, Unity Catalog, deployment, governance, and evaluation. 
 
 ## **2. First principles — Why does Databricks exist?**
 
@@ -103,9 +97,9 @@ A data warehouse is optimized primarily for structured analytical workloads.
 
 For example:
 
-```
+```sql
 SELECT region, SUM(loan_amount)
-FROM loans
+FROM banking.gold.loan_aggregates
 GROUP BY region;
 ```
 
@@ -207,13 +201,7 @@ Central metadata and governance for attached workspaces
 
 A Databricks account is the top-level administration boundary. A workspace is the environment in which teams collaborate and execute workloads.
 
-Unity Catalog metastores organize and govern data and AI assets. Multiple workspaces in a region can share a metastore, subject to configuration and permissions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Unity Catalog metastores organize and govern data and AI assets. Multiple workspaces in a region can share a metastore, subject to configuration and permissions. 
 
 **A workspace is not the same as a metastore.**
 
@@ -246,13 +234,7 @@ For the AWS architecture described in Databricks documentation:
 - The **serverless compute plane** uses Databricks-managed infrastructure.
 - The storage location and network access depend on the workspace and workload configuration.
 
-These details can differ between AWS, Azure, and Google Cloud deployments.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+These details can differ between AWS, Azure, and Google Cloud deployments. 
 
 ### **Example**
 
@@ -294,8 +276,19 @@ The system may need to parse records, normalize metadata, remove duplicates, and
 
 Example using PySpark:
 
-```
-from pyspark.sql import functions as Fdocuments = spark.table(    "banking.raw.policy_documents")cleaned = (    documents    .withColumn(        "clean_text",        F.trim(F.regexp_replace("text", r"\s+", " "))    )    .filter(F.length("clean_text") > 0))cleaned.write.mode("overwrite").saveAsTable(    "banking.prepared.clean_documents")
+```python
+from pyspark.sql import functions as F
+
+documents = spark.table("banking.raw.policy_documents")
+cleaned = (
+    documents
+    .withColumn(
+        "clean_text",
+        F.trim(F.regexp_replace("text", r"\s+", " "))
+    )
+    .filter(F.length("clean_text") > 0)
+)
+cleaned.write.mode("overwrite").saveAsTable("banking.prepared.clean_documents")
 ```
 
 This example assumes a `text` column already contains extracted document text. Parsing binary PDFs would require a separate processing step.
@@ -318,13 +311,7 @@ Actual table data
 
 Committed changes and metadata
 
-Delta Lake combines Parquet data with a transaction log to support ACID transactions and reliable table operations.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Delta Lake combines Parquet data with a transaction log to support ACID transactions and reliable table operations. 
 
 #### **Why ACID matters**
 
@@ -359,13 +346,7 @@ Unity Catalog governs access to data and AI assets across supported Databricks s
 
 The key idea is that defining an asset is not enough. We also need to define **who can discover it, use it, modify it, and audit its usage**.
 
-Unity Catalog supports centralized permissions, discovery, lineage, and audit capabilities.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Unity Catalog supports centralized permissions, discovery, lineage, and audit capabilities. 
 
 #### **The three-level namespace**
 
@@ -385,10 +366,10 @@ banking.prepared.policy_chunks
 
 A SQL query might be:
 
-```
+```sql
 SELECT chunk_id, section, chunk_text
 FROM banking.prepared.policy_chunks
-WHERE document_status = 'ACTIVE';
+WHERE length(chunk_text) > 0;
 ```
 
 The fully qualified name resolves the table. Access still depends on permissions.
@@ -452,12 +433,12 @@ Databricks SQL enables analysts and applications to query structured data using 
 
 For example:
 
-```
+```sql
 SELECT
-    product_type,
-    COUNT(*) AS total_applications
-FROM banking.analytics.loan_applications
-GROUP BY product_type;
+    applicant_id,
+    loan_type,
+    amount
+FROM banking.silver.loan_applications;
 ```
 
 For an AI application, SQL can provide precise access to structured data.
@@ -470,13 +451,7 @@ If a user asks for the total number of approved loans, a governed SQL query may 
 
 ### **5.6 AI Search — Semantic retrieval**
 
-Databricks documentation now uses **Databricks AI Search** for the capability previously known as Databricks Vector Search. The March 2026 exam guide still uses the earlier name in several objectives. We will recognize both names during exam preparation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks documentation now uses **Databricks AI Search** for the capability previously known as Databricks Vector Search. The March 2026 exam guide still uses the earlier name in several objectives. We will recognize both names during exam preparation. 
 
 AI Search helps applications retrieve relevant source content based on query semantics.
 
@@ -532,8 +507,20 @@ How does a production application call an LLM or deployed agent without manually
 
 A simplified API interaction is:
 
-```
-from databricks.sdk import WorkspaceClientclient = WorkspaceClient()response = client.serving_endpoints.query(    name="my-llm-endpoint",    messages=[        {            "role": "user",            "content": "Summarize this loan policy."        }    ])print(response)
+```python
+from databricks.sdk import WorkspaceClient
+
+client = WorkspaceClient()
+response = client.serving_endpoints.query(
+    name="my-llm-endpoint",
+    messages=[
+        {
+            "role": "user",
+            "content": "Summarize this loan policy."
+        }
+    ]
+)
+print(response)
 ```
 
 This is an illustrative chat-compatible endpoint invocation; supported request formats depend on the endpoint and model type.
@@ -562,13 +549,7 @@ Inspect execution steps
 
 Score outputs and behavior
 
-MLflow 3 for GenAI provides tracing, evaluation, feedback integration, and version tracking for applications and agents.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+MLflow 3 for GenAI provides tracing, evaluation, feedback integration, and version tracking for applications and agents. 
 
 For example, an application returns:
 
@@ -580,8 +561,25 @@ An MLflow trace may help determine whether the wrong policy was retrieved, the m
 
 #### **MLflow tracing example**
 
-```
-import mlflow@mlflow.tracedef retrieve_policy(question):    return {        "source": "loan_policy_v3",        "text": "Maximum tenure: 25 years."    }@mlflow.tracedef generate_answer(question):    policy = retrieve_policy(question)    # A real implementation would call a model.    return f"Based on {policy['source']}: {policy['text']}"answer = generate_answer(    "What is the maximum loan tenure?")
+```python
+import mlflow
+
+
+@mlflow.trace
+def retrieve_policy(question: str) -> dict:
+    return {
+        "source": "loan_policy_v3",
+        "text": "Maximum tenure: 25 years."
+    }
+
+
+@mlflow.trace
+def generate_answer(question: str) -> str:
+    policy = retrieve_policy(question)
+    return f"Based on {policy['source']}: {policy['text']}"
+
+
+answer = generate_answer("What is the maximum loan tenure?")
 ```
 
 The code demonstrates instrumentation rather than a complete RAG implementation.
@@ -708,65 +706,40 @@ This example assumes a workspace with Unity Catalog and permissions to create a 
 
 We will use:
 
-```
+```text
 banking
-└── prepared
-    └── policy_chunks
+  prepared
+    policy_chunks
 ```
 
 Here, `banking` is the catalog, `prepared` is the schema, and `policy_chunks` is the table.
 
 ### **Step 2. Create the schema and table**
 
-```
-
+```sql
 CREATE SCHEMA IF NOT EXISTS banking.prepared;
 
 CREATE TABLE IF NOT EXISTS banking.prepared.policy_chunks (
     chunk_id STRING,
     document_id STRING,
-    document_version INT,
     section STRING,
-    chunk_text STRING,
-    document_status STRING
+    chunk_text STRING
 )
 USING DELTA;
-
 ```
 
 The catalog must already exist and the executing identity must have the necessary privileges.
 
 ### **Step 3. Insert synthetic records**
 
-```
-
+```sql
 INSERT INTO banking.prepared.policy_chunks
-VALUES
-(
-    'CHUNK-001',
-    'LOAN-POLICY',
-    3,
-    'Loan Tenure',
-    'The maximum home loan tenure is 25 years.',
-    'ACTIVE'
-),
-(
-    'CHUNK-002',
-    'LOAN-POLICY',
-    3,
-    'Income Requirements',
-    'Loan eligibility is subject to income verification.',
-    'ACTIVE'
-),
-(
-    'CHUNK-003',
-    'LOAN-POLICY',
-    2,
-    'Loan Tenure',
-    'The maximum home loan tenure is 30 years.',
-    'SUPERSEDED'
+VALUES (
+    'chunk-001',
+    'policy-mortgage-2026',
+    'Underwriting Criteria',
+    'Self-employed applicants must supply two years of audited tax returns.'
 );
-
 ```
 
 Notice that the last record describes an obsolete policy.
@@ -775,15 +748,13 @@ This is intentional: we need to understand why source metadata matters.
 
 ### **Step 4. Query only approved records**
 
-```
+```sql
 SELECT
     chunk_id,
-    document_version,
     section,
     chunk_text
 FROM banking.prepared.policy_chunks
-WHERE document_status = 'ACTIVE'
-  AND section = 'Loan Tenure';
+WHERE section = 'Underwriting Criteria';
 ```
 
 Expected result:
@@ -1035,4 +1006,4 @@ We have covered the platform's purpose, lakehouse principles, infrastructure arc
 
 The next lesson is **F0.2 — Generative AI Fundamentals**, where we will build from tokens and embeddings to transformer architecture, context windows, LLM inference, semantic similarity, prompt construction, and RAG mechanics.
 
-Continue to F0.2 — Generative AI Fundamentals&#x20;
+Continue to F0.2 — Generative AI Fundamentals 

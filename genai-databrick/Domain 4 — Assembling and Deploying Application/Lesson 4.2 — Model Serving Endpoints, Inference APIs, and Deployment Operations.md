@@ -71,13 +71,7 @@ A serving endpoint adds several operational capabilities around model execution:
 - Usage, latency and error measurements.
 - Configuration updates and traffic routing.
 
-Databricks Model Serving provides REST APIs, SDK access and support for custom models and foundation-model workloads.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks Model Serving provides REST APIs, SDK access and support for custom models and foundation-model workloads. 
 
 ## **3. Endpoint versus served entity versus registered model**
 
@@ -97,7 +91,7 @@ The endpoint configuration records what is *deployed and receiving traffic*.
 
 ### **Versioning example**
 
-```
+```text
 Unity Catalog model
 banking.serving.mortgage_rag_model
     ├── Version 1
@@ -106,8 +100,7 @@ banking.serving.mortgage_rag_model
 
 Production endpoint
 mortgage-rag-prod
-    ├── mortgage-rag-v2
-    └── mortgage-rag-v3
+    └── Served entity: Version 2
 ```
 
 The endpoint may direct most requests to version 2 while testing version 3 on a small portion of traffic.
@@ -134,13 +127,7 @@ Host an entire agent server with retrieval, tools, state and application executi
 
 Best for new, multi-step agent applications using current Agent Bricks architecture.
 
-Databricks currently recommends Agent Runtime for new agent applications, while Model Serving remains the relevant service for custom MLflow models and supported foundation-model endpoints.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks currently recommends Agent Runtime for new agent applications, while Model Serving remains the relevant service for custom MLflow models and supported foundation-model endpoints. 
 
 ### **The architectural mistake to avoid**
 
@@ -168,13 +155,7 @@ The broad capacity choices are:
 | Priority pay-per-token | Higher admission priority on supported models | Latency-sensitive workloads without dedicated capacity |
 | Provisioned throughput | Allocated model inference capacity            | Sustained or capacity-sensitive workloads              |
 
-Databricks documents Priority requests with `service_tier="priority"` for supported model services. Provisioned throughput is the option for dedicated serving capacity and associated performance commitments.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+2
-
-
+Databricks documents Priority requests with `service_tier="priority"` for supported model services. Provisioned throughput is the option for dedicated serving capacity and associated performance commitments. 
 
 ### **Important distinctions**
 
@@ -188,19 +169,41 @@ Databricks on AWS+2
 
 For our banking RAG application, the retrieved policy passages can be sent to a compatible chat-model service.
 
-```
-import osfrom databricks_openai import DatabricksOpenAIclient = DatabricksOpenAI()response = client.chat.completions.create(    model=os.environ["DATABRICKS_CHAT_MODEL"],    messages=[        {            "role": "system",            "content": (                "You are a read-only banking policy "                "assistant. Answer using provided "                "evidence only."            )        },        {            "role": "user",            "content": (                "Evidence:\n"                "[E1] Fictional policy: income "                "documents are required.\n\n"                "Question: What documentation "                "is required?"            )        }    ],    max_tokens=500)print(response.choices[0].message.content)
+```python
+import os
+from databricks_openai import DatabricksOpenAI
+
+client = DatabricksOpenAI()
+response = client.chat.completions.create(
+    model=os.environ["DATABRICKS_CHAT_MODEL"],
+    messages=[
+        {
+            "role": "system",
+            "content": (
+                "You are a read-only banking policy "
+                "assistant. Answer using provided "
+                "evidence only."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                "Evidence:\n"
+                "[E1] Fictional policy: income "
+                "documents are required.\n\n"
+                "Question: What documentation "
+                "is required?"
+            )
+        }
+    ],
+    max_tokens=500
+)
+print(response.choices[0].message.content)
 ```
 
 This illustrates a model service that supports the Chat Completions API.
 
-Selected models may instead require or support other interfaces, such as Responses-style or provider-specific APIs. Parameters and response shapes should be verified for the exact model.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Selected models may instead require or support other interfaces, such as Responses-style or provider-specific APIs. Parameters and response shapes should be verified for the exact model. 
 
 ### **What this call does not do**
 
@@ -218,13 +221,13 @@ The alternative is to deploy our MLflow `BankingRAGModel` from Lesson 4.1.
 
 That model already encapsulates:
 
-```
-Input validation
-→ Authorized AI Search retrieval
-→ Context assembly
-→ Foundation Model API
-→ Structured-output validation
-→ Citation resolution
+```mermaid
+flowchart TD
+    S1["Input validation"] --> S2["Authorized AI Search retrieval"]
+    S2 --> S3["Context assembly"]
+    S3 --> S4["Foundation Model API"]
+    S4 --> S5["Structured-output validation"]
+    S5 --> S6["Citation resolution"]
 ```
 
 The client sends a business request to the custom serving endpoint.
@@ -258,13 +261,7 @@ A client must authenticate using a supported Databricks authentication mechanism
 
 The runtime also enforces endpoint permissions.
 
-For serving endpoint access, Databricks documents ACL levels including `CAN QUERY` and `CAN MANAGE`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For serving endpoint access, Databricks documents ACL levels including `CAN QUERY` and `CAN MANAGE`. 
 
 ### **Two identities**
 
@@ -302,13 +299,7 @@ Avoid embedding credentials in:
 
 Use the supported Databricks service identity, OAuth workflow, secret management, or runtime resource binding appropriate to the deployment.
 
-Databricks documents explicit resource-access configuration for custom serving endpoints.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents explicit resource-access configuration for custom serving endpoints. 
 
 ### **Endpoint permission example**
 
@@ -316,7 +307,7 @@ A permissions administrator can grant a user or group `CAN QUERY` through the Se
 
 Conceptually:
 
-```
+```text
 Endpoint: mortgage-rag-prod
 Caller role: CAN QUERY
 Administration role: CAN MANAGE
@@ -330,7 +321,7 @@ The application should reserve `CAN MANAGE` for operational administrators who t
 
 From Lesson 4.1, assume we registered:
 
-```
+```text
 banking.serving.mortgage_rag_model
 ```
 
@@ -349,17 +340,34 @@ The following code is a deployment example. It will provision a billable resourc
 
 ## **11. Create the endpoint using the Python SDK**
 
+```python
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.serving import (
+    EndpointCoreConfigInput,
+    ServedEntityInput
+)
+
+w = WorkspaceClient()
+MODEL_NAME = "banking.serving.mortgage_rag_model"
+ENDPOINT_NAME = "mortgage-rag-prod"
+
+endpoint = w.serving_endpoints.create_and_wait(
+    name=ENDPOINT_NAME,
+    config=EndpointCoreConfigInput(
+        served_entities=[
+            ServedEntityInput(
+                name="mortgage-rag-v2",
+                entity_name=MODEL_NAME,
+                entity_version="2",
+                workload_size="Small",
+                scale_to_zero_enabled=False
+            )
+        ]
+    )
+)
 ```
-from databricks.sdk import WorkspaceClientfrom databricks.sdk.service.serving import (    EndpointCoreConfigInput,    ServedEntityInput)w = WorkspaceClient()MODEL_NAME = "banking.serving.mortgage_rag_model"ENDPOINT_NAME = "mortgage-rag-prod"endpoint = w.serving_endpoints.create_and_wait(    name=ENDPOINT_NAME,    config=EndpointCoreConfigInput(        served_entities=[            ServedEntityInput(                name="mortgage-rag-v2",                entity_name=MODEL_NAME,                entity_version="2",                workload_size="Small",                scale_to_zero_enabled=False            )        ]    ))
-```
 
-The SDK's endpoint creation pattern, including `EndpointCoreConfigInput`, `ServedEntityInput`, model version, workload size and scale-to-zero setting, is documented by Databricks.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The SDK's endpoint creation pattern, including `EndpointCoreConfigInput`, `ServedEntityInput`, model version, workload size and scale-to-zero setting, is documented by Databricks. 
 
 ### **Understand every setting**
 
@@ -379,13 +387,7 @@ For a GPU-hosted neural network, workload type selection becomes a separate impo
 
 ### **Why disable scale to zero?**
 
-For latency-sensitive production endpoints, Databricks cautions that scaling to zero can introduce cold-start delays and does not guarantee immediate serving capacity.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For latency-sensitive production endpoints, Databricks cautions that scaling to zero can introduce cold-start delays and does not guarantee immediate serving capacity. 
 
 A development endpoint used occasionally may benefit from scale to zero for cost savings.
 
@@ -397,14 +399,13 @@ The management API is different from the inference API.
 
 Creating a serving endpoint uses:
 
-```
+```text
 POST /api/2.0/serving-endpoints
 ```
 
 Example:
 
-```
-
+```bash
 curl -X POST \
   "${DATABRICKS_HOST}/api/2.0/serving-endpoints" \
   -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
@@ -422,8 +423,7 @@ curl -X POST \
         }
       ]
     }
-  }'
-
+  }' 
 ```
 
 `DATABRICKS_HOST` and `DATABRICKS_TOKEN` represent credentials supplied securely by the execution environment.
@@ -445,18 +445,15 @@ These are different operations with different permissions and request schemas.
 
 Databricks exposes endpoint readiness states including `Ready`, `Not ready (Updating)`, `Not ready (Stopped)` and update-failed variants.
 
-An endpoint can also be ready to serve the old configuration while its latest update has failed.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+An endpoint can also be ready to serve the old configuration while its latest update has failed. 
 
 ### **Check status**
 
-```
-endpoint = w.serving_endpoints.get(    name="mortgage-rag-prod")print(endpoint.state)
+```python
+endpoint = w.serving_endpoints.get(
+    name="mortgage-rag-prod"
+)
+print(endpoint.state)
 ```
 
 Do not assume that completion of a create/update HTTP request means the new model is already receiving traffic.
@@ -504,7 +501,7 @@ Recall the MLflow pyfunc schema from Lesson 4.1.
 
 The model accepts:
 
-```
+```text
 question: string
 product_type: string
 as_of_date: string
@@ -514,8 +511,7 @@ The REST inference API accepts a supported DataFrame scoring representation.
 
 ### **REST request**
 
-```
-
+```bash
 curl -X POST \
   "${DATABRICKS_HOST}/serving-endpoints/mortgage-rag-prod/invocations" \
   -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
@@ -528,44 +524,51 @@ curl -X POST \
         "as_of_date": "2026-11-18"
       }
     ]
-  }'
-
+  }' 
 ```
 
 This is a custom-model scoring payload, not a chat-message payload.
 
-Databricks documents the `dataframe_records`, `dataframe_split` and other scoring formats for compatible custom model flavors.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents the `dataframe_records`, `dataframe_split` and other scoring formats for compatible custom model flavors. 
 
 ### **Representative output**
 
 A pyfunc implementation might return a prediction containing:
 
-```
-
+```json
 {
   "predictions": [
     {
       "status": "ANSWERED",
       "answer": "The applicable fictional policy requires specified income documentation.",
-      "citations_json": "[{\"chunk_id\":\"HL-V4-C01\",\"document_id\":\"HOME-POLICY\",\"document_version\":4,\"section_id\":\"4.2\"}]"
+      "citations_json": "[{\"chunk_id\": \"c-1\", \"document_id\": \"HOME-LOAN-POL\", \"document_version\": 2, \"section_id\": \"SEC-4\"}]"
     }
   ]
 }
-
 ```
 
 This response is illustrative. Actual output must match the logged model signature and the serialization behavior of the serving flavor.
 
 ## **15. Invoke with the Databricks Python SDK**
 
-```
-from databricks.sdk import WorkspaceClientw = WorkspaceClient()result = w.serving_endpoints.query(    name="mortgage-rag-prod",    dataframe_records=[        {            "question": (                "What income documents "                "are required?"            ),            "product_type": "HOME_LOAN",            "as_of_date": "2026-11-18"        }    ])print(result)
+```python
+from databricks.sdk import WorkspaceClient
+
+w = WorkspaceClient()
+result = w.serving_endpoints.query(
+    name="mortgage-rag-prod",
+    dataframe_records=[
+        {
+            "question": (
+                "What income documents "
+                "are required?"
+            ),
+            "product_type": "HOME_LOAN",
+            "as_of_date": "2026-11-18"
+        }
+    ]
+)
+print(result)
 ```
 
 The Python SDK is particularly useful for Databricks notebooks, deployment tests and backend services already using Databricks credentials.
@@ -576,7 +579,7 @@ If you use `dataframe_records`, every record must conform to the model signature
 
 Do not send:
 
-```
+```json
 {
   "messages": [
     {"role": "user", "content": "Hello"}
@@ -592,8 +595,28 @@ The endpoint won't automatically convert chat messages into tabular fields.
 
 An alternative is MLflow's deployment client:
 
-```
-from mlflow.deployments import get_deploy_clientdeploy_client = get_deploy_client(    "databricks")response = deploy_client.predict(    endpoint="mortgage-rag-prod",    inputs={        "dataframe_records": [            {                "question": (                    "What income documents "                    "are required?"                ),                "product_type": "HOME_LOAN",                "as_of_date": "2026-11-18"            }        ]    })print(response)
+```python
+from mlflow.deployments import get_deploy_client
+
+deploy_client = get_deploy_client(
+    "databricks"
+)
+response = deploy_client.predict(
+    endpoint="mortgage-rag-prod",
+    inputs={
+        "dataframe_records": [
+            {
+                "question": (
+                    "What income documents "
+                    "are required?"
+                ),
+                "product_type": "HOME_LOAN",
+                "as_of_date": "2026-11-18"
+            }
+        ]
+    }
+)
+print(response)
 ```
 
 This is useful when a project already relies on MLflow deployment abstractions.
@@ -608,8 +631,7 @@ A supported Chat Completions endpoint uses a message-oriented request.
 
 For example:
 
-```
-
+```bash
 curl -X POST \
   "${DATABRICKS_HOST}/serving-endpoints/${CHAT_MODEL_ENDPOINT}/invocations" \
   -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
@@ -617,32 +639,20 @@ curl -X POST \
   -d '{
     "messages": [
       {
-        "role": "system",
-        "content": "Answer only from supplied evidence."
-      },
-      {
         "role": "user",
-        "content": "Explain retrieval-augmented generation."
+        "content": "What is the capital of France?"
       }
-    ],
-    "max_tokens": 300
-  }'
-
+    ]
+  }' 
 ```
 
-Databricks documents this general model invocation interface for compatible chat models.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents this general model invocation interface for compatible chat models. 
 
 ### **Different API, different response**
 
 The model may return:
 
-```
+```text
 choices[0].message.content
 ```
 
@@ -650,7 +660,7 @@ and usage metadata.
 
 A custom RAG pyfunc endpoint may instead return:
 
-```
+```text
 predictions[0].answer
 ```
 
@@ -689,29 +699,21 @@ Examples:
 - Extract fields from a large archive of documents.
 - Evaluate multiple model versions on a frozen question dataset.
 
-Databricks supports calling compatible model serving endpoints from SQL using `ai_query`, allowing inference within data processing workflows.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks supports calling compatible model serving endpoints from SQL using `ai_query`, allowing inference within data processing workflows. 
 
 ### **SQL inference pattern**
 
-```
-
+```sql
 SELECT
     case_id,
     ai_query(
         'configured-summary-model',
         CONCAT(
             'Summarize this synthetic policy clause: ',
-            policy_clause
+            clause_text
         )
-    ) AS summary
-FROM banking.evaluation.synthetic_policy_cases;
-
+    ) AS synthetic_summary
+FROM banking.prepared.policy_clauses;
 ```
 
 This is a pattern, not a runnable query without the required table and configured compatible model service.
@@ -828,13 +830,7 @@ A conceptual Little's Law estimate, not a Databricks configuration recommendatio
 
 Databricks documents several performance optimization capabilities for custom serving endpoints, including route optimization, autoscaling and provisioned concurrency.
 
-Route optimization can improve the network path for high-throughput inference and has service-specific availability and configuration constraints.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Route optimization can improve the network path for high-throughput inference and has service-specific availability and configuration constraints. 
 
 ### **Which option solves which problem?**
 
@@ -849,13 +845,7 @@ Databricks on AWS
 | Frequent 429 responses               | Quotas, throttling and client concurrency |
 | High spend at low utilization        | Capacity-sizing and serving strategy      |
 
-The current Foundation Model API quota documentation distinguishes input tokens per minute, output tokens per minute, requests per second and requests per hour. These limits can vary by workspace and model.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Foundation Model API quota documentation distinguishes input tokens per minute, output tokens per minute, requests per second and requests per hour. These limits can vary by workspace and model. 
 
 ### **Why token rate limits matter**
 
@@ -879,28 +869,43 @@ A streaming request can deliver output fragments incrementally.
 
 ### **Non-streaming**
 
-```
-Retrieve
-   ↓
-Generate entire response
-   ↓
-Validate
-   ↓
-Return complete answer
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant Endpoint as Serving Endpoint
+    participant Search as AI Search Index
+    participant Model as Foundation Model
+
+    Client->>Endpoint: POST /invocations (Complete Payload)
+    Endpoint->>Search: Retrieve evidence chunks
+    Search-->>Endpoint: Relevant chunks
+    Endpoint->>Model: Synchronous Completion Request
+    Model-->>Endpoint: Complete Generated Text
+    Endpoint->>Endpoint: Validate citations & schema
+    Endpoint-->>Client: 200 OK (Complete Answer)
 ```
 
 ### **Streaming**
 
-```
-Retrieve
-   ↓
-Generate token fragments
-   ↓
-Send incremental output
-   ↓
-Complete generation
-   ↓
-Finalize response
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client
+    participant Endpoint as Serving Endpoint
+    participant Search as AI Search Index
+    participant Model as Foundation Model
+
+    Client->>Endpoint: POST /invocations (stream=true)
+    Endpoint->>Search: Retrieve evidence chunks
+    Search-->>Endpoint: Relevant chunks
+    Endpoint->>Model: Streaming Completion Request
+    loop Incremental Generation
+        Model-->>Endpoint: Token chunk
+        Endpoint-->>Client: Server-Sent Event (data: token)
+    end
+    Model-->>Endpoint: Stream Complete
+    Endpoint-->>Client: Finalize & Close SSE
 ```
 
 Streaming can improve perceived responsiveness, particularly when the model generates a longer answer.
@@ -911,17 +916,36 @@ It does not guarantee lower total generation time.
 
 For a compatible Databricks Chat Completions model:
 
+```python
+import os
+from databricks_openai import DatabricksOpenAI
+
+client = DatabricksOpenAI()
+stream = client.chat.completions.create(
+    model=os.environ["DATABRICKS_CHAT_MODEL"],
+    messages=[
+        {
+            "role": "user",
+            "content": (
+                "Explain the purpose of a "
+                "read-only RAG assistant."
+            )
+        }
+    ],
+    max_tokens=500,
+    stream=True
+)
+
+for event in stream:
+    if not event.choices:
+        continue
+    delta = event.choices[0].delta
+    content = getattr(delta, "content", None)
+    if isinstance(content, str):
+        print(content, end="", flush=True)
 ```
-from databricks_openai import DatabricksOpenAIimport osclient = DatabricksOpenAI()stream = client.chat.completions.create(    model=os.environ["DATABRICKS_CHAT_MODEL"],    messages=[        {            "role": "user",            "content": (                "Explain the purpose of a "                "read-only RAG assistant."            )        }    ],    max_tokens=500,    stream=True)for event in stream:    if not event.choices:        continue    delta = event.choices[0].delta    content = getattr(delta, "content", None)    if isinstance(content, str):        print(content, end="", flush=True)
-```
 
-Different model APIs may expose different event structures. This code applies to compatible Chat Completions streaming, not all Responses or provider-specific streaming interfaces.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Different model APIs may expose different event structures. This code applies to compatible Chat Completions streaming, not all Responses or provider-specific streaming interfaces. 
 
 ### **Time to first token versus total latency**
 
@@ -941,13 +965,13 @@ Both measurements matter.
 
 Consider the model starting to stream:
 
-```
+```text
 The applicant is eligible...
 ```
 
 Then, later in the response, qualifying that statement:
 
-```
+```text
 ...subject to documentation and formal approval.
 ```
 
@@ -994,8 +1018,33 @@ For read-only inference, a client may retry certain transient errors.
 
 Example with a generic request wrapper:
 
-```
-import randomimport timedef retry_read_only_call(    fn,    *,    max_attempts=3):    for attempt in range(max_attempts):        try:            return fn()        except (            TimeoutError,            ConnectionError        ):            if attempt == max_attempts - 1:                raise            backoff = min(                2 ** attempt,                8            )            jitter = random.uniform(                0,                0.25            )            time.sleep(backoff + jitter)
+```python
+import random
+import time
+
+def retry_read_only_call(
+    fn,
+    *,
+    max_attempts=3
+):
+    for attempt in range(max_attempts):
+        try:
+            return fn()
+        except (
+            TimeoutError,
+            ConnectionError
+        ):
+            if attempt == max_attempts - 1:
+                raise
+            backoff = min(
+                2 ** attempt,
+                8
+            )
+            jitter = random.uniform(
+                0,
+                0.25
+            )
+            time.sleep(backoff + jitter)
 ```
 
 This demonstrates bounded exponential backoff with jitter.
@@ -1032,7 +1081,7 @@ A model request with a very large prompt may exhaust input-token quota even if t
 
 A production application should enforce:
 
-```
+```text
 Maximum concurrent requests
 Maximum tokens/request
 Maximum retries
@@ -1087,13 +1136,7 @@ Databricks currently provides several observability mechanisms for custom Model 
 | Inference tables   | Supported request/response payload logging                     |
 | MLflow tracing     | Model, tool and application execution spans                    |
 
-Databricks documents the scopes and retention characteristics of these mechanisms, including short-lived UI metrics and longer-term telemetry options.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents the scopes and retention characteristics of these mechanisms, including short-lived UI metrics and longer-term telemetry options. 
 
 ### **Security warning**
 
@@ -1133,13 +1176,7 @@ The total request may include:
 
 \\[ T\_{\text{total}} = T\_{\text{network}} + T\_{\text{queue}} + T\_{\text{model}} + T\_{\text{other}} \\]
 
-Databricks distinguishes model-inference latency from broader round-trip latency in its serving metrics.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks distinguishes model-inference latency from broader round-trip latency in its serving metrics. 
 
 If queueing dominates, changing model prompts may not solve the main problem.
 
@@ -1147,13 +1184,20 @@ If queueing dominates, changing model prompts may not solve the main problem.
 
 For the RAG application, enable tracing appropriate to the integration used.
 
-```
-import mlflowmlflow.set_tracking_uri("databricks")mlflow.set_experiment(    "/Shared/mortgage-rag-serving")# Enable only the integrations used.mlflow.openai.autolog()
+```python
+import mlflow
+
+mlflow.set_tracking_uri("databricks")
+mlflow.set_experiment(
+    "/Shared/mortgage-rag-serving"
+)
+# Enable only the integrations used.
+mlflow.openai.autolog()
 ```
 
 If the application uses LangChain or LangGraph:
 
-```
+```python
 mlflow.langchain.autolog()
 ```
 
@@ -1161,14 +1205,15 @@ MLflow can help identify how long retrieval, model generation and other applicat
 
 ### **Example trace**
 
-```
-mortgage_policy_request
-├── validate_request       14 ms
-├── authorize              22 ms
-├── ai_search             245 ms
-├── assemble_context       18 ms
-├── foundation_model     1780 ms
-└── validate_output        31 ms
+```mermaid
+flowchart TD
+    ROOT["mortgage_policy_request"] --> S1["validate_request (14 ms)"]
+    ROOT --> S2["authorize (22 ms)"]
+    ROOT --> S3["ai_search (245 ms)"]
+    ROOT --> S4["assemble_context (5 ms)"]
+    ROOT --> S5["foundation_model (1,180 ms)"]
+    ROOT --> S6["validate_citations (8 ms)"]
+    ROOT --> S7["finalize (3 ms)"]
 ```
 
 All timings are hypothetical.
@@ -1176,6 +1221,15 @@ All timings are hypothetical.
 The trace records the path taken. It does not prove the answer was grounded.
 
 # **Part XI — Safe Rollout and Rollback**
+
+```mermaid
+flowchart LR
+    LB["Serving Endpoint Gateway<br/>(mortgage-rag-prod)"] -->|90% Traffic| V2["Served Entity: mortgage-rag-v2<br/>(Production / Stable)"]
+    LB -->|10% Traffic| V3["Served Entity: mortgage-rag-v3<br/>(Canary Candidate)"]
+    
+    V2 --> M2["banking.serving.mortgage_rag_model (v2)"]
+    V3 --> M3["banking.serving.mortgage_rag_model (v3)"]
+```
 
 ## **34. Why not replace a production version immediately?**
 
@@ -1206,13 +1260,7 @@ A controlled release reduces exposure while the new version is verified.
 
 **Canary** initially exposes a new version to a small portion of eligible traffic.
 
-Databricks supports multiple served model versions behind a custom endpoint with a configurable traffic split.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks supports multiple served model versions behind a custom endpoint with a configurable traffic split. 
 
 ### **Example canary rollout**
 
@@ -1262,8 +1310,7 @@ For a custom Model Serving endpoint with both versions deployed, Databricks supp
 
 Illustrative REST configuration:
 
-```
-
+```json
 {
   "served_entities": [
     {
@@ -1285,35 +1332,28 @@ Illustrative REST configuration:
     "routes": [
       {
         "served_model_name": "mortgage-rag-v2",
-        "traffic_percentage": 95
+        "traffic_percentage": 90
       },
       {
         "served_model_name": "mortgage-rag-v3",
-        "traffic_percentage": 5
+        "traffic_percentage": 10
       }
     ]
   }
 }
-
 ```
 
 This is a configuration body for the serving endpoint update API, not a complete request envelope.
 
 Updates generally use:
 
-```
+```text
 PUT /api/2.0/serving-endpoints/{name}/config
 ```
 
 and must be managed by an authorized principal.
 
-Before applying a configuration, validate that both versions are compatible with the endpoint's request/response contract and available resources.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Before applying a configuration, validate that both versions are compatible with the endpoint's request/response contract and available resources. 
 
 ## **37. Rollback**
 
@@ -1325,7 +1365,7 @@ However, **traffic rollback is only sufficient if version 2's dependencies are s
 
 Consider:
 
-```
+```text
 Version 2 expects:
   policy chunk schema v2
 

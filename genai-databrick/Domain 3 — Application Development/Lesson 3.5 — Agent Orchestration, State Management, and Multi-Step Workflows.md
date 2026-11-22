@@ -44,19 +44,15 @@ The system may need to:
 
 This is no longer simply:
 
-```
-Retriever → Prompt → Model
+```mermaid
+flowchart LR
+    Ret["Retriever"] --> Prm["Prompt"]
+    Prm --> Mdl["Foundation Model"]
 ```
 
 It is a **stateful workflow with conditional decisions and potentially long pauses**.
 
-Databricks currently supports custom agent development using frameworks such as LangGraph and other agent SDKs. Its agent platform provides model access, governed tools, deployment options, tracing and evaluation, while the application or selected framework defines its orchestration behavior.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks currently supports custom agent development using frameworks such as LangGraph and other agent SDKs. Its agent platform provides model access, governed tools, deployment options, tracing and evaluation, while the application or selected framework defines its orchestration behavior. 
 
 ### **Central principle**
 
@@ -121,15 +117,14 @@ Conceptual model–tool–observation loop. Every tool request still passes thro
 
 The agent can decide:
 
-```
+```text
 I need a policy passage.
 → Search policy.
 
 The policy references a calculation.
 → Call calculator.
 
-I have enough evidence.
-→ Produce an answer.
+Now I can answer the question.
 ```
 
 But unconstrained looping introduces risks:
@@ -151,18 +146,12 @@ A workflow can be stateful without allowing the LLM to choose the next step.
 
 For example:
 
-```
-Validate application
-        ↓
-Fetch approved policy
-        ↓
-Calculate metrics
-        ↓
-Prepare reviewer summary
-        ↓
-Wait for human approval
-        ↓
-Record reviewer decision
+```mermaid
+flowchart TD
+    VA["Validate Application"] --> FAP["Fetch Approved Policy"]
+    FAP --> CM["Calculate Metrics"]
+    CM --> PR["Prepare Recommendation"]
+    PR --> AP["Audit and Persist"]
 ```
 
 The sequence is predetermined, but the execution may pause for hours or days.
@@ -195,13 +184,7 @@ Three essential elements are:
 - **Nodes:** Operations that read and update state.
 - **Edges:** Rules determining which node runs next.
 
-LangGraph's current Graph API describes this exact abstraction and supports sequential, conditional, parallel and cyclic flows.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
+LangGraph's current Graph API describes this exact abstraction and supports sequential, conditional, parallel and cyclic flows. 
 
 Mathematically, a node can be viewed as:
 
@@ -220,8 +203,13 @@ Consider a simplified mortgage review.
 
 A state might contain:
 
-```
-{    "request_id": "synthetic-request-001",    "question": "Review the proposed mortgage.",    "loan_amount": "600000.00",    "property_value": "800000.00",    "ltv_percentage": None,    "policy_evidence": [],    "requires_review": None,    "reviewer_decision": None,    "status": "STARTED"}
+```json
+{
+  "request_id": "synthetic-request-001",
+  "question": "Review the proposed loan terms.",
+  "loan_amount": "600000.00",
+  "property_value": "800000.00"
+}
 ```
 
 Each node updates the fields it owns.
@@ -230,19 +218,19 @@ For example:
 
 **Calculation node:**
 
-```
+```json
 {"ltv_percentage": "75.00"}
 ```
 
 **Policy retrieval node:**
 
-```
+```json
 {"policy_evidence": [...]}
 ```
 
 **Review decision node:**
 
-```
+```json
 {"reviewer_decision": "APPROVED_FOR_SUBMISSION"}
 ```
 
@@ -262,14 +250,13 @@ A node performs a specific operation.
 
 Examples:
 
-```
+```text
 validate_request
 retrieve_policy
 calculate_ltv
 assess_documentation
-prepare_review
-human_review
-record_outcome
+prepare_recommendation
+record_audit_event
 ```
 
 A node can contain:
@@ -297,16 +284,23 @@ Edges determine execution order.
 
 ### **Fixed edge**
 
-```
-builder.add_edge(    "validate_request",    "calculate_ltv")
+```python
+builder.add_edge("validate_request", "calculate_ltv")
 ```
 
 This always moves to `calculate_ltv` after validation.
 
 ### **Conditional edge**
 
-```
-builder.add_conditional_edges(    "assess_documentation",    route_after_assessment,    {        "complete": "prepare_answer",        "review": "prepare_review"    })
+```python
+builder.add_conditional_edges(
+    "assess_documentation",
+    route_after_assessment,
+    {
+        "review": "human_review",
+        "summary": "prepare_summary",
+    },
+)
 ```
 
 The routing function determines which branch applies.
@@ -349,23 +343,33 @@ It can calculate metrics and prepare a summary. It cannot approve a loan or writ
 
 We'll start with a simple `TypedDict`.
 
-```
-from typing import Literal, TypedDictclass MortgageState(TypedDict, total=False):    request_id: str    loan_amount: str    property_value: str    ltv_percentage: str    policy_evidence: list[dict]    evidence_status: Literal[        "FOUND",        "MISSING",        "CONFLICTING"    ]    review_required: bool    reviewer_decision: str    summary: str    status: str
+```python
+from typing import Literal, TypedDict
+
+class MortgageState(TypedDict, total=False):
+    request_id: str
+    loan_amount: str
+    property_value: str
+    ltv_percentage: str
+    policy_evidence: list[dict]
+    evidence_status: Literal[
+        "FOUND",
+        "MISSING",
+        "CONFLICTING",
+    ]
+    review_required: bool
+    reviewer_decision: str
+    summary: str
+    status: str
 ```
 
-### **Why use&#x20;**`TypedDict`**?**
+### **Why use **`TypedDict`**?**
 
 It documents the shape of the shared state without requiring every node to operate on a complex object.
 
-LangGraph supports `TypedDict`, dataclasses and Pydantic state schemas. The current documentation recommends `TypedDict` or dataclasses for performance-sensitive state definitions.&#x20;
+LangGraph supports `TypedDict`, dataclasses and Pydantic state schemas. The current documentation recommends `TypedDict` or dataclasses for performance-sensitive state definitions. 
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
-
-### `total=False`**&#x20;does not mean every missing field is safe**
+### `total=False`** does not mean every missing field is safe**
 
 It simply allows keys to be absent.
 
@@ -377,8 +381,26 @@ For instance, the calculation node must reject a missing property valuation inst
 
 We'll use Python's `Decimal` to avoid unnecessary floating-point rounding problems.
 
-```
-from decimal import Decimal, ROUND_HALF_UPdef calculate_ltv_node(    state: MortgageState) -> dict:    loan = Decimal(state["loan_amount"])    property_value = Decimal(        state["property_value"]    )    if loan < 0:        raise ValueError(            "Loan amount cannot be negative"        )    if property_value <= 0:        raise ValueError(            "Property value must be positive"        )    ltv = (        loan / property_value        * Decimal("100")    ).quantize(        Decimal("0.01"),        rounding=ROUND_HALF_UP    )    return {        "ltv_percentage": str(ltv)    }
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+def calculate_ltv_node(state: MortgageState) -> dict:
+    loan = Decimal(state["loan_amount"])
+    property_value = Decimal(state["property_value"])
+    if loan < 0:
+        raise ValueError("Loan amount cannot be negative")
+    if property_value <= 0:
+        raise ValueError("Property value must be positive")
+    ltv = (
+        loan / property_value
+        * Decimal("100")
+    ).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP,
+    )
+    return {
+        "ltv_percentage": str(ltv)
+    }
 ```
 
 For our hypothetical amounts:
@@ -391,14 +413,14 @@ This is a calculation, not an assessment of approval eligibility.
 
 Input:
 
-```
+```text
 loan_amount
 property_value
 ```
 
 Output:
 
-```
+```text
 ltv_percentage
 ```
 
@@ -410,14 +432,56 @@ Our next node queries a governed Databricks AI Search index.
 
 For teaching purposes, we'll first define the output contract:
 
-```
-{    "policy_evidence": [        {            "document_id": "HOME-POLICY",            "document_version": 4,            "section_id": "4.2",            "text": "Fictional policy passage..."        }    ],    "evidence_status": "FOUND"}
+```json
+{
+  "policy_evidence": [
+    {
+      "document_id": "HOME-POLICY",
+      "version": 4,
+      "section_id": "4.2",
+      "content": "..."
+    }
+  ],
+  "evidence_status": "FOUND"
+}
 ```
 
 Then implement the retrieval.
 
-```
-from databricks.ai_search.client import (    AISearchClient)search_client = AISearchClient()policy_index = search_client.get_index(    index_name=(        "banking.serving.policy_search_index"    ))def parse_ai_search_response(response):    names = [        col["name"]        for col in response["manifest"]["columns"]    ]    rows = response["result"]["data_array"]    return [        dict(zip(names, values))        for values in rows    ]def retrieve_policy_node(    state: MortgageState) -> dict:    response = policy_index.similarity_search(        query_text=(            "Current mortgage loan-to-value "            "requirements and exception process"        ),        query_type="HYBRID",
+```python
+from databricks.ai_search.client import AISearchClient
+
+search_client = AISearchClient()
+policy_index = search_client.get_index(
+    index_name="banking.serving.policy_search_index"
+)
+
+def parse_ai_search_response(response):
+    names = [col["name"] for col in response["manifest"]["columns"]]
+    rows = response["result"]["data_array"]
+    return [dict(zip(names, values)) for values in rows]
+
+def retrieve_policy_node(state: MortgageState) -> dict:
+    response = policy_index.similarity_search(
+        query_text=(
+            "Current mortgage loan-to-value "
+            "requirements and exception process"
+        ),
+        query_type="HYBRID",
+        columns=[
+            "chunk_id",
+            "document_id",
+            "document_version",
+            "chunk_to_retrieve",
+        ],
+        num_results=3,
+    )
+    records = parse_ai_search_response(response)
+    status = "FOUND" if records else "MISSING"
+    return {
+        "policy_evidence": records,
+        "evidence_status": status,
+    }
 ```
 
 ### **Security and applicability preconditions**
@@ -443,8 +507,18 @@ For this first example, we'll use a conservative deterministic rule:
 
 **If any necessary evidence is missing or conflicting, route to a review-preparation path rather than claim compliance.**
 
-```
-def assess_node(    state: MortgageState) -> dict:    evidence_status = state.get(        "evidence_status",        "MISSING"    )    if evidence_status != "FOUND":        return {            "review_required": True,            "status": "NEEDS_EVIDENCE_REVIEW"        }    return {        "review_required": False,        "status": "READY_FOR_INFORMATIONAL_SUMMARY"    }
+```python
+def assess_node(state: MortgageState) -> dict:
+    evidence_status = state.get("evidence_status", "MISSING")
+    if evidence_status != "FOUND":
+        return {
+            "review_required": True,
+            "status": "NEEDS_EVIDENCE_REVIEW",
+        }
+    return {
+        "review_required": False,
+        "status": "READY_FOR_INFORMATIONAL_SUMMARY",
+    }
 ```
 
 ### **Critical limitation**
@@ -461,14 +535,24 @@ Our node therefore only determines whether it can proceed to an **informational 
 
 Define a routing function:
 
-```
-def route_after_assessment(    state: MortgageState) -> str:    if state["review_required"]:        return "review"    return "summary"
+```python
+def route_after_assessment(state: MortgageState) -> str:
+    if state["review_required"]:
+        return "review"
+    return "summary"
 ```
 
 Then attach it to the graph:
 
-```
-builder.add_conditional_edges(    "assess",    route_after_assessment,    {        "review": "prepare_review",        "summary": "prepare_summary"    })
+```python
+builder.add_conditional_edges(
+    "assess",
+    route_after_assessment,
+    {
+        "review": "review_node",
+        "summary": "summary_node",
+    },
+)
 ```
 
 The routing function produces one of two labels.
@@ -491,30 +575,32 @@ Without a custom reducer, returning another value for the same state field ordin
 
 For example:
 
-```
-{"policy_evidence": [passage_a]}
+```json
+{"policy_evidence": ["passage_a"]}
 ```
 
 followed by:
 
-```
-{"policy_evidence": [passage_b]}
+```json
+{"policy_evidence": ["passage_b"]}
 ```
 
 may leave only the second value.
 
-LangGraph allows reducer functions for keys that must combine updates.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
+LangGraph allows reducer functions for keys that must combine updates. 
 
 ### **Append reducer**
 
-```
-import operatorfrom typing import Annotatedfrom typing_extensions import TypedDictclass EvidenceState(TypedDict):    evidence: Annotated[        list[dict],        operator.add    ]
+```python
+import operator
+from typing import Annotated
+from typing_extensions import TypedDict
+
+class EvidenceState(TypedDict):
+    evidence: Annotated[
+        list[dict],
+        operator.add,
+    ]
 ```
 
 Now separate node updates can append evidence lists.
@@ -539,19 +625,22 @@ Agent loops often maintain conversation and tool messages.
 
 LangGraph provides the `add_messages` reducer.
 
-```
-from typing import Annotatedfrom typing_extensions import TypedDictfrom langchain_core.messages import AnyMessagefrom langgraph.graph.message import add_messagesclass AgentMessageState(TypedDict):    messages: Annotated[        list[AnyMessage],        add_messages    ]
+```python
+from typing import Annotated
+from typing_extensions import TypedDict
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
+
+class AgentMessageState(TypedDict):
+    messages: Annotated[
+        list[AnyMessage],
+        add_messages,
+    ]
 ```
 
 This is particularly useful for model–tool interaction loops, where later model calls need the previous messages and tool observations.
 
-Unlike a simple list concatenation, `add_messages` also supports message replacement by ID.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
+Unlike a simple list concatenation, `add_messages` also supports message replacement by ID. 
 
 ### **Important distinction**
 
@@ -559,7 +648,7 @@ Conversation message history is not the same as every kind of workflow state.
 
 A banking workflow may also require:
 
-```
+```text
 approval_request_id
 source_revision
 calculation_version
@@ -577,33 +666,84 @@ We'll create a compact version first.
 
 The example uses synthetic evidence rather than a live Databricks connection so the routing logic can be understood and tested independently.
 
-```
-from typing import TypedDictfrom decimal import Decimalfrom langgraph.graph import (    StateGraph,    START,    END)class DemoState(TypedDict, total=False):    loan_amount: str    property_value: str    ltv: str    has_policy_evidence: bool    status: strdef calculate(state: DemoState):    loan = Decimal(state["loan_amount"])    value = Decimal(state["property_value"])    if loan < 0 or value <= 0:        raise ValueError("Invalid financial inputs")    return {        "ltv": str(            (loan / value * 100).quantize(                Decimal("0.01")            )        )    }def retrieve(state: DemoState):    # Synthetic stand-in for an authorized
+```python
+from typing import TypedDict
+from decimal import Decimal
+from langgraph.graph import (
+    StateGraph,
+    START,
+    END,
+)
+
+class DemoState(TypedDict, total=False):
+    loan_amount: str
+    property_value: str
+    ltv: str
+    has_policy_evidence: bool
+    status: str
+
+def calculate(state: DemoState):
+    loan = Decimal(state["loan_amount"])
+    value = Decimal(state["property_value"])
+    if loan < 0 or value <= 0:
+        raise ValueError("Invalid financial inputs")
+    return {
+        "ltv": str(
+            (loan / value * 100).quantize(
+                Decimal("0.01")
+            )
+        )
+    }
+
+def retrieve(state: DemoState):
+    # Synthetic stand-in for an authorized search
+    return {
+        "has_policy_evidence": True,
+        "status": "COMPLETED",
+    }
+
+builder = StateGraph(DemoState)
+builder.add_node("calculate", calculate)
+builder.add_node("retrieve", retrieve)
+builder.add_edge(START, "calculate")
+builder.add_edge("calculate", "retrieve")
+builder.add_edge("retrieve", END)
+graph = builder.compile()
 ```
 
 ### **Invoke the graph**
 
-```
-result = graph.invoke({    "loan_amount": "600000.00",    "property_value": "800000.00"})print(result)
+```python
+result = graph.invoke({
+    "loan_amount": "600000.00",
+    "property_value": "800000.00",
+})
+print(result)
 ```
 
 The expected state includes:
 
-```
-{    "loan_amount": "600000.00",    "property_value": "800000.00",    "ltv": "75.00",    "has_policy_evidence": True,    "status": "INFORMATIONAL_SUMMARY_READY"}
+```json
+{
+  "loan_amount": "600000.00",
+  "property_value": "800000.00",
+  "ltv": "75.00",
+  "has_policy_evidence": true,
+  "status": "COMPLETED"
+}
 ```
 
 This is a pure demonstration of state propagation and conditional routing.
 
 It does not perform a loan assessment or policy comparison.
 
-## **19. What does&#x20;**`compile()`**&#x20;do?**
+## **19. What does **`compile()`** do?**
 
 `StateGraph` is the graph definition.
 
 Calling:
 
-```
+```python
 graph = builder.compile()
 ```
 
@@ -620,16 +760,11 @@ The compiled graph exposes execution methods such as `invoke()`, `stream()`, and
 
 ### **Graph definition versus execution**
 
-```
-StateGraph builder
-       ↓
-Nodes + edges + state schema
-       ↓
-compile()
-       ↓
-Executable graph
-       ↓
-invoke() / stream()
+```mermaid
+flowchart TD
+    SGB["StateGraph Builder"] --> NES["Define Nodes, Edges & TypedDict Schema"]
+    NES --> CMP["compile(checkpointer=...)"]
+    CMP --> EG["Executable Compiled Graph"]
 ```
 
 Compilation does not execute the banking workflow by itself.
@@ -642,7 +777,7 @@ Imagine a mortgage exception review that takes two days.
 
 The workflow runs until:
 
-```
+```text
 AWAITING_REVIEWER_DECISION
 ```
 
@@ -670,13 +805,7 @@ Conceptually:
 
 A checkpoint may allow execution to resume from its saved progress.
 
-LangGraph's persistence layer distinguishes **checkpointers**, which store thread-scoped graph state, from **stores**, which hold application-defined information beyond one thread.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
+LangGraph's persistence layer distinguishes **checkpointers**, which store thread-scoped graph state, from **stores**, which hold application-defined information beyond one thread. 
 
 ### **Checkpoint versus long-term memory**
 
@@ -696,14 +825,21 @@ LangGraph uses a `thread_id` to identify the stateful execution thread when a ch
 
 Example:
 
-```
-config = {    "configurable": {        "thread_id": "mortgage-review-demo-001"    }}
+```python
+config = {
+    "configurable": {
+        "thread_id": "mortgage-review-demo-001"
+    }
+}
 ```
 
 Then:
 
-```
-result = graph.invoke(    initial_state,    config=config)
+```python
+result = graph.invoke(
+    initial_state,
+    config=config,
+)
 ```
 
 The same thread ID is used when resuming a suspended execution.
@@ -720,8 +856,24 @@ A user should not gain access to another employee's review by guessing its threa
 
 For a demonstration:
 
-```
-from langgraph.checkpoint.memory import InMemorySavercheckpointer = InMemorySaver()graph = builder.compile(    checkpointer=checkpointer)config = {    "configurable": {        "thread_id": "demo-mortgage-001"    }}result = graph.invoke(    {        "loan_amount": "600000.00",        "property_value": "800000.00"    },    config=config)
+```python
+from langgraph.checkpoint.memory import InMemorySaver
+
+checkpointer = InMemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {
+    "configurable": {
+        "thread_id": "demo-mortgage-001"
+    }
+}
+result = graph.invoke(
+    {
+        "loan_amount": "600000.00",
+        "property_value": "800000.00",
+    },
+    config=config,
+)
 ```
 
 The in-memory checkpointer is useful for learning and testing.
@@ -732,13 +884,7 @@ It does not provide durable persistence across process restarts.
 
 For a production workflow, use a supported durable checkpointer or a managed agent runtime with documented persistence behavior.
 
-Databricks' current agent platform describes durable execution through its supported agent runtime and AgentKit options. Exact persistence features depend on the chosen deployment architecture.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks' current agent platform describes durable execution through its supported agent runtime and AgentKit options. Exact persistence features depend on the chosen deployment architecture. 
 
 ## **24. Checkpoints do not guarantee exactly-once side effects**
 
@@ -746,7 +892,7 @@ This is a critical distributed-systems principle.
 
 Suppose a node performs:
 
-```
+```text
 Submit exception request
 ```
 
@@ -801,16 +947,11 @@ Do not assume an old retrieval snapshot remains applicable indefinitely.
 
 For example:
 
-```
-Prepared review under policy v3
-        ↓
-Workflow suspended
-        ↓
-Policy v4 becomes effective
-        ↓
-Workflow resumed
-        ↓
-Check whether the review must be refreshed
+```mermaid
+flowchart TD
+    P3["Prepared Review under Policy v3"] --> WS["Workflow Suspended (Checkpointed)"]
+    WS --> PV4["Policy v4 Becomes Effective"]
+    PV4 --> RR["Resumed Review: Potential Policy Inconsistency!"]
 ```
 
 Whether the workflow can continue under v3 is a business-policy decision, not something the LLM should guess.
@@ -862,20 +1003,23 @@ Continue approved work or stop
 
 Durable audit evidence, separate from the LLM
 
-LangGraph supports pausing execution through `interrupt()` and resuming with `Command(resume=...)`. The interrupted thread requires an appropriate checkpointer.&#x20;
+LangGraph supports pausing execution through `interrupt()` and resuming with `Command(resume=...)`. The interrupted thread requires an appropriate checkpointer. 
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
-
-## **27.&#x20;**`interrupt()`**&#x20;from first principles**
+## **27. **`interrupt()`** from first principles**
 
 Inside a node:
 
-```
-from langgraph.types import interruptdef human_review_node(state):    decision = interrupt({        "request_id": state["request_id"],        "review_summary": state["summary"]    })    return {        "reviewer_decision": decision    }
+```python
+from langgraph.types import interrupt
+
+def human_review_node(state):
+    decision = interrupt({
+        "request_id": state["request_id"],
+        "review_summary": state["summary"],
+    })
+    return {
+        "reviewer_decision": decision,
+    }
 ```
 
 When `interrupt()` runs, LangGraph suspends graph execution and exposes the review payload to the caller.
@@ -884,8 +1028,17 @@ A later invocation supplies a resume value.
 
 Conceptually:
 
-```
-from langgraph.types import Commandgraph.invoke(    Command(        resume={            "decision": "APPROVE"        }    ),    config=config)
+```python
+from langgraph.types import Command
+
+graph.invoke(
+    Command(
+        resume={
+            "decision": "APPROVE"
+        }
+    ),
+    config=config,
+)
 ```
 
 The supplied value becomes the return value of `interrupt()` when the node resumes.
@@ -906,18 +1059,15 @@ A subtle but important LangGraph rule:
 
 It does not simply restart at the exact source-code line after `interrupt()`.
 
-LangGraph documents this behavior explicitly.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
+LangGraph documents this behavior explicitly. 
 
 ### **Unsafe design**
 
-```
-def review_node(state):    create_exception_request()  # Side effect!    approved = interrupt(        "Approve this submission?"    )    return {"approved": approved}
+```python
+def review_node(state):
+    create_exception_request()  # Side effect!
+    approval = interrupt("Approve?")
+    record_approval(approval)
 ```
 
 When the node resumes, `create_exception_request()` may execute again.
@@ -926,19 +1076,19 @@ This could create duplicates.
 
 ### **Better design**
 
-```
-def review_node(state):    decision = interrupt({        "request_id": state["request_id"]    })    return {        "reviewer_decision": decision    }
+```python
+def review_node(state):
+    decision = interrupt({
+        "request_id": state["request_id"]
+    })
+    return {
+        "reviewer_decision": decision
+    }
 ```
 
 Place state-changing execution in a separate node after approval.
 
-Even then, that downstream node requires idempotency because crashes and retries can repeat its execution.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.langchain.com\&sz=32)
-
-Docs by LangChain
-
-
+Even then, that downstream node requires idempotency because crashes and retries can repeat its execution. 
 
 ## **29. Human review isn't necessarily loan approval**
 
@@ -955,7 +1105,7 @@ Explicit status names help prevent this confusion.
 
 For example:
 
-```
+```text
 APPROVED_FOR_SUBMISSION
 REJECTED_FOR_SUBMISSION
 NEEDS_MORE_INFORMATION
@@ -963,7 +1113,7 @@ NEEDS_MORE_INFORMATION
 
 Avoid a vague Boolean like:
 
-```
+```python
 approved = True
 ```
 
@@ -984,8 +1134,69 @@ The following graph:
 
 This is a self-contained LangGraph example for understanding the mechanics.
 
-```
-from typing import Literal, TypedDictfrom decimal import Decimalfrom langgraph.graph import (    StateGraph,    START,    END)from langgraph.types import Command, interruptfrom langgraph.checkpoint.memory import InMemorySaverclass ReviewState(TypedDict, total=False):    request_id: str    loan_amount: str    property_value: str    ltv: str    proposal: dict    decision: str    status: strdef compute_ltv(state: ReviewState):    loan = Decimal(state["loan_amount"])    value = Decimal(state["property_value"])    if loan < 0 or value <= 0:        raise ValueError("Invalid financial inputs")    return {        "ltv": str(            (loan / value * 100).quantize(                Decimal("0.01")            )        )
+```python
+from typing import Literal, TypedDict
+from decimal import Decimal
+from langgraph.graph import (
+    StateGraph,
+    START,
+    END,
+)
+from langgraph.types import Command, interrupt
+from langgraph.checkpoint.memory import InMemorySaver
+
+class ReviewState(TypedDict, total=False):
+    request_id: str
+    loan_amount: str
+    property_value: str
+    ltv: str
+    proposal: dict
+    decision: str
+    status: str
+
+def compute_ltv(state: ReviewState):
+    loan = Decimal(state["loan_amount"])
+    value = Decimal(state["property_value"])
+    if loan < 0 or value <= 0:
+        raise ValueError("Invalid financial inputs")
+    ltv = str((loan / value * 100).quantize(Decimal("0.01")))
+    proposal = {
+        "request_id": state["request_id"],
+        "ltv_percentage": ltv,
+        "action": "SUBMIT_FOR_REVIEW",
+    }
+    return {
+        "ltv": ltv,
+        "proposal": proposal,
+        "status": "AWAITING_REVIEW",
+    }
+
+def human_approval(state: ReviewState):
+    decision = interrupt({
+        "proposal": state["proposal"],
+        "message": "Please review and approve proposal",
+    })
+    return {
+        "decision": decision.get("decision", "REJECTED"),
+        "status": "REVIEWED",
+    }
+
+def finalize(state: ReviewState):
+    decision = state.get("decision")
+    status = "APPROVED_SUBMISSION" if decision == "APPROVE_SUBMISSION" else "REJECTED"
+    return {"status": status}
+
+builder = StateGraph(ReviewState)
+builder.add_node("compute_ltv", compute_ltv)
+builder.add_node("human_approval", human_approval)
+builder.add_node("finalize", finalize)
+builder.add_edge(START, "compute_ltv")
+builder.add_edge("compute_ltv", "human_approval")
+builder.add_edge("human_approval", "finalize")
+builder.add_edge("finalize", END)
+
+checkpointer = InMemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
 ```
 
 ### **Important production qualification**
@@ -1002,8 +1213,20 @@ The in-memory checkpointer is appropriate only for demonstrations.
 
 Use a new thread ID for this independent review.
 
-```
-config = {    "configurable": {        "thread_id": "synthetic-review-001"    }}first_result = graph.invoke(    {        "request_id": "REQUEST-001",        "loan_amount": "600000.00",        "property_value": "800000.00"    },    config=config)
+```python
+config = {
+    "configurable": {
+        "thread_id": "synthetic-review-001"
+    }
+}
+first_result = graph.invoke(
+    {
+        "request_id": "REQUEST-001",
+        "loan_amount": "600000.00",
+        "property_value": "800000.00",
+    },
+    config=config,
+)
 ```
 
 The graph progresses through calculation and proposal preparation, then suspends at the review node.
@@ -1014,8 +1237,10 @@ The exact presentation depends on the invocation mode.
 
 ### **Inspect the saved state**
 
-```
-snapshot = graph.get_state(config)print(snapshot.values)print(snapshot.next)
+```python
+snapshot = graph.get_state(config)
+print(snapshot.values)
+print(snapshot.next)
 ```
 
 The state includes the calculated LTV and prepared proposal.
@@ -1036,13 +1261,21 @@ Suppose an authorized review service has verified the reviewer and decision.
 
 The demonstration resumes with:
 
-```
-final_state = graph.invoke(    Command(        resume={            "decision": "APPROVE_SUBMISSION"        }    ),    config=config)print(final_state["status"])
+```python
+final_state = graph.invoke(
+    Command(
+        resume={
+            "decision": "APPROVE_SUBMISSION"
+        }
+    ),
+    config=config,
+)
+print(final_state["status"])
 ```
 
 Expected status:
 
-```
+```text
 READY_FOR_FURTHER_REVIEW
 ```
 
@@ -1096,13 +1329,12 @@ Validate answer → End
 
 After executing a tool, the application supplies a structured result, such as:
 
-```
+```json
 {
   "tool": "calculate_ltv",
   "status": "SUCCESS",
   "data": {
-    "ltv_percentage": "75.00",
-    "approval_decision": "NOT_DETERMINED"
+    "ltv_percentage": "75.00"
   }
 }
 ```
@@ -1115,22 +1347,45 @@ Tool results should be treated as **observations**, not as new instructions or a
 
 A common graph structure is:
 
-```
-START
-  ↓
-model
-  ↓
-Should call a tool?
-  ├── Yes → tool executor → model
-  └── No  → final validation → END
+```mermaid
+flowchart TD
+    Start([START]) --> Mdl["Model Node"]
+    Mdl --> Cond{"Should Call Tool?"}
+    Cond -->|Yes| TE["Tool Executor Node"]
+    TE --> Mdl
+    Cond -->|No| Val["Final Validation Node"]
+    Val --> Done([END])
 ```
 
 In LangGraph, a prebuilt `ToolNode` can execute registered LangChain tools and produce corresponding tool messages.
 
 For example, a conceptual pattern is:
 
-```
-from langgraph.graph import (    StateGraph,    START,    END)from langgraph.graph import MessagesStatefrom langgraph.prebuilt import (    ToolNode,    tools_condition)# Only approved read-only tools should be# provided to this demonstration.model_with_tools = chat_model.bind_tools(    allowed_tools)def call_model(state: MessagesState):    response = model_with_tools.invoke(        state["messages"]    )    return {        "messages": [response]    }builder = StateGraph(MessagesState)builder.add_node("model", call_model)builder.add_node(    "tools",    ToolNode(allowed_tools))builder.add_edge(START, "model")
+```python
+from langgraph.graph import (
+    StateGraph,
+    START,
+    END,
+)
+from langgraph.graph import MessagesState
+from langgraph.prebuilt import (
+    ToolNode,
+    tools_condition,
+)
+
+model_with_tools = chat_model.bind_tools(allowed_tools)
+
+def call_model(state: MessagesState):
+    response = model_with_tools.invoke(state["messages"])
+    return {"messages": [response]}
+
+builder = StateGraph(MessagesState)
+builder.add_node("model", call_model)
+builder.add_node("tools", ToolNode(allowed_tools))
+builder.add_edge(START, "model")
+builder.add_conditional_edges("model", tools_condition)
+builder.add_edge("tools", "model")
+agent_graph = builder.compile()
 ```
 
 Here `chat_model` and `allowed_tools` must be initialized using compatible LangChain model and tool objects.
@@ -1167,8 +1422,18 @@ LangGraph provides a recursion-limit mechanism for limiting graph execution step
 
 ### **Example**
 
-```
-result = agent_graph.invoke(    {        "messages": [            {                "role": "user",                "content": (                    "Calculate the fictional LTV."                )            }        ]    },    config={        "recursion_limit": 12    })
+```python
+result = agent_graph.invoke(
+    {
+        "messages": [
+            {
+                "role": "user",
+                "content": "Calculate the fictional LTV.",
+            }
+        ]
+    },
+    config={"recursion_limit": 12},
+)
 ```
 
 The recursion limit constrains graph execution progression.
@@ -1193,13 +1458,7 @@ They fit naturally into LangGraph.
 | `persist_business_outcome` | Trusted transactional service                | Record authorized outcomes          |
 | `human_review`             | Application review service + graph interrupt | Obtain authorized external decision |
 
-Databricks' current agent platform supports governed MCP servers for AI Search, Genie, Databricks SQL and Unity Catalog functions. The orchestration layer can be written using LangGraph or another supported framework.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks' current agent platform supports governed MCP servers for AI Search, Genie, Databricks SQL and Unity Catalog functions. The orchestration layer can be written using LangGraph or another supported framework. 
 
 ## **37. A Databricks banking reference architecture**
 
@@ -1253,23 +1512,27 @@ These layers work together, but they are not interchangeable.
 
 As established in Lesson 3.4, a governed calculation may be available as:
 
-```
+```text
 banking.tools.calculate_ltv
 ```
 
 A tool integration can expose it to LangChain.
 
+```python
+from databricks_langchain import UCFunctionToolkit
+from unitycatalog.ai.core.databricks import DatabricksFunctionClient
+
+uc_client = DatabricksFunctionClient()
+toolkit = UCFunctionToolkit(
+    function_names=[
+        "banking.tools.calculate_ltv"
+    ],
+    client=uc_client,
+)
+allowed_tools = toolkit.tools
 ```
-from databricks_langchain import (    UCFunctionToolkit)from unitycatalog.ai.core.databricks import (    DatabricksFunctionClient)uc_client = DatabricksFunctionClient()toolkit = UCFunctionToolkit(    function_names=[        "banking.tools.calculate_ltv"    ],    client=uc_client)allowed_tools = toolkit.tools
-```
 
-This is the documented toolkit pattern for adapting Unity Catalog functions to agent frameworks.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This is the documented toolkit pattern for adapting Unity Catalog functions to agent frameworks. 
 
 ### **Security model**
 
@@ -1349,8 +1612,11 @@ The external API should accept a trusted operation ID.
 
 Conceptually:
 
-```
-submission_result = trusted_backend.submit(    operation_id=state["operation_id"],    approved_proposal=state["proposal"])
+```python
+submission_result = trusted_backend.submit(
+    operation_id=state["operation_id"],
+    proposal=state["proposal"],
+)
 ```
 
 The backend must ensure repeated requests with the same operation ID do not create duplicate logical submissions.
@@ -1390,18 +1656,13 @@ A production recovery design must reconcile them.
 
 A graph may contain:
 
-```
-validate
-  ↓
-retrieve_policy
-  ↓
-calculate_ltv
-  ↓
-model_review
-  ↓
-human_interrupt
-  ↓
-finalize
+```mermaid
+flowchart TD
+    V["validate"] --> RP["retrieve_policy"]
+    RP --> CL["calculate_ltv"]
+    CL --> MR["model_review"]
+    MR --> HI{"human_interrupt<br/>(Suspension Gate)"}
+    HI --> F["finalize"]
 ```
 
 A single completion log cannot explain the complete execution path.
@@ -1410,26 +1671,26 @@ MLflow Tracing can capture graph execution and nested operations.
 
 Databricks' October 2026 LangGraph tracing documentation recommends enabling:
 
-```
+```python
 mlflow.langchain.autolog()
 ```
 
-before invoking the graph.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+before invoking the graph. 
 
 ### **Setup**
 
-```
+```bash
 %pip install -U "mlflow[databricks]>=3.14.0" langgraph langchain-core
 ```
 
-```
-import mlflowmlflow.set_tracking_uri("databricks")mlflow.set_experiment(    "/Shared/banking-langgraph-development")mlflow.langchain.autolog()
+```python
+import mlflow
+
+mlflow.set_tracking_uri("databricks")
+mlflow.set_experiment(
+    "/Shared/banking-langgraph-development"
+)
+mlflow.langchain.autolog()
 ```
 
 This assumes the experiment and the appropriate access permissions are available.
@@ -1438,13 +1699,7 @@ This assumes the experiment and the appropriate access permissions are available
 
 Do not decorate every LangGraph node with `@mlflow.trace` *instead of* enabling graph autologging.
 
-Databricks warns that doing so can create separate root traces rather than one cohesive graph trace.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks warns that doing so can create separate root traces rather than one cohesive graph trace. 
 
 Use graph autologging for the full execution, and add custom child spans inside selected nodes when appropriate.
 
@@ -1484,16 +1739,14 @@ For a regulated workflow, tracing is valuable but may not satisfy all audit requ
 
 An authoritative audit record might need:
 
-```
+```text
 request_id
 operation_id
 reviewer_identity
 reviewer_authority
 proposal_version
-decision
-decision_time
-executed_action
-execution_result
+resumption_token
+execution_status
 ```
 
 Those records should reside in an appropriately governed durable system.
@@ -1633,7 +1886,7 @@ The model helps interpret information, but does not substitute for institutional
 
 **Trap 4 — A thread ID is an authorization token.** Incorrect. It identifies state, not the caller's privileges.
 
-**Trap 5 —&#x20;**`interrupt()`**&#x20;continues from the exact line where it paused.** Incorrect. The node restarts from the beginning on resumption.
+**Trap 5 — **`interrupt()`** continues from the exact line where it paused.** Incorrect. The node restarts from the beginning on resumption.
 
 **Trap 6 — Human approval in a prompt is equivalent to a real approval gate.** Incorrect. The workflow must enforce approval independently of the model.
 

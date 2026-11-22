@@ -26,13 +26,7 @@ Now we need to understand how the search engine determines which chunks are sema
 
 This is where **embedding models** become essential.
 
-The Databricks Generative AI Engineer Associate certification assesses the design and implementation of RAG applications, including vector-based semantic retrieval, model selection, and the use of Databricks AI Search. Domain 2 — Data Preparation accounts for 14% of the exam.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Databricks
-
-
+The Databricks Generative AI Engineer Associate certification assesses the design and implementation of RAG applications, including vector-based semantic retrieval, model selection, and the use of Databricks AI Search. Domain 2 — Data Preparation accounts for 14% of the exam.
 
 Our central principle is:
 
@@ -98,7 +92,7 @@ Where:
 
 For example, a hypothetical four-dimensional embedding might look like:
 
-```
+```json
 [0.18, -0.42, 0.71, 0.09]
 ```
 
@@ -107,6 +101,23 @@ The individual coordinates are generally not directly interpretable as named con
 The information is encoded across the vector as a whole.
 
 ### **3.2 The core retrieval pipeline**
+
+```mermaid
+flowchart TD
+    subgraph Offline["Offline — Build the Search Index"]
+        Chunks[("Policy Chunks in Delta Lake<br/>Text, IDs, metadata")] --> ModelA["Embedding Model Endpoint<br/>(e.g., GTE-Large)"]
+        ModelA --> Vectors[("Vector Representation<br/>1024-dim dense floats")]
+        Vectors --> Index[("AI Search Index")]
+    end
+    subgraph Online["Online — Answer Question"]
+        UserQ["Employee Question"] --> ModelOnline["Same Embedding Model<br/>(Strict model alignment)"]
+        ModelOnline --> QVec["Query Vector"]
+        QVec --> Sim{"Similarity Search<br/>(Cosine similarity)"}
+        Index --> Sim
+        Sim --> TopK["Top-K Relevant Chunks"]
+    end
+```
+
 
 OFFLINE — BUILD THE SEARCH INDEX
 
@@ -270,13 +281,7 @@ Semantic similarity
 
 **Relevant policy evidence**
 
-Databricks AI Search supports vector retrieval, hybrid retrieval, and full-text search in supported index configurations.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks AI Search supports vector retrieval, hybrid retrieval, and full-text search in supported index configurations.
 
 ### **Exam principle**
 
@@ -486,13 +491,39 @@ Without normalization, the rankings may differ.
 
 ### **Python demonstration**
 
-```
-import numpy as npa = np.array([1.0, 0.0])b = np.array([0.8, 0.6])c = np.array([10.0, 0.0])def l2_normalize(v):    magnitude = np.linalg.norm(v)    if magnitude == 0:        raise ValueError(            "Cannot normalize a zero vector"        )    return v / magnitudedef cosine_similarity(x, y):    return float(        np.dot(            l2_normalize(x),            l2_normalize(y)        )    )print("Dot(a, b):", np.dot(a, b))print("Dot(a, c):", np.dot(a, c))print("Cosine(a, b):", cosine_similarity(a, b))print("Cosine(a, c):", cosine_similarity(a, c))
+```python
+import numpy as np
+
+a = np.array([1.0, 0.0])
+b = np.array([0.8, 0.6])
+c = np.array([10.0, 0.0])
+
+
+def l2_normalize(v):
+    magnitude = np.linalg.norm(v)
+    if magnitude == 0:
+        raise ValueError("Cannot normalize a zero vector")
+    return v / magnitude
+
+
+def cosine_similarity(x, y):
+    return float(
+        np.dot(
+            l2_normalize(x),
+            l2_normalize(y)
+        )
+    )
+
+
+print("Dot(a, b):", np.dot(a, b))
+print("Dot(a, c):", np.dot(a, c))
+print("Cosine(a, b):", cosine_similarity(a, b))
+print("Cosine(a, c):", cosine_similarity(a, c))
 ```
 
 Expected conceptual results:
 
-```
+```text
 Dot(a, b): 0.8
 Dot(a, c): 10.0
 Cosine(a, b): 0.8
@@ -605,13 +636,7 @@ The current Databricks model documentation includes these examples:
 | `databricks-gte-large-en`         | 1,024                     | 8,192 tokens             | English, unnormalized vectors   |
 | `databricks-qwen3-embedding-0-6b` | Configurable, up to 1,024 | Approximately 32K tokens | Multilingual, instruction-aware |
 
-These specifications are documented for the current supported model configurations, but endpoint availability and serving parameters should be verified in the target workspace.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+These specifications are documented for the current supported model configurations, but endpoint availability and serving parameters should be verified in the target workspace.
 
 ### **Important distinction**
 
@@ -741,17 +766,11 @@ Some embedding models are trained with different query and document representati
 
 A model may recommend an input prefix such as:
 
-```
+```text
 Represent this sentence for searching relevant passages:
 ```
 
-The current Databricks documentation mentions such an instruction for BGE Large's query side, while noting that its usefulness is domain dependent.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Databricks documentation mentions such an instruction for BGE Large's query side, while noting that its usefulness is domain dependent.
 
 Other instruction-aware models have their own required or recommended formatting.
 
@@ -763,8 +782,13 @@ They mean using the model's intended query/document encoding process within one 
 
 ### **Example architecture**
 
-```
-def encode_document(text: str):    return embedding_model.embed_document(text)def encode_query(question: str):    return embedding_model.embed_query(question)
+```python
+def encode_document(text: str):
+    return embedding_model.embed_document(text)
+
+
+def encode_query(question: str):
+    return embedding_model.embed_query(question)
 ```
 
 This is a conceptual interface, not a literal requirement of every SDK.
@@ -847,13 +871,7 @@ However, multilingual capability is not automatically equally strong across all 
 
 ### **Relevant Databricks model**
 
-The currently documented Qwen3-Embedding-0.6B supports more than 100 languages and instruction-aware retrieval. It is therefore a reasonable multilingual candidate to evaluate alongside other eligible models.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The currently documented Qwen3-Embedding-0.6B supports more than 100 languages and instruction-aware retrieval. It is therefore a reasonable multilingual candidate to evaluate alongside other eligible models.
 
 It is not automatically the best banking model just because it supports many languages.
 
@@ -891,7 +909,7 @@ Use structured metadata filters and trusted business rules alongside semantic re
 
 For example, a question about current mortgage policy may need:
 
-```
+```text
 product_type = HOME_LOAN
 approval_status = APPROVED
 effective_from <= as_of_date
@@ -912,13 +930,7 @@ As of November 2026, Databricks documents embedding models accessed through Foun
 - `databricks-gte-large-en`
 - `databricks-bge-large-en`
 
-It also supports selected external embedding models through supported endpoint configurations.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+It also supports selected external embedding models through supported endpoint configurations.
 
 ### **Model comparison**
 
@@ -937,24 +949,30 @@ Use these specifications for shortlist design, not as a substitute for verificat
 
 ## **23. Calling an embedding endpoint**
 
-Databricks documents the `DatabricksOpenAI` client for embedding requests.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents the `DatabricksOpenAI` client for embedding requests.
 
 ### **Install**
 
-```
+```text
 %pip install databricks-openai numpy
 ```
 
 ### **Python example**
 
-```
-from databricks_openai import DatabricksOpenAIclient = DatabricksOpenAI()response = client.embeddings.create(    model="system.ai.gte-large-en",    input=(        "Self-employed applicants must provide "        "applicable tax assessments."    ))vector = response.data[0].embeddingprint("Dimensions:", len(vector))print("First 5 values:", vector[:5])
+```python
+from databricks_openai import DatabricksOpenAI
+
+client = DatabricksOpenAI()
+response = client.embeddings.create(
+    model="system.ai.gte-large-en",
+    input=(
+        "Self-employed applicants must provide "
+        "applicable tax assessments."
+    )
+)
+vector = response.data[0].embedding
+print("Dimensions:", len(vector))
+print("First 5 values:", vector[:5])
 ```
 
 This uses the Databricks Foundation Model service name documented for GTE Large.
@@ -975,13 +993,25 @@ Do not hardcode expected vector coordinates.
 
 A production embedding pipeline should validate the returned vector.
 
-```
-import mathdef validate_embedding(    embedding: list[float],    expected_dim: int):    if len(embedding) != expected_dim:        raise ValueError(            "Unexpected embedding dimension"        )    if any(        not math.isfinite(value)        for value in embedding    ):        raise ValueError(            "Embedding contains NaN or infinity"        )    if all(value == 0 for value in embedding):        raise ValueError(            "Zero vector is not usable here"        )
+```python
+import math
+
+
+def validate_embedding(
+    embedding: list[float],
+    expected_dim: int
+):
+    if len(embedding) != expected_dim:
+        raise ValueError("Unexpected embedding dimension")
+    if any(not math.isfinite(value) for value in embedding):
+        raise ValueError("Embedding contains NaN or infinity")
+    if all(value == 0 for value in embedding):
+        raise ValueError("Zero vector is not usable here")
 ```
 
 For the documented 1,024-dimensional GTE Large configuration:
 
-```
+```text
 validate_embedding(    vector,    expected_dim=1024)
 ```
 
@@ -997,19 +1027,13 @@ This validation does not establish whether the embedding is semantically good.
 
 It only checks basic structural correctness.
 
-## **25. Use Databricks SQL&#x20;**`ai_query`
+## **25. Use Databricks SQL**`ai_query`
 
-Databricks supports calling compatible embedding endpoints through the `ai_query` SQL function. Its documentation currently identifies embedding use through `ai_query`, with the relevant interface in Public Preview.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks supports calling compatible embedding endpoints through the `ai_query` SQL function. Its documentation currently identifies embedding use through `ai_query`, with the relevant interface in Public Preview.
 
 ### **SQL example**
 
-```
+```text
 
 SELECT
   ai_query(
@@ -1027,13 +1051,13 @@ The output is a vector-like array, not an English answer.
 
 Assume a governed table contains prepared retrieval text:
 
-```
+```text
 banking.prepared.search_chunks
 ```
 
 with:
 
-```
+```text
 chunk_id
 chunk_to_embed
 source_uri
@@ -1041,7 +1065,7 @@ source_uri
 
 Then:
 
-```
+```text
 
 SELECT
   chunk_id,
@@ -1076,15 +1100,31 @@ Suppose we want to embed 1,000 cleaned policy chunks.
 
 A simple Spark SQL approach is:
 
-```
-from pyspark.sql import functions as Fsource = (    spark.table(        "banking.prepared.search_chunks"    )    .filter(        F.col("chunk_to_embed").isNotNull()    )    .filter(        F.length(            F.trim("chunk_to_embed")        ) > 0    ))embedded = source.withColumn(    "embedding",    F.expr(        "ai_query("        "'system.ai.gte-large-en', "        "chunk_to_embed)"    ))display(    embedded.select(        "chunk_id",        "embedding"    ).limit(5))
+```python
+from pyspark.sql import functions as F
+
+source = (
+    spark.table("banking.prepared.search_chunks")
+    .filter(F.col("chunk_to_embed").isNotNull())
+    .filter(F.length(F.trim("chunk_to_embed")) > 0)
+)
+embedded = source.withColumn(
+    "embedding",
+    F.expr("ai_query('system.ai.gte-large-en', chunk_to_embed)")
+)
+display(
+    embedded.select(
+        "chunk_id",
+        "embedding"
+    ).limit(5)
+)
 ```
 
 This uses Databricks SQL AI inference through the Spark DataFrame expression interface.
 
 ### **Persist to Delta**
 
-```
+```text
 (    embedded.write    .format("delta")    .mode("overwrite")    .saveAsTable(        "banking.prepared.embedded_policy_chunks"    ))
 ```
 
@@ -1137,27 +1177,34 @@ This simplifies application engineering.
 
 It also means query embedding may add inference latency at query time.
 
-Databricks' performance documentation explicitly discusses this trade-off.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' performance documentation explicitly discusses this trade-off.
 
 ### **Create a managed-embedding index**
 
+```python
+import os
+from databricks.ai_search.client import AISearchClient
+
+search_client = AISearchClient()
+managed_index = search_client.create_delta_sync_index(
+    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],
+    source_table_name="banking.prepared.search_chunks",
+    index_name="banking.prepared.policy_managed_index",
+    pipeline_type="TRIGGERED",
+    primary_key="chunk_id",
+    embedding_source_column="chunk_to_embed",
+    embedding_model_endpoint_name="databricks-gte-large-en",
+    columns_to_sync=[
+        "chunk_to_retrieve",
+        "document_id",
+        "document_version",
+        "section_id",
+        "source_uri"
+    ]
+)
 ```
-import osfrom databricks.ai_search.client import AISearchClientsearch_client = AISearchClient()managed_index = search_client.create_delta_sync_index(    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],    source_table_name=(        "banking.prepared.search_chunks"    ),    index_name=(        "banking.prepared.policy_managed_index"    ),    pipeline_type="TRIGGERED",    primary_key="chunk_id",    embedding_source_column="chunk_to_embed",    embedding_model_endpoint_name=(        "databricks-gte-large-en"    ),    columns_to_sync=[        "chunk_to_retrieve",        "document_id",        "document_version",        "section_id",        "source_uri"    ])
-```
 
-This follows the current AI Search SDK configuration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This follows the current AI Search SDK configuration.
 
 The selected model endpoint and AI Search endpoint must be compatible, accessible, and configured in the workspace.
 
@@ -1183,7 +1230,7 @@ With self-managed embeddings:
 
 ### **Create a self-managed embedding index**
 
-```
+```text
 self_managed_index = (    search_client.create_delta_sync_index(        endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],        source_table_name=(            "banking.prepared.embedded_policy_chunks"        ),        index_name=(            "banking.prepared.policy_vector_index"        ),        pipeline_type="TRIGGERED",        primary_key="chunk_id",        embedding_dimension=1024,        embedding_vector_column="embedding",        columns_to_sync=[            "chunk_to_retrieve",            "document_id",            "source_uri"        ]    ))
 ```
 
@@ -1191,7 +1238,7 @@ The indexed `embedding` column must contain a supported numeric vector represent
 
 ### **Query with a compatible vector**
 
-```
+```text
 question = (    "What income evidence is required "    "for self-employed borrowers?")query_result = client.embeddings.create(    model="system.ai.gte-large-en",    input=question)query_vector = query_result.data[0].embeddingresults = self_managed_index.similarity_search(    query_vector=query_vector,    columns=[        "chunk_id",        "chunk_to_retrieve",        "source_uri"    ],    num_results=5)
 ```
 
@@ -1438,7 +1485,7 @@ If 500 chunks change, we should ideally re-embed those affected chunks rather th
 
 A useful embedding record might include:
 
-```
+```json
 {
   "chunk_id": "HL-V4-C01",
   "text_hash": "sha256-of-embedding-input",
@@ -1457,16 +1504,12 @@ Every new user query may require embedding generation.
 
 Suppose the online path is:
 
-```
-Receive query
-     ↓
-Generate query embedding
-     ↓
-Search vector index
-     ↓
-Rerank evidence
-     ↓
-Call generation model
+```mermaid
+flowchart TD
+    Q["Receive Query"] --> Embed["Generate Query Embedding<br/>(Same embedding model)"]
+    Embed --> Search["Search Vector Index<br/>(Cosine / Dot Product ANN)"]
+    Search --> Rerank["Rerank Evidence"]
+    Rerank --> Gen["Call Generation Model"]
 ```
 
 The query embedding adds both inference latency and cost.
@@ -1495,13 +1538,7 @@ End-to-end p95 must be measured directly; it cannot be inferred from summing ind
 - Avoid embedding an unchanged corpus repeatedly.
 - Evaluate self-managed query embeddings where operational requirements justify them.
 
-Databricks' current AI Search performance guide recommends avoiding scale-to-zero for real-time production endpoints when cold starts would violate latency requirements.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' current AI Search performance guide recommends avoiding scale-to-zero for real-time production endpoints when cold starts would violate latency requirements.
 
 ## **36. Caching embeddings**
 
@@ -1573,13 +1610,7 @@ Retrieval, answer quality, freshness, latency, cost
 
 ### **Important nuance**
 
-Databricks AI Search can support a separate endpoint for query embeddings when it serves the **same embedding model** as the ingestion endpoint. That is an operational optimization, not permission to switch query embedding models arbitrarily.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks AI Search can support a separate endpoint for query embeddings when it serves the **same embedding model** as the ingestion endpoint. That is an operational optimization, not permission to switch query embedding models arbitrarily.
 
 # **Part XII — Banking Architecture Scenarios**
 

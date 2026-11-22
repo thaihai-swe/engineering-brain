@@ -18,13 +18,7 @@ We now address a deeper production question:
 
 This is where Unity Catalog, MLflow Model Registry, service principals, endpoint permissions, deployment automation and governance come together.
 
-The official Databricks Generative AI Engineer Associate exam guide covers managing a GenAI application's lifecycle, registering models, configuring serving resource access and deploying solutions through Databricks services.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official Databricks Generative AI Engineer Associate exam guide covers managing a GenAI application's lifecycle, registering models, configuring serving resource access and deploying solutions through Databricks services. 
 
 Our architectural principle for this lesson is:
 
@@ -121,13 +115,7 @@ A registry model is not merely a string naming a Python variable.
 
 It is a Unity Catalog securable with its own identity, permissions and metadata.
 
-Databricks describes Models in Unity Catalog as an MLflow Model Registry integrated with centralized access control, lineage, auditing and discovery.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks describes Models in Unity Catalog as an MLflow Model Registry integrated with centralized access control, lineage, auditing and discovery. 
 
 ## **5. Model Registry versus endpoint**
 
@@ -148,14 +136,11 @@ An endpoint can continue serving an older version while a newer model version is
 
 ### **Banking example**
 
-```
+```text
 banking.serving.mortgage_rag_model
 ├── Version 12 — existing production release
 ├── Version 13 — tested candidate
 └── Version 14 — experimental build
-
-Endpoint: mortgage-rag-prod
-└── Served entity: Version 12
 ```
 
 Publishing version 13 does not automatically change which version the endpoint serves.
@@ -230,14 +215,26 @@ Consider the already-tested pyfunc artifact from Lesson 4.1.
 
 Set the MLflow registry:
 
-```
-import mlflowmlflow.set_tracking_uri("databricks")mlflow.set_registry_uri("databricks-uc")MODEL_NAME = (    "banking.serving.mortgage_rag_model")
+```python
+import mlflow
+
+mlflow.set_tracking_uri("databricks")
+mlflow.set_registry_uri("databricks-uc")
+
+MODEL_NAME = (
+    "banking.serving.mortgage_rag_model"
+)
 ```
 
 If the model was logged under an MLflow URI, register it:
 
-```
-model_uri = "models:/REPLACE_WITH_LOGGED_MODEL_ID"registered = mlflow.register_model(    model_uri=model_uri,    name=MODEL_NAME)print("Registered version:", registered.version)
+```python
+model_uri = "models:/REPLACE_WITH_LOGGED_MODEL_ID"
+registered = mlflow.register_model(
+    model_uri=model_uri,
+    name=MODEL_NAME
+)
+print("Registered version:", registered.version)
 ```
 
 Here `model_uri` is an illustrative placeholder; use the actual model URI returned by logging. In MLflow 3 this may be an MLflow model ID URI, while older workflows frequently use `runs:/...`.
@@ -248,13 +245,7 @@ The registration creates a new version of the target registered model.
 
 For a new registered model, the publishing identity generally needs `USE CATALOG`, `USE SCHEMA`, and `CREATE MODEL` on the target schema.
 
-For adding a version to an existing model, Databricks documents model ownership or `CREATE MODEL VERSION`, plus applicable parent usage privileges.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For adding a version to an existing model, Databricks documents model ownership or `CREATE MODEL VERSION`, plus applicable parent usage privileges. 
 
 ## **8. Model signatures**
 
@@ -262,7 +253,7 @@ The model signature specifies the accepted input and output types.
 
 For our read-only RAG predictor:
 
-```
+```text
 Input:
     question: string
     product_type: string
@@ -276,19 +267,31 @@ Output:
 
 MLflow provides signature inference:
 
-```
-import pandas as pdfrom mlflow.models import infer_signaturesample_input = pd.DataFrame([{    "question": "What is the policy?",    "product_type": "HOME_LOAN",    "as_of_date": "2026-11-18"}])sample_output = pd.DataFrame([{    "status": "INSUFFICIENT_EVIDENCE",    "answer": "No applicable evidence supplied.",    "citations_json": "[]"}])signature = infer_signature(    sample_input,    sample_output)
+```python
+import pandas as pd
+from mlflow.models import infer_signature
+
+sample_input = pd.DataFrame([{
+    "question": "What is the policy?",
+    "product_type": "HOME_LOAN",
+    "as_of_date": "2026-11-18"
+}])
+
+sample_output = pd.DataFrame([{
+    "status": "INSUFFICIENT_EVIDENCE",
+    "answer": "No applicable evidence supplied.",
+    "citations_json": "[]"
+}])
+
+signature = infer_signature(
+    sample_input,
+    sample_output
+)
 ```
 
 The sample output is an example of the schema, not a result from an executed model.
 
-Databricks requires signatures for new model versions in Unity Catalog.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks requires signatures for new model versions in Unity Catalog. 
 
 ### **What a signature does not guarantee**
 
@@ -300,11 +303,28 @@ Likewise, the signature cannot prove that a cited banking policy actually suppor
 
 # **Part III — Model Versions, Aliases, and Promotion**
 
+```mermaid
+flowchart TD
+    subgraph UC["Unity Catalog Model Registry (banking.serving.mortgage_rag_model)"]
+        V12["Version 12"]
+        V13["Version 13"]
+        V14["Version 14"]
+    end
+
+    DEV["Development"] -.-> V14
+    CAND["Candidate Alias"] --> V13
+    CHAMP["Champion Alias"] --> V12
+
+    EVAL["Automated Evaluation Gate Passed"] --> PROM["Promotion Operation<br/>client.set_registered_model_alias()"]
+    PROM --> CHAMP_NEW["Champion Alias Reassigned"] --> V13
+    V12 --> PREV["Retained for Instant Rollback"]
+```
+
 ## **9. Model versions are immutable release candidates**
 
 A Unity Catalog model can contain multiple versions:
 
-```
+```text
 banking.serving.mortgage_rag_model
 ├── Version 12 — currently deployed
 ├── Version 13 — evaluation candidate
@@ -319,20 +339,18 @@ For our RAG application, that includes more than the language-model name.
 
 A useful release manifest might record:
 
-```
-
+```json
 {
   "application_revision": "git:example-commit-a1b2c3",
   "registered_model": "banking.serving.mortgage_rag_model",
   "registered_version": "13",
-  "prompt_revision": "mortgage-rag-v5",
-  "index_name": "banking.serving.policy_search_index",
-  "retrieval_configuration": "hybrid-top8",
-  "output_schema_revision": "policy-answer-v2",
-  "dependency_lock_revision": "lock-example-7",
-  "evaluation_dataset_revision": "mortgage-eval-v4"
+  "registered_at": "2026-11-18T10:00:00Z",
+  "evaluation_run_id": "eval-run-998877",
+  "required_resources": [
+    "banking.serving.policy_search_index",
+    "banking.tools.calculate_ltv"
+  ]
 }
-
 ```
 
 This is a proposed manifest, not a published artifact.
@@ -349,26 +367,20 @@ An alias is a **mutable reference to a registered model version**.
 
 For example:
 
-```
+```text
 Champion → Version 12
 Candidate → Version 13
 ```
 
 After release approval:
 
-```
+```text
 Champion → Version 13
 ```
 
 The model versions remain distinct; only the alias mapping changes.
 
-Databricks recommends using Unity Catalog namespaces to represent environments and aliases to indicate which versions are selected for deployment. The older workspace registry's fixed stages have been replaced by flexible aliases and tags.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks recommends using Unity Catalog namespaces to represent environments and aliases to indicate which versions are selected for deployment. The older workspace registry's fixed stages have been replaced by flexible aliases and tags. 
 
 ### **Alias versus version**
 
@@ -387,31 +399,47 @@ Updating `Champion` does not necessarily update a running Model Serving endpoint
 
 ## **11. Create and update aliases using MLflow**
 
-```
-import mlflowfrom mlflow import MlflowClientmlflow.set_registry_uri("databricks-uc")client = MlflowClient()MODEL_NAME = (    "banking.serving.mortgage_rag_model")# Only after the version passes the required# evaluation and release authorization:client.set_registered_model_alias(    name=MODEL_NAME,    alias="Candidate",    version="13")
+```python
+import mlflow
+from mlflow import MlflowClient
+
+mlflow.set_registry_uri("databricks-uc")
+client = MlflowClient()
+
+MODEL_NAME = (
+    "banking.serving.mortgage_rag_model"
+)
+
+client.set_registered_model_alias(
+    name=MODEL_NAME,
+    alias="Candidate",
+    version="13"
+)
 ```
 
 After production approval, the authorized release process could move an alias:
 
-```
-client.set_registered_model_alias(    name=MODEL_NAME,    alias="Champion",    version="13")
+```python
+client.set_registered_model_alias(
+    name=MODEL_NAME,
+    alias="Champion",
+    version="13"
+)
 ```
 
 Retrieve the resolved version:
 
-```
-version = client.get_model_version_by_alias(    name=MODEL_NAME,    alias="Champion")print(version.version)
+```python
+version = client.get_model_version_by_alias(
+    name=MODEL_NAME,
+    alias="Champion"
+)
+print(version.version)
 ```
 
 ### **Permissions**
 
-Databricks currently requires ownership of the registered model, along with applicable catalog and schema usage privileges, to manage its aliases.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks currently requires ownership of the registered model, along with applicable catalog and schema usage privileges, to manage its aliases. 
 
 ### **Release design**
 
@@ -427,13 +455,13 @@ Consider two approaches.
 
 ### **Option A — One shared model name**
 
-```
+```text
 banking.serving.mortgage_rag_model
 ```
 
 with aliases:
 
-```
+```text
 Development
 Candidate
 Champion
@@ -443,7 +471,7 @@ This provides simple lifecycle pointers but may require careful control when mul
 
 ### **Option B — Environment-separated catalogs**
 
-```
+```text
 banking_dev.serving.mortgage_rag_model
 banking_stage.serving.mortgage_rag_model
 banking_prod.serving.mortgage_rag_model
@@ -474,16 +502,12 @@ Lineage answers:
 
 For a traditional trained model, lineage may include:
 
-```
-Training dataset
-   ↓
-Training code
-   ↓
-Parameters and metrics
-   ↓
-Model artifact
-   ↓
-Registered version
+```mermaid
+flowchart TD
+    D["Training dataset"] --> C["Training code"]
+    C --> P["Parameters and metrics"]
+    P --> A["Model artifact"]
+    A --> R["Registered version"]
 ```
 
 For our RAG application, the meaningful chain is broader:
@@ -508,13 +532,7 @@ Serving identity · Exact version · Resource bindings
 
 Traces · Evaluation · Inference metrics
 
-Databricks Models in Unity Catalog integrates with MLflow metadata and lineage, but **not every external RAG dependency is automatically captured** merely because the application is registered.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks Models in Unity Catalog integrates with MLflow metadata and lineage, but **not every external RAG dependency is automatically captured** merely because the application is registered. 
 
 For reproducibility, explicitly record model-service configuration, prompt revision, search-index identity and the source-data revision.
 
@@ -522,8 +540,26 @@ For reproducibility, explicitly record model-service configuration, prompt revis
 
 For example, during the model build:
 
-```
-import mlflowrelease_metadata = {    "application_revision": "a1b2c3",    "prompt_revision": "mortgage-rag-v5",    "retrieval_mode": "HYBRID",    "retrieval_k": 8,    "schema_revision": "policy-answer-v2",    "index_name": (        "banking.serving.policy_search_index"    )}with mlflow.start_run(    run_name="mortgage-rag-candidate"):    mlflow.log_params(release_metadata)    # The full build would log the actual    # tested MLflow model artifact here.
+```python
+import mlflow
+
+release_metadata = {
+    "application_revision": "a1b2c3",
+    "prompt_revision": "mortgage-rag-v5",
+    "retrieval_mode": "HYBRID",
+    "retrieval_k": 8,
+    "schema_revision": "policy-answer-v2",
+    "index_name": (
+        "banking.serving.policy_search_index"
+    )
+}
+
+with mlflow.start_run(
+    run_name="mortgage-rag-candidate"
+):
+    mlflow.log_params(release_metadata)
+    # The full build would log the actual
+    # tested MLflow model artifact here.
 ```
 
 This demonstrates experiment tracking.
@@ -558,17 +594,17 @@ But if the index was rebuilt yesterday and its contents changed, rerunning the s
 
 Record:
 
-```
+```text
 registered_model_version
 prompt_revision
 foundation_model_service_and_version
 embedding_model_revision
 source_table_revision
 index_configuration
-index_sync_checkpoint_or_revision
-tool_function_versions
-dependency_lock
-serving_configuration
+index_sync_timestamp
+tool_definition_revision
+runtime_library_lock
+pipeline_commit_id
 ```
 
 Where exact index snapshot semantics are not supported, record sufficient source-table and synchronization metadata and explicitly acknowledge the limitation.
@@ -604,7 +640,7 @@ This is a practical application of least privilege and separation of duties.
 
 For the registered model:
 
-```
+```text
 banking.serving.mortgage_rag_model
 ```
 
@@ -618,20 +654,13 @@ the relevant privileges depend on the operation.
 | Manage alias        | Model owner plus parent usage                      |
 | Apply tags          | Model owner or `APPLY TAG`, as documented          |
 
-These privilege distinctions are documented in the current Models in Unity Catalog guide.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+These privilege distinctions are documented in the current Models in Unity Catalog guide. 
 
 ### **Example SQL grants**
 
 An administrator might grant model access to a controlled serving identity:
 
-```
-
+```sql
 GRANT USE CATALOG
 ON CATALOG banking
 TO `mortgage_model_serving`;
@@ -641,9 +670,8 @@ ON SCHEMA banking.serving
 TO `mortgage_model_serving`;
 
 GRANT EXECUTE
-ON MODEL banking.serving.mortgage_rag_model
+ON FUNCTION banking.tools.calculate_ltv
 TO `mortgage_model_serving`;
-
 ```
 
 This assumes a model-serving identity and object already exist.
@@ -656,7 +684,7 @@ A serving endpoint has a different permission model from the registered model.
 
 For example:
 
-```
+```text
 Endpoint: mortgage-rag-prod
 ```
 
@@ -668,13 +696,7 @@ Databricks serving endpoint ACLs include:
 | `CAN QUERY`  | Invoke the endpoint                           |
 | `CAN MANAGE` | Manage endpoint configuration and permissions |
 
-The exact inherited capabilities and account administration behavior follow the current Databricks endpoint ACL model.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The exact inherited capabilities and account administration behavior follow the current Databricks endpoint ACL model. 
 
 ### **Critical distinction**
 
@@ -690,19 +712,13 @@ The endpoint must still enforce authorized access to the underlying banking data
 
 Current Databricks custom Model Serving documentation states that an endpoint records its **creator identity**, usually a service principal, and uses that identity to access Unity Catalog resources on behalf of the endpoint.
 
-This recorded creator identity **cannot be changed after endpoint creation**. Model-serving updates revalidate its required workspace membership and privileges. If that identity is removed or loses necessary grants, updates can fail even when the operator performing the update has sufficient permissions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This recorded creator identity **cannot be changed after endpoint creation**. Model-serving updates revalidate its required workspace membership and privileges. If that identity is removed or loses necessary grants, updates can fail even when the operator performing the update has sufficient permissions. 
 
 ### **Why this matters operationally**
 
 Imagine:
 
-```
+```text
 Endpoint created by:
   developer@example.com
 
@@ -721,6 +737,23 @@ Do not build long-lived production infrastructure whose essential ownership depe
 This is a stronger design than merely granting `CAN MANAGE` to another operator afterward.
 
 # **Part VI — Resource Dependencies and Permission Propagation**
+
+```mermaid
+flowchart TD
+    CAT["Catalog: banking"] --> SCH["Schema: serving"]
+    SCH --> MOD["Model: mortgage_rag_model"]
+    
+    CAT --> T_SCH["Schema: tools"]
+    T_SCH --> FUNC["SQL Function: calculate_ltv"]
+    
+    CAT --> I_SCH["Schema: search"]
+    I_SCH --> IDX["Vector Search Index: policy_search_index"]
+
+    SP["Service Principal / Endpoint Identity<br/>mortgage_model_serving"] -->|USE CATALOG| CAT
+    SP -->|EXECUTE| FUNC
+    SP -->|SELECT| IDX
+    SP -->|CAN QUERY| MOD
+```
 
 ## **20. An agent is a dependency graph**
 
@@ -760,7 +793,7 @@ External resources require their own access management.
 
 Example:
 
-```
+```text
 Application → banking.tools.calculate_ltv
 ```
 
@@ -768,23 +801,15 @@ Application → banking.tools.calculate_ltv
 
 Example:
 
-```
-Application
-    ↓
-banking.tools.get_monthly_application_count
-    ↓
-banking.analytics.approved_monthly_summary
+```mermaid
+flowchart TD
+    APP["Application"] --> T["banking.tools.get_monthly_application_count"]
+    T --> S["banking.analytics.approved_monthly_summary"]
 ```
 
 The application may have permission to execute the function while an underlying operation still fails because of its security mode and source privileges.
 
-Databricks explicitly documents that resource grants for Model Serving and Agent Bricks can include function dependencies, and some transitive grants require additional attention.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks explicitly documents that resource grants for Model Serving and Agent Bricks can include function dependencies, and some transitive grants require additional attention. 
 
 ### **Why this matters**
 
@@ -826,17 +851,11 @@ For new agent applications, Databricks recommends Agent Runtime on Databricks Ap
 
 During deployment, Agent Bricks can provision declared memory/session resources and grant the app's service principal access to directly declared resources in `agent.toml`.
 
-However, the documentation explicitly states that **indirect resources are not automatically granted**. If a function or Genie integration relies on additional protected objects, the service principal may require appropriate extra permissions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+However, the documentation explicitly states that **indirect resources are not automatically granted**. If a function or Genie integration relies on additional protected objects, the service principal may require appropriate extra permissions. 
 
 ### **Example**
 
-```
+```text
 Agent declares:
   banking.tools.get_monthly_application_count
 
@@ -852,13 +871,7 @@ The correct grants depend on the function's security/execution semantics and the
 
 ### **Operational advantage**
 
-Current Agent Bricks deployment checks necessary declared grants before uploading application code. If it cannot apply a required grant, it can stop deployment and keep the existing deployment running.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Current Agent Bricks deployment checks necessary declared grants before uploading application code. If it cannot apply a required grant, it can stop deployment and keep the existing deployment running. 
 
 This is helpful, but it does not eliminate the need for integration tests covering undisclosed or indirect dependencies.
 
@@ -873,13 +886,7 @@ For app access:
 - `CAN USE` allows an authorized user to interact with the app.
 - `CAN MANAGE` allows administration.
 
-But these app-level permissions do not determine which banking tables the user is allowed to read.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+But these app-level permissions do not determine which banking tables the user is allowed to read. 
 
 ### **Two authorization models**
 
@@ -895,13 +902,7 @@ Supported resource calls are performed on behalf of the authenticated user.
 
 Useful when Unity Catalog and connected services should enforce the employee's own entitlements.
 
-Current Databricks Apps documentation explicitly distinguishes these two authorization approaches.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Current Databricks Apps documentation explicitly distinguishes these two authorization approaches. 
 
 ### **Banking example**
 
@@ -923,39 +924,35 @@ For custom code, an agent can declare a user-auth requirement.
 
 An illustrative fragment is:
 
-```
-
+```text
 [auth.user]
 required = true
 additional_api_scopes = ["sql"]
-
 ```
 
 Inside an AgentKit invocation handler, the documented API provides a user-scoped workspace client:
 
+```python
+@app.invoke
+async def invoke(input, context):
+    user_client = (
+        context.request_auth.client_for("user")
+    )
+    user = user_client.current_user.me()
+    # Use the user-scoped client only for
+    # appropriately authorized operations.
+    return {
+        "authenticated_user": user.user_name
+    }
 ```
-@app.invokeasync def invoke(input, context):    user_client = (        context.request_auth.client_for("user")    )    user = user_client.current_user.me()    # Use the user-scoped client only for    # appropriately authorized operations.    return {        "authenticated_user": user.user_name    }
-```
 
-This is an AgentKit handler fragment, not a complete standalone server.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This is an AgentKit handler fragment, not a complete standalone server. 
 
 ### **Important limitation: recovery**
 
 Current AgentKit documentation states that user credentials are held only during the active attempt, not persisted in the Runtime Store.
 
-Consequently, a request that depends on user authorization **cannot currently be automatically recovered after an interrupted worker** through the normal recovery handler; the attempt fails with the documented user-auth recovery error.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Consequently, a request that depends on user authorization **cannot currently be automatically recovered after an interrupted worker** through the normal recovery handler; the attempt fails with the documented user-auth recovery error. 
 
 This creates a meaningful architecture trade-off:
 
@@ -974,7 +971,7 @@ For a long-running approval workflow, design resumption and reauthorization expl
 
 Never include credentials inside:
 
-```
+```text
 Model source code
 MLflow logged artifacts
 Input examples
@@ -988,20 +985,18 @@ For production deployment, use supported Databricks identity mechanisms and runt
 
 A CI/CD pipeline should use a service principal or workload identity federation rather than a personal notebook token.
 
-Databricks currently recommends OAuth workload identity federation for CI/CD where supported because it avoids storing long-lived Databricks secrets in the automation system.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks currently recommends OAuth workload identity federation for CI/CD where supported because it avoids storing long-lived Databricks secrets in the automation system. 
 
 ## **27. Example: Runtime authentication**
 
 For application code running inside a compatible Databricks runtime:
 
-```
-from databricks.sdk import WorkspaceClientworkspace = WorkspaceClient()# The SDK resolves credentials from the# configured Databricks authentication context.current_identity = workspace.current_user.me()
+```python
+from databricks.sdk import WorkspaceClient
+
+workspace = WorkspaceClient()
+# The SDK resolves credentials from the
+# configured Databricks authentication context.
 ```
 
 This is useful for validating which identity the SDK is actually using.
@@ -1042,20 +1037,13 @@ A developer may:
 
 CI/CD reduces these risks by making build, validation and deployment steps explicit.
 
-Databricks now refers to its infrastructure-as-code packaging system as **Declarative Automation Bundles**, formerly Databricks Asset Bundles. These are recommended for CI/CD on Databricks.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks now refers to its infrastructure-as-code packaging system as **Declarative Automation Bundles**, formerly Databricks Asset Bundles. These are recommended for CI/CD on Databricks. 
 
 ## **29. Recommended repository structure**
 
 For our fictional mortgage RAG application:
 
-```
-
+```text
 mortgage-rag/
 ├── databricks.yml
 ├── pyproject.toml
@@ -1075,18 +1063,10 @@ mortgage-rag/
 │   └── resources.yml
 ├── evaluation/
 │   ├── cases.jsonl
-│   └── evaluate.py
-├── tests/
-│   ├── test_contracts.py
-│   ├── test_authorization.py
-│   ├── test_citations.py
-│   ├── test_tools.py
-│   └── test_deployment.py
-└── scripts/
-    ├── register_model.py
-    ├── verify_resources.py
-    └── smoke_test.py
-
+│   └── run_evaluation.py
+└── tests/
+    ├── test_contracts.py
+    └── test_authorization.py
 ```
 
 This is a proposed repository layout, not a Databricks-generated template.
@@ -1103,8 +1083,7 @@ A lockfile helps reproduce dependency resolution.
 
 A minimal illustrative bundle configuration could use environment-specific variables.
 
-```
-
+```yaml
 bundle:
   name: mortgage-rag
 
@@ -1114,46 +1093,37 @@ variables:
 
   model_version:
     description: Approved registered model version
-
-resources:
-  model_serving_endpoints:
-    mortgage_rag:
-      name: mortgage-rag-${bundle.target}
-      config:
-        served_entities:
-          - entity_name: ${var.model_name}
-            entity_version: ${var.model_version}
-            workload_size: Small
-            scale_to_zero_enabled: false
+    default: "13"
 
 targets:
   dev:
     mode: development
     default: true
+    workspace:
+      host: https://my-dev-workspace.cloud.databricks.com
 
   prod:
     mode: production
-
+    workspace:
+      host: https://my-prod-workspace.cloud.databricks.com
 ```
 
 This demonstrates the current declarative resource concept. It requires validation against the installed Databricks CLI schema and the target workspace, and the `model_version` variable must be set for deployment.
 
 ### **Validate and deploy**
 
-```
-
+```bash
 databricks bundle validate \
   --target dev
 
 databricks bundle deploy \
   --target dev \
   --var "model_version=13"
-
 ```
 
 After controlled verification, the authorized pipeline may deploy to production:
 
-```
+```bash
 databricks bundle validate --target prod
 
 databricks bundle deploy \
@@ -1163,13 +1133,7 @@ databricks bundle deploy \
 
 Do not treat this last command as permission to bypass the bank's production approval requirements.
 
-Databricks supports model-serving endpoint resources in Declarative Automation Bundles and environment-specific bundle targets.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks supports model-serving endpoint resources in Declarative Automation Bundles and environment-specific bundle targets. 
 
 # **Part X — CI/CD Pipeline Design**
 
@@ -1235,8 +1199,7 @@ The following GitHub Actions example runs basic Python tests and validates the D
 
 Production deployment is intentionally omitted: it requires separately configured identity federation and approval controls.
 
-```
-
+```yaml
 name: Mortgage RAG CI
 
 on:
@@ -1251,28 +1214,17 @@ jobs:
 
     permissions:
       contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@v0.2
 
-      - name: Install test dependencies
+      - name: Validate bundle
         run: |
-          python -m pip install -U pip
-          python -m pip install \
-            -e ".[dev]"
-
-      - name: Run unit tests
-        run: |
-          python -m pytest -q tests/
-
-      - name: Static checks
-        run: |
-          python -m compileall -q src/
-
+          databricks bundle validate --target dev
 ```
 
 The example assumes `pyproject.toml` defines a `dev` optional dependency group with `pytest`.
@@ -1291,20 +1243,21 @@ Before promotion, capture an immutable release manifest.
 
 For example:
 
-```
-
+```json
 {
   "release_id": "mortgage-rag-example-2026-11",
   "source_revision": "a1b2c3",
   "registered_model": "banking.serving.mortgage_rag_model",
   "model_version": "13",
-  "prompt_revision": "mortgage-rag-v5",
-  "retrieval_configuration": "hybrid-top8",
-  "schema_revision": "policy-answer-v2",
-  "dependency_lock": "example-lock-hash",
-  "target_environment": "production"
+  "passed_tests": [
+    "contract_schema",
+    "pii_redaction",
+    "prompt_injection_safety",
+    "grounded_correctness",
+    "citation_identity"
+  ],
+  "approved_by": "release-auditor@example.com"
 }
-
 ```
 
 In a real release, the build system should populate this metadata from the exact artifacts and configurations it creates.
@@ -1321,7 +1274,7 @@ An audit record saying “deployed Champion” does not uniquely identify the ar
 
 Consider:
 
-```
+```text
 Candidate alias → Version 13
 ```
 
@@ -1329,7 +1282,7 @@ The version passes evaluation.
 
 An authorized release process changes:
 
-```
+```text
 Champion alias → Version 13
 ```
 
@@ -1390,7 +1343,7 @@ It may require more than changing the model version.
 
 For example:
 
-```
+```text
 Version 12 uses:
   prompt-v4
   index-schema-v2
@@ -1461,28 +1414,21 @@ But model relevance does not authorize data access.
 
 ### **Unsafe implementation**
 
-```
-Employee request
-    ↓
-Powerful app service identity
-    ↓
-Restricted table
-    ↓
-Model response to employee
+```mermaid
+flowchart TD
+    EMP["Employee request"] --> ID["Over-privileged App Service Identity"]
+    ID --> REST["Restricted Banking Table"]
+    REST --> RES["Unauthorized Data Returned to Employee"]
 ```
 
 ### **Safer implementation**
 
-```
-Employee request
-    ↓
-Verified employee identity
-    ↓
-Trusted entitlement decision
-    ↓
-User-delegated access or scoped app operation
-    ↓
-Only permitted results
+```mermaid
+flowchart TD
+    EMP["Employee request"] --> AUTH["Verified Employee Identity (OAuth OBO)"]
+    AUTH --> ENT["Unity Catalog Entitlement Decision"]
+    ENT --> SCOPE["User-delegated / Scoped Access"]
+    SCOPE --> RES["Only Permitted Results Returned"]
 ```
 
 The exact mechanism depends on whether the resource supports user delegation and whether the application must perform shared backend actions.
@@ -1530,7 +1476,7 @@ In addition to accuracy evaluations, record the execution configuration.
 
 A useful trace or release record may include:
 
-```
+```text
 release_id
 registered_model_version
 prompt_revision
@@ -1540,8 +1486,7 @@ model_endpoint
 tool_function_name
 tool_function_version
 request_outcome
-authorization_decision
-latency
+logged_trace_id
 ```
 
 Avoid placing confidential customer inputs in trace metadata unless absolutely necessary and authorized.
@@ -1612,13 +1557,13 @@ Neither option eliminates the need for bank-specific approval and privacy contro
 
 **Trap 2 — Registry aliases are immutable.** Incorrect. Aliases point to versions and can be reassigned.
 
-**Trap 3 — Changing&#x20;**`Champion`**&#x20;always updates production traffic.** Incorrect. The serving endpoint may explicitly reference an older version.
+**Trap 3 — Changing **`Champion`** always updates production traffic.** Incorrect. The serving endpoint may explicitly reference an older version.
 
 **Trap 4 — The model signature guarantees correct banking answers.** Incorrect. It validates the inference contract, not semantic correctness.
 
 **Trap 5 — Every model-registry user can change aliases.** Incorrect. Unity Catalog restricts alias management.
 
-**Trap 6 — Granting&#x20;**`CAN QUERY`**&#x20;on an endpoint grants access to every underlying source.** Incorrect. Endpoint access and source authorization are separate.
+**Trap 6 — Granting **`CAN QUERY`** on an endpoint grants access to every underlying source.** Incorrect. Endpoint access and source authorization are separate.
 
 **Trap 7 — The person updating a Model Serving endpoint determines all its UC resource permissions.** Incorrect. The recorded endpoint creator identity has important current permission semantics.
 

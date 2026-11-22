@@ -22,13 +22,7 @@ The official March 2026 examination guide identifies five central responsibiliti
 2. Filter extraneous source content that degrades RAG quality.
 3. Choose the appropriate Python package for extracting content.
 4. Define the operations and sequence for writing chunked text into Delta Lake tables governed by Unity Catalog.
-5. Use tools and metrics to evaluate retrieval performance.&#x20;
-
-   [image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-   Mar26
-
-
+5. Use tools and metrics to evaluate retrieval performance. 
 
 Our previous lessons developed these ideas individually. This lesson integrates them into **one reliable, governed, production-oriented RAG data pipeline**.
 
@@ -105,7 +99,7 @@ A production retrieval corpus needs two kinds of contracts.
 
 A possible serving record is:
 
-```
+```json
 {
   "chunk_id": "deterministic-chunk-id",
   "document_id": "HOME-LOAN-POLICY",
@@ -135,6 +129,40 @@ The application must preserve the link between the two.
 # **Part II — Complete Reference Architecture**
 
 ## **5. Source-to-search architecture**
+
+```mermaid
+flowchart TD
+    subgraph SourceGov["1. Source & Governance Layer"]
+        Files["Source Documents<br/>(PDF, DOCX, Scanned)"] --> Vol[("Unity Catalog Volumes<br/>banking.raw.policy_files")]
+        Manifest[("Source Manifest<br/>banking.raw.source_manifest<br/>(Hash, Approval, Version)")]
+    end
+
+    subgraph Preparation["2. Preparation Pipeline"]
+        Vol --> Parse["ai_parse_document<br/>(Structure, Tables, Coordinates)"]
+        Parse --> Clean["Conservative Cleaning<br/>(Artifacts, Whitespace)"]
+        Clean --> Chunk["Structure-Aware Chunking<br/>(Token Limits, Overlap)"]
+        Chunk --> Separate["Separate Content Representation<br/>• chunk_to_retrieve (Original Evidence)<br/>• chunk_to_embed (Semantic Headers)"]
+    end
+
+    subgraph PersistenceGov["3. Persistence & Quality Gates"]
+        Separate --> Hist[("Historical / Prepared Snapshots<br/>banking.prepared.*")]
+        Hist & Manifest --> QualGate{"Quality & Governance Gates<br/>• Lakeflow Expectations<br/>• Deduplication & Null Checks<br/>• Approved Status Check"}
+        QualGate -->|Pass| ActiveDelta[("Active Serving Delta Table<br/>banking.serving.active_policy_chunks<br/>(Change Data Feed Enabled)")]
+        QualGate -->|Fail| Quarantine[("Quarantine / Alert")]
+    end
+
+    subgraph SearchIndex["4. Databricks AI Search"]
+        ActiveDelta -->|Delta Sync Pipeline| AISearch[("AI Search Index<br/>banking.serving.policy_search_index<br/>(Managed Embeddings + BM25)")]
+    end
+
+    subgraph OnlineServing["5. Online Retrieval & Generation"]
+        Query["User Application Query"] --> Hybrid["Hybrid Retrieval<br/>(Dense Vector + Sparse BM25)"]
+        AISearch -.-> Hybrid
+        Hybrid --> Rerank["Cross-Encoder Reranker<br/>(DatabricksReranker)"]
+        Rerank --> Context["Filtered & Verified Evidence"]
+        Context --> LLM["LLM Generation with Strict Grounding"]
+    end
+```
 
 SOURCE & GOVERNANCE
 
@@ -188,13 +216,7 @@ ONLINE SERVING
 
 Filter → Retrieve → Rerank → Assemble evidence → Generate
 
-Databricks' current platform supports the key managed components of this architecture: `ai_parse_document`, `ai_prep_search`, Unity Catalog-governed tables and volumes, and Delta Sync AI Search indexes.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks' current platform supports the key managed components of this architecture: `ai_parse_document`, `ai_prep_search`, Unity Catalog-governed tables and volumes, and Delta Sync AI Search indexes. 
 
 ### **5.1 An important separation**
 
@@ -228,7 +250,7 @@ A regulated enterprise may separate them physically for security, ownership and 
 
 ### **Example organization**
 
-```
+```text
 banking
 ├── raw
 │   ├── policy_files                 # UC volume
@@ -278,7 +300,7 @@ The pipeline should distinguish **file validity**, **source authority**, and **r
 
 A governed manifest could record:
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS banking.raw.source_manifest (
     document_id STRING,
     document_version INT,
@@ -318,17 +340,11 @@ The correct parser depends on the source representation.
 
 `ai_parse_document` converts supported binary documents into structured elements such as text, headings, tables, captions, figures, and page references.
 
-The current documented output version is `2.0`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current documented output version is `2.0`. 
 
 A basic SQL pattern is:
 
-```
+```sql
 SELECT
     path AS source_uri,
     ai_parse_document(
@@ -360,7 +376,7 @@ An empty text extraction from a scanned page should not automatically be interpr
 
 Suppose a source passage contains:
 
-```
+```text
 EXAMPLE BANK — MORTGAGE POLICY — PAGE 14
 
 4.2 Loan Tenure
@@ -395,7 +411,7 @@ It may remove repeated page furniture from the embedding body while retaining do
 
 A useful implementation maintains:
 
-```
+```text
 raw_content
 clean_content
 cleaning_action
@@ -415,7 +431,7 @@ A model-generated paraphrase may assist retrieval, but it should not silently re
 
 Our mortgage-policy document contains:
 
-```
+```text
 4.1 Eligibility
 
 4.2 Income Verification
@@ -480,13 +496,7 @@ The embedding representation helps retrieval understand what the passage concern
 
 The source representation provides evidence for the final answer.
 
-Databricks `ai_prep_search` uses this distinction and enriches chunks with document context, including section information and potentially generated table summaries.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks `ai_prep_search` uses this distinction and enriches chunks with document context, including section information and potentially generated table summaries. 
 
 ### **Why this separation matters**
 
@@ -542,13 +552,13 @@ A high similarity score does not make an obsolete policy current.
 
 The three-level namespace is:
 
-```
+```text
 catalog.schema.object
 ```
 
 For example:
 
-```
+```text
 banking.prepared.policy_chunks
 ```
 
@@ -563,13 +573,7 @@ The serving pipeline should use purpose-specific identities.
 | Search service      | Query permitted indexes                               |
 | Employee            | Access only permitted business knowledge              |
 
-Unity Catalog offers access governance and lineage for supported assets and workloads.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Unity Catalog offers access governance and lineage for supported assets and workloads. 
 
 ### **Important limitation**
 
@@ -637,7 +641,7 @@ The SQL and Python are intended as implementation examples. They have not been e
 
 Assume an existing `banking` catalog and sufficient administrative privileges.
 
-```
+```sql
 CREATE SCHEMA IF NOT EXISTS banking.raw;
 CREATE SCHEMA IF NOT EXISTS banking.prepared;
 CREATE SCHEMA IF NOT EXISTS banking.serving;
@@ -648,13 +652,13 @@ CREATE VOLUME IF NOT EXISTS
 
 Original documents are stored under:
 
-```
+```text
 /Volumes/banking/raw/policy_files/
 ```
 
 Example fictional files:
 
-```
+```text
 home_loan_policy_v4.pdf
 income_documentation.docx
 exception_approval_procedure.pdf
@@ -668,8 +672,7 @@ The original files remain in the volume, while parsed and chunked records are wr
 
 The current Databricks parser accepts document bytes and returns structured `VARIANT` output.
 
-```
-
+```sql
 CREATE OR REPLACE TABLE
 banking.prepared.parsed_policy_snapshot
 USING DELTA
@@ -702,7 +705,7 @@ For recurring production ingestion, process only changed sources and preserve pr
 
 Inspect error status:
 
-```
+```sql
 SELECT
     source_uri,
     source_bytes,
@@ -729,16 +732,9 @@ A controlled pipeline should verify:
 
 The current `ai_prep_search` function accepts the structured parser output and produces contextualized chunks.
 
-Its documented requirements include Databricks Runtime 18.2 or newer, with additional serverless-environment requirements. It is a Beta feature.&#x20;
+Its documented requirements include Databricks Runtime 18.2 or newer, with additional serverless-environment requirements. It is a Beta feature. 
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-```
-
+```sql
 CREATE OR REPLACE TABLE
 banking.prepared.prepared_policy_snapshot
 USING DELTA
@@ -760,7 +756,7 @@ The output remains a structured `VARIANT`.
 
 ### **Inspect its contents**
 
-```
+```sql
 SELECT
     source_uri,
     prepared:error_status AS preparation_errors,
@@ -780,8 +776,7 @@ A managed parser can identify document content, but a bank must establish which 
 
 Next, convert the nested chunk array into one Delta row per chunk.
 
-```
-
+```sql
 CREATE OR REPLACE TABLE
 banking.prepared.chunk_snapshot
 USING DELTA
@@ -809,13 +804,7 @@ LATERAL variant_explode(
 
 ```
 
-This follows the documented `ai_prep_search` output structure.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This follows the documented `ai_prep_search` output structure. 
 
 ### **Important identity nuance**
 
@@ -825,7 +814,7 @@ In a production corpus, we should also ensure uniqueness across every document a
 
 A bank can derive its own indexed ID from:
 
-```
+```text
 logical document ID
 source revision
 preparation revision
@@ -844,7 +833,7 @@ Our preparation output should be joined with that manifest rather than asking th
 
 Conceptually:
 
-```
+```sql
 SELECT
     c.*,
     m.document_id,
@@ -877,8 +866,7 @@ A model-generated metadata field can be useful as a candidate, but cannot indepe
 
 Create an active serving table.
 
-```
-
+```sql
 CREATE TABLE IF NOT EXISTS
 banking.serving.active_policy_chunks (
     chunk_id STRING NOT NULL,
@@ -911,13 +899,7 @@ TBLPROPERTIES (
 
 This example uses explicitly enabled legacy CDF for compatibility with a conventional standard Delta Sync workflow.
 
-Databricks also supports **automatic Change Data Feed** on eligible row-tracked tables with the required runtime. Do not enable both mechanisms on the same table.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks also supports **automatic Change Data Feed** on eligible row-tracked tables with the required runtime. Do not enable both mechanisms on the same table. 
 
 ### **Why this table is different from historical storage**
 
@@ -937,8 +919,37 @@ The candidate data must satisfy invariants before publication.
 
 ### **Example PySpark validation**
 
-```
-from pyspark.sql import functions as Fcandidate = spark.table(    "banking.prepared.staged_active_chunks")required = [    "chunk_id",    "document_id",    "source_revision",    "chunk_to_retrieve",    "chunk_to_embed",    "classification"]bad_required = candidate.filter(    " OR ".join(        f"{column} IS NULL"        for column in required    ))duplicates = (    candidate.groupBy("chunk_id")    .count()    .filter(F.col("count") > 1))empty_text = candidate.filter(    (F.length(F.trim("chunk_to_retrieve")) == 0)    | (F.length(F.trim("chunk_to_embed")) == 0))if bad_required.limit(1).count():    raise ValueError("Required fields missing")
+```python
+from pyspark.sql import functions as F
+
+candidate = spark.table("banking.prepared.staged_active_chunks")
+
+required = [
+    "chunk_id",
+    "document_id",
+    "source_revision",
+    "chunk_to_retrieve",
+    "chunk_to_embed",
+    "classification",
+]
+
+bad_required = candidate.filter(
+    " OR ".join(f"{column} IS NULL" for column in required)
+)
+
+duplicates = (
+    candidate.groupBy("chunk_id")
+    .count()
+    .filter(F.col("count") > 1)
+)
+
+empty_text = candidate.filter(
+    (F.length(F.trim("chunk_to_retrieve")) == 0)
+    | (F.length(F.trim("chunk_to_embed")) == 0)
+)
+
+if bad_required.limit(1).count():
+    raise ValueError("Required fields missing")
 ```
 
 The example assumes the staging table has already been constructed with compatible columns.
@@ -959,7 +970,7 @@ It does not prove all policy clauses survived or that a reviewer approved the so
 
 Only then should the active serving state be modified.
 
-## **23. Stage G — Publish incrementally with Delta&#x20;**`MERGE`
+## **23. Stage G — Publish incrementally with Delta **`MERGE`
 
 A common mistake is to append newly generated chunks while leaving obsolete chunks active.
 
@@ -969,8 +980,7 @@ For a changed document, the intended operation is:
 
 A document-scoped `MERGE` can implement that behavior.
 
-```
-
+```sql
 MERGE INTO banking.serving.active_policy_chunks t
 
 USING (
@@ -1047,7 +1057,7 @@ For this teaching example, managed embeddings are the simpler starting choice.
 
 Install the SDK in a Databricks notebook:
 
-```
+```bash
 %pip install databricks-ai-search
 ```
 
@@ -1055,17 +1065,35 @@ Restart Python if the environment requires it.
 
 Then create an index:
 
+```python
+import os
+from databricks.ai_search.client import AISearchClient
+
+client = AISearchClient()
+
+index = client.create_delta_sync_index(
+    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],
+    source_table_name="banking.serving.active_policy_chunks",
+    index_name="banking.serving.policy_search_index",
+    pipeline_type="TRIGGERED",
+    primary_key="chunk_id",
+    embedding_source_column="chunk_to_embed",
+    embedding_model_endpoint_name=os.environ["EMBEDDING_ENDPOINT"],
+    columns_to_sync=[
+        "document_id",
+        "document_version",
+        "chunk_to_retrieve",
+        "source_uri",
+        "product_type",
+        "approval_status",
+        "effective_from",
+        "effective_to",
+        "classification",
+    ],
+)
 ```
-import osfrom databricks.ai_search.client import AISearchClientclient = AISearchClient()index = client.create_delta_sync_index(    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],    source_table_name=(        "banking.serving.active_policy_chunks"    ),    index_name=(        "banking.serving.policy_search_index"    ),    pipeline_type="TRIGGERED",    primary_key="chunk_id",    embedding_source_column="chunk_to_embed",    embedding_model_endpoint_name=(        os.environ["EMBEDDING_ENDPOINT"]    ),    columns_to_sync=[        "document_id",        "document_version",        "chunk_to_retrieve",        "source_uri",        "product_type",        "approval_status",        "effective_from",        "effective_to",        "classification"    ])
-```
 
-This uses the documented Databricks AI Search Python SDK pattern. It assumes an existing compatible standard endpoint, a supported embedding endpoint, and sufficient privileges.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This uses the documented Databricks AI Search Python SDK pattern. It assumes an existing compatible standard endpoint, a supported embedding endpoint, and sufficient privileges. 
 
 ### **Important production detail**
 
@@ -1090,23 +1118,20 @@ Unnecessary columns increase indexed metadata and may expose information that th
 | Standard endpoints          | Supported                                 | Supported                   |
 | Storage-optimized endpoints | Supported                                 | Not supported               |
 
-The current Databricks documentation confirms that standard endpoints support incremental Triggered and Continuous synchronization, while storage-optimized endpoints support Triggered mode only.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Databricks documentation confirms that standard endpoints support incremental Triggered and Continuous synchronization, while storage-optimized endpoints support Triggered mode only. 
 
 ### **Synchronize an existing index**
 
-```
-index = client.get_index(    index_name="banking.serving.policy_search_index")index.sync()
+```python
+index = client.get_index(
+    index_name="banking.serving.policy_search_index"
+)
+index.sync()
 ```
 
 This initiates the synchronization.
 
-**Do not treat the return of&#x20;**`sync()`**&#x20;alone as proof that the index has completed its update or that the correct policy can be retrieved.**
+**Do not treat the return of **`sync()`** alone as proof that the index has completed its update or that the correct policy can be retrieved.**
 
 A production publication workflow should inspect sync status and execute retrieval smoke tests.
 
@@ -1116,19 +1141,32 @@ Our employee asks:
 
 > Which documents must self-employed mortgage applicants provide?
 
-```
-question = (    "Which documents must self-employed "    "mortgage applicants provide?")results = index.similarity_search(    query_text=question,    query_type="HYBRID",    columns=[        "chunk_id",        "document_id",        "document_version",        "chunk_to_retrieve",        "source_uri"    ],    filters={        "product_type": "HOME_LOAN",        "approval_status": "APPROVED"    },    num_results=5)
+```python
+question = (
+    "Which documents must self-employed "
+    "mortgage applicants provide?"
+)
+results = index.similarity_search(
+    query_text=question,
+    query_type="HYBRID",
+    columns=[
+        "chunk_id",
+        "document_id",
+        "document_version",
+        "chunk_to_retrieve",
+        "source_uri",
+    ],
+    filters={
+        "product_type": "HOME_LOAN",
+        "approval_status": "APPROVED",
+    },
+    num_results=5,
+)
 ```
 
 This filter format applies to a standard AI Search endpoint.
 
-For storage-optimized endpoints, the SDK uses a different SQL-like filter-string interface.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For storage-optimized endpoints, the SDK uses a different SQL-like filter-string interface. 
 
 ### **Why hybrid?**
 
@@ -1161,16 +1199,31 @@ A candidate set may contain:
 
 A reranker may help promote the self-employed requirement to the top.
 
-The current Python SDK supports a built-in reranker through `DatabricksReranker`.&#x20;
+The current Python SDK supports a built-in reranker through `DatabricksReranker`. 
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
+```python
+from databricks.ai_search.reranker import DatabricksReranker
 
-Databricks on AWS
-
-
-
-```
-from databricks.ai_search.reranker import (    DatabricksReranker)results = index.similarity_search(    query_text=question,    query_type="HYBRID",    columns=[        "chunk_id",        "document_id",        "chunk_to_retrieve",        "source_uri"    ],    filters={        "product_type": "HOME_LOAN",        "approval_status": "APPROVED"    },    num_results=5,    reranker=DatabricksReranker(        columns_to_rerank=[            "chunk_to_retrieve"        ]    ))
+results = index.similarity_search(
+    query_text=question,
+    query_type="HYBRID",
+    columns=[
+        "chunk_id",
+        "document_id",
+        "chunk_to_retrieve",
+        "source_uri",
+    ],
+    filters={
+        "product_type": "HOME_LOAN",
+        "approval_status": "APPROVED",
+    },
+    num_results=5,
+    reranker=DatabricksReranker(
+        columns_to_rerank=[
+            "chunk_to_retrieve"
+        ]
+    ),
+)
 ```
 
 ### **What reranking cannot do**
@@ -1278,18 +1331,34 @@ Technical checks are necessary, but they are not sufficient.
 
 ## **32. Lakeflow quality expectations**
 
-Databricks Lakeflow Spark Declarative Pipelines supports expectations that can warn, drop, or fail on invalid data.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks Lakeflow Spark Declarative Pipelines supports expectations that can warn, drop, or fail on invalid data. 
 
 Example pipeline-source code:
 
-```
-from pyspark import pipelines as dp@dp.materialized_view(    name="validated_policy_chunks")@dp.expect_or_fail(    "has_chunk_id",    "chunk_id IS NOT NULL")@dp.expect_or_fail(    "has_retrieval_text",    "chunk_to_retrieve IS NOT NULL "    "AND length(trim(chunk_to_retrieve)) > 0")@dp.expect_or_fail(    "has_embedding_text",    "chunk_to_embed IS NOT NULL "    "AND length(trim(chunk_to_embed)) > 0")def validated_policy_chunks():    return spark.read.table(        "banking.prepared.staged_active_chunks"    )
+```python
+from pyspark import pipelines as dp
+
+@dp.materialized_view(
+    name="validated_policy_chunks"
+)
+@dp.expect_or_fail(
+    "has_chunk_id",
+    "chunk_id IS NOT NULL",
+)
+@dp.expect_or_fail(
+    "has_retrieval_text",
+    "chunk_to_retrieve IS NOT NULL "
+    "AND length(trim(chunk_to_retrieve)) > 0",
+)
+@dp.expect_or_fail(
+    "has_embedding_text",
+    "chunk_to_embed IS NOT NULL "
+    "AND length(trim(chunk_to_embed)) > 0",
+)
+def validated_policy_chunks():
+    return spark.read.table(
+        "banking.prepared.staged_active_chunks"
+    )
 ```
 
 This is code for a Lakeflow pipeline definition, not an ordinary Python script that creates a table immediately when called.
@@ -1356,13 +1425,7 @@ Useful when the first relevant hit matters.
 
 These evaluate graded relevance and result ordering.
 
-Databricks' built-in AI Search retrieval-quality evaluation compares retrieval strategies using graded relevance and highlights DCG\@10 in its results dashboard. It is currently documented as a Beta feature.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' built-in AI Search retrieval-quality evaluation compares retrieval strategies using graded relevance and highlights DCG\@10 in its results dashboard. It is currently documented as a Beta feature. 
 
 ### **Additional banking metrics**
 
@@ -1473,20 +1536,14 @@ Delta Lake Change Data Feed exposes supported row-level inserts, updates and del
 
 For example:
 
-```
+```text
 insert
 update_preimage
 update_postimage
 delete
 ```
 
-The current Databricks platform supports both explicitly configured legacy CDF and automatic CDF on eligible tables with appropriate row tracking and runtime support.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Databricks platform supports both explicitly configured legacy CDF and automatic CDF on eligible tables with appropriate row tracking and runtime support. 
 
 ### **Why this matters**
 
@@ -1591,27 +1648,17 @@ If its classification is lost during chunking, the active search table may no lo
 
 The source data pipeline must therefore carry relevant governance metadata forward.
 
-```
-Original document classification
-                ↓
-Parsed document metadata
-                ↓
-Chunk metadata
-                ↓
-Serving record
-                ↓
-Index scope and authorization
+```mermaid
+flowchart TD
+    A["Original Document Classification"] --> B["Parsed Document Metadata"]
+    B --> C["Chunk Metadata"]
+    C --> D["Serving Record"]
+    D --> E["Index Scope and Authorization"]
 ```
 
 ### **Source provenance versus platform lineage**
 
-Unity Catalog captures lineage for supported operations and can help identify table and column dependencies.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Unity Catalog captures lineage for supported operations and can help identify table and column dependencies. 
 
 But a generated answer also needs row-level source provenance.
 
@@ -1675,29 +1722,22 @@ Useful mechanisms include:
 
 ### **Example state model**
 
-```
-DISCOVERED
-   ↓
-PARSED
-   ↓
-CLEANED
-   ↓
-CHUNKED
-   ↓
-VALIDATED
-   ↓
-PUBLISHED_TO_DELTA
-   ↓
-INDEX_SYNCED
-   ↓
-RETRIEVAL_VERIFIED
+```mermaid
+flowchart TD
+    S1["DISCOVERED"] --> S2["PARSED"]
+    S2 --> S3["CLEANED"]
+    S3 --> S4["CHUNKED"]
+    S4 --> S5["VALIDATED"]
+    S5 --> S6["PUBLISHED_TO_DELTA"]
+    S6 --> S7["INDEX_SYNCED"]
+    S7 --> S8["RETRIEVAL_VERIFIED"]
 ```
 
 These are proposed internal ingestion states, not official Databricks job states.
 
 A failed document may require:
 
-```
+```text
 QUARANTINED
 ```
 
@@ -1869,6 +1909,21 @@ A strong answer identifies the stage responsible rather than changing unrelated 
 # **Part XIII — Domain 2 Consolidated Mental Model**
 
 ## **49. The full source-to-answer lifecycle**
+
+```mermaid
+flowchart TD
+    D1["1. Select Authoritative Sources"] --> D2["2. Parse Text, Tables & Layout"]
+    D2 --> D3["3. Clean Noise Conservatively"]
+    D3 --> D4["4. Chunk with Token Boundaries"]
+    D4 --> D5["5. Enrich with Provenance & Headings"]
+    D5 --> D6["6. Persist to Versioned Delta Lake"]
+    D6 --> D7["7. Govern with Unity Catalog"]
+    D7 --> D8["8. Embed via Compatible Models"]
+    D8 --> D9["9. Index via Delta Sync"]
+    D9 --> D10["10. Retrieve via Hybrid + Reranker"]
+    D10 --> D11["11. Evaluate Relevance & Recall"]
+    D11 --> D12["12. Maintain via CDF Incremental Updates"]
+```
 
 **1. Select**
 

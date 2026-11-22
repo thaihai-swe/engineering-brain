@@ -74,19 +74,30 @@ Conversely, an application deployed through Agent Bricks can be packaged and dep
 
 ### **Current platform distinction**
 
-As of November 2026, Databricks recommends **Agent Bricks with Agent Runtime on Databricks Apps for new agent applications**. It continues to support custom MLflow models on Model Serving, while earlier agent-specific Model Serving workflows are documented as a legacy deployment path.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+2
-
-
+As of November 2026, Databricks recommends **Agent Bricks with Agent Runtime on Databricks Apps for new agent applications**. It continues to support custom MLflow models on Model Serving, while earlier agent-specific Model Serving workflows are documented as a legacy deployment path. 
 
 This distinction matters in the certification: the best deployment option depends on whether you're serving a model, a Python inference wrapper, or a stateful, tool-enabled agent.
 
 # **Part I — Choose the Right Packaging Interface**
 
-## **3. MLflow&#x20;**`pyfunc`**&#x20;from first principles**
+```mermaid
+flowchart TD
+    START["GenAI Packaging Requirement"] --> Q1{"Application Type?"}
+    
+    Q1 -->|"Single Turn / RAG / Custom Python"| P1["MLflow pyfunc (PythonModel)"]
+    Q1 -->|"OpenAI Responses Contract / Streaming"| P2["MLflow ResponsesAgent"]
+    Q1 -->|"Multi-Turn / Multi-Agent / Agent Bricks"| P3["Agent Bricks CLI & Runtime"]
+
+    P1 --> S1["Custom predict() + load_context()<br/>DataFrame / Dict inputs"]
+    P2 --> S2["ResponsesAgentRequest / Response<br/>Native chat UI compatibility"]
+    P3 --> S3["Local dev loop (agentbricks dev)<br/>Direct Model Serving deployment"]
+
+    S1 --> SERVE["Databricks Model Serving Endpoint"]
+    S2 --> SERVE
+    S3 --> SERVE
+```
+
+## **3. MLflow **`pyfunc`** from first principles**
 
 MLflow's Python-function interface, called **pyfunc**, provides a common inference contract for custom Python logic.
 
@@ -106,29 +117,18 @@ It does not need to represent a locally trained neural network.
 
 For example, a pyfunc implementation can wrap our policy-answering pipeline:
 
-```
-Request
-   ↓
-Validate input
-   ↓
-Retrieve indexed evidence
-   ↓
-Call foundation model
-   ↓
-Validate answer
-   ↓
-Return structured data
+```mermaid
+flowchart TD
+    REQ["Request"] --> VAL["Validate input"]
+    VAL --> RET["Retrieve indexed evidence"]
+    RET --> LLM["Call foundation model"]
+    LLM --> ANS["Validate answer"]
+    ANS --> RETDATA["Return structured data"]
 ```
 
-Databricks documents this as a valid way to serve custom Python preprocessing and postprocessing alongside inference.&#x20;
+Databricks documents this as a valid way to serve custom Python preprocessing and postprocessing alongside inference. 
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-## **4.&#x20;**`PythonModel`**&#x20;versus&#x20;**`ResponsesAgent`
+## **4. **`PythonModel`** versus **`ResponsesAgent`
 
 Both belong to the MLflow Python-model ecosystem, but they expose different contracts.
 
@@ -142,25 +142,13 @@ Both belong to the MLflow Python-model ecosystem, but they expose different cont
 | Streaming                 | Requires appropriate implementation/interface    | Agent streaming interface supported                    |
 | Historical deployment fit | Custom Model Serving                             | Earlier MLflow-based agent-serving workflows           |
 
-MLflow describes `ResponsesAgent` as an extension of the pyfunc interface designed for conversational applications with tool calling, multi-turn behavior, orchestration and Responses API compatibility.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://mlflow.org\&sz=32)
-
-MLflow AI Platform+1
-
-
+MLflow describes `ResponsesAgent` as an extension of the pyfunc interface designed for conversational applications with tool calling, multi-turn behavior, orchestration and Responses API compatibility. 
 
 ### **The key nuance**
 
 `ResponsesAgent` is still useful knowledge for MLflow agent packaging and existing deployments.
 
-But for a **new Databricks agent service**, the recommended Agent Bricks deployment path uses an agent server and runtime rather than requiring every agent to be logged as a pyfunc model first.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+But for a **new Databricks agent service**, the recommended Agent Bricks deployment path uses an agent server and runtime rather than requiring every agent to be logged as a pyfunc model first. 
 
 We'll learn both approaches, but we will not confuse them.
 
@@ -198,8 +186,12 @@ Then we'll adapt the same application logic to the newer Agent Bricks route.
 
 Our banking RAG core has this conceptual Python contract:
 
-```
-answer_policy_question(    question="What evidence is required?",    product_type="HOME_LOAN",    as_of_date="2026-11-18",)
+```python
+answer_policy_question(
+    question="What evidence is required?",
+    product_type="HOME_LOAN",
+    as_of_date="2026-11-18",
+)
 ```
 
 A generic MLflow pyfunc model commonly receives tabular or structured inputs, including pandas DataFrames.
@@ -234,7 +226,7 @@ The serving runtime must establish the authenticated principal independently, an
 
 Let's separate the reusable application core from the MLflow-specific adapter.
 
-```
+```text
 banking_app/
 ├── banking_core.py
 ├── banking_model.py
@@ -248,13 +240,43 @@ The adapter defines the pyfunc input/output behavior.
 
 ### `banking_model.py`
 
-```
-import jsonimport pandas as pdimport mlflowfrom datetime import datefrom pydantic import BaseModel, ConfigDictfrom typing import Literalclass RowRequest(BaseModel):    model_config = ConfigDict(extra="forbid")    question: str    product_type: Literal["HOME_LOAN"]    as_of_date: dateclass BankingRAGModel(mlflow.pyfunc.PythonModel):    def load_context(self, context):        # Imported at load time so runtime dependencies        # are initialized in the serving process.        from banking_core import BankingRAGService        self.service = BankingRAGService.from_environment()    def predict(self, context, model_input):        output = []        for record in model_input.to_dict(            orient="records"        ):            request = RowRequest.model_validate(                record            )
+```python
+import json
+from datetime import date
+from typing import Literal
+import mlflow
+import pandas as pd
+from pydantic import BaseModel, ConfigDict
+
+class RowRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str
+    product_type: Literal["HOME_LOAN"]
+    as_of_date: date
+
+class BankingRAGModel(mlflow.pyfunc.PythonModel):
+    def load_context(self, context):
+        # Imported at load time so runtime dependencies
+        # are initialized in the serving process.
+        from banking_core import BankingRAGService
+        self.service = BankingRAGService.from_environment()
+
+    def predict(self, context, model_input):
+        output = []
+        for record in model_input.to_dict(orient="records"):
+            request = RowRequest.model_validate(record)
+            result = self.service.answer(request.model_dump())
+            output.append({
+                "status": result["status"],
+                "answer": result["answer"],
+                "citations_json": json.dumps(result.get("citations", []))
+            })
+        return pd.DataFrame(output)
 ```
 
 This adapter is complete as an MLflow wrapper, but it requires the `BankingRAGService` implementation from our application core. It is not a standalone deployed bank service.
 
-### **Why use&#x20;**`load_context()`**?**
+### **Why use **`load_context()`**?**
 
 In a traditional pyfunc deployment, `load_context()` initializes objects needed by the model, such as:
 
@@ -268,13 +290,7 @@ The `predict()` method processes inference requests.
 
 Initializing clients once, rather than for every row, generally reduces repeated setup overhead.
 
-Databricks' custom Python-serving documentation explicitly separates initialization from per-request prediction.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' custom Python-serving documentation explicitly separates initialization from per-request prediction. 
 
 ### **A production improvement**
 
@@ -284,27 +300,44 @@ For a high-throughput application, distinguish actual batched inference from rep
 
 Batching semantics should be designed and benchmarked rather than assumed.
 
-## **8. What belongs in&#x20;**`banking_core.py`**?**
+## **8. What belongs in **`banking_core.py`**?**
 
 Our core should have clear internal interfaces.
 
-```
-class BankingRAGService:    @classmethod    def from_environment(cls):        # Initialize approved configuration,        # Databricks clients and authorization.        # Implementation is environment-specific.        raise NotImplementedError    def answer(self, request: dict) -> dict:        """        Returns:        {          "status": "ANSWERED",          "answer": "...",          "citations": [...]        }        """        raise NotImplementedError
+```python
+class BankingRAGService:
+    @classmethod
+    def from_environment(cls):
+        # Initialize approved configuration,
+        # Databricks clients and authorization.
+        # Implementation is environment-specific.
+        raise NotImplementedError
+
+    def answer(self, request: dict) -> dict:
+        """
+        Returns:
+        {
+          "status": "ANSWERED",
+          "answer": "...",
+          "citations": [...]
+        }
+        """
+        raise NotImplementedError
 ```
 
 This explicitly defines the seam between packaging and business implementation.
 
 In the actual project, replace these placeholders with the tested Domain 3 pipeline:
 
-```
-Validated request
-→ Trusted authorization
-→ Applicable AI Search evidence
-→ Token-aware context
-→ Foundation Model API
-→ Structured output
-→ Groundedness/citation validation
-→ Response
+```mermaid
+flowchart TD
+    S1["Validated request"] --> S2["Trusted authorization"]
+    S2 --> S3["Applicable AI Search evidence"]
+    S3 --> S4["Token-aware context"]
+    S4 --> S5["Foundation Model API"]
+    S5 --> S6["Structured output"]
+    S6 --> S7["Groundedness / citation validation"]
+    S7 --> S8["Response"]
 ```
 
 The key design objective is that **the core RAG implementation should not depend on whether it is hosted by Model Serving or Agent Runtime**.
@@ -325,7 +358,7 @@ It provides an inference contract that MLflow and compatible serving systems can
 
 For example:
 
-```
+```text
 Input:
   question: string
   product_type: string
@@ -345,18 +378,28 @@ Pydantic can additionally enforce domain constraints, such as allowing only `HOM
 
 ### **Why signatures matter in Unity Catalog**
 
-Databricks requires signatures for new Unity Catalog ML model versions. Input examples can also be used to infer signatures.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks requires signatures for new Unity Catalog ML model versions. Input examples can also be used to infer signatures. 
 
 ## **10. Define the input and output example**
 
-```
-import pandas as pdinput_example = pd.DataFrame([{    "question": (        "What documents are required "        "for self-employed applicants?"    ),    "product_type": "HOME_LOAN",    "as_of_date": "2026-11-18"}])# Contract-only output, not a real model prediction.output_example = pd.DataFrame([{    "status": "INSUFFICIENT_EVIDENCE",    "answer": "No applicable evidence provided.",    "citations_json": "[]"}])
+```python
+import pandas as pd
+
+input_example = pd.DataFrame([{
+    "question": (
+        "What documents are required "
+        "for self-employed applicants?"
+    ),
+    "product_type": "HOME_LOAN",
+    "as_of_date": "2026-11-18"
+}])
+
+# Contract-only output, not a real model prediction.
+output_example = pd.DataFrame([{
+    "status": "INSUFFICIENT_EVIDENCE",
+    "answer": "No applicable evidence provided.",
+    "citations_json": "[]"
+}])
 ```
 
 The output example represents only the expected structure.
@@ -379,8 +422,14 @@ Do not include real customer records or secret values merely to demonstrate an A
 
 ## **11. Infer a signature without calling the production model**
 
-```
-from mlflow.models import infer_signaturesignature = infer_signature(    model_input=input_example,    model_output=output_example)print(signature)
+```python
+from mlflow.models import infer_signature
+
+signature = infer_signature(
+    model_input=input_example,
+    model_output=output_example
+)
+print(signature)
 ```
 
 This infers the structure from the provided examples.
@@ -421,10 +470,9 @@ A deployable pyfunc model may require:
 
 It should not package unrestricted credentials or entire confidential knowledge bases into the model artifact.
 
-### **Example&#x20;**`requirements.txt`
+### **Example **`requirements.txt`
 
-```
-
+```text
 mlflow
 pandas
 pydantic>=2
@@ -432,7 +480,6 @@ databricks-sdk
 databricks-ai-search
 databricks-openai
 langchain-core
-
 ```
 
 This is a **development dependency outline**, not a locked production environment.
@@ -443,17 +490,11 @@ For production, resolve and pin compatible versions, including transitive depend
 
 Databricks warns that some Databricks Runtime ML environments include `mlflow-skinny` by default, whereas custom Model Serving requires the full `mlflow` package.
 
-When logging a pyfunc model from such an environment, explicitly include a compatible pinned full `mlflow` version in `pip_requirements`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+When logging a pyfunc model from such an environment, explicitly include a compatible pinned full `mlflow` version in `pip_requirements`. 
 
 For example:
 
-```
+```text
 mlflow==<validated-version>
 ```
 
@@ -488,13 +529,7 @@ The current MLflow ecosystem recommends this pattern for certain agent implement
 
 For our simple `PythonModel`, we'll keep the object-based example readable.
 
-A more complex LangGraph or ResponsesAgent package should favor a tested code-based approach when supported.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://mlflow.org\&sz=32)
-
-MLflow AI Platform+1
-
-
+A more complex LangGraph or ResponsesAgent package should favor a tested code-based approach when supported. 
 
 ### **Important packaging rule**
 
@@ -512,8 +547,35 @@ Assume we have completed and tested `BankingRAGService`.
 
 In our registration notebook or build process:
 
-```
-import mlflowfrom banking_model import BankingRAGModelmlflow.set_tracking_uri("databricks")mlflow.set_registry_uri("databricks-uc")mlflow.set_experiment(    "/Shared/mortgage-rag-packaging")MODEL_NAME = (    "banking.serving.mortgage_rag_model")with mlflow.start_run(    run_name="mortgage-rag-release-candidate"):    logged_model = mlflow.pyfunc.log_model(        name="mortgage_rag",        python_model=BankingRAGModel(),        signature=signature,        input_example=input_example,        code_paths=[            "banking_model.py",            "banking_core.py"        ],        pip_requirements="requirements.txt",        registered_model_name=MODEL_NAME    )
+```python
+import mlflow
+from banking_model import BankingRAGModel
+
+mlflow.set_tracking_uri("databricks")
+mlflow.set_registry_uri("databricks-uc")
+mlflow.set_experiment(
+    "/Shared/mortgage-rag-packaging"
+)
+
+MODEL_NAME = (
+    "banking.serving.mortgage_rag_model"
+)
+
+with mlflow.start_run(
+    run_name="mortgage-rag-release-candidate"
+):
+    logged_model = mlflow.pyfunc.log_model(
+        name="mortgage_rag",
+        python_model=BankingRAGModel(),
+        signature=signature,
+        input_example=input_example,
+        code_paths=[
+            "banking_model.py",
+            "banking_core.py"
+        ],
+        pip_requirements="requirements.txt",
+        registered_model_name=MODEL_NAME
+    )
 ```
 
 For this to be an executable release build:
@@ -537,13 +599,13 @@ It does not automatically deploy that version into a running online endpoint.
 
 Unity Catalog identifies registered models using:
 
-```
+```text
 catalog.schema.model
 ```
 
 For our example:
 
-```
+```text
 banking.serving.mortgage_rag_model
 ```
 
@@ -551,7 +613,7 @@ The registered model has versions.
 
 Conceptually:
 
-```
+```text
 mortgage_rag_model
 ├── Version 1
 ├── Version 2
@@ -571,13 +633,7 @@ Databricks documents the following principal requirements:
 | Load a model                          | Appropriate Unity Catalog model permissions                   |
 | Deploy a model                        | Appropriate model and serving permissions                     |
 
-The exact permission set also depends on the underlying compute and workspace configuration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The exact permission set also depends on the underlying compute and workspace configuration. 
 
 ### **Registry aliases**
 
@@ -585,7 +641,7 @@ A model alias can identify a chosen version.
 
 For example:
 
-```
+```text
 models:/banking.serving.mortgage_rag_model@Champion
 ```
 
@@ -599,14 +655,17 @@ An alias is a useful lifecycle pointer, not the same thing as immutable artifact
 
 A registered model can be loaded using MLflow:
 
-```
-loaded = mlflow.pyfunc.load_model(    "models:/banking.serving.mortgage_rag_model/1")
+```python
+loaded = mlflow.pyfunc.load_model(
+    "models:/banking.serving.mortgage_rag_model/1"
+)
 ```
 
 Then invoke:
 
-```
-output = loaded.predict(input_example)print(output)
+```python
+output = loaded.predict(input_example)
+print(output)
 ```
 
 Version `1` is illustrative. Use the actual version returned by registration.
@@ -646,17 +705,34 @@ Authenticated prediction API
 
 The Databricks Python SDK provides an interface like this:
 
+```python
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.serving import (
+    EndpointCoreConfigInput,
+    ServedEntityInput,
+    ServingModelWorkloadType
+)
+
+workspace = WorkspaceClient()
+endpoint = workspace.serving_endpoints.create_and_wait(
+    name="mortgage-rag-pyfunc",
+    config=EndpointCoreConfigInput(
+        served_entities=[
+            ServedEntityInput(
+                entity_name=MODEL_NAME,
+                entity_version="1",
+                workload_type=ServingModelWorkloadType(
+                    "CPU"
+                ),
+                workload_size="Small",
+                scale_to_zero_enabled=False
+            )
+        ]
+    )
+)
 ```
-from databricks.sdk import WorkspaceClientfrom databricks.sdk.service.serving import (    EndpointCoreConfigInput,    ServedEntityInput,    ServingModelWorkloadType)workspace = WorkspaceClient()endpoint = workspace.serving_endpoints.create_and_wait(    name="mortgage-rag-pyfunc",    config=EndpointCoreConfigInput(        served_entities=[            ServedEntityInput(                entity_name=MODEL_NAME,                entity_version="1",                workload_type=ServingModelWorkloadType(                    "CPU"                ),                workload_size="Small",                scale_to_zero_enabled=False            )        ]    ))
-```
 
-This follows the Databricks SDK endpoint configuration pattern. `entity_version`, workload size and compute type must be selected for the actual registered artifact and supported workspace configuration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+This follows the Databricks SDK endpoint configuration pattern. `entity_version`, workload size and compute type must be selected for the actual registered artifact and supported workspace configuration. 
 
 ### **Why CPU for this example?**
 
@@ -674,8 +750,7 @@ Generic pyfunc endpoints use a DataFrame-oriented scoring payload.
 
 A representative request is:
 
-```
-
+```json
 {
   "dataframe_records": [
     {
@@ -685,13 +760,27 @@ A representative request is:
     }
   ]
 }
-
 ```
 
 With a Databricks SDK client:
 
-```
-from databricks.sdk import WorkspaceClientw = WorkspaceClient()result = w.serving_endpoints.query(    name="mortgage-rag-pyfunc",    dataframe_records=[        {            "question": (                "What documentation is required?"            ),            "product_type": "HOME_LOAN",            "as_of_date": "2026-11-18"        }    ])print(result)
+```python
+from databricks.sdk import WorkspaceClient
+
+w = WorkspaceClient()
+result = w.serving_endpoints.query(
+    name="mortgage-rag-pyfunc",
+    dataframe_records=[
+        {
+            "question": (
+                "What documentation is required?"
+            ),
+            "product_type": "HOME_LOAN",
+            "as_of_date": "2026-11-18"
+        }
+    ]
+)
+print(result)
 ```
 
 The endpoint must be deployed and ready before this request can succeed.
@@ -744,7 +833,7 @@ Do not treat every check as equally reliable or equally costly.
 
 # **Part VII — ResponsesAgent Packaging**
 
-## **21. Why&#x20;**`ResponsesAgent`**&#x20;exists**
+## **21. Why **`ResponsesAgent`** exists**
 
 A generic pyfunc model handles tabular predictions well.
 
@@ -764,8 +853,7 @@ The MLflow `ResponsesAgent` interface provides a standardized way to represent t
 
 A representative request:
 
-```
-
+```json
 {
   "input": [
     {
@@ -774,7 +862,6 @@ A representative request:
     }
   ]
 }
-
 ```
 
 The request contains message items instead of DataFrame rows.
@@ -783,8 +870,7 @@ The request contains message items instead of DataFrame rows.
 
 A representative response:
 
-```
-
+```json
 {
   "output": [
     {
@@ -799,7 +885,6 @@ A representative response:
     }
   ]
 }
-
 ```
 
 This is a simplified conceptual example. MLflow also supports item IDs, annotations and other fields.
@@ -808,8 +893,33 @@ This is a simplified conceptual example. MLflow also supports item IDs, annotati
 
 For a code-based MLflow agent, the class implements `predict(request)`.
 
-```
-import mlflowfrom mlflow.pyfunc import ResponsesAgentfrom mlflow.types.responses import (    ResponsesAgentRequest,    ResponsesAgentResponse)class MortgageResponsesAgent(ResponsesAgent):    def predict(        self,        request: ResponsesAgentRequest    ) -> ResponsesAgentResponse:        # Teaching example: adapt the request to a        # separately implemented, authorized core.        answer_text = (            "This is a synthetic demonstration "            "of the ResponsesAgent output contract."        )        return ResponsesAgentResponse(            output=[                self.create_text_output_item(                    text=answer_text,                    id="message_001"                )            ]        )
+```python
+import mlflow
+from mlflow.pyfunc import ResponsesAgent
+from mlflow.types.responses import (
+    ResponsesAgentRequest,
+    ResponsesAgentResponse
+)
+
+class MortgageResponsesAgent(ResponsesAgent):
+    def predict(
+        self,
+        request: ResponsesAgentRequest
+    ) -> ResponsesAgentResponse:
+        # Teaching example: adapt the request to a
+        # separately implemented, authorized core.
+        answer_text = (
+            "This is a synthetic demonstration "
+            "of the ResponsesAgent output contract."
+        )
+        return ResponsesAgentResponse(
+            output=[
+                self.create_text_output_item(
+                    text=answer_text,
+                    id="message_001"
+                )
+            ]
+        )
 ```
 
 The example returns a fixed synthetic response so the interface can be understood without making a model call.
@@ -837,23 +947,27 @@ For more complex agent implementations, MLflow recommends defining the model in 
 
 A typical `agent.py` ends with:
 
-```
-from mlflow.models import set_modelset_model(MortgageResponsesAgent())
+```python
+from mlflow.models import set_model
+
+set_model(MortgageResponsesAgent())
 ```
 
 Then log it:
 
+```python
+import mlflow
+
+with mlflow.start_run():
+    agent_info = mlflow.pyfunc.log_model(
+        name="mortgage_agent",
+        python_model="agent.py",
+        pip_requirements="requirements.txt"
+    )
+print(agent_info.model_uri)
 ```
-import mlflowwith mlflow.start_run():    agent_info = mlflow.pyfunc.log_model(        name="mortgage_agent",        python_model="agent.py",        pip_requirements="requirements.txt"    )print(agent_info.model_uri)
-```
 
-MLflow documents this approach for `ResponsesAgent`, with automatically provided request/response signatures and a default input example when one is not supplied.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://mlflow.org\&sz=32)
-
-MLflow AI Platform
-
-
+MLflow documents this approach for `ResponsesAgent`, with automatically provided request/response signatures and a default input example when one is not supplied. 
 
 ### **Why not manually infer the signature?**
 
@@ -869,8 +983,9 @@ For `ResponsesAgent`, use the interface's built-in schema support rather than at
 
 Conceptually:
 
-```
-def predict_stream(self, request):    yield ...
+```python
+def predict_stream(self, request):
+    yield ...
 ```
 
 Streaming events can represent incremental text and completed output items.
@@ -893,7 +1008,7 @@ Use `ResponsesAgent` when you need compatibility with MLflow's conversation-orie
 
 For a new durable agent on Databricks Apps, follow the current Agent Bricks server and invocation contract.
 
-**Do not assume a ResponsesAgent&#x20;**`/responses`**&#x20;endpoint and an Agent Bricks&#x20;**`/api/invocations`**&#x20;endpoint accept identical payloads.**
+**Do not assume a ResponsesAgent **`/responses`** endpoint and an Agent Bricks **`/api/invocations`** endpoint accept identical payloads.**
 
 # **Part VIII — Agent Bricks and Current Agent Runtime**
 
@@ -907,13 +1022,7 @@ Databricks describes a deployed agent as three cooperating layers.
 | **Agent server**      | Exposes requests, manages runs, events, and interruptions | AgentKit `DurableAgentServer`    |
 | **Agent runtime**     | Hosts the server with managed identity and compute        | Agent Runtime on Databricks Apps |
 
-This is the current Agent Bricks architectural model.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This is the current Agent Bricks architectural model. 
 
 ### **Where MLflow fits**
 
@@ -925,18 +1034,11 @@ That is the major distinction from older model-serving-centered agent tutorials.
 
 ## **26. Scaffold a LangGraph agent**
 
-The Agent Bricks CLI currently documents Python 3.11+ for scaffolded projects, with Python 3.12 recommended. It also uses `uv` for its project workflow.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The Agent Bricks CLI currently documents Python 3.11+ for scaffolded projects, with Python 3.12 recommended. It also uses `uv` for its project workflow. 
 
 ### **Install and initialize**
 
-```
-
+```bash
 pip install databricks-agentbricks
 
 databricks auth login \
@@ -948,55 +1050,44 @@ agentbricks login --profile my-workspace
 agentbricks init \
   --framework langgraph \
   mortgage-policy-agent
-
-cd mortgage-policy-agent
-
 ```
 
 The generated project includes a framework implementation, server integration, configuration files, and local development commands.
 
 ### **Local development**
 
-```
+```bash
 agentbricks dev
 ```
 
 This serves the agent locally, using the configured Databricks model connection.
 
-According to the current CLI documentation, the development server is available at `http://localhost:8000`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+According to the current CLI documentation, the development server is available at `http://localhost:8000`. 
 
 ## **27. Local invocation**
 
 AgentKit's current invocation endpoint is:
 
-```
+```text
 POST /api/invocations
 ```
 
 A representative request is:
 
-```
-
+```bash
 curl -X POST \
   http://localhost:8000/api/invocations \
   -H "Content-Type: application/json" \
   -d '{
     "id": "11111111-1111-4111-8111-111111111111",
     "session_id": "22222222-2222-4222-8222-222222222222",
-    "input": [
+    "messages": [
       {
         "role": "user",
-        "content": "What is the mortgage documentation policy?"
+        "content": "What is the mortgage documentation requirement?"
       }
     ]
-  }'
-
+  }' 
 ```
 
 The UUIDs are synthetic.
@@ -1016,13 +1107,7 @@ In a real application:
 | ResponsesAgent / Responses-style service | `input` message items with the relevant Responses API contract |
 | AgentKit `DurableAgentServer`            | Invocation envelope with `id`, `session_id`, and `input`       |
 
-Databricks explicitly distinguishes AgentKit's `/api/invocations` API from legacy MLflow AgentServer and other agent server interfaces.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks explicitly distinguishes AgentKit's `/api/invocations` API from legacy MLflow AgentServer and other agent server interfaces. 
 
 ## **28. Declare managed resources**
 
@@ -1055,26 +1140,20 @@ That access must still satisfy the applicable permission model.
 
 Agent Bricks provides commands such as:
 
-```
+```bash
 agentbricks tools add mcp \
   catalog.schema.service_name
 ```
 
 The command registers a supported existing MCP service binding.
 
-The actual service must exist in the workspace, and the application must be authorized to use it.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The actual service must exist in the workspace, and the application must be authorized to use it. 
 
 ## **29. Deploy the agent**
 
 Once the agent logic, resource configuration, and tests are complete:
 
-```
+```bash
 agentbricks deploy
 ```
 
@@ -1088,22 +1167,20 @@ The exact deployment output depends on the project configuration.
 
 The documented CLI includes an authenticated invocation command:
 
-```
-
+```bash
 agentbricks endpoint invoke \
   agent-bricks-mortgage-policy-agent \
   --path /api/invocations \
   --json '{
     "id": "33333333-3333-4333-8333-333333333333",
     "session_id": "44444444-4444-4444-8444-444444444444",
-    "input": [
+    "messages": [
       {
         "role": "user",
-        "content": "Explain the mortgage policy."
+        "content": "What is the policy for self-employed applicants?"
       }
     ]
-  }'
-
+  }' 
 ```
 
 This is a command example, not an actual deployed endpoint.
@@ -1114,13 +1191,7 @@ The command requires a successfully deployed project and a configured authentica
 
 For stateful workflows from Lesson 3.5, AgentKit's current recommended `DurableAgentServer` can use a Runtime Store and framework-specific recovery handling.
 
-The LangGraph template is designed to resume using saved graph execution state; other supported frameworks may use different recovery mechanisms.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The LangGraph template is designed to resume using saved graph execution state; other supported frameworks may use different recovery mechanisms. 
 
 ### **Why this matters**
 
@@ -1171,13 +1242,7 @@ The deployed application's service identity may need permission to:
 
 It should not inherit every administrative privilege used by the deploying identity.
 
-Databricks documents that Agent Bricks can grant access for directly declared resources, while indirect resource dependencies may require additional explicit grants.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents that Agent Bricks can grant access for directly declared resources, while indirect resource dependencies may require additional explicit grants. 
 
 ## **32. Resource dependency matrix**
 
@@ -1202,7 +1267,7 @@ Package availability and resource authorization are independent.
 
 Do not package credentials in:
 
-```
+```text
 requirements.txt
 model code
 input_example.json
@@ -1212,13 +1277,7 @@ prompt templates
 
 Use the supported Databricks authentication mechanism and secrets/resource bindings for the selected runtime.
 
-For Model Serving, Databricks documents configuring serving-resource access and environment variables, including secret references where supported.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For Model Serving, Databricks documents configuring serving-resource access and environment variables, including secret references where supported. 
 
 For Agent Runtime, use the corresponding application identity and declared resource bindings.
 
@@ -1254,8 +1313,36 @@ A model package that loads successfully has passed only part of the process.
 
 ## **35. Example unit tests**
 
-```
-import pytestdef test_invalid_product_is_rejected():    with pytest.raises(Exception):        BankingRequest(            question="What is the policy?",            product_type="UNKNOWN_PRODUCT",            as_of_date="2026-11-18"        )def test_empty_question_is_rejected():    with pytest.raises(Exception):        BankingRequest(            question="",            product_type="HOME_LOAN",            as_of_date="2026-11-18"        )def test_unknown_citation_is_rejected():    generated = GeneratedAnswer(        status="ANSWERED",        answer="Synthetic answer",        evidence_ids=["E99"]    )    with pytest.raises(ValueError):        finalize_answer(            generated,            evidence_map={}        )
+```python
+import pytest
+
+def test_invalid_product_is_rejected():
+    with pytest.raises(Exception):
+        BankingRequest(
+            question="What is the policy?",
+            product_type="UNKNOWN_PRODUCT",
+            as_of_date="2026-11-18"
+        )
+
+def test_empty_question_is_rejected():
+    with pytest.raises(Exception):
+        BankingRequest(
+            question="",
+            product_type="HOME_LOAN",
+            as_of_date="2026-11-18"
+        )
+
+def test_unknown_citation_is_rejected():
+    generated = GeneratedAnswer(
+        status="ANSWERED",
+        answer="Synthetic answer",
+        evidence_ids=["E99"]
+    )
+    with pytest.raises(ValueError):
+        finalize_answer(
+            generated,
+            evidence_map={}
+        )
 ```
 
 These tests exercise deterministic contracts.
@@ -1272,13 +1359,7 @@ The model cannot fix an incorrectly implemented authorization function or citati
 
 For a logged pyfunc model, MLflow supports validating a model artifact in a suitable execution environment before serving it.
 
-Databricks recommends verifying that custom pyfunc models can be served before creating the online endpoint.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks recommends verifying that custom pyfunc models can be served before creating the online endpoint. 
 
 At minimum, validate:
 
@@ -1388,28 +1469,22 @@ A larger serving CPU does not necessarily make a remotely hosted LLM generate to
 
 Production release management should include:
 
-```
-Code revision
-     +
-Prompt revision
-     +
-Model configuration
-     +
-Retrieval/index revision
-     +
-Dependency lock
-     +
-Serving configuration
-     ↓
-Evaluated release candidate
-     ↓
-Staged deployment
-     ↓
-Acceptance tests
-     ↓
-Production release
-     ↓
-Monitoring and rollback
+```mermaid
+flowchart TD
+    subgraph Artifacts["Release Artifacts"]
+        C1["Code revision"]
+        C2["Prompt revision"]
+        C3["Model configuration"]
+        C4["Retrieval / index revision"]
+        C5["Dependency lock"]
+        C6["Serving configuration"]
+    end
+
+    Artifacts --> RC["Evaluated release candidate"]
+    RC --> STG["Staged deployment"]
+    STG --> ACC["Acceptance tests"]
+    ACC --> PROD["Production release"]
+    PROD --> MON["Monitoring and rollback"]
 ```
 
 A deployment should record these identifiers so that a bad response can be traced to the configuration that produced it.
@@ -1493,7 +1568,7 @@ For a banking application, high-impact security and authorization failures are r
 
 **Trap 5 — Every Databricks agent must be deployed as an MLflow pyfunc model.** Incorrect. Current Agent Bricks supports application-oriented deployment.
 
-**Trap 6 —&#x20;**`ResponsesAgent`**&#x20;and&#x20;**`DurableAgentServer`**&#x20;are interchangeable.** Incorrect. One is an MLflow agent model interface; the other is an agent-serving runtime component with a different execution contract.
+**Trap 6 — **`ResponsesAgent`** and **`DurableAgentServer`** are interchangeable.** Incorrect. One is an MLflow agent model interface; the other is an agent-serving runtime component with a different execution contract.
 
 **Trap 7 — Python package installation grants access to Databricks resources.** Incorrect. Credentials and privileges must be configured independently.
 

@@ -36,23 +36,11 @@ The official March 2026 certification guide explicitly includes these Domain 2 c
 
 - Use tools and metrics to evaluate retrieval performance.
 - Design retrieval systems using advanced chunking strategies.
-- Explain the role of reranking in information retrieval.&#x20;
-
-  [image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-  Mar26
-
-
+- Explain the role of reranking in information retrieval.
 
 ### **Important 2026 terminology**
 
-Databricks now calls its formerly named *Vector Search* product **AI Search**. Some APIs and examination materials still use `vector_search` or "Vector Search." These refer to the same product lineage, not entirely unrelated services.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks now calls its formerly named *Vector Search* product **AI Search**. Some APIs and examination materials still use `vector_search` or "Vector Search." These refer to the same product lineage, not entirely unrelated services.
 
 Our guiding principle for this lesson is:
 
@@ -234,13 +222,7 @@ Understand the architectural role of ANN rather than assuming a particular inter
 | Index complexity        | May be simple              | More specialized                   |
 | Primary trade-off       | Compute versus exactness   | Speed versus approximation quality |
 
-Databricks AI Search exposes ANN as a retrieval query type. Its documentation describes ANN as appropriate for semantic or conceptual questions where meaning matters more than exact wording.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks AI Search exposes ANN as a retrieval query type. Its documentation describes ANN as appropriate for semantic or conceptual questions where meaning matters more than exact wording.
 
 ## **6. Banking failure: Embeddings are semantically close but factually different**
 
@@ -333,13 +315,7 @@ This is why pure semantic retrieval should be treated as one candidate strategy,
 
 Hybrid retrieval combines lexical and semantic candidates.
 
-In Databricks AI Search, hybrid search runs ANN and full-text search, then merges results using **Reciprocal Rank Fusion**, or RRF.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+In Databricks AI Search, hybrid search runs ANN and full-text search, then merges results using **Reciprocal Rank Fusion**, or RRF.
 
 **"HL-POL-0042 self-employed income evidence"**
 
@@ -369,13 +345,7 @@ The code benefits from lexical matching.
 
 "Business owners" benefits from semantic matching against "self-employed applicants."
 
-Databricks' current retrieval-quality guidance recommends evaluating hybrid search early because it often improves both conceptual and keyword-heavy queries.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' current retrieval-quality guidance recommends evaluating hybrid search early because it often improves both conceptual and keyword-heavy queries.
 
 ## **10. Reciprocal Rank Fusion**
 
@@ -457,7 +427,7 @@ Metadata filtering asks:
 
 Examples:
 
-```
+```text
 product_type = HOME_LOAN
 approval_status = APPROVED
 effective_from <= as_of_date
@@ -473,13 +443,7 @@ Filtering reduces the candidate universe.
 
 The search engine no longer has to rank current policies against every unrelated or obsolete source.
 
-Databricks highlights metadata filtering as one of the highest-impact retrieval-quality improvements.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks highlights metadata filtering as one of the highest-impact retrieval-quality improvements.
 
 ## **12. Filtering on Databricks AI Search**
 
@@ -491,7 +455,7 @@ The filter format differs by endpoint type.
 
 Use a filter dictionary:
 
-```
+```text
 filters = {    "approval_status": "APPROVED",    "product_type": "HOME_LOAN"}
 ```
 
@@ -499,17 +463,11 @@ filters = {    "approval_status": "APPROVED",    "product_type": "HOME_LOAN"}
 
 Use a SQL-like string:
 
-```
+```text
 filters = (    "approval_status = 'APPROVED' "    "AND product_type = 'HOME_LOAN'")
 ```
 
-The current Databricks documentation distinguishes these interfaces.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current Databricks documentation distinguishes these interfaces.
 
 ### **Important restriction**
 
@@ -523,7 +481,7 @@ Design retrieval metadata during data preparation, not after deployment.
 
 A user cannot be trusted to declare:
 
-```
+```json
 {
   "classification": "RESTRICTED",
   "authorized": true
@@ -556,13 +514,7 @@ For particularly sensitive banking records, separate access-domain indexes may p
 
 The current Databricks documentation notes that storage-optimized AI Search endpoints can overfetch candidates and then apply filters to that fetched set.
 
-Consequently, a filter may return fewer than the requested number of results—even when matching records exist elsewhere in the corpus.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Consequently, a filter may return fewer than the requested number of results—even when matching records exist elsewhere in the corpus.
 
 This can create a misleading symptom:
 
@@ -653,13 +605,7 @@ For example, the reranker may better distinguish:
 
 Both passages might be broadly similar, but only one matches the user category.
 
-Databricks describes its built-in reranker as a second-stage cross-encoder-based relevance evaluator.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks describes its built-in reranker as a second-stage cross-encoder-based relevance evaluator.
 
 ### **Comparison**
 
@@ -692,13 +638,13 @@ The corpus contains:
 
 Initial retrieval returns:
 
-```
+```text
 A, C, D
 ```
 
 The reranker may improve the order to:
 
-```
+```text
 A, C, D
 ```
 
@@ -728,13 +674,7 @@ Rerankers add computational work.
 
 The cost depends on the number and length of candidate passages and the service implementation.
 
-Databricks' current API documentation notes that its reranker considers only the first 2,000 characters across the specified reranking columns, in the order those columns are provided.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' current API documentation notes that its reranker considers only the first 2,000 characters across the specified reranking columns, in the order those columns are provided.
 
 This matters.
 
@@ -744,7 +684,7 @@ If the most important policy clause appears near the end of a very long passage,
 
 A sensible configuration might use:
 
-```
+```text
 columns_to_rerank = [    "section_title",    "chunk_to_retrieve"]
 ```
 
@@ -756,13 +696,7 @@ The optimal order should be evaluated for the corpus.
 
 The Databricks reranker is a designated service with data-residency considerations. Depending on the workspace geography, additional cross-Geo configuration may be required.
 
-Its availability and use should be checked against the organization's security and data-processing requirements.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Its availability and use should be checked against the organization's security and data-processing requirements.
 
 ## **19. Reranking versus LLM generation**
 
@@ -772,7 +706,7 @@ Its task is to decide which candidate passages are most useful for that answer.
 
 The generator then reads selected evidence and produces a response.
 
-```
+```python
 Retriever: "Which passages might help?"
 Reranker:  "Which of those passages help most?"
 Generator: "What supported answer follows from them?"
@@ -786,13 +720,13 @@ A system can use all three stages without using a multi-agent architecture.
 
 Assume we already created the Delta Sync index from Lesson 2.4:
 
-```
+```text
 banking.serving.policy_search_index
 ```
 
 The source table contains fields such as:
 
-```
+```text
 chunk_id
 document_id
 document_version
@@ -811,7 +745,7 @@ For the code below, the relevant columns must have been synchronized into the in
 
 In a Databricks notebook:
 
-```
+```text
 %pip install -U databricks-ai-search
 ```
 
@@ -819,8 +753,13 @@ Restart the Python environment if required by the notebook runtime.
 
 ### **Obtain the index**
 
-```
-from databricks.ai_search.client import AISearchClientclient = AISearchClient()index = client.get_index(    index_name="banking.serving.policy_search_index")
+```python
+from databricks.ai_search.client import AISearchClient
+
+client = AISearchClient()
+index = client.get_index(
+    index_name="banking.serving.policy_search_index"
+)
 ```
 
 This assumes configured Databricks authentication and an existing accessible index.
@@ -831,7 +770,7 @@ The examples are documented API patterns and have not been executed in this less
 
 ANN is the default query type in the current Databricks AI Search SDK.
 
-```
+```text
 question = (    "What income evidence must "    "self-employed mortgage applicants provide?")ann_results = index.similarity_search(    query_text=question,    query_type="ANN",    columns=[        "chunk_id",        "document_id",        "section_id",        "chunk_to_retrieve",        "source_uri"    ],    num_results=5)
 ```
 
@@ -850,15 +789,9 @@ Its quality must still be measured.
 
 ## **22. Full-text retrieval in Python**
 
-Full-text search is currently a Beta capability in Databricks AI Search.&#x20;
+Full-text search is currently a Beta capability in Databricks AI Search.
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-```
+```text
 full_text_results = index.similarity_search(    query_text="HL-POL-0042",    query_type="FULL_TEXT",    columns=[        "chunk_id",        "document_id",        "chunk_to_retrieve",        "source_uri"    ],    num_results=5)
 ```
 
@@ -874,7 +807,7 @@ If a precise `document_id` is available as indexed metadata, an exact filter or 
 
 ## **23. Hybrid retrieval in Python**
 
-```
+```text
 hybrid_results = index.similarity_search(    query_text=(        "HL-POL-0042 income evidence "        "for self-employed borrowers"    ),    query_type="HYBRID",    columns=[        "chunk_id",        "document_id",        "document_version",        "section_id",        "chunk_to_retrieve",        "source_uri"    ],    num_results=5)
 ```
 
@@ -899,7 +832,7 @@ If hybrid consistently retrieves more correct policy identifiers or abbreviation
 
 For a **standard AI Search endpoint**, the Python SDK uses filter dictionaries.
 
-```
+```text
 filtered_results = index.similarity_search(    query_text=(        "income documentation for "        "self-employed mortgage applicants"    ),    query_type="HYBRID",    columns=[        "chunk_id",        "document_id",        "document_version",        "chunk_to_retrieve",        "source_uri"    ],    filters={        "product_type": "HOME_LOAN",        "approval_status": "APPROVED"    },    num_results=5)
 ```
 
@@ -907,7 +840,7 @@ This assumes the source records and index contain `product_type` and `approval_s
 
 For a **storage-optimized endpoint**, use the appropriate SQL-like filter string:
 
-```
+```text
 filters = (    "product_type = 'HOME_LOAN' "    "AND approval_status = 'APPROVED'")
 ```
 
@@ -925,19 +858,36 @@ For historical queries, use explicit as-of-date logic consistent with the organi
 
 The current SDK exposes `DatabricksReranker`.
 
+```python
+from databricks.ai_search.reranker import DatabricksReranker
+
+reranked_results = index.similarity_search(
+    query_text=(
+        "What income documents are needed "
+        "for self-employed home-loan applicants?"
+    ),
+    query_type="HYBRID",
+    columns=[
+        "chunk_id",
+        "document_id",
+        "section_title",
+        "chunk_to_retrieve",
+        "source_uri"
+    ],
+    num_results=5,
+    reranker=DatabricksReranker(
+        columns_to_rerank=[
+            "section_title",
+            "chunk_to_retrieve"
+        ]
+    ),
+    debug_level=1
+)
 ```
-from databricks.ai_search.reranker import (    DatabricksReranker)reranked_results = index.similarity_search(    query_text=(        "What income documents are needed "        "for self-employed home-loan applicants?"    ),    query_type="HYBRID",    columns=[        "chunk_id",        "document_id",        "section_title",        "chunk_to_retrieve",        "source_uri"    ],    num_results=5,    reranker=DatabricksReranker(        columns_to_rerank=[            "section_title",            "chunk_to_retrieve"        ]    ),    debug_level=1)
-```
 
-This follows the current Databricks reranker API.&#x20;
+This follows the current Databricks reranker API.
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-### **Why&#x20;**`debug_level=1`**?**
+### **Why**`debug_level=1`**?**
 
 It enables supported diagnostic timing information.
 
@@ -965,23 +915,17 @@ A successful search response is not proof that reranking was applied.
 
 # **Part VII — Databricks SQL Retrieval**
 
-## **26. SQL&#x20;**`vector_search()`**&#x20;function**
+## **26. SQL**`vector_search()`**function**
 
 Databricks supports the `vector_search()` SQL function for querying AI Search indexes.
 
-As of October 2026, this capability is in **Public Preview** and is unavailable on classic SQL warehouses.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on Google Cloud
-
-
+As of October 2026, this capability is in **Public Preview** and is unavailable on classic SQL warehouses.
 
 The function is useful when retrieval must be integrated into SQL workflows.
 
 ### **ANN query**
 
-```
+```sql
 
 SELECT *
 FROM vector_search(
@@ -1000,7 +944,7 @@ This assumes a managed-embedding index supporting text queries.
 
 ### **Hybrid query**
 
-```
+```sql
 
 SELECT *
 FROM vector_search(
@@ -1020,7 +964,7 @@ For a self-managed vector index, SQL supports a compatible query vector.
 
 For example, assuming a query-embedding column already exists:
 
-```
+```sql
 SELECT *
 FROM vector_search(
     index => 'banking.serving.policy_vector_index',
@@ -1089,7 +1033,7 @@ For each question, record known relevant source IDs or spans.
 
 Example:
 
-```
+```json
 {
   "query_id": "Q2",
   "question": "Can alternative income evidence be accepted?",
@@ -1112,20 +1056,14 @@ The labels should come from verified policy documents and subject-matter experts
 
 A binary approach uses:
 
-```
+```text
 Relevant
 Not relevant
 ```
 
 A graded approach is more expressive.
 
-Databricks' built-in retrieval evaluation uses the following four-point scale.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' built-in retrieval evaluation uses the following four-point scale.
 
 | Score | Meaning                                          |
 | ----- | ------------------------------------------------ |
@@ -1269,13 +1207,7 @@ RAG prompts often consume the top results preferentially.
 
 Putting strong evidence first helps the application construct useful context.
 
-Databricks' built-in evaluation uses graded relevance and recommends **DCG\@10** as its primary overall retrieval-quality metric.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' built-in evaluation uses graded relevance and recommends **DCG\@10** as its primary overall retrieval-quality metric.
 
 ## **33. Normalized DCG**
 
@@ -1346,20 +1278,73 @@ Also notice that Ranking C contains more high-relevance evidence than Ranking A,
 
 We'll use synthetic results where document IDs represent evaluated evidence units.
 
-```
-ground_truth = {    "Q1": {"doc_a", "doc_b"},    "Q2": {"doc_c"},    "Q3": {"doc_d", "doc_e"}}retrieved = {    "Q1": ["doc_a", "doc_x", "doc_b"],    "Q2": ["doc_y", "doc_c", "doc_z"],    "Q3": ["doc_d", "doc_x", "doc_y"]}
+```python
+ground_truth = {
+    "Q1": {"doc_a", "doc_b"},
+    "Q2": {"doc_c"},
+    "Q3": {"doc_d", "doc_e"}
+}
+retrieved = {
+    "Q1": ["doc_a", "doc_x", "doc_b"],
+    "Q2": ["doc_y", "doc_c", "doc_z"],
+    "Q3": ["doc_d", "doc_x", "doc_y"]
+}
 ```
 
 ### **Implement binary metrics**
 
-```
-def recall_at_k(    relevant: set[str],    ranked: list[str],    k: int) -> float:    if not relevant:        return 0.0    return len(        relevant.intersection(ranked[:k])    ) / len(relevant)def precision_at_k(    relevant: set[str],    ranked: list[str],    k: int) -> float:    if k <= 0:        raise ValueError("k must be positive")    return sum(        doc_id in relevant        for doc_id in ranked[:k]    ) / kdef reciprocal_rank(    relevant: set[str],    ranked: list[str]) -> float:    for rank, doc_id in enumerate(        ranked,        start=1    ):
+```python
+def recall_at_k(
+    relevant: set[str],
+    ranked: list[str],
+    k: int
+) -> float:
+    if not relevant:
+        return 0.0
+    return len(
+        relevant.intersection(ranked[:k])
+    ) / len(relevant)
+
+
+def precision_at_k(
+    relevant: set[str],
+    ranked: list[str],
+    k: int
+) -> float:
+    if k <= 0:
+        raise ValueError("k must be positive")
+    return sum(
+        doc_id in relevant
+        for doc_id in ranked[:k]
+    ) / k
+
+
+def reciprocal_rank(
+    relevant: set[str],
+    ranked: list[str]
+) -> float:
+    for rank, doc_id in enumerate(ranked, start=1):
+        if doc_id in relevant:
+            return 1.0 / rank
+    return 0.0
 ```
 
 ### **Evaluate all questions**
 
-```
-k = 3rows = []for query_id, relevant in ground_truth.items():    ranked = retrieved[query_id]    rows.append({        "query_id": query_id,        "recall_at_3": recall_at_k(            relevant, ranked, k        ),        "precision_at_3": precision_at_k(            relevant, ranked, k        ),        "reciprocal_rank": reciprocal_rank(            relevant, ranked        )    })for row in rows:    print(row)
+```python
+k = 3
+rows = []
+for query_id, relevant in ground_truth.items():
+    ranked = retrieved[query_id]
+    rows.append({
+        "query_id": query_id,
+        "recall_at_3": recall_at_k(relevant, ranked, k),
+        "precision_at_3": precision_at_k(relevant, ranked, k),
+        "reciprocal_rank": reciprocal_rank(relevant, ranked)
+    })
+
+for row in rows:
+    print(row)
 ```
 
 ### **Important evaluation design decisions**
@@ -1374,8 +1359,26 @@ For unanswerable queries, use a separate abstention or false-positive retrieval 
 
 ## **36. Implement DCG and NDCG**
 
-```
-import mathdef dcg_at_k(    grades: list[int],    k: int) -> float:    return sum(        (2 ** grade - 1)        / math.log2(rank + 1)        for rank, grade in enumerate(            grades[:k],            start=1        )    )def ndcg_at_k(    grades: list[int],    k: int) -> float:    observed = dcg_at_k(grades, k)    ideal = dcg_at_k(        sorted(grades, reverse=True),        k    )    return observed / ideal if ideal else 0.0grades = [3, 2, 0, 1, 0]print("DCG@5:", dcg_at_k(grades, 5))print("NDCG@5:", ndcg_at_k(grades, 5))
+```python
+import math
+
+
+def dcg_at_k(grades: list[int], k: int) -> float:
+    return sum(
+        (2 ** grade - 1) / math.log2(rank + 1)
+        for rank, grade in enumerate(grades[:k], start=1)
+    )
+
+
+def ndcg_at_k(grades: list[int], k: int) -> float:
+    observed = dcg_at_k(grades, k)
+    ideal = dcg_at_k(sorted(grades, reverse=True), k)
+    return observed / ideal if ideal else 0.0
+
+
+grades = [3, 2, 0, 1, 0]
+print("DCG@5:", dcg_at_k(grades, 5))
+print("NDCG@5:", ndcg_at_k(grades, 5))
 ```
 
 ### **Technical limitation of this implementation**
@@ -1394,13 +1397,13 @@ For banking policy questions, whole-document relevance may not be enough.
 
 Suppose the required facts are:
 
-```
+```text
 required_facts = {    "tenure_limit",    "exception_conditions",    "approval_authority"}
 ```
 
 Retrieved evidence supports only:
 
-```
+```text
 supported_facts = {    "tenure_limit",    "exception_conditions"}
 ```
 
@@ -1410,8 +1413,11 @@ Then:
 
 A custom evaluator can compute the ratio after verified mapping of evidence to facts.
 
-```
-def fact_coverage(required, supported):    if not required:        raise ValueError(            "Required facts must be defined"        )    return len(        required & supported    ) / len(required)
+```python
+def fact_coverage(required, supported):
+    if not required:
+        raise ValueError("Required facts must be defined")
+    return len(required & supported) / len(required)
 ```
 
 This is an application-defined metric.
@@ -1435,13 +1441,7 @@ It can:
 5. Compute metrics and confidence intervals.
 6. Display results for comparison over time.
 
-The documented workflow requires a managed Delta Sync AI Search index.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The documented workflow requires a managed Delta Sync AI Search index.
 
 ### **Workflow**
 
@@ -1651,13 +1651,7 @@ Consider omitting the reranker if measured benefit does not justify the cost.
 | Older policy outranks current version          | Temporal validity and source selection            |
 | Retrieval is good but answer is wrong          | Generation and answer validation                  |
 
-Databricks' retrieval-quality documentation provides similar diagnostic patterns and recommends evaluating hybrid search, metadata filters and reranking before investing immediately in more complex retrieval architectures.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' retrieval-quality documentation provides similar diagnostic patterns and recommends evaluating hybrid search, metadata filters and reranking before investing immediately in more complex retrieval architectures.
 
 # **Part XIII — Latency, Cost and Throughput**
 
@@ -1756,22 +1750,16 @@ Then introduce more expensive techniques only if needed.
 
 For example:
 
-```
-Baseline ANN
-     ↓
-Evaluate
-     ↓
-Enable appropriate metadata filters
-     ↓
-Evaluate
-     ↓
-Test hybrid retrieval
-     ↓
-Evaluate
-     ↓
-Add reranking
-     ↓
-Evaluate quality, latency and cost
+```mermaid
+flowchart TD
+    B["1. Baseline ANN<br/>(Dense embeddings only)"] --> E1["Evaluate Metrics<br/>(Recall@K, MRR, Latency)"]
+    E1 --> M["2. Enable Metadata Filters<br/>(approval_status, effective_date)"]
+    M --> E2["Evaluate Metrics"]
+    E2 --> H["3. Test Hybrid Retrieval<br/>(Dense vectors + BM25 keyword search)"]
+    H --> E3["Evaluate Metrics"]
+    E3 --> R["4. Add Cross-Encoder Reranker<br/>(DatabricksReranker on Top-K)"]
+    R --> E4["Evaluate Quality, Latency & Cost"]
+    E4 --> P["Production Quality Gate Passed"]
 ```
 
 This avoids building a complex system without knowing which component provides value.
@@ -1884,13 +1872,7 @@ Do not assume a RAG chatbot's optimal configuration also fits a low-latency sear
 
 ## **52. Worked architectural reasoning patterns**
 
-The official certification specifically emphasizes retrieval performance tools and metrics and the role of reranking.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official certification specifically emphasizes retrieval performance tools and metrics and the role of reranking.
 
 | Scenario                                                  | Correct architectural principle                         |
 | --------------------------------------------------------- | ------------------------------------------------------- |
@@ -1960,7 +1942,7 @@ Incorrect.
 
 Reranking adds processing, latency and potentially additional service costs.
 
-### **Exam trap I — A SQL&#x20;**`WHERE`**&#x20;after vector retrieval is equivalent to index-side filtering**
+### **Exam trap I — A SQL**`WHERE`**after vector retrieval is equivalent to index-side filtering**
 
 Not necessarily.
 
@@ -2029,6 +2011,17 @@ Verify grounding, answer correctness and completeness.
 Track regressions, index freshness, latency and cost.
 
 ## **54. Consolidated retrieval architecture**
+
+```mermaid
+flowchart TD
+    User["Authenticated Banking Question<br/>User query + identity context"] --> Pre["Trusted Query & Access Interpretation<br/>Identify product, as-of date & security scope"]
+    Pre --> S1["Stage 1: Hybrid Retrieval Engine<br/>(Vector Search Index: Dense ANN + Keyword BM25)"]
+    S1 --> RRF["Reciprocal Rank Fusion (RRF)<br/>Merge candidates into top 50 passages"]
+    RRF --> S2["Stage 2: Cross-Encoder Reranker<br/>(DatabricksReranker deep relevance scoring)"]
+    S2 --> TopK["Top-5 Evidence Chunks<br/>Formatted with source citations"]
+    TopK --> LLM["LLM Response Generation<br/>Model Serving grounded output"]
+```
+
 
 **Authenticated banking question**
 
@@ -2099,4 +2092,4 @@ Domain 2 curriculum coverage
 
 Our final Domain 2 lesson will integrate source selection, parsing, cleaning, chunking, embeddings, Delta Lake, Unity Catalog, AI Search indexing, retrieval evaluation, incremental refresh, and governance into one complete banking RAG data architecture.
 
-Continue to Lesson 2.7&#x20;
+Continue to Lesson 2.7

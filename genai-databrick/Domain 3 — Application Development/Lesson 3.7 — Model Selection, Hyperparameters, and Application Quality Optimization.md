@@ -24,13 +24,7 @@ A larger or newer model is not automatically the correct choice.
 
 A production model must fit the application's requirements for correctness, groundedness, latency, cost, context capacity, tool calling, deployment availability, and governance.
 
-The official March 2026 Databricks exam guide specifically covers selecting LLMs based on application attributes, using model metadata and model cards, comparing experimental results, selecting suitable embedding context lengths, and using MLflow during agent development.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official March 2026 Databricks exam guide specifically covers selecting LLMs based on application attributes, using model metadata and model cards, comparing experimental results, selecting suitable embedding context lengths, and using MLflow during agent development. 
 
 ### **Our central principle**
 
@@ -175,6 +169,16 @@ For resolving multiple conditional clauses, the benefit could be greater.
 
 ## **6. Match the model to the application task**
 
+```mermaid
+flowchart TD
+    subgraph Sizing["Model Sizing & Selection Decision Tree"]
+        Task{"Task Type & Complexity"}
+        Task -->|Simple Routing / Extraction / Classification| Small["Small Model (8B - 14B)<br/>• Lowest latency (<50ms)<br/>• Cost-efficient high throughput<br/>• Pay-per-token or CPU/single GPU"]
+        Task -->|Standard Grounded RAG QA| Medium["Medium Model (30B - 70B)<br/>• Balanced reasoning & adherence<br/>• Strict context following<br/>• Sweet spot for enterprise assistants"]
+        Task -->|Complex Multi-Step / Agent Tool Reasoning| Large["Large Frontier Model (70B+ / Claude / GPT)<br/>• Highest reasoning depth<br/>• Strict JSON schema adherence<br/>• Provisioned throughput recommended"]
+    end
+```
+
 | Banking task                        | Important model capability                |
 | ----------------------------------- | ----------------------------------------- |
 | Summarize a retrieved policy clause | Instruction following and grounding       |
@@ -222,13 +226,7 @@ It is:
 
 > Which model's documented capabilities and limitations best satisfy the scenario?
 
-The official exam explicitly includes selecting a model from a model hub or marketplace using model metadata and model cards.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official exam explicitly includes selecting a model from a model hub or marketplace using model metadata and model cards. 
 
 ## **8. Model-card evaluation framework**
 
@@ -310,13 +308,7 @@ A model card is evidence for initial screening, not a substitute for application
 
 Databricks Foundation Model APIs provide access to supported models through model services and serving endpoints.
 
-As of November 2026, the official supported-model catalog includes proprietary and open-weight model families, with model-specific information about service names, modalities, reasoning, supported serving modes, and limitations.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+As of November 2026, the official supported-model catalog includes proprietary and open-weight model families, with model-specific information about service names, modalities, reasoning, supported serving modes, and limitations. 
 
 Examples of models appearing in the current documentation include:
 
@@ -336,13 +328,7 @@ Availability can vary by region, workspace, product configuration and service mo
 
 Some Databricks model services have published retirement dates.
 
-For example, the current model catalog identifies November 19, 2026 retirement or redirection events for certain Gemini and DeepSeek model versions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For example, the current model catalog identifies November 19, 2026 retirement or redirection events for certain Gemini and DeepSeek model versions. 
 
 A production system should record the selected model service and understand its replacement and migration policy.
 
@@ -488,13 +474,13 @@ In decoding, top-k refers to candidate next tokens.
 
 **These are entirely different settings.**
 
-## **14.&#x20;**`max_tokens`**&#x20;and output limits**
+## **14. **`max_tokens`** and output limits**
 
 An output-token limit caps how much text or other tokenized output the model may generate.
 
 For example:
 
-```
+```text
 max_tokens=600
 ```
 
@@ -521,13 +507,7 @@ If the output limit is too small, the model may:
 
 A generous limit does not force the model to generate that many tokens, but it permits longer outputs and can affect resource reservations and operational limits.
 
-Databricks' Foundation Model APIs documentation describes `max_tokens` for Chat Completions and `max_output_tokens` for other API surfaces. Reasoning models can also consume output allowance on internal reasoning tokens, depending on the API.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' Foundation Model APIs documentation describes `max_tokens` for Chat Completions and `max_output_tokens` for other API surfaces. Reasoning models can also consume output allowance on internal reasoning tokens, depending on the API. 
 
 ### **Critical application rule**
 
@@ -563,13 +543,7 @@ Additional reasoning may help, though the correct approach still requires ground
 
 Databricks' current reasoning-model documentation shows that accepted `reasoning_effort` values and defaults vary by model.
 
-Some models use `low`, `high`, or `max`; others support different settings or provider-specific interfaces.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Some models use `low`, `high`, or `max`; others support different settings or provider-specific interfaces. 
 
 Do not assume `reasoning_effort="medium"` works identically across all Databricks models.
 
@@ -593,6 +567,20 @@ A good implementation stores a versioned, tested configuration per model.
 
 ## **17. Context window versus output window**
 
+```mermaid
+flowchart LR
+    subgraph ContextBudget["Context Window Allocation Budget (e.g. 32K Tokens)"]
+        Sys["System Instructions<br/>(1,000 tokens)"]
+        Hist["Conversation History<br/>(1,500 tokens)"]
+        Ret["Retrieved Grounding Chunks<br/>(12,000 tokens)"]
+        Tool["Tool Definitions / Schemas<br/>(1,500 tokens)"]
+        Gen["Output Generation Budget<br/>(4,000 tokens)"]
+        Buffer["Safety Margin Buffer<br/>(12,000 tokens)"]
+
+        Sys --- Hist --- Ret --- Tool --- Gen --- Buffer
+    end
+```
+
 The model's context window determines how much tokenized information it can process for a request under its supported interface.
 
 The output limit determines how much it can generate.
@@ -603,18 +591,18 @@ These should be considered separately.
 
 Assume a hypothetical model with:
 
-```
+```text
 Effective context capacity: 32,000 tokens
 Output allowance:            4,000 tokens
 ```
 
 Our prompt contains:
 
-```
-System instructions:          1,000
-Employee question/history:    1,500
-Retrieved evidence:          20,000
-Formatting/metadata:          1,000
+```text
+System instructions:          1,000 tokens
+Employee question/history:    1,500 tokens
+Retrieved evidence:          20,000 tokens
+Formatting/metadata:          1,000 tokens
 ```
 
 Total input:
@@ -669,6 +657,13 @@ Choosing a generation model with a very large context window does **not** automa
 
 ## **19. Understand the serving choices**
 
+```mermaid
+flowchart LR
+    Workload{"Workload Characteristics"}
+    Workload -->|Unpredictable / Low QPS / Dev & Test| PPT["Pay-per-Token Serving<br/>• Auto-scaling down to zero<br/>• No capacity reservation<br/>• Pay only for evaluated tokens"]
+    Workload -->|Production SLA / High QPS / Concurrency| PT["Provisioned Throughput<br/>• Dedicated model instances<br/>• Guaranteed latency & throughput<br/>• Fixed hourly DBU capacity"]
+```
+
 Databricks provides several model-serving and consumption patterns.
 
 For foundation models, important options include:
@@ -681,13 +676,7 @@ For foundation models, important options include:
 | External model integration | Access models from supported external providers | Provider-specific requirements                                    |
 | Custom Model Serving       | Deploy a managed custom model artifact          | Specialized model or inference logic                              |
 
-Databricks currently recommends Priority pay-per-token for many latency-sensitive production workloads that do not require dedicated capacity, and provisioned throughput when dedicated capacity is required.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks currently recommends Priority pay-per-token for many latency-sensitive production workloads that do not require dedicated capacity, and provisioned throughput when dedicated capacity is required. 
 
 ### **Important cost distinction**
 
@@ -703,40 +692,77 @@ We will use the OpenAI-compatible Databricks client.
 
 Install:
 
-```
+```bash
 %pip install -U databricks-openai pydantic "mlflow[databricks]"
 ```
 
 Initialize:
 
-```
-import osfrom databricks_openai import DatabricksOpenAIclient = DatabricksOpenAI()MODEL_ENDPOINT = os.environ[    "CHAT_MODEL_ENDPOINT"]
+```python
+import os
+from databricks_openai import DatabricksOpenAI
+
+client = DatabricksOpenAI()
+MODEL_ENDPOINT = os.environ["CHAT_MODEL_ENDPOINT"]
 ```
 
 A basic policy-answer request:
 
-```
-response = client.chat.completions.create(    model=MODEL_ENDPOINT,    messages=[        {            "role": "system",            "content": (                "Answer only from supplied policy "                "evidence. Preserve amounts, dates, "                "exceptions and qualifications."            )        },        {            "role": "user",            "content": (                "Evidence:\n"                "[E1] This fictional policy requires "                "specified income documents.\n\n"                "Question: What documents are required?"            )        }    ],    temperature=0,    top_p=1,    max_tokens=400)print(response.choices[0].message.content)
+```python
+response = client.chat.completions.create(
+    model=MODEL_ENDPOINT,
+    messages=[
+        {
+            "role": "system",
+            "content": (
+                "Answer only from supplied policy "
+                "evidence. Preserve amounts, dates, "
+                "exceptions and qualifications."
+            ),
+        },
+        {
+            "role": "user",
+            "content": (
+                "Evidence:\n"
+                "[E1] This fictional policy requires "
+                "specified income documents.\n\n"
+                "Question: What documents are required?"
+            ),
+        },
+    ],
+    temperature=0,
+    top_p=1,
+    max_tokens=400,
+)
+print(response.choices[0].message.content)
 ```
 
 This illustrates a Chat Completions endpoint that supports the parameters shown.
 
 For reasoning models or provider-specific APIs, the supported inference parameters can differ.
 
-Databricks documents both standard chat-model interfaces and specialized reasoning-model behavior.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks documents both standard chat-model interfaces and specialized reasoning-model behavior. 
 
 ## **21. Validate completion metadata**
 
 A response should be evaluated beyond its text.
 
-```
-choice = response.choices[0]if choice.finish_reason != "stop":    raise RuntimeError(        f"Incomplete or unexpected finish: "        f"{choice.finish_reason}"    )content = choice.message.contentif not isinstance(content, str):    raise TypeError(        "Unexpected response content format"    )print(content)usage = getattr(response, "usage", None)if usage is not None:    print(        "Input tokens:",        getattr(usage, "prompt_tokens", None)    )    print(        "Output tokens:",        getattr(usage, "completion_tokens", None)    )
+```python
+choice = response.choices[0]
+if choice.finish_reason != "stop":
+    raise RuntimeError(
+        f"Incomplete or unexpected finish: {choice.finish_reason}"
+    )
+
+content = choice.message.content
+if not isinstance(content, str):
+    raise TypeError("Unexpected response content format")
+print(content)
+
+usage = getattr(response, "usage", None)
+if usage is not None:
+    print("Input tokens:", getattr(usage, "prompt_tokens", None))
+    print("Output tokens:", getattr(usage, "completion_tokens", None))
 ```
 
 ### **Why track usage?**
@@ -795,13 +821,7 @@ A 200-token classification request and a 20,000-token RAG prompt can have very d
 
 For provisioned throughput, long input contexts and long output generations can consume capacity differently.
 
-Databricks documents model-serving capacity and quota constraints, including rate limits and token allowances.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents model-serving capacity and quota constraints, including rate limits and token allowances. 
 
 A production benchmark should reflect the actual distribution of employee requests.
 
@@ -948,7 +968,7 @@ A controlled experiment changes one relevant variable or a deliberately defined 
 
 Start with:
 
-```
+```text
 Model:              Candidate A
 Prompt:             Prompt v1
 Retriever:          Hybrid
@@ -975,8 +995,51 @@ An evaluation dataset should contain representative questions, expected evidence
 
 Example:
 
-```
-evaluation_cases = [    {        "inputs": {            "question": (                "What documents must self-employed "                "mortgage applicants provide?"            )        },        "expectations": {            "expected_facts": [                "Applicable income documentation",                "Relevant self-employed requirements"            ]        }    },    {        "inputs": {            "question": (                "Can an applicant skip every "                "income-document requirement?"            )        },        "expectations": {            "expected_facts": [                "Do not invent a blanket exemption",                "Explain any documented exceptions"            ]        }    },    {        "inputs": {            "question": (                "What policy applied on a "                "specified historical date?"            )
+```python
+evaluation_cases = [
+    {
+        "inputs": {
+            "question": (
+                "What documents must self-employed "
+                "mortgage applicants provide?"
+            )
+        },
+        "expectations": {
+            "expected_facts": [
+                "Applicable income documentation",
+                "Relevant self-employed requirements",
+            ]
+        },
+    },
+    {
+        "inputs": {
+            "question": (
+                "Can an applicant skip every "
+                "income-document requirement?"
+            )
+        },
+        "expectations": {
+            "expected_facts": [
+                "Do not invent a blanket exemption",
+                "Explain any documented exceptions",
+            ]
+        },
+    },
+    {
+        "inputs": {
+            "question": (
+                "What policy applied on a "
+                "specified historical date?"
+            )
+        },
+        "expectations": {
+            "expected_facts": [
+                "Identify applicable historical version",
+                "Do not apply current policy retroactively",
+            ]
+        },
+    },
+]
 ```
 
 The expectations are schematic.
@@ -1003,20 +1066,38 @@ Our banking dataset should cover:
 
 Databricks' current MLflow 3 evaluation system supports `mlflow.genai.evaluate()` with evaluation datasets, prediction functions and scorers.
 
-The SDK offers built-in scorers such as `Correctness`, `Safety` and `RelevanceToQuery`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The SDK offers built-in scorers such as `Correctness`, `Safety` and `RelevanceToQuery`. 
 
 ### **A small evaluable application**
 
 The following example assumes `answer_policy_question` is already implemented and configured with an authorized, synthetic evaluation corpus.
 
-```
-import mlflowfrom mlflow.genai.scorers import (    Correctness,    Safety,    RelevanceToQuery)mlflow.set_tracking_uri("databricks")mlflow.set_experiment(    "/Shared/banking-model-selection")def predict_fn(question: str) -> dict:    result = answer_policy_question(        question=question    )    return {        "response": result["answer"]    }results = mlflow.genai.evaluate(    data=evaluation_cases,    predict_fn=predict_fn,    scorers=[        Correctness(),        Safety(),        RelevanceToQuery()    ])
+```python
+import mlflow
+from mlflow.genai.scorers import (
+    Correctness,
+    Safety,
+    RelevanceToQuery,
+)
+
+mlflow.set_tracking_uri("databricks")
+mlflow.set_experiment(
+    "/Shared/banking-model-selection"
+)
+
+def predict_fn(question: str) -> dict:
+    result = answer_policy_question(question=question)
+    return {"response": result["answer"]}
+
+results = mlflow.genai.evaluate(
+    data=evaluation_cases,
+    predict_fn=predict_fn,
+    scorers=[
+        Correctness(),
+        Safety(),
+        RelevanceToQuery(),
+    ],
+)
 ```
 
 This is a documented evaluation pattern, not a self-contained runnable script: `answer_policy_question` must be provided by the application and its arguments must match the dataset's input fields.
@@ -1067,16 +1148,41 @@ A production application should not scatter model names and inference parameters
 
 Use a typed configuration.
 
-```
-from dataclasses import dataclass@dataclass(frozen=True)class ModelConfig:    model_name: str    temperature: float | None    top_p: float | None    max_tokens: int    prompt_revision: str    configuration_id: str
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class ModelConfig:
+    model_name: str
+    temperature: float | None
+    top_p: float | None
+    max_tokens: int
+    prompt_revision: str
+    configuration_id: str
 ```
 
 This makes each evaluated configuration explicit.
 
 ### **Example candidates**
 
-```
-candidate_a = ModelConfig(    model_name="configured-fast-model",    temperature=0.0,    top_p=1.0,    max_tokens=600,    prompt_revision="mortgage-v1",    configuration_id="candidate-a")candidate_b = ModelConfig(    model_name="configured-balanced-model",    temperature=0.0,    top_p=1.0,    max_tokens=600,    prompt_revision="mortgage-v1",    configuration_id="candidate-b")
+```python
+candidate_a = ModelConfig(
+    model_name="configured-fast-model",
+    temperature=0.0,
+    top_p=1.0,
+    max_tokens=600,
+    prompt_revision="mortgage-v1",
+    configuration_id="candidate-a",
+)
+
+candidate_b = ModelConfig(
+    model_name="configured-balanced-model",
+    temperature=0.0,
+    top_p=1.0,
+    max_tokens=600,
+    prompt_revision="mortgage-v1",
+    configuration_id="candidate-b",
+)
 ```
 
 The model names above are placeholders.
@@ -1089,8 +1195,33 @@ Do not assume the same inference settings are supported by both.
 
 The application can include only the parameters that are supported by the selected endpoint.
 
-```
-from databricks_openai import DatabricksOpenAIclient = DatabricksOpenAI()def invoke_model(    config: ModelConfig,    messages: list[dict]) -> dict:    kwargs = {        "model": config.model_name,        "messages": messages,        "max_tokens": config.max_tokens    }    if config.temperature is not None:        kwargs["temperature"] = config.temperature    if config.top_p is not None:        kwargs["top_p"] = config.top_p    response = client.chat.completions.create(        **kwargs    )    choice = response.choices[0]    if choice.finish_reason != "stop":        raise ValueError(            f"Unexpected finish reason: "            f"{choice.finish_reason}"        )    content = choice.message.content
+```python
+from databricks_openai import DatabricksOpenAI
+
+client = DatabricksOpenAI()
+
+def invoke_model(config: ModelConfig, messages: list[dict]) -> dict:
+    kwargs = {
+        "model": config.model_name,
+        "messages": messages,
+        "max_tokens": config.max_tokens,
+    }
+    if config.temperature is not None:
+        kwargs["temperature"] = config.temperature
+    if config.top_p is not None:
+        kwargs["top_p"] = config.top_p
+
+    response = client.chat.completions.create(**kwargs)
+    choice = response.choices[0]
+    if choice.finish_reason != "stop":
+        raise ValueError(
+            f"Unexpected finish reason: {choice.finish_reason}"
+        )
+    content = choice.message.content
+    return {
+        "content": content,
+        "finish_reason": choice.finish_reason,
+    }
 ```
 
 ### **Why use optional parameters?**
@@ -1107,8 +1238,30 @@ It does not detect unsupported combinations automatically.
 
 For a controlled model comparison, use the same evidence for both models wherever possible.
 
-```
-def build_evaluation_messages(    question: str,    evidence: str) -> list[dict]:    return [        {            "role": "system",            "content": (                "You are a read-only banking policy "                "assistant. Answer using supplied "                "evidence only. Preserve conditions "                "and exceptions. Abstain when evidence "                "is insufficient."            )        },        {            "role": "user",            "content": (                f"Evidence:\n{evidence}\n\n"                f"Question:\n{question}"            )        }    ]
+```python
+def build_evaluation_messages(
+    question: str,
+    evidence: str,
+) -> list[dict]:
+    return [
+        {
+            "role": "system",
+            "content": (
+                "You are a read-only banking policy "
+                "assistant. Answer using supplied "
+                "evidence only. Preserve conditions "
+                "and exceptions. Abstain when evidence "
+                "is insufficient."
+            ),
+        },
+        {
+            "role": "user",
+            "content": (
+                f"Evidence:\n{evidence}\n\n"
+                f"Question:\n{question}"
+            ),
+        },
+    ]
 ```
 
 The evaluation should use a frozen, reviewed evidence set.
@@ -1127,8 +1280,29 @@ Both are useful, but they answer different questions.
 
 ## **34. Measure latency and record experiment results**
 
-```
-import timedef evaluate_one_call(    config: ModelConfig,    question: str,    evidence: str) -> dict:    messages = build_evaluation_messages(        question=question,        evidence=evidence    )    started = time.perf_counter()    result = invoke_model(        config=config,        messages=messages    )    elapsed_ms = (        time.perf_counter() - started    ) * 1000    return {        **result,        "latency_ms": elapsed_ms,        "question": question    }
+```python
+import time
+
+def evaluate_one_call(
+    config: ModelConfig,
+    question: str,
+    evidence: str,
+) -> dict:
+    messages = build_evaluation_messages(
+        question=question,
+        evidence=evidence,
+    )
+    started = time.perf_counter()
+    result = invoke_model(
+        config=config,
+        messages=messages,
+    )
+    elapsed_ms = (time.perf_counter() - started) * 1000
+    return {
+        **result,
+        "latency_ms": elapsed_ms,
+        "question": question,
+    }
 ```
 
 This records elapsed time for one client-side invocation.
@@ -1151,8 +1325,32 @@ The resulting latency distribution is more meaningful than one successful notebo
 
 ## **35. Log configuration and measurements with MLflow**
 
-```
-import mlflowmlflow.set_tracking_uri("databricks")mlflow.set_experiment(    "/Shared/banking-model-selection")with mlflow.start_run(    run_name=candidate_a.configuration_id):    mlflow.log_params({        "model_name": candidate_a.model_name,        "temperature": candidate_a.temperature,        "top_p": candidate_a.top_p,        "max_tokens": candidate_a.max_tokens,        "prompt_revision": candidate_a.prompt_revision    })    sample = evaluate_one_call(        config=candidate_a,        question=(            "What income documents are required?"        ),        evidence=(            "[E1] Fictional policy: "            "Applicants must provide specified "            "supporting income evidence."        )    )    mlflow.log_metric(        "latency_ms",        sample["latency_ms"]    )
+```python
+import mlflow
+
+mlflow.set_tracking_uri("databricks")
+mlflow.set_experiment(
+    "/Shared/banking-model-selection"
+)
+
+with mlflow.start_run(run_name=candidate_a.configuration_id):
+    mlflow.log_params({
+        "model_name": candidate_a.model_name,
+        "temperature": candidate_a.temperature,
+        "top_p": candidate_a.top_p,
+        "max_tokens": candidate_a.max_tokens,
+        "prompt_revision": candidate_a.prompt_revision,
+    })
+    sample = evaluate_one_call(
+        config=candidate_a,
+        question="What income documents are required?",
+        evidence=(
+            "[E1] Fictional policy: "
+            "Applicants must provide specified "
+            "supporting income evidence."
+        ),
+    )
+    mlflow.log_metric("latency_ms", sample["latency_ms"])
 ```
 
 This is a small instrumentation example.
@@ -1163,7 +1361,7 @@ For actual model selection, run both candidates across the full evaluation datas
 
 Record:
 
-```
+```text
 model service / version
 prompt version
 retrieval configuration
@@ -1351,13 +1549,7 @@ Use structural validation and supported model-native output constraints to avoid
 
 Use Databricks' Unity Gateway usage data and model-service monitoring.
 
-The current platform exposes usage and latency information through `system.ai_gateway.usage` for supported traffic.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current platform exposes usage and latency information through `system.ai_gateway.usage` for supported traffic. 
 
 ## **41. Routing between models**
 
@@ -1445,13 +1637,7 @@ These are closely related but different phases.
 | Typical tools | MLflow evaluation datasets and scorers      | MLflow traces, scheduled evaluation, Unity Gateway usage |
 | Main output   | Release evidence                            | Alerts, investigations and improvement priorities        |
 
-Databricks MLflow 3 supports both evaluating agents and monitoring deployed agent behavior.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks MLflow 3 supports both evaluating agents and monitoring deployed agent behavior. 
 
 ### **Why production monitoring matters**
 
@@ -1483,13 +1669,7 @@ The usage system table can help analyze:
 - Errors.
 - Cost-related metrics.
 
-Databricks also supports budgets and spend limits for governed AI services.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+Databricks also supports budgets and spend limits for governed AI services. 
 
 ### **Important implementation nuance**
 

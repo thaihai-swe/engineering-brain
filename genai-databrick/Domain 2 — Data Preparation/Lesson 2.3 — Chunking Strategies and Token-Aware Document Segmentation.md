@@ -22,13 +22,7 @@ Now we must decide how to divide that content into units that can be retrieved e
 
 This process is called **chunking**.
 
-The March 2026 Databricks Generative AI Engineer Associate exam guide explicitly covers choosing chunking strategies according to document structure and model constraints. It also covers preparing chunked text for Delta Lake and Unity Catalog and evaluating retrieval performance.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The March 2026 Databricks Generative AI Engineer Associate exam guide explicitly covers choosing chunking strategies according to document structure and model constraints. It also covers preparing chunked text for Delta Lake and Unity Catalog and evaluating retrieval performance.
 
 Chunking is much more than dividing text every few hundred characters.
 
@@ -125,13 +119,7 @@ Even when a model can technically process long inputs, that does not mean every 
 
 Irrelevant material may distract the model, increase costs, or create conflicting evidence.
 
-Databricks' RAG guidance identifies chunk size, overlap, semantic coherence, and metadata as major preparation decisions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' RAG guidance identifies chunk size, overlap, semantic coherence, and metadata as major preparation decisions.
 
 ## **4. A chunk is a semantic unit**
 
@@ -217,13 +205,13 @@ For example, a specialized term such as `loan-to-value` may be represented diffe
 
 Consider:
 
-```
+```text
 The applicant is self-employed.
 ```
 
 This has a defined character length in Python:
 
-```
+```text
 text = "The applicant is self-employed."print(len(text))
 ```
 
@@ -311,7 +299,7 @@ The number of chunks retrieved, chunk length, and prompt metadata must therefore
 
 The actual request may include more than the raw passage:
 
-```
+```text
 Document title:
 Section:
 Version:
@@ -363,13 +351,7 @@ It can split:
 - Numbered legal clauses.
 - Related steps in a procedure.
 
-Databricks' RAG guidance notes that arbitrary character- or token-based splitting often produces poor semantic coherence and is rarely the best standalone strategy for production-grade applications.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' RAG guidance notes that arbitrary character- or token-based splitting often produces poor semantic coherence and is rarely the best standalone strategy for production-grade applications.
 
 ### **Best use**
 
@@ -424,7 +406,7 @@ Paragraph-based chunking uses natural paragraph boundaries.
 
 For example:
 
-```
+```text
 Paragraph 1 — Eligibility criteria
 Paragraph 2 — Income documentation
 Paragraph 3 — Policy exceptions
@@ -460,16 +442,12 @@ Recursive chunking attempts to split text using increasingly fine-grained bounda
 
 A typical separator hierarchy is:
 
-```
-Section break
-     ↓
-Paragraph break
-     ↓
-Sentence or line break
-     ↓
-Space
-     ↓
-Character boundary as last resort
+```mermaid
+flowchart TD
+    S1["Section Break<br/>(\n\n\n)"] --> S2["Paragraph Break<br/>(\n\n)"]
+    S2 --> S3["Sentence / Line Break<br/>(. / \n)"]
+    S3 --> S4["Word / Space<br/>(' ')"]
+    S4 --> S5["Character Boundary<br/>(Last resort)"]
 ```
 
 The algorithm tries to preserve large semantic units when they fit.
@@ -480,7 +458,7 @@ When a unit exceeds the size limit, it falls back to a finer separator.
 
 A policy document contains:
 
-```
+```text
 Section 4 — Income Verification
 
 Paragraph 1: Requirements for employed applicants.
@@ -531,7 +509,7 @@ Relevant structures include:
 
 Consider:
 
-```
+```text
 4. Mortgage Eligibility
   4.1 Employment Requirements
   4.2 Income Verification
@@ -610,7 +588,7 @@ Instead of relying only on punctuation or headings, it can use embeddings to est
 
 Suppose a policy section contains:
 
-```
+```text
 Sentence 1: Minimum income requirements.
 Sentence 2: Income verification documents.
 Sentence 3: Acceptable tax assessments.
@@ -620,7 +598,7 @@ Sentence 5: Early settlement procedure.
 
 A semantic chunker may group:
 
-```
+```text
 Chunk A: Sentences 1–3 — Income verification
 Chunk B: Sentences 4–5 — Repayment
 ```
@@ -653,13 +631,7 @@ The numeric difference is critical.
 
 Semantic chunking must not merge distinct policy versions merely because their meaning is broadly similar.
 
-Databricks' retrieval-quality guidance describes semantic chunking as an advanced technique and recommends establishing evaluation before investing in it.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' retrieval-quality guidance describes semantic chunking as an advanced technique and recommends establishing evaluation before investing in it.
 
 ## **15. Strategy G: Hierarchical chunking**
 
@@ -667,12 +639,12 @@ Hierarchical chunking represents content at multiple levels.
 
 For example:
 
-```
-Document
-  └── Chapter
-       └── Section
-            └── Paragraph
-                 └── Sentence
+```mermaid
+flowchart TD
+    Doc["Document"] --> Chapter["Chapter"]
+    Chapter --> Section["Section"]
+    Section --> Para["Paragraph"]
+    Para --> Sent["Sentence"]
 ```
 
 It preserves relationships between units.
@@ -732,13 +704,7 @@ Suppose we consider three configurations:
 - 512 tokens.
 - 1,024 tokens.
 
-These are useful experimental starting points, not universally optimal sizes. Databricks' October 2026 retrieval-quality guide specifically identifies these sizes as candidate configurations to test.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+These are useful experimental starting points, not universally optimal sizes. Databricks' October 2026 retrieval-quality guide specifically identifies these sizes as candidate configurations to test.
 
 ### **Small chunks**
 
@@ -887,7 +853,7 @@ The right overlap must be evaluated against the corpus.
 
 Consider:
 
-```
+```text
 Section 4.2 — Loan Tenure
 
 Maximum tenure is 25 years.
@@ -958,19 +924,13 @@ This separates two responsibilities:
 
 This distinction is one of the most valuable advanced RAG architecture concepts.
 
-Databricks' retrieval-quality guide specifically describes a small-to-big retrieval pattern in which smaller child chunks are indexed and their larger parent content is returned for answer context.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' retrieval-quality guide specifically describes a small-to-big retrieval pattern in which smaller child chunks are indexed and their larger parent content is returned for answer context.
 
 ## **21. Parent-child data design**
 
 A child record might contain:
 
-```
+```json
 {
   "child_id": "POL-0042-C03",
   "parent_id": "POL-0042-P01",
@@ -982,7 +942,7 @@ A child record might contain:
 
 A parent record might contain:
 
-```
+```json
 {
   "parent_id": "POL-0042-P01",
   "document_id": "HOME-POL-0042",
@@ -1019,7 +979,7 @@ Consider this fictional lending-policy table:
 
 If a chunk boundary falls between the header and the second row, the resulting chunk might contain:
 
-```
+```text
 Self-employed
 Tax assessments and business statements
 ```
@@ -1028,7 +988,7 @@ The intended relationship can be inferred, but is less explicit.
 
 A worse split might contain only:
 
-```
+```text
 Tax assessments and business statements
 ```
 
@@ -1048,7 +1008,7 @@ For calculations over large structured tables, do not force the entire dataset i
 
 Source:
 
-```
+```text
 Section: Income Documentation
 Applicant | Requirement
 Salaried | Payslips
@@ -1057,7 +1017,7 @@ Self-employed | Tax assessment
 
 A useful row-level chunk is:
 
-```
+```text
 Document: Mortgage Policy v3
 Section: Income Documentation
 Applicant category: Self-employed
@@ -1094,7 +1054,7 @@ A good retrieval strategy should preserve the rule and its qualifying footnote t
 
 ### **Possible representation**
 
-```
+```json
 {
   "section": "Loan Tenure",
   "rule": "Maximum loan tenure: 25 years.",
@@ -1136,7 +1096,7 @@ The answer requires the preceding steps.
 
 Use a procedure-aware representation:
 
-```
+```text
 Procedure: Mortgage Exception Review
 Step 4: Obtain exception approval.
 Precondition: Required evidence review completed.
@@ -1159,7 +1119,7 @@ For long procedures, hierarchical or parent-child retrieval can provide both the
 
 A character-based splitter might define:
 
-```
+```text
 chunk_size = 2000  # characters
 ```
 
@@ -1179,14 +1139,28 @@ The examples below use it to demonstrate token-aware implementation. Production 
 
 ### **Install**
 
-```
+```bash
 %pip install tiktoken langchain-text-splitters
 ```
 
 ### **Basic token counting**
 
-```
-import tiktokenencoding = tiktoken.get_encoding(    "cl100k_base")def token_count(text: str) -> int:    return len(encoding.encode(text))example = (    "Self-employed applicants must provide "    "applicable tax assessments.")print("Characters:", len(example))print("Tokens:", token_count(example))
+```python
+import tiktoken
+
+encoding = tiktoken.get_encoding("cl100k_base")
+
+
+def token_count(text: str) -> int:
+    return len(encoding.encode(text))
+
+
+example = (
+    "Self-employed applicants must provide "
+    "applicable tax assessments."
+)
+print("Characters:", len(example))
+print("Tokens:", token_count(example))
 ```
 
 This is executable Python once `tiktoken` is installed.
@@ -1197,8 +1171,36 @@ The token count reflects the selected tokenizer, not every possible Databricks m
 
 LangChain provides a `RecursiveCharacterTextSplitter` that can use token-based length measurement.
 
-```
-from langchain_text_splitters import (    RecursiveCharacterTextSplitter)splitter = (    RecursiveCharacterTextSplitter    .from_tiktoken_encoder(        encoding_name="cl100k_base",        chunk_size=512,        chunk_overlap=64,        separators=[            "\n\n",            "\n",            ". ",            " ",            ""        ]    ))document = """Section 4.2 — Income VerificationSelf-employed applicants must provideapplicable tax assessments and businessfinancial statements.Exceptions require written authorization.Section 4.3 — Loan TenureThe maximum tenure is 25 years."""chunks = splitter.split_text(document)
+```python
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+splitter = (
+    RecursiveCharacterTextSplitter
+    .from_tiktoken_encoder(
+        encoding_name="cl100k_base",
+        chunk_size=512,
+        chunk_overlap=64,
+        separators=[
+            "\n\n",
+            "\n",
+            ". ",
+            " ",
+            ""
+        ]
+    )
+)
+
+document = """Section 4.2 — Income Verification
+Self-employed applicants must provide
+applicable tax assessments and business
+financial statements.
+
+Exceptions require written authorization.
+
+Section 4.3 — Loan Tenure
+The maximum tenure is 25 years."""
+
+chunks = splitter.split_text(document)
 ```
 
 ### **Why recursive separators?**
@@ -1225,14 +1227,70 @@ A stronger banking pipeline begins with parsed document sections.
 
 For example:
 
-```
-sections = [    {        "document_id": "HOME-POL-003",        "version": 3,        "section_id": "4.2",        "section_title": "Income Verification",        "text": (            "Self-employed applicants must provide "            "tax assessments and business statements. "            "Exceptions require written authorization."        )    },    {        "document_id": "HOME-POL-003",        "version": 3,        "section_id": "4.3",        "section_title": "Loan Tenure",        "text": (            "The maximum tenure is 25 years."        )    }]
+```python
+sections = [
+    {
+        "document_id": "HOME-POL-003",
+        "version": 3,
+        "section_id": "4.2",
+        "section_title": "Income Verification",
+        "text": (
+            "Self-employed applicants must provide "
+            "tax assessments and business statements. "
+            "Exceptions require written authorization."
+        )
+    },
+    {
+        "document_id": "HOME-POL-003",
+        "version": 3,
+        "section_id": "4.3",
+        "section_title": "Loan Tenure",
+        "text": (
+            "The maximum tenure is 25 years."
+        )
+    }
+]
 ```
 
 Instead of combining these into one long string, split each section separately.
 
-```
-import hashlibdef make_chunk_id(    document_id: str,    version: int,    section_id: str,    chunk_index: int,    revision: str) -> str:    identity = (        f"{document_id}|{version}|"        f"{section_id}|{chunk_index}|{revision}"    )    return hashlib.sha256(        identity.encode("utf-8")    ).hexdigest()def chunk_sections(sections):    result = []    revision = "recursive-v1"    for section in sections:        parts = splitter.split_text(            section["text"]        )        for index, part in enumerate(parts):            result.append({                "chunk_id": make_chunk_id(                    section["document_id"],                    section["version"],                    section["section_id"],                    index,                    revision
+```python
+import hashlib
+
+
+def make_chunk_id(
+    document_id: str,
+    version: int,
+    section_id: str,
+    chunk_index: int,
+    revision: str
+) -> str:
+    identity = (
+        f"{document_id}|{version}|"
+        f"{section_id}|{chunk_index}|{revision}"
+    )
+    return hashlib.sha256(
+        identity.encode("utf-8")
+    ).hexdigest()
+
+
+def chunk_sections(sections):
+    result = []
+    revision = "recursive-v1"
+    for section in sections:
+        parts = splitter.split_text(section["text"])
+        for index, part in enumerate(parts):
+            result.append({
+                "chunk_id": make_chunk_id(
+                    section["document_id"],
+                    section["version"],
+                    section["section_id"],
+                    index,
+                    revision
+                ),
+                "text": part
+            })
+    return result
 ```
 
 ### **What this improves**
@@ -1263,23 +1321,23 @@ Assume the previous lessons produced a governed Delta table of cleaned policy se
 
 A suitable schema is:
 
-```
+```text
 banking.prepared.policy_sections
 ```
 
 with columns:
 
-```
-document_id          STRING
-document_version     INT
-source_revision      STRING
-section_id           STRING
-section_title        STRING
-section_text         STRING
-source_uri           STRING
-approval_status      STRING
-effective_from       DATE
-effective_to         DATE
+```sql
+document_id          STRING,
+document_version     INT,
+source_revision      STRING,
+section_id           STRING,
+section_title        STRING,
+section_text         STRING,
+source_uri           STRING,
+approval_status      STRING,
+effective_from       DATE,
+effective_to         DATE,
 classification       STRING
 ```
 
@@ -1287,20 +1345,79 @@ Each row represents one logical section.
 
 This is a better starting point for structure-aware chunking than one row containing an entire unstructured manual.
 
-## **30. Distributed chunking with&#x20;**`mapInPandas`
+## **30. Distributed chunking with**`mapInPandas`
 
 For a custom implementation, Spark can distribute section-level chunking across worker partitions.
 
 The following assumes the required Python libraries are available on the worker environment.
 
-```
-import pandas as pdfrom pyspark.sql import types as Toutput_schema = T.StructType([    T.StructField("chunk_id", T.StringType(), False),    T.StructField("document_id", T.StringType(), False),    T.StructField("document_version", T.IntegerType(), True),    T.StructField("section_id", T.StringType(), False),    T.StructField("section_title", T.StringType(), True),    T.StructField("chunk_index", T.IntegerType(), False),    T.StructField("chunk_text", T.StringType(), False),    T.StructField("chunk_to_embed", T.StringType(), False),    T.StructField("source_uri", T.StringType(), True),    T.StructField("chunking_revision", T.StringType(), False)])def chunk_partition(iterator):    import hashlib    import pandas as pd    from langchain_text_splitters import (        RecursiveCharacterTextSplitter    )    local_splitter = (        RecursiveCharacterTextSplitter        .from_tiktoken_encoder(            encoding_name="cl100k_base",            chunk_size=512,            chunk_overlap=64        )    )    revision = "recursive-v1"    for batch in iterator:
+```python
+import pandas as pd
+from pyspark.sql import types as T
+
+output_schema = T.StructType([
+    T.StructField("chunk_id", T.StringType(), False),
+    T.StructField("document_id", T.StringType(), False),
+    T.StructField("document_version", T.IntegerType(), True),
+    T.StructField("section_id", T.StringType(), False),
+    T.StructField("section_title", T.StringType(), True),
+    T.StructField("chunk_index", T.IntegerType(), False),
+    T.StructField("chunk_text", T.StringType(), False),
+    T.StructField("chunk_to_embed", T.StringType(), False),
+    T.StructField("source_uri", T.StringType(), True),
+    T.StructField("chunking_revision", T.StringType(), False),
+])
+
+
+def chunk_partition(iterator):
+    import hashlib
+    import pandas as pd
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+    local_splitter = (
+        RecursiveCharacterTextSplitter
+        .from_tiktoken_encoder(
+            encoding_name="cl100k_base",
+            chunk_size=512,
+            chunk_overlap=64
+        )
+    )
+    revision = "recursive-v1"
+    for batch in iterator:
+        rows = []
+        for _, row in batch.iterrows():
+            parts = local_splitter.split_text(row["section_text"])
+            for idx, part in enumerate(parts):
+                chunk_id = hashlib.sha256(
+                    f"{row['document_id']}|{row['document_version']}|{row['section_id']}|{idx}|{revision}".encode("utf-8")
+                ).hexdigest()
+                rows.append({
+                    "chunk_id": chunk_id,
+                    "document_id": row["document_id"],
+                    "document_version": row["document_version"],
+                    "section_id": row["section_id"],
+                    "section_title": row["section_title"],
+                    "chunk_index": idx,
+                    "chunk_text": part,
+                    "chunk_to_embed": f"{row['section_title']}\n{part}",
+                    "source_uri": row["source_uri"],
+                    "chunking_revision": revision,
+                })
+        yield pd.DataFrame(rows)
 ```
 
 Execute over the cleaned sections:
 
-```
-source = (    spark.table("banking.prepared.policy_sections")    .filter("approval_status = 'APPROVED'"))chunks_df = source.mapInPandas(    chunk_partition,    schema=output_schema)display(chunks_df.limit(10))
+```python
+source = (
+    spark.table("banking.prepared.policy_sections")
+    .filter("approval_status = 'APPROVED'")
+)
+chunks_df = source.mapInPandas(
+    chunk_partition,
+    schema=output_schema
+)
+display(chunks_df.limit(10))
 ```
 
 ### **Important implementation notes**
@@ -1325,8 +1442,13 @@ The filter on `APPROVED` is not a substitute for end-user authorization.
 
 Once validated, chunks can be written to a Unity Catalog table.
 
-```
-(    chunks_df.write    .format("delta")    .mode("overwrite")    .saveAsTable(        "banking.prepared.policy_chunks"    ))
+```python
+(
+    chunks_df.write
+    .format("delta")
+    .mode("overwrite")
+    .saveAsTable("banking.prepared.policy_chunks")
+)
 ```
 
 This is an initial snapshot example.
@@ -1354,7 +1476,7 @@ For recurring production pipelines, use a version-aware incremental write patter
 
 This schema is a proposed design, not a mandatory Databricks table definition.
 
-### **Why separate&#x20;**`chunk_text`**&#x20;from&#x20;**`chunk_to_embed`**?**
+### **Why separate**`chunk_text`**from**`chunk_to_embed`**?**
 
 The embedding representation may include a title or generated summary to help retrieval.
 
@@ -1362,9 +1484,9 @@ The evidence presented to the LLM should remain traceable to the underlying sour
 
 This distinction reduces the risk of treating generated enrichment as authoritative source wording.
 
-# **Part IX — Databricks&#x20;**`ai_prep_search`
+# **Part IX — Databricks**`ai_prep_search`
 
-## **32. What does&#x20;**`ai_prep_search`**&#x20;do?**
+## **32. What does**`ai_prep_search`**do?**
 
 Databricks provides `ai_prep_search()` as a managed function for preparing documents for retrieval.
 
@@ -1375,13 +1497,7 @@ It accepts either:
 - Structured `VARIANT` output from `ai_parse_document`.
 - Plain text or Markdown provided as a `STRING`.
 
-It produces semantic chunks enriched with document-level context.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+It produces semantic chunks enriched with document-level context.
 
 ### **Current requirements**
 
@@ -1395,6 +1511,16 @@ The documentation lists:
 Because the capability is Beta, check its support status and output schema before using it as a long-lived production dependency.
 
 ## **33. Managed preparation pipeline**
+
+```mermaid
+flowchart TD
+    Files["Document Files<br/>(PDF, DOCX, Scanned Image)"] --> Parse["ai_parse_document()<br/>Structured element extraction"]
+    Parse --> Splitter["Heading-Aware Chunker<br/>Preserve section boundaries & metadata"]
+    Splitter --> TokenGuard["Token-Aware Guardrail<br/>tiktoken cl100k_base enforcement"]
+    TokenGuard --> Delta[("Delta Lake Table<br/>banking.prepared.search_chunks")]
+    Delta --> Sync["Delta Sync<br/>Databricks Vector Search Index"]
+```
+
 
 **Document files**
 
@@ -1424,11 +1550,11 @@ The main advantage is avoiding a substantial amount of custom document-splitting
 
 The trade-off is less direct control over chunk-boundary decisions and dependence on the managed function's supported behavior.
 
-## **34.&#x20;**`ai_prep_search`**&#x20;SQL example**
+## **34.**`ai_prep_search`**SQL example**
 
 First, a minimal example on Markdown text:
 
-```
+```sql
 
 SELECT ai_prep_search(
   '# Income Verification
@@ -1443,17 +1569,11 @@ SELECT ai_prep_search(
 
 ```
 
-The `version='2.0'` output-schema setting is supported in the current documentation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on Google Cloud
-
-
+The `version='2.0'` output-schema setting is supported in the current documentation.
 
 For actual source documents, chain the parsing and preparation functions.
 
-```
+```text
 
 WITH parsed_documents AS (
     SELECT
@@ -1523,7 +1643,7 @@ It should also capture parsing/preparation error status, document metadata, sour
 
 `ai_prep_search` returns structured output with fields such as:
 
-```
+```json
 
 {
   "document": {
@@ -1569,13 +1689,7 @@ The current documentation describes enrichment that can include:
 - A generated document-context sentence.
 - Table summaries and related questions.
 
-These enrichment elements are intended to improve retrievability.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+These enrichment elements are intended to improve retrievability.
 
 ### **Why the distinction matters**
 
@@ -1587,7 +1701,7 @@ Without context, it may not explicitly state the applicant category.
 
 The enriched representation could include:
 
-```
+```text
 Document: Home Loan Policy
 Section: Self-Employed Applicants
 
@@ -1640,13 +1754,7 @@ Do not assume the managed approach is automatically more accurate or the custom 
 
 Once chunks exist in Delta Lake, the retrieval system needs an index.
 
-Databricks AI Search supports several embedding-management patterns, including Delta Sync with Databricks-managed embeddings and Delta Sync with precomputed embeddings.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks AI Search supports several embedding-management patterns, including Delta Sync with Databricks-managed embeddings and Delta Sync with precomputed embeddings.
 
 ### **Managed embeddings**
 
@@ -1672,7 +1780,7 @@ An inconsistency between the indexed representation and the returned source fiel
 
 A source table for our banking corpus could contain:
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS banking.prepared.search_chunks (
     chunk_id STRING,
     document_id STRING,
@@ -1696,8 +1804,20 @@ A practical source table must satisfy the selected AI Search index's current req
 
 The following follows the current Python SDK's managed-embedding pattern:
 
-```
-import osfrom databricks.ai_search.client import AISearchClientclient = AISearchClient()index = client.create_delta_sync_index(    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],    source_table_name=(        "banking.prepared.search_chunks"    ),    index_name=(        "banking.prepared.policy_search_index"    ),    pipeline_type="TRIGGERED",    primary_key="chunk_id",    embedding_source_column="chunk_to_embed",    embedding_model_endpoint_name=(        os.environ["EMBEDDING_ENDPOINT"]    ))
+```python
+import os
+from databricks.ai_search.client import AISearchClient
+
+client = AISearchClient()
+index = client.create_delta_sync_index(
+    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],
+    source_table_name="banking.prepared.search_chunks",
+    index_name="banking.prepared.policy_search_index",
+    pipeline_type="TRIGGERED",
+    primary_key="chunk_id",
+    embedding_source_column="chunk_to_embed",
+    embedding_model_endpoint_name=os.environ["EMBEDDING_ENDPOINT"]
+)
 ```
 
 This requires an existing compatible AI Search endpoint, configured embedding endpoint, and appropriate Unity Catalog privileges. The `EMBEDDING_ENDPOINT` must actually support the intended embedding input.
@@ -1706,21 +1826,15 @@ The code is not executed here.
 
 Once created, a triggered index can be synchronized:
 
-```
+```text
 index.sync()
 ```
 
-Databricks documents both index-creation and query operations through the current AI Search SDK.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents both index-creation and query operations through the current AI Search SDK.
 
 ## **39. Query the chunk index**
 
-```
+```text
 results = index.similarity_search(    query_text=(        "What income evidence is required "        "for self-employed mortgage applicants?"    ),    columns=[        "chunk_id",        "document_id",        "section_id",        "chunk_to_retrieve",        "source_uri"    ],    query_type="HYBRID",    num_results=5)
 ```
 
@@ -1754,13 +1868,7 @@ For example, a chunk may:
 
 Therefore, chunking quality should be evaluated using representative user questions and known supporting evidence.
 
-The October 2026 Databricks retrieval-quality guide specifically recommends establishing an evaluation framework before optimizing chunk size and emphasizes that parsing quality, metadata, hybrid retrieval, and reranking can be more impactful than size tuning alone.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The October 2026 Databricks retrieval-quality guide specifically recommends establishing an evaluation framework before optimizing chunk size and emphasizes that parsing quality, metadata, hybrid retrieval, and reranking can be more impactful than size tuning alone.
 
 ## **41. Build a banking retrieval evaluation dataset**
 
@@ -1782,7 +1890,7 @@ A strong dataset should cover simple facts, multi-passage answers, tables, proce
 
 For each question, store:
 
-```
+```json
 {
   "question_id": "Q-001",
   "question": "What is the maximum tenure?",
@@ -2343,5 +2451,5 @@ These are architectural examples, not questions for you to answer.
 6. **Overlap is a trade-off.** It preserves continuity but increases redundancy.
 7. **Parent-child retrieval separates precision from context.** Small chunks can locate facts; larger parents can restore meaning.
 8. **Retain source identity.** Chunk IDs, policy versions, effective dates, pages and parent relationships are essential.
-9. **Databricks&#x20;**`ai_prep_search`**&#x20;supports managed retrieval preparation.** Its output separates embedding context from source evidence.
+9. **Databricks**`ai_prep_search`**supports managed retrieval preparation.** Its output separates embedding context from source evidence.
 10. **Evaluate downstream behavior.** Retrieval relevance, required-fact coverage, citation correctness and answer quality matter more than a visually tidy chunk collection.

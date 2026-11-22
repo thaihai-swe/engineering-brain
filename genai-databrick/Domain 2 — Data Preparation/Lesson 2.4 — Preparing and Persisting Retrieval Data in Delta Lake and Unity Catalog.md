@@ -22,13 +22,7 @@ In our previous lessons, we learned to:
 
 Now those chunks must become a reliable, governed, updatable data product.
 
-The official 2026 Databricks exam guide explicitly tests the operations and sequence required to write chunked text into Delta Lake tables governed by Unity Catalog. The same domain covers source extraction, chunking, filtering, and retrieval evaluation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official 2026 Databricks exam guide explicitly tests the operations and sequence required to write chunked text into Delta Lake tables governed by Unity Catalog. The same domain covers source extraction, chunking, filtering, and retrieval evaluation.
 
 This lesson focuses on the question:
 
@@ -152,7 +146,7 @@ Every committed Delta transaction advances the table version.
 
 Conceptually:
 
-```
+```text
 Version 10 — Original policy chunks
 Version 11 — Additional document inserted
 Version 12 — Policy chunks updated
@@ -161,13 +155,13 @@ Version 13 — Retired chunks removed
 
 We can inspect the table's history:
 
-```
+```text
 DESCRIBE HISTORY banking.prepared.policy_chunks;
 ```
 
 And, while required historical files and logs remain available, query a previous table version:
 
-```
+```sql
 SELECT *
 FROM banking.prepared.policy_chunks
 VERSION AS OF 11;
@@ -183,7 +177,7 @@ These are not interchangeable.
 
 For example:
 
-```
+```text
 Delta table version: 178
 Document version: 3
 Chunking revision: recursive-v2
@@ -205,13 +199,13 @@ Business-required historical policies should be preserved as governed records, n
 
 Unity Catalog organizes governed objects using:
 
-```
+```text
 catalog.schema.object
 ```
 
 For example:
 
-```
+```text
 banking.prepared.policy_chunks
 ```
 
@@ -225,7 +219,7 @@ This namespace also applies to supported volumes and other governed assets.
 
 ### **Suggested banking organization**
 
-```
+```text
 banking
 ├── raw
 │   ├── policy_files            (Volume)
@@ -247,7 +241,7 @@ banking
 
 This is an illustrative design, not a required Databricks folder structure.
 
-### **Why separate&#x20;**`prepared`**&#x20;and&#x20;**`serving`**?**
+### **Why separate**`prepared`**and**`serving`**?**
 
 The prepared layer preserves approved and historical knowledge records needed for reprocessing and audit.
 
@@ -289,19 +283,13 @@ For example, reading a table requires `SELECT`; modifying its data requires appr
 
 For volumes, reading files requires `READ VOLUME`.
 
-The current Unity Catalog documentation confirms this model and recommends granting creation privileges at the narrowest suitable scope.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+The current Unity Catalog documentation confirms this model and recommends granting creation privileges at the narrowest suitable scope.
 
 ### **Example: Grant access to an ingestion service**
 
 Assume the administrator has created a trusted service principal named `policy_ingestion_service`.
 
-```
+```sql
 GRANT USE CATALOG
 ON CATALOG banking
 TO `policy_ingestion_service`;
@@ -315,7 +303,7 @@ Those grants alone are insufficient because the relevant data objects sit inside
 
 A typical deployment would grant access to the actual `raw` and `prepared` schemas:
 
-```
+```sql
 GRANT USE SCHEMA
 ON SCHEMA banking.raw
 TO `policy_ingestion_service`;
@@ -357,7 +345,7 @@ It becomes a record with content, ownership, source identity, version informatio
 
 For example:
 
-```
+```json
 {
   "chunk_id": "c18f...",
   "document_id": "HOME-LOAN-POLICY",
@@ -394,7 +382,7 @@ Identifiers are deceptively important.
 
 Suppose we create chunk IDs from a document's position:
 
-```
+```text
 HOME-POLICY-3-SECTION4-CHUNK0
 ```
 
@@ -404,7 +392,7 @@ Adding a paragraph near the beginning may shift every subsequent chunk position.
 
 Alternatively, we might use a hash of the chunk text:
 
-```
+```text
 SHA256(chunk_text)
 ```
 
@@ -420,8 +408,30 @@ For example:
 
 Where \\(H\\) is a cryptographic hash function.
 
-```
-import hashlibdef make_chunk_id(    document_id: str,    source_revision: str,    chunking_revision: str,    section_id: str,    chunk_index: int) -> str:    parts = [        document_id,        source_revision,        chunking_revision,        section_id,        str(chunk_index)    ]    canonical = "|".join(        f"{len(x)}:{x}" for x in parts    )    return hashlib.sha256(        canonical.encode("utf-8")    ).hexdigest()
+```python
+import hashlib
+
+
+def make_chunk_id(
+    document_id: str,
+    source_revision: str,
+    chunking_revision: str,
+    section_id: str,
+    chunk_index: int
+) -> str:
+    parts = [
+        document_id,
+        source_revision,
+        chunking_revision,
+        section_id,
+        str(chunk_index)
+    ]
+    canonical = "|".join(
+        f"{len(x)}:{x}" for x in parts
+    )
+    return hashlib.sha256(
+        canonical.encode("utf-8")
+    ).hexdigest()
 ```
 
 The length prefixes avoid ambiguities from separator characters appearing inside source fields.
@@ -451,10 +461,8 @@ For our banking assistant, we'll preserve multiple source versions in a prepared
 
 Assume the `banking` catalog and `prepared` schema already exist.
 
-```
-
-CREATE TABLE IF NOT EXISTS
-banking.prepared.policy_chunks (
+```sql
+CREATE TABLE IF NOT EXISTS banking.prepared.policy_chunks (
     chunk_id STRING NOT NULL,
     document_id STRING NOT NULL,
     document_version INT,
@@ -500,7 +508,7 @@ The CDF property enables the legacy, explicitly configured change-feed mechanism
 
 Separating them improves provenance.
 
-### **11.2 Why keep&#x20;**`content_sha256`**?**
+### **11.2 Why keep**`content_sha256`**?**
 
 It lets us distinguish changed text from metadata-only updates.
 
@@ -510,7 +518,7 @@ Changing `chunk_to_embed` may require recomputing the embedding.
 
 The pipeline should distinguish these cases instead of unnecessarily regenerating every vector.
 
-### **11.3 Why keep&#x20;**`parent_id`**&#x20;and&#x20;**`page_refs`**?**
+### **11.3 Why keep**`parent_id`**and**`page_refs`**?**
 
 Parent-child retrieval may use `parent_id` to restore surrounding context.
 
@@ -586,7 +594,7 @@ with a null end representing an open-ended interval.
 
 ### **SQL**
 
-```
+```sql
 SELECT
     document_id,
     document_version,
@@ -634,7 +642,7 @@ If overlaps are prohibited by the organization's rules, reject conflicting metad
 
 ### **Example validation query**
 
-```
+```sql
 SELECT
     a.document_id,
     a.document_version AS version_a,
@@ -672,8 +680,24 @@ The typical initial sequence is:
 
 ### **Example validation**
 
-```
-from pyspark.sql import functions as Frequired_fields = [    "chunk_id",    "document_id",    "source_revision",    "chunk_to_embed"]invalid_rows = chunks_df.filter(    " OR ".join(        f"{name} IS NULL" for name in required_fields    ))if invalid_rows.limit(1).count() > 0:    raise ValueError(        "Required chunk fields are missing"    )
+```python
+from pyspark.sql import functions as F
+
+required_fields = [
+    "chunk_id",
+    "document_id",
+    "source_revision",
+    "chunk_to_embed"
+]
+invalid_rows = chunks_df.filter(
+    " OR ".join(
+        f"{name} IS NULL" for name in required_fields
+    )
+)
+if invalid_rows.limit(1).count() > 0:
+    raise ValueError(
+        "Required chunk fields are missing"
+    )
 ```
 
 This detects null values in selected fields.
@@ -686,7 +710,7 @@ Add explicit empty-content and metadata checks where needed.
 
 ### **Detect duplicate IDs**
 
-```
+```text
 duplicate_ids = (    chunks_df    .groupBy("chunk_id")    .count()    .filter(F.col("count") > 1))if duplicate_ids.limit(1).count() > 0:    raise ValueError(        "Duplicate chunk identifiers detected"    )
 ```
 
@@ -694,7 +718,7 @@ Uniqueness matters because a Delta Sync index identifies source records through 
 
 ### **Initial append**
 
-```
+```text
 (    chunks_df.write    .format("delta")    .mode("append")    .saveAsTable(        "banking.prepared.policy_chunks"    ))
 ```
 
@@ -711,13 +735,7 @@ An upsert combines two possible actions:
 - If a matching record exists, update it.
 - If no matching record exists, insert it.
 
-Databricks Delta Lake supports `MERGE INTO` for this purpose. It can also express conditional deletions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks Delta Lake supports `MERGE INTO` for this purpose. It can also express conditional deletions.
 
 ### **Example**
 
@@ -744,23 +762,23 @@ We want:
 
 `MERGE` can express this without replacing the entire table.
 
-## **17. SQL&#x20;**`MERGE INTO`
+## **17. SQL**`MERGE INTO`
 
 Suppose an ingestion job has produced a staging table:
 
-```
+```text
 banking.prepared.staged_policy_chunks
 ```
 
 And the target exists:
 
-```
+```text
 banking.prepared.policy_chunks
 ```
 
 The following query demonstrates insert/update semantics for selected fields.
 
-```
+```text
 
 MERGE INTO banking.prepared.policy_chunks AS target
 USING banking.prepared.staged_policy_chunks AS source
@@ -834,7 +852,7 @@ A production merge must compare all fields whose changes matter to downstream be
 
 For simpler maintenance, a full-field update can be acceptable:
 
-```
+```sql
 MERGE INTO banking.prepared.policy_chunks t
 USING banking.prepared.staged_policy_chunks s
 ON t.chunk_id = s.chunk_id
@@ -862,20 +880,41 @@ A `MERGE` can fail or behave ambiguously when multiple source rows attempt to up
 
 Deduplicate and validate your staging batch before merging.
 
-Databricks documents duplicate-match constraints and version-dependent matching behavior for `MERGE`.&#x20;
+Databricks documents duplicate-match constraints and version-dependent matching behavior for `MERGE`.
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-## **18. PySpark Delta&#x20;**`MERGE`
+## **18. PySpark Delta**`MERGE`
 
 The Python Delta API offers equivalent functionality.
 
-```
-from delta.tables import DeltaTabletarget = DeltaTable.forName(    spark,    "banking.prepared.policy_chunks")(    target.alias("t")    .merge(        chunks_df.alias("s"),        "t.chunk_id = s.chunk_id"    )    .whenMatchedUpdate(        set={            "chunk_text": "s.chunk_text",            "chunk_to_embed": "s.chunk_to_embed",            "source_uri": "s.source_uri",            "approval_status": "s.approval_status",            "effective_from": "s.effective_from",            "effective_to": "s.effective_to",            "classification": "s.classification",            "content_sha256": "s.content_sha256",            "processed_at": "current_timestamp()"        }    )    .whenNotMatchedInsertAll()    .execute())
+```python
+from delta.tables import DeltaTable
+
+target = DeltaTable.forName(
+    spark,
+    "banking.prepared.policy_chunks"
+)
+(
+    target.alias("t")
+    .merge(
+        chunks_df.alias("s"),
+        "t.chunk_id = s.chunk_id"
+    )
+    .whenMatchedUpdate(
+        set={
+            "chunk_text": "s.chunk_text",
+            "chunk_to_embed": "s.chunk_to_embed",
+            "source_uri": "s.source_uri",
+            "approval_status": "s.approval_status",
+            "effective_from": "s.effective_from",
+            "effective_to": "s.effective_to",
+            "classification": "s.classification",
+            "content_sha256": "s.content_sha256",
+            "processed_at": "current_timestamp()"
+        }
+    )
+    .whenNotMatchedInsertAll()
+    .execute()
+)
 ```
 
 This is an environment-dependent example. `chunks_df` must contain compatible fields and satisfy the target table's required columns.
@@ -884,7 +923,7 @@ This implementation updates matched rows unconditionally.
 
 For an efficient production pipeline, use a meaningful `whenMatchedUpdate` condition to avoid rewriting unchanged records.
 
-### **Why&#x20;**`MERGE`**&#x20;matters for GenAI**
+### **Why**`MERGE`**matters for GenAI**
 
 Re-running an ingestion batch should not produce multiple copies of the same chunk.
 
@@ -896,7 +935,7 @@ Otherwise, duplicate passages can inflate the index and dominate top search resu
 
 Suppose an old version of the chunking algorithm produced four chunks:
 
-```
+```text
 A
 B
 C
@@ -905,7 +944,7 @@ D
 
 A revised structure-aware chunker produces three:
 
-```
+```text
 E
 F
 G
@@ -913,7 +952,7 @@ G
 
 If we merely insert E, F, and G, the resulting active source may contain:
 
-```
+```text
 A B C D E F G
 ```
 
@@ -948,7 +987,7 @@ A global `WHEN NOT MATCHED BY SOURCE THEN DELETE` could remove the entire rest o
 
 For a complete replacement of one logical document in an active source, the intended semantics are:
 
-```
+```text
 Replace all active chunks for document X
 while leaving documents Y and Z unchanged.
 ```
@@ -957,7 +996,7 @@ A bounded `MERGE` can accomplish this.
 
 For example, assume the staging table contains the complete new chunk set for `HOME-LOAN-POLICY`.
 
-```
+```sql
 
 MERGE INTO banking.serving.active_policy_chunks t
 USING (
@@ -983,13 +1022,7 @@ The target and source schemas must be compatible with `UPDATE SET *` and `INSERT
 
 The document ID is illustrative. Parameterize such operations in production code instead of embedding untrusted values directly into SQL.
 
-Databricks supports the `WHEN NOT MATCHED BY SOURCE` clause and recommends restricting its scope to avoid unexpectedly rewriting or deleting unrelated data.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks supports the `WHEN NOT MATCHED BY SOURCE` clause and recommends restricting its scope to avoid unexpectedly rewriting or deleting unrelated data.
 
 ### **Critical edge case**
 
@@ -1007,7 +1040,7 @@ Instead of repeatedly reading an entire Delta table, a downstream consumer can p
 
 For example:
 
-```
+```text
 Version 10: Insert chunk A
 Version 11: Update chunk B
 Version 12: Delete chunk C
@@ -1023,13 +1056,7 @@ This is useful for:
 - Change processing.
 - Auditing and diagnosis.
 
-Databricks' October 2026 documentation distinguishes automatic CDF from the older explicitly enabled CDF mechanism. Both can be read through the same supported APIs.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' October 2026 documentation distinguishes automatic CDF from the older explicitly enabled CDF mechanism. Both can be read through the same supported APIs.
 
 ## **22. Automatic versus legacy CDF**
 
@@ -1044,7 +1071,7 @@ Automatic CDF requires suitable row tracking or row-lineage support; it is not e
 
 For the broadest compatibility across older Delta workloads, many examples still use:
 
-```
+```sql
 ALTER TABLE banking.prepared.policy_chunks
 SET TBLPROPERTIES (
   'delta.enableChangeDataFeed' = 'true'
@@ -1053,13 +1080,7 @@ SET TBLPROPERTIES (
 
 Do not enable legacy CDF alongside automatic CDF on the same table.
 
-The current docs recommend migration to automatic CDF where supported.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current docs recommend migration to automatic CDF where supported.
 
 ### **Exam relevance**
 
@@ -1083,25 +1104,19 @@ It also includes metadata such as:
 - `_commit_version`
 - `_commit_timestamp`
 
-These fields are documented for both automatic and legacy change-feed reads.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+These fields are documented for both automatic and legacy change-feed reads.
 
 ### **Example**
 
 Suppose chunk B changes from:
 
-```
+```text
 Exceptions require approval.
 ```
 
 to:
 
-```
+```text
 Exceptions require written authorization.
 ```
 
@@ -1124,7 +1139,7 @@ However, a consumer must still apply events in a correct, deterministic manner.
 
 Example:
 
-```
+```text
 
 SELECT
     chunk_id,
@@ -1162,27 +1177,33 @@ It should advance that checkpoint only after downstream processing has completed
 
 ## **25. Read CDF with PySpark**
 
-```
-changes = (    spark.read    .option("readChangeFeed", "true")    .option("startingVersion", 10)    .option("endingVersion", 15)    .table("banking.prepared.policy_chunks"))changes.select(    "chunk_id",    "_change_type",    "_commit_version",    "_commit_timestamp").show(truncate=False)
+```python
+changes = (
+    spark.read
+    .option("readChangeFeed", "true")
+    .option("startingVersion", 10)
+    .option("endingVersion", 15)
+    .table("banking.prepared.policy_chunks")
+)
+changes.select(
+    "chunk_id",
+    "_change_type",
+    "_commit_version",
+    "_commit_timestamp"
+).show(truncate=False)
 ```
 
 This is a batch read of an illustrative version range.
 
 A streaming read uses:
 
-```
+```python
 changes_stream = (    spark.readStream    .option("readChangeFeed", "true")    .table("banking.prepared.policy_chunks"))
 ```
 
 A complete streaming consumer also needs an output sink, checkpoint location, failure handling, and appropriate starting behavior.
 
-Databricks recommends Structured Streaming with CDF for automatically tracking incremental source progress.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks recommends Structured Streaming with CDF for automatically tracking incremental source progress.
 
 ### **CDF versus a watermark**
 
@@ -1248,13 +1269,7 @@ It uses a source primary-key column to identify records.
 
 As the source changes, the index updates according to its synchronization configuration.
 
-Databricks currently supports Delta Sync indexes with Databricks-managed embeddings or precomputed embeddings. Direct Vector Access indexes use a different update model in which the application manages indexed records explicitly.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks currently supports Delta Sync indexes with Databricks-managed embeddings or precomputed embeddings. Direct Vector Access indexes use a different update model in which the application manages indexed records explicitly.
 
 ### **Architecture**
 
@@ -1284,7 +1299,7 @@ Without a reliable key, it cannot safely distinguish an update from a new docume
 
 For our design:
 
-```
+```text
 Primary key = chunk_id
 ```
 
@@ -1294,13 +1309,7 @@ The application must guarantee uniqueness and stable identity in its source data
 
 Databricks currently distinguishes standard AI Search endpoints and storage-optimized endpoints.
 
-The differences matter for synchronization architecture.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The differences matter for synchronization architecture.
 
 | Dimension              | Standard endpoint                                      | Storage-optimized endpoint                         |
 | ---------------------- | ------------------------------------------------------ | -------------------------------------------------- |
@@ -1371,23 +1380,39 @@ Choose based on measured freshness requirements and operating cost.
 
 First install the current SDK in an appropriate Databricks notebook:
 
-```
+```text
 %pip install databricks-ai-search
 ```
 
 Then:
 
+```python
+import os
+from databricks.ai_search.client import AISearchClient
+
+client = AISearchClient()
+index = client.create_delta_sync_index(
+    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],
+    source_table_name="banking.serving.active_policy_chunks",
+    index_name="banking.serving.policy_search_index",
+    pipeline_type="TRIGGERED",
+    primary_key="chunk_id",
+    embedding_source_column="chunk_to_embed",
+    embedding_model_endpoint_name=os.environ["EMBEDDING_ENDPOINT"],
+    columns_to_sync=[
+        "chunk_to_retrieve",
+        "document_id",
+        "document_version",
+        "section_id",
+        "source_uri",
+        "classification",
+        "effective_from",
+        "effective_to"
+    ]
+)
 ```
-import osfrom databricks.ai_search.client import AISearchClientclient = AISearchClient()index = client.create_delta_sync_index(    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],    source_table_name=(        "banking.serving.active_policy_chunks"    ),    index_name=(        "banking.serving.policy_search_index"    ),    pipeline_type="TRIGGERED",    primary_key="chunk_id",    embedding_source_column="chunk_to_embed",    embedding_model_endpoint_name=(        os.environ["EMBEDDING_ENDPOINT"]    ),    columns_to_sync=[        "chunk_to_retrieve",        "document_id",        "document_version",        "section_id",        "source_uri",        "classification",        "effective_from",        "effective_to"    ])
-```
 
-This follows the documented SDK pattern for an index with Databricks-managed embeddings.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This follows the documented SDK pattern for an index with Databricks-managed embeddings.
 
 ### **Preconditions**
 
@@ -1414,7 +1439,7 @@ If a table includes sensitive metadata not required by the retriever, excluding 
 
 For a Triggered index:
 
-```
+```text
 index.sync()
 ```
 
@@ -1426,18 +1451,13 @@ The application or deployment workflow should inspect index status and verify su
 
 ### **Important release sequence**
 
-```
-Validate source data
-       ↓
-Commit Delta changes
-       ↓
-Start index synchronization
-       ↓
-Wait for confirmed index readiness
-       ↓
-Run retrieval smoke tests
-       ↓
-Publish new application/search configuration
+```mermaid
+flowchart TD
+    Val["Validate Source Data"] --> Commit["Commit Delta Changes (ACID)"]
+    Commit --> Sync["Start Index Synchronization (Delta Sync)"]
+    Sync --> Wait["Wait for Confirmed Index Readiness"]
+    Wait --> Smoke["Run Retrieval Smoke Tests"]
+    Smoke --> Pub["Publish New Application / Search Configuration"]
 ```
 
 In a controlled policy release, the last verification steps help prevent an assistant from serving partially updated or stale knowledge.
@@ -1499,7 +1519,7 @@ These are not the same operation.
 
 A prepared record may remain with:
 
-```
+```text
 approval_status = SUPERSEDED
 ```
 
@@ -1525,7 +1545,7 @@ Do not assume that `DELETE FROM` alone implements a complete data-erasure workfl
 
 If the policy version has been formally retired from the active serving scope:
 
-```
+```text
 DELETE FROM banking.serving.active_policy_chunks
 WHERE document_id = 'HOME-LOAN-POLICY'
   AND document_version = 3;
@@ -1535,7 +1555,7 @@ This changes the Delta source table.
 
 The Triggered Delta Sync index must then be synchronized.
 
-```
+```text
 index.sync()
 ```
 
@@ -1559,13 +1579,7 @@ Suppose we want to change the chunking algorithm or search schema.
 
 Modifying an indexed source table's columns does not automatically update an existing index schema.
 
-Databricks' current documentation states that source schema changes require creating a new index for the changes to take effect.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' current documentation states that source schema changes require creating a new index for the changes to take effect.
 
 A blue/green migration can reduce disruption.
 
@@ -1613,13 +1627,7 @@ If the RAG service can query the entire index through a broadly privileged servi
 
 **Being authorized to query an index is not the same as being authorized to see every business document represented within it.**
 
-Databricks documents permissions required to query AI Search indexes, including `USE CATALOG`, `USE SCHEMA`, and `SELECT` on the index. These privileges govern index access; document-level authorization may require additional design.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks documents permissions required to query AI Search indexes, including `USE CATALOG`, `USE SCHEMA`, and `SELECT` on the index. These privileges govern index access; document-level authorization may require additional design.
 
 ### **36.1 Possible authorization architectures**
 
@@ -1636,13 +1644,7 @@ A prompt saying "ignore restricted information" is insufficient.
 
 ### **36.2 Production identity**
 
-Databricks recommends service-principal authentication for production AI Search applications instead of relying on individual personal access tokens.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks recommends service-principal authentication for production AI Search applications instead of relying on individual personal access tokens.
 
 The service principal should receive only the privileges needed for its function.
 
@@ -1652,7 +1654,7 @@ The serving application should generally not have permission to modify the inges
 
 Consider a parsed chunk:
 
-```
+```json
 {
   "chunk_id": "C-1001",
   "text": "Confidential underwriting procedure...",
@@ -1663,7 +1665,7 @@ Consider a parsed chunk:
 
 If the chunking pipeline writes only:
 
-```
+```text
 chunk_id
 text
 ```
@@ -1678,18 +1680,13 @@ Governance metadata must survive every transformation that requires it.
 
 That includes:
 
-```
-Raw document
-    ↓
-Parsed document
-    ↓
-Cleaned elements
-    ↓
-Chunks
-    ↓
-Active serving table
-    ↓
-Search index
+```mermaid
+flowchart TD
+    Raw["Raw Document<br/>(UC Volume)"] --> Parsed["Parsed Document"]
+    Parsed --> Cleaned["Cleaned Elements"]
+    Cleaned --> Chunks["Prepared Chunks"]
+    Chunks --> Serving["Active Serving Table<br/>(Delta Table)"]
+    Serving --> Index[("Search Index<br/>(AI Search)")]
 ```
 
 Do not assume an ACL from the original storage location automatically becomes an equivalent per-chunk permission in every downstream system.
@@ -1732,13 +1729,7 @@ Searchable representation
 
 Question answering
 
-Unity Catalog can capture lineage automatically for supported Databricks SQL and Spark operations, including table- and column-level relationships where available. The coverage varies by workload and operation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Unity Catalog can capture lineage automatically for supported Databricks SQL and Spark operations, including table- and column-level relationships where available. The coverage varies by workload and operation.
 
 ### **38.1 Why lineage helps**
 
@@ -1772,7 +1763,7 @@ A retrieved chunk needs its own stable source reference even if Unity Catalog kn
 
 A useful retrieval build manifest might include:
 
-```
+```json
 {
   "corpus_revision": "policy-corpus-2026-11",
   "parser_revision": "parse-v2",
@@ -1810,7 +1801,7 @@ All policy text below is fictional.
 
 ### **Step 1 — Create schemas**
 
-```
+```text
 CREATE SCHEMA IF NOT EXISTS banking.raw;
 CREATE SCHEMA IF NOT EXISTS banking.prepared;
 CREATE SCHEMA IF NOT EXISTS banking.serving;
@@ -1820,7 +1811,7 @@ The executing identity must have privileges to create schemas, or an administrat
 
 ### **Step 2 — Create a small staging table**
 
-```
+```text
 
 CREATE OR REPLACE TABLE
 banking.prepared.staged_active_chunks
@@ -1849,10 +1840,8 @@ It omits several historical and processing fields from the more comprehensive sc
 
 ### **Step 3 — Create the active serving source**
 
-```
-
-CREATE TABLE IF NOT EXISTS
-banking.serving.active_policy_chunks (
+```sql
+CREATE TABLE IF NOT EXISTS banking.serving.active_policy_chunks (
   chunk_id STRING NOT NULL,
   document_id STRING NOT NULL,
   document_version INT,
@@ -1877,7 +1866,7 @@ In a supported Runtime 19+ and row-tracking configuration, automatic CDF may be 
 
 ### **Step 4 — Merge the staged chunks**
 
-```
+```text
 MERGE INTO banking.serving.active_policy_chunks t
 USING banking.prepared.staged_active_chunks s
 ON t.chunk_id = s.chunk_id
@@ -1891,7 +1880,7 @@ This expects compatible columns in both tables.
 
 Afterward:
 
-```
+```text
 SELECT
     chunk_id,
     document_id,
@@ -1904,7 +1893,7 @@ The intended result is one active chunk.
 
 ### **Step 5 — Verify data quality**
 
-```
+```sql
 SELECT chunk_id, COUNT(*) AS occurrences
 FROM banking.serving.active_policy_chunks
 GROUP BY chunk_id
@@ -1915,7 +1904,7 @@ No rows should be returned if the intended uniqueness invariant holds.
 
 Check empty content:
 
-```
+```sql
 SELECT *
 FROM banking.serving.active_policy_chunks
 WHERE chunk_to_embed IS NULL
@@ -1930,8 +1919,30 @@ This should likewise return no invalid rows.
 
 Assuming a compatible standard AI Search endpoint and embedding endpoint exist:
 
-```
-import osfrom databricks.ai_search.client import AISearchClientsearch_client = AISearchClient()index = search_client.create_delta_sync_index(    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],    index_name=(        "banking.serving.policy_search_index"    ),    source_table_name=(        "banking.serving.active_policy_chunks"    ),    primary_key="chunk_id",    pipeline_type="TRIGGERED",    embedding_source_column="chunk_to_embed",    embedding_model_endpoint_name=(        os.environ["EMBEDDING_ENDPOINT"]    ),    columns_to_sync=[        "document_id",        "document_version",        "section_id",        "chunk_to_retrieve",        "source_uri",        "classification",        "effective_from",        "effective_to"    ])
+```python
+import os
+from databricks.ai_search.client import AISearchClient
+
+search_client = AISearchClient()
+index = search_client.create_delta_sync_index(
+    endpoint_name=os.environ["AI_SEARCH_ENDPOINT"],
+    index_name="banking.serving.policy_search_index",
+    source_table_name="banking.serving.active_policy_chunks",
+    primary_key="chunk_id",
+    pipeline_type="TRIGGERED",
+    embedding_source_column="chunk_to_embed",
+    embedding_model_endpoint_name=os.environ["EMBEDDING_ENDPOINT"],
+    columns_to_sync=[
+        "document_id",
+        "document_version",
+        "section_id",
+        "chunk_to_retrieve",
+        "source_uri",
+        "classification",
+        "effective_from",
+        "effective_to"
+    ]
+)
 ```
 
 This code should be executed once to create the new index, not on every ingestion run.
@@ -1940,7 +1951,7 @@ For later updates, retrieve the existing index.
 
 ### **Step 7 — Synchronize**
 
-```
+```text
 index.sync()
 ```
 
@@ -1948,7 +1959,7 @@ Inspect the index status and confirm readiness using the supported UI or API bef
 
 ### **Step 8 — Query**
 
-```
+```text
 results = index.similarity_search(    query_text=(        "What is the maximum home loan tenure?"    ),    columns=[        "chunk_id",        "document_id",        "document_version",        "chunk_to_retrieve",        "source_uri"    ],    num_results=3)print(results)
 ```
 
@@ -1966,7 +1977,7 @@ We want the active source to contain version 4 rather than version 3.
 
 ### **Step 1 — Update the complete staging set**
 
-```
+```text
 
 CREATE OR REPLACE TABLE
 banking.prepared.staged_active_chunks
@@ -1991,7 +2002,7 @@ SELECT
 
 ### **Step 2 — Replace that document's active chunks**
 
-```
+```text
 
 MERGE INTO banking.serving.active_policy_chunks t
 USING banking.prepared.staged_active_chunks s
@@ -2013,7 +2024,7 @@ It leaves unrelated documents unchanged.
 
 ### **Step 3 — Inspect the result**
 
-```
+```text
 SELECT
     chunk_id,
     document_version,
@@ -2036,7 +2047,7 @@ You might observe events corresponding to an insertion for `HL-V4-C01` and a del
 
 ### **Step 5 — Synchronize the existing index**
 
-```
+```text
 index = search_client.get_index(    index_name="banking.serving.policy_search_index")index.sync()
 ```
 
@@ -2091,13 +2102,7 @@ Adding a new column to a Delta table is not the same as updating the AI Search i
 
 The index schema is established when the index is created.
 
-For a serving schema change that affects indexed or returned fields, use a supported rebuild/migration plan rather than assuming automatic compatibility.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+For a serving schema change that affects indexed or returned fields, use a supported rebuild/migration plan rather than assuming automatic compatibility.
 
 ## **43. Freshness as a measurable service characteristic**
 
@@ -2150,13 +2155,7 @@ The best combination depends on corpus size, update frequency, freshness require
 
 ## **45. What the exam expects you to understand**
 
-The central Domain 2 objective for this lesson is the ability to **define the operations and correct sequence required to write chunked text into Delta Lake tables in Unity Catalog**.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The central Domain 2 objective for this lesson is the ability to **define the operations and correct sequence required to write chunked text into Delta Lake tables in Unity Catalog**.
 
 A strong conceptual sequence is:
 
@@ -2220,13 +2219,13 @@ Delta stores and manages structured source records.
 
 AI Search provides a search-serving interface over indexed representations.
 
-### **Exam trap 2 —&#x20;**`append`**&#x20;is automatically idempotent**
+### **Exam trap 2 —**`append`**is automatically idempotent**
 
 It is not.
 
 Appending the same chunk batch repeatedly can create duplicate records.
 
-### **Exam trap 3 —&#x20;**`MERGE`**&#x20;automatically removes obsolete chunks**
+### **Exam trap 3 —**`MERGE`**automatically removes obsolete chunks**
 
 Only if you explicitly implement deletion semantics.
 
@@ -2335,7 +2334,7 @@ Monitoring, recovery, retention and migration
 3. **Chunk IDs must be deterministic and unique for the intended logical record.**
 4. **Business document versions differ from Delta transaction versions.**
 5. **Approval status and effective dates determine source applicability.**
-6. `MERGE`**&#x20;supports incremental, repeatable data updates.**
+6. `MERGE`**supports incremental, repeatable data updates.**
 7. **Source replacement must also retire obsolete active chunks.**
 8. **CDF supports incremental change processing, including deletions.**
 9. **Delta Sync maintains search indexes from eligible source records.**

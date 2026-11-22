@@ -24,13 +24,7 @@ The official March 2026 Databricks Generative AI Engineer Associate exam guide e
 
 > Filter extraneous content in source documents that degrades quality of a RAG application.
 
-This is part of Domain 2 — Data Preparation, worth 14% of the examination.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26+1
-
-
+This is part of Domain 2 — Data Preparation, worth 14% of the examination.
 
 Document cleaning affects the quality of every downstream stage:
 
@@ -240,7 +234,7 @@ The correct treatment depends on their purpose.
 
 Suppose every page begins:
 
-```
+```text
 EXAMPLE BANK — HOME LOAN POLICY MANUAL
 ```
 
@@ -248,7 +242,7 @@ This is probably a repeating page header.
 
 But suppose every section also contains:
 
-```
+```text
 Exceptions require separate written approval.
 ```
 
@@ -270,13 +264,7 @@ Databricks `ai_parse_document` version 2.0 produces element types such as:
 - `table`
 - `text`
 
-The result also includes element content, confidence, and page-location information. Tables are represented as HTML.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The result also includes element content, confidence, and page-location information. Tables are represented as HTML.
 
 This is more reliable than treating all repeated lines as equivalent.
 
@@ -292,7 +280,7 @@ Prefer the following decision order:
 
 ### **Example element filtering**
 
-```
+```python
 def should_include_in_search(element):
     excluded_types = {
         "page_header",
@@ -317,13 +305,13 @@ For a simple parser that does not provide layout types, the application may use 
 
 Suppose five pages begin with:
 
-```
+```text
 Example Bank — Lending Policy Manual
 ```
 
 A heuristic can identify the first line of each page and count repetition.
 
-```
+```python
 
 from collections import Counter
 
@@ -391,7 +379,7 @@ Examples include:
 
 Consider a fictional banking web page:
 
-```
+```text
 <html>
   <body>
     <nav>Home | Products | Contact | Careers</nav>
@@ -408,7 +396,7 @@ Calling `soup.get_text()` on the whole document may extract both the policy and 
 
 The ideal output for semantic retrieval is closer to:
 
-```
+```text
 Mortgage Eligibility
 
 Applicants must provide income evidence.
@@ -416,7 +404,7 @@ Applicants must provide income evidence.
 
 ### **8.1 Python implementation with Beautiful Soup**
 
-```
+```python
 
 from bs4 import BeautifulSoup
 
@@ -458,7 +446,7 @@ This is often safer than silently indexing an entire page containing unrelated m
 
 Suppose the page contains a policy table.
 
-```
+```text
 <table>
   <tr>
     <th>Applicant</th>
@@ -477,7 +465,7 @@ A more robust parser should extract the table as a structured element or as norm
 
 For example:
 
-```
+```json
 {
   "applicant_type": "SELF_EMPLOYED",
   "required_evidence": "Tax assessments"
@@ -517,7 +505,7 @@ Others require layout-aware reprocessing.
 
 Consider:
 
-```
+```text
 Applicants must provide
 income documentation
 before approval.
@@ -525,13 +513,13 @@ before approval.
 
 For a plain paragraph, combining the lines into a sentence is reasonable:
 
-```
+```text
 Applicants must provide income documentation before approval.
 ```
 
 But the same operation is unsafe for a list:
 
-```
+```text
 Required documents:
 - Identity document
 - Income assessment
@@ -544,27 +532,27 @@ Replacing every newline with a space would destroy the list structure.
 
 Consider:
 
-```
+```text
 The applicant must provide docu-
 mentation.
 ```
 
 Removing the line-break hyphen gives:
 
-```
+```text
 The applicant must provide documentation.
 ```
 
 But consider:
 
-```
+```text
 An up-to-
 date valuation is required.
 ```
 
 The intended text may be:
 
-```
+```text
 An up-to-date valuation is required.
 ```
 
@@ -576,7 +564,7 @@ For this reason, hyphen repair should use a verified language-aware rule or pres
 
 Suppose a two-column PDF is extracted in this order:
 
-```
+```text
 Column 1 line 1
 Column 2 line 1
 Column 1 line 2
@@ -608,7 +596,7 @@ Unicode normalization can standardize these representations.
 
 NFC performs canonical composition.
 
-```
+```python
 import unicodedata
 
 def normalize_unicode(text: str) -> str:
@@ -658,7 +646,7 @@ Others may carry intentional formatting or language information.
 
 ### **11.1 Conservative normalization function**
 
-```
+```python
 
 import re
 import unicodedata
@@ -698,7 +686,7 @@ It is a useful baseline for documents whose zero-width characters are confirmed 
 
 Input:
 
-```
+```text
 raw = (
     "Income\u00A0Requirements\r\n"
     "Applicants  must   provide  evidence.\r\n"
@@ -709,7 +697,7 @@ raw = (
 
 Normalized output:
 
-```
+```text
 Income Requirements
 Applicants must provide evidence.
 
@@ -724,13 +712,13 @@ Lowercasing is common in traditional NLP preprocessing.
 
 For example:
 
-```
+```text
 HOME LOAN POLICY
 ```
 
 becomes:
 
-```
+```text
 home loan policy
 ```
 
@@ -756,7 +744,7 @@ Keep the original content representation.
 
 If a separate normalized lookup key is useful, derive it as another field.
 
-```
+```text
 record = {
     "original_text": "HOME-POL-0042",
     "lookup_text": "home-pol-0042"
@@ -794,7 +782,7 @@ The same risk applies to:
 
 For a monetary field, a better structured record is:
 
-```
+```json
 {
   "source_text": "SGD 600,000.00",
   "parsed_amount": 600000.0,
@@ -852,7 +840,7 @@ Two files contain identical bytes.
 
 A cryptographic hash can help identify them.
 
-```
+```python
 import hashlib
 
 def sha256_bytes(data: bytes) -> str:
@@ -871,7 +859,7 @@ For example, a DOCX file and its PDF export may contain the same wording.
 
 A hash of the normalized text can identify such duplicates.
 
-```
+```python
 def normalized_text_hash(text: str) -> str:
     normalized = normalize_text(text)
 
@@ -939,7 +927,7 @@ A better design preserves all governed versions and creates a current-policy ret
 
 Suppose our source manifest contains:
 
-```
+```python
 document_id
 document_version
 source_sha256
@@ -948,7 +936,7 @@ source_path
 
 A basic exact-byte deduplication operation is:
 
-```
+```python
 
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
@@ -988,14 +976,11 @@ Instead, a more robust architecture maintains all logical source records and opt
 
 In other words:
 
-```
-Multiple source records
-         ↓
-One content hash
-         ↓
-One shared parsing result
-         ↓
-Distinct authorized document references
+```mermaid
+flowchart TD
+    Sources["Multiple Source Records"] --> Hash["One Content Hash (SHA-256)"]
+    Hash --> Parse["One Shared Parsing Result"]
+    Parse --> Refs["Distinct Authorized Document References"]
 ```
 
 This can reduce redundant computation while preserving governance and provenance.
@@ -1021,7 +1006,7 @@ A naive text-cleaning function may remove HTML tags, collapse whitespace, and de
 
 The resulting text may be:
 
-```
+```text
 Applicant Documents Employed Recent payslips
 Self-employed Tax assessments and business accounts
 ```
@@ -1043,7 +1028,7 @@ Preserve:
 
 For retrieval, you may produce a secondary textual representation:
 
-```
+```text
 Section: Income Verification
 
 Applicant type: Employed
@@ -1063,13 +1048,7 @@ However, it is a semantic transformation and should be checked against the origi
 
 ### **18.2 Databricks table parsing**
 
-Databricks `ai_parse_document` version 2.0 identifies tables as typed elements and represents their extracted content as HTML.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on Google Cloud
-
-
+Databricks `ai_parse_document` version 2.0 identifies tables as typed elements and represents their extracted content as HTML.
 
 That enables different downstream policies:
 
@@ -1103,7 +1082,7 @@ Retain the footnote in the parsed document and link it to the clause, table, or 
 
 A conceptual normalized record:
 
-```
+```json
 {
   "section_id": "4.2",
   "main_text": "Maximum tenure: 25 years.",
@@ -1134,12 +1113,10 @@ A flowchart may describe an approval process that is not fully represented in ne
 
 For example:
 
-```
-Application complete?
-    ↓
-No → Request additional documents
-    ↓
-Yes → Continue assessment
+```mermaid
+flowchart TD
+    Check{"Application Complete?"} -->|No| Req["Request Additional Documents"]
+    Check -->|Yes| Cont["Continue Assessment"]
 ```
 
 Deleting the figure could remove an entire workflow.
@@ -1151,13 +1128,7 @@ Possible approaches include:
 - Extract labeled nodes and arrows where supported.
 - Use multimodal retrieval when appropriate.
 
-Databricks Document Parsing supports figure elements and configurable figure descriptions; generated descriptions should still be evaluated for fidelity.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks Document Parsing supports figure elements and configurable figure descriptions; generated descriptions should still be evaluated for fidelity.
 
 ### **Practical rule**
 
@@ -1173,7 +1144,7 @@ A modern document parser may return typed elements.
 
 For example:
 
-```
+```json
 [
   {
     "type": "page_header",
@@ -1230,7 +1201,7 @@ A better design stores the parsed elements and derives task-specific representat
 
 The following implementation preserves both raw and cleaned content and records how each element was handled.
 
-```
+```python
 
 from dataclasses import dataclass
 from typing import Literal
@@ -1327,7 +1298,7 @@ It also supports debugging and reproducibility.
 
 For:
 
-```
+```json
 {
     "id": 3,
     "type": "page_number",
@@ -1356,6 +1327,13 @@ Those transformations require stronger evidence or specialized logic.
 
 ## **23. Data model for the cleaning pipeline**
 
+```mermaid
+flowchart TD
+    Bronze[("<b>Bronze: Parsed Elements</b><br/>Preserve raw text, layout & parser output")] --> Silver[("<b>Silver: Cleaned Elements</b><br/>Normalized text, boilerplate stripped, PII masked")]
+    Silver --> Gold[("<b>Gold: Retrieval-Ready Chunks</b><br/>Enriched metadata, stable IDs & access tags")]
+```
+
+
 We'll use three logical layers.
 
 **Bronze — Parsed elements**
@@ -1376,7 +1354,7 @@ It is not necessary to use three separate catalogs or databases. The physical la
 
 ### **Proposed element schema**
 
-```
+```text
 document_id
 document_version
 element_id
@@ -1397,13 +1375,13 @@ The `cleaning_revision` field is important because changing normalization rules 
 
 Assume Lesson 2.1 produced a Delta table:
 
-```
+```text
 banking.prepared.parsed_documents
 ```
 
 with:
 
-```
+```text
 source_path STRING
 parser_version STRING
 parsed VARIANT
@@ -1411,7 +1389,7 @@ parsed VARIANT
 
 We can flatten the parser output.
 
-```
+```text
 
 CREATE OR REPLACE TABLE
   banking.prepared.document_elements
@@ -1434,13 +1412,7 @@ LATERAL variant_explode(
 
 This is an initial snapshot-building example, not a production incremental-write strategy.
 
-The `variant_explode` pattern is appropriate for supported Databricks runtimes using the parser's `VARIANT` element array.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The `variant_explode` pattern is appropriate for supported Databricks runtimes using the parser's `VARIANT` element array.
 
 ### **Why separate elements before cleaning?**
 
@@ -1452,17 +1424,11 @@ Otherwise, string-based cleaning loses the structural information supplied by th
 
 Databricks SQL provides functions such as `trim` and `regexp_replace`.
 
-The documented `regexp_replace` function supports regular-expression substitutions and recommends raw string literals for regex patterns where appropriate.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The documented `regexp_replace` function supports regular-expression substitutions and recommends raw string literals for regex patterns where appropriate.
 
 ### **Example**
 
-```
+```text
 
 CREATE OR REPLACE TABLE
   banking.prepared.cleaned_elements
@@ -1540,13 +1506,13 @@ Also, `page_footer` and figure content are marked for review rather than automat
 
 For production, implement separate inclusion rules that use the review decisions.
 
-### **Do not index all&#x20;**`clean_content`**&#x20;indiscriminately**
+### **Do not index all**`clean_content`**indiscriminately**
 
 Because `REVIEW` elements may contain unverified or unsuitable content, they should not automatically enter the retrieval corpus.
 
 A search-ready filter might begin with:
 
-```
+```sql
 SELECT *
 FROM banking.prepared.cleaned_elements
 WHERE cleaning_action = 'INCLUDE'
@@ -1560,7 +1526,7 @@ Footnotes and policy exceptions should remain included and correctly associated 
 
 PySpark can implement similar transformations using DataFrame operations.
 
-```
+```python
 
 from pyspark.sql import functions as F
 
@@ -1635,7 +1601,7 @@ For operations requiring Unicode normalization, complex document relations, or s
 
 ### **Persist the result**
 
-```
+```text
 (
     cleaned.write
     .format("delta")
@@ -1684,19 +1650,13 @@ The supported violation behaviors are:
 - **Drop:** Exclude records that violate the condition.
 - **Fail:** Stop the affected update when a violation occurs.
 
-These behaviors are documented in the current Lakeflow pipeline guide.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+These behaviors are documented in the current Lakeflow pipeline guide.
 
 ### **Python example**
 
 The following is a pipeline-source pattern, not an ordinary standalone notebook script.
 
-```
+```python
 
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
@@ -1746,13 +1706,7 @@ For regulated banking documents, quarantine is often preferable for important so
 
 A quarantine design retains the failed record and the reason it could not advance.
 
-Databricks explicitly documents quarantine patterns and warns that expectations govern record quality rather than acting as a complete orchestration system.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks explicitly documents quarantine patterns and warns that expectations govern record quality rather than acting as a complete orchestration system.
 
 # **Part X — Measuring Cleaning Quality**
 
@@ -1897,7 +1851,7 @@ This demonstrates why data quality, retrieval quality, and answer quality should
 
 Every page contains:
 
-```
+```text
 EXAMPLE BANK
 MORTGAGE POLICY MANUAL
 CONFIDENTIAL
@@ -1957,7 +1911,7 @@ Semantic importance takes precedence over location.
 
 ### **Incorrect cleaned text**
 
-```
+```text
 Applicant Required Salaried Self-employed
 Payslips Tax assessments
 ```
@@ -1968,7 +1922,7 @@ Preserve the table HTML or reconstruct explicit row-level text.
 
 For example:
 
-```
+```text
 Applicant type: Salaried
 Required documents: Recent payslips
 
@@ -2011,13 +1965,13 @@ Deduplication should not eliminate valid historical policy records.
 
 ### **Source**
 
-```
+```text
 Loan amount: SGD 600,000
 ```
 
 ### **OCR result**
 
-```
+```text
 Loan amount: SGD 6OO,OOO
 ```
 
@@ -2065,7 +2019,7 @@ A regex that removes all tags without preserving relationships is less reliable 
 
 # **Part XII — Databricks-Specific Retrieval Preparation**
 
-## **38. How&#x20;**`ai_prep_search`**&#x20;relates to cleaning**
+## **38. How**`ai_prep_search`**relates to cleaning**
 
 Databricks provides `ai_prep_search()` as a Beta capability for turning document content into chunks designed for information retrieval.
 
@@ -2078,13 +2032,7 @@ Its documented output includes:
 - Chunk position and identifiers.
 - Document and page metadata.
 
-The function may incorporate title, section headings, captions, footnotes, table summaries, and related context.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on Google Cloud
-
-
+The function may incorporate title, section headings, captions, footnotes, table summaries, and related context.
 
 ### **Important architectural distinction**
 
@@ -2096,19 +2044,15 @@ Cleaning and retrieval preparation should not be confused.
 
 For example:
 
-```
-Raw parsed document
-       ↓
-Safe normalization
-       ↓
-Document-element review
-       ↓
-Structure-aware retrieval preparation
-       ↓
-Embedding-ready chunks
+```mermaid
+flowchart TD
+    Raw["Raw Parsed Document"] --> Norm["Safe Normalization"]
+    Norm --> Review["Document-Element Review"]
+    Review --> Prep["Structure-Aware Retrieval Preparation"]
+    Prep --> Chunks["Embedding-Ready Chunks"]
 ```
 
-### `chunk_to_embed`**&#x20;versus&#x20;**`chunk_to_retrieve`
+### `chunk_to_embed`**versus**`chunk_to_retrieve`
 
 `chunk_to_embed` may contain contextual enrichment intended to improve search.
 
@@ -2189,13 +2133,7 @@ A team should be able to identify which parser, cleaning revision, source versio
 
 ## **42. The official Data Preparation objective**
 
-The official March 2026 exam guide includes filtering extraneous source content that degrades RAG quality, alongside selecting extraction tools, chunking methods, and Delta Lake/Unity Catalog operations.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official March 2026 exam guide includes filtering extraneous source content that degrades RAG quality, alongside selecting extraction tools, chunking methods, and Delta Lake/Unity Catalog operations.
 
 The exam-relevant reasoning patterns are:
 
@@ -2293,4 +2231,4 @@ We have covered boilerplate, headers and footers, HTML cleaning, Unicode, whites
 
 We will explore fixed-size, recursive, sentence-aware, structure-aware, semantic, parent-child, and hierarchical chunking; tokenization, chunk overlap, boundary preservation, model context limits, Databricks implementation, and retrieval evaluation.
 
-Continue to Lesson 2.3&#x20;
+Continue to Lesson 2.3

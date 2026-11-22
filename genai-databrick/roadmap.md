@@ -34,13 +34,7 @@ The six domains will be taught as a connected engineering lifecycle rather than 
 
 ## **Official exam domain coverage**
 
-The official certification page confirms these six weighted domains.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Databricks+1
-
-
+The official certification page confirms these six weighted domains. 
 
 | Domain                                 | Weight   | Curriculum lessons |
 | -------------------------------------- | -------- | ------------------ |
@@ -216,8 +210,14 @@ A naive approach divides the entire text into arbitrary 500-character blocks. Th
 
 A better approach uses section-aware chunking:
 
-```
-chunks = [    {        "chunk_id": "policy-001",        "section": "Loan Eligibility",        "text": "Applicants must meet the stated income criteria...",        "source": "loan_policy_v3.pdf",        "version": 3    },    {        "chunk_id": "policy-002",        "section": "Exceptions",        "text": "Exceptions require additional approval...",        "source": "loan_policy_v3.pdf",        "version": 3    }]
+```python
+chunks = [
+    {
+        "chunk_id": "policy-001",
+        "section": "Loan Eligibility",
+        "text": "Self-employed applicants must submit two years of audited tax returns."
+    }
+]
 ```
 
 Each chunk carries enough metadata to support filtering, citations, updates, and auditability.
@@ -312,8 +312,11 @@ Distinguish development-time experiments from production observations and contin
 
 The core runtime process can be expressed as:
 
-```
-def answer_question(question, retriever, llm):    documents = retriever.search(question)    context = "\n\n".join(        doc.page_content for doc in documents    )    prompt = f"""    Answer using only the provided context.    If the answer is not supported, say so.    Context:    {context}    Question:    {question}    """    return llm.invoke(prompt)
+```python
+def answer_question(question, retriever, llm):
+    documents = retriever.search(question)
+    context = assemble_context(documents)
+    return llm.generate(question, context)
 ```
 
 This is framework-neutral pseudocode; actual retriever and model interfaces vary.
@@ -636,5 +639,5 @@ There will be **no unsolicited quizzes, knowledge checks, or mock exam questions
 
 ## **Official references**
 
-The primary sources for the curriculum are the [Databricks certification page](https://www.databricks.com/learn/certification/genai-engineer-associate?utm_source=chatgpt.com) and the [official March 2026 exam guide](https://www.databricks.com/sites/default/files/2026-03/Databricks-Certified-Generative-AI-Engineer-Associate-Exam-Guide-Mar26.pdf?utm_source=chatgpt.com). The 2026 guide has also been reported as reissued in August with the same six-domain structure.&#x20;
+The primary sources for the curriculum are the [Databricks certification page](https://www.databricks.com/learn/certification/genai-engineer-associate?utm_source=chatgpt.com) and the [official March 2026 exam guide](https://www.databricks.com/sites/default/files/2026-03/Databricks-Certified-Generative-AI-Engineer-Associate-Exam-Guide-Mar26.pdf?utm_source=chatgpt.com). The 2026 guide has also been reported as reissued in August with the same six-domain structure. 
 

@@ -16,13 +16,7 @@ Suggested study time: 4–6 hours, including hands-on examples
 
 In Domain 1, we learned how to choose and design the right Generative AI application.
 
-We now enter **Domain 2 — Data Preparation**, which represents 14% of the Databricks Certified Generative AI Engineer Associate exam.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Databricks
-
-
+We now enter **Domain 2 — Data Preparation**, which represents 14% of the Databricks Certified Generative AI Engineer Associate exam.
 
 Our main question changes from:
 
@@ -42,13 +36,7 @@ The central principle is:
 
 ### **A current Databricks capability to know**
 
-As of November 2026, Databricks provides managed **Document Parsing**, powered by `ai_parse_document`, as part of its Intelligent Document Processing capabilities. It supports PDF, image, Word, and PowerPoint documents, including complex layouts. Its structured results can feed extraction, classification, and retrieval preparation.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+As of November 2026, Databricks provides managed **Document Parsing**, powered by `ai_parse_document`, as part of its Intelligent Document Processing capabilities. It supports PDF, image, Word, and PowerPoint documents, including complex layouts. Its structured results can feed extraction, classification, and retrieval preparation.
 
 We'll cover both traditional Python parsing libraries, which remain useful for the certification and custom applications, and these current managed Databricks features.
 
@@ -146,7 +134,7 @@ Synthetic requirements for teaching; not an actual bank policy.
 
 A poorly implemented parser might output:
 
-```
+```text
 Employed Self-employed
 Recent payslips
 Tax assessments and business financial statements
@@ -160,7 +148,7 @@ A RAG assistant might incorrectly attribute the self-employed requirements to em
 
 A better representation preserves the relationship:
 
-```
+```text
 Section: Income Verification
 
 Applicant type: Employed
@@ -173,7 +161,7 @@ business financial statements
 
 Or it preserves the table as structured HTML:
 
-```
+```text
 <table>
   <tr>
     <th>Applicant type</th>
@@ -293,7 +281,7 @@ HTML stores content as a hierarchy of elements.
 
 For example:
 
-```
+```text
 <h2>Loan Eligibility</h2>
 <p>Applicants must provide evidence of income.</p>
 <table>
@@ -324,14 +312,11 @@ The application needs a recognition or document-understanding step.
 
 For example:
 
-```
-Scanned income statement
-         ↓
-OCR / vision processing
-         ↓
-Recognized text
-         ↓
-Layout and field interpretation
+```mermaid
+flowchart TD
+    Scan["Scanned Income Statement"] --> OCR["OCR / Vision Processing"]
+    OCR --> Text["Recognized Text"]
+    Text --> Layout["Layout & Field Interpretation"]
 ```
 
 Text recognition and document interpretation are different.
@@ -364,19 +349,19 @@ Recognize text from pixels
 
 Consider the source number:
 
-```
+```text
 SGD 600,000
 ```
 
 An OCR engine might recognize:
 
-```
+```text
 SGD 600.000
 ```
 
 Or:
 
-```
+```text
 SGD 6OO,OOO
 ```
 
@@ -424,7 +409,7 @@ Requested tenure
 
 Basic OCR may return:
 
-```
+```text
 Requested loan amount
 Property valuation
 Requested tenure
@@ -455,13 +440,7 @@ A simple text extractor may still be preferable for clean, uncomplicated digital
 
 ## **11. Choosing the right Python package**
 
-The official March 2026 exam guide explicitly tests the ability to choose an appropriate Python package for extracting document content based on source format.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The official March 2026 exam guide explicitly tests the ability to choose an appropriate Python package for extracting document content based on source format.
 
 This is an important mapping:
 
@@ -479,18 +458,34 @@ This is an important mapping:
 
 These libraries have overlapping capabilities, but their primary use cases differ.
 
-## **12. Extract text from a PDF with&#x20;**`pypdf`
+## **12. Extract text from a PDF with**`pypdf`
 
 Install in a Databricks notebook:
 
-```
+```bash
 %pip install pypdf
 ```
 
 Read a file from a Unity Catalog volume:
 
-```
-from pypdf import PdfReaderpath = (    "/Volumes/banking/raw/policy_files/"    "home_loan_policy.pdf")reader = PdfReader(path)pages = []for page_number, page in enumerate(    reader.pages,    start=1):    text = page.extract_text() or ""    pages.append({        "page_number": page_number,        "text": text    })print("Total pages:", len(pages))
+```python
+from pypdf import PdfReader
+
+path = (
+    "/Volumes/banking/raw/policy_files/"
+    "home_loan_policy.pdf"
+)
+reader = PdfReader(path)
+pages = []
+
+for page_number, page in enumerate(reader.pages, start=1):
+    text = page.extract_text() or ""
+    pages.append({
+        "page_number": page_number,
+        "text": text
+    })
+
+print("Total pages:", len(pages))
 ```
 
 This assumes the specified volume and file exist.
@@ -501,7 +496,7 @@ Page-level processing preserves useful provenance.
 
 For example, a downstream citation can identify:
 
-```
+```text
 Document: Home Loan Policy
 Page: 14
 Section: Income Verification
@@ -517,25 +512,42 @@ It can also struggle with layout-heavy documents.
 
 An empty extracted page is not necessarily an empty source page—it may contain scanned content.
 
-## **13. Extract DOCX content with&#x20;**`python-docx`
+## **13. Extract DOCX content with**`python-docx`
 
 Install:
 
-```
+```bash
 %pip install python-docx
 ```
 
 Example:
 
-```
-from docx import Documentpath = (    "/Volumes/banking/raw/policy_files/"    "mortgage_procedures.docx")document = Document(path)paragraphs = []for paragraph in document.paragraphs:    if paragraph.text.strip():        paragraphs.append({            "text": paragraph.text,            "style": paragraph.style.name        })for paragraph in paragraphs:    print(paragraph)
+```python
+from docx import Document
+
+path = (
+    "/Volumes/banking/raw/policy_files/"
+    "mortgage_procedures.docx"
+)
+document = Document(path)
+paragraphs = []
+
+for paragraph in document.paragraphs:
+    if paragraph.text.strip():
+        paragraphs.append({
+            "text": paragraph.text,
+            "style": paragraph.style.name
+        })
+
+for paragraph in paragraphs:
+    print(paragraph)
 ```
 
 This provides text and paragraph style names.
 
 For example:
 
-```
+```json
 {    "text": "4.2 Self-Employed Applicants",    "style": "Heading 2"}
 ```
 
@@ -543,7 +555,7 @@ The style can help identify section boundaries.
 
 ### **Access tables**
 
-```
+```text
 for table in document.tables:    for row in table.rows:        values = [            cell.text            for cell in row.cells        ]        print(values)
 ```
 
@@ -557,14 +569,36 @@ For production ingestion, use a structure-aware traversal that preserves the rel
 
 Install:
 
-```
+```bash
 %pip install beautifulsoup4
 ```
 
 Example:
 
-```
-from bs4 import BeautifulSouphtml = """<html>  <body>    <nav>Home | Products | Contact</nav>    <main>      <h1>Mortgage Policy</h1>      <h2>Income Requirements</h2>      <p>        Self-employed applicants must provide        supporting income documentation.      </p>    </main>  </body></html>"""soup = BeautifulSoup(    html,    "html.parser")main = soup.find("main")if main is None:    raise ValueError("Main content not found")text = main.get_text(    separator="\n",    strip=True)print(text)
+```python
+from bs4 import BeautifulSoup
+
+html = """<html>
+  <body>
+    <nav>Home | Products | Contact</nav>
+    <main>
+      <h1>Mortgage Policy</h1>
+      <h2>Income Requirements</h2>
+      <p>
+        Self-employed applicants must provide
+        supporting income documentation.
+      </p>
+    </main>
+  </body>
+</html>"""
+
+soup = BeautifulSoup(html, "html.parser")
+main = soup.find("main")
+if main is None:
+    raise ValueError("Main content not found")
+
+text = main.get_text(separator="\n", strip=True)
+print(text)
 ```
 
 This extracts the main policy content without the navigation.
@@ -581,13 +615,13 @@ A parser is responsible for extracting structure and content from an existing HT
 
 Packages such as Scrapy are useful for crawling websites but are not automatically the simplest choice for parsing a single supplied HTML file.
 
-## **15. OCR image documents using&#x20;**`pytesseract`
+## **15. OCR image documents using**`pytesseract`
 
 For a scanned PNG or JPEG, `pytesseract` is a commonly used Python interface to the Tesseract OCR engine.
 
 Install the Python packages:
 
-```
+```bash
 %pip install pytesseract pillow
 ```
 
@@ -595,13 +629,22 @@ The underlying Tesseract executable must also be installed and available in the 
 
 Example:
 
-```
-from PIL import Imageimport pytesseractpath = (    "/Volumes/banking/raw/policy_files/"    "scanned_income_statement.png")image = Image.open(path)text = pytesseract.image_to_string(image)print(text)
+```python
+from PIL import Image
+import pytesseract
+
+path = (
+    "/Volumes/banking/raw/policy_files/"
+    "scanned_income_statement.png"
+)
+image = Image.open(path)
+text = pytesseract.image_to_string(image)
+print(text)
 ```
 
 This is a runnable Python pattern only when the OCR engine is available and the file exists.
 
-### **Why&#x20;**`pytesseract`**&#x20;for scanned images?**
+### **Why**`pytesseract`**for scanned images?**
 
 Because the input consists of pixels rather than embedded text.
 
@@ -615,13 +658,7 @@ Because the input consists of pixels rather than embedded text.
 
 If the source is scanned image content in `.jpeg` or `.png`, OCR is the primary requirement.
 
-For the official exam's traditional Python-library selection questions, `pytesseract` is the appropriate match among typical options such as Beautiful Soup, Scrapy, PyQuery, and PyTesseract.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+For the official exam's traditional Python-library selection questions, `pytesseract` is the appropriate match among typical options such as Beautiful Soup, Scrapy, PyQuery, and PyTesseract.
 
 # **Part V — Unity Catalog Volumes and Document Ingestion**
 
@@ -633,29 +670,23 @@ Unity Catalog volumes provide governed storage for non-tabular files, including 
 
 A volume uses the namespace:
 
-```
+```text
 catalog.schema.volume
 ```
 
 Files are accessed using:
 
-```
+```text
 /Volumes/catalog/schema/volume/path/file.pdf
 ```
 
 A Delta table is different: it stores queryable rows and columns and is addressed using its table name.
 
-Databricks recommends volumes for governing non-tabular data. Volumes can be managed by Databricks or mapped to external cloud storage.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks recommends volumes for governing non-tabular data. Volumes can be managed by Databricks or mapped to external cloud storage.
 
 ## **17. Suggested banking storage layout**
 
-```
+```text
 banking
 ├── raw
 │   ├── policy_files/           # Unity Catalog volume
@@ -681,26 +712,26 @@ In particular, customer application files may require more restrictive permissio
 
 Assuming the `banking` catalog exists and the executing user has appropriate privileges:
 
-```
+```text
 CREATE SCHEMA IF NOT EXISTS banking.raw;
 ```
 
 Then:
 
-```
+```text
 CREATE VOLUME IF NOT EXISTS
   banking.raw.policy_files;
 ```
 
 Databricks volume files can then be accessed under:
 
-```
+```text
 /Volumes/banking/raw/policy_files/
 ```
 
 ### **18.1 Grant read access**
 
-```
+```text
 GRANT USE CATALOG
 ON CATALOG banking
 TO `policy_ingestion_service`;
@@ -714,13 +745,7 @@ ON VOLUME banking.raw.policy_files
 TO `policy_ingestion_service`;
 ```
 
-Unity Catalog volume operations use privileges such as `READ VOLUME` and `WRITE VOLUME`, in addition to the relevant catalog and schema usage permissions.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Unity Catalog volume operations use privileges such as `READ VOLUME` and `WRITE VOLUME`, in addition to the relevant catalog and schema usage permissions.
 
 A production ingestion identity should receive only the privileges required for its work.
 
@@ -728,8 +753,17 @@ A production ingestion identity should receive only the privileges required for 
 
 Spark's `binaryFile` reader produces a DataFrame containing raw binary content and file metadata.
 
-```
-documents = (    spark.read    .format("binaryFile")    .load("/Volumes/banking/raw/policy_files/"))documents.select(    "path",    "length",    "modificationTime").show(truncate=False)
+```python
+documents = (
+    spark.read
+    .format("binaryFile")
+    .load("/Volumes/banking/raw/policy_files/")
+)
+documents.select(
+    "path",
+    "length",
+    "modificationTime"
+).show(truncate=False)
 ```
 
 The DataFrame normally includes:
@@ -755,19 +789,13 @@ For scalable ingestion, use Spark transformations or supported Databricks docume
 
 # **Part VI — Databricks Document Parsing**
 
-## **20. What is&#x20;**`ai_parse_document`**?**
+## **20. What is**`ai_parse_document`**?**
 
 `ai_parse_document` is a managed Databricks AI Function for converting supported document formats into structured information.
 
 It processes document content and identifies layout elements such as paragraphs, section headers, tables, figures, captions, footnotes, and page markers.
 
-As of November 2026, Databricks documents output schema version `2.0`, returned as a `VARIANT` value. The function is supported on compatible Databricks Runtime 17.3+ or supported serverless environments, with regional availability requirements.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+As of November 2026, Databricks documents output schema version `2.0`, returned as a `VARIANT` value. The function is supported on compatible Databricks Runtime 17.3+ or supported serverless environments, with regional availability requirements.
 
 ### **Input and output contract**
 
@@ -789,19 +817,13 @@ Elements · Layout · Pages · Confidence · Error status
 
 **Extraction** identifies specified business fields from that content.
 
-Databricks' Intelligent Document Processing architecture treats parsing, extraction, classification, and search preparation as complementary stages.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+Databricks' Intelligent Document Processing architecture treats parsing, extraction, classification, and search preparation as complementary stages.
 
 ## **21. Parse PDFs with Databricks SQL**
 
 This is a current documented pattern:
 
-```
+```text
 
 SELECT
   path,
@@ -840,17 +862,31 @@ The source `path` is retained for provenance.
 
 You can also use Spark's binary-file reader and call the AI Function using `expr()`.
 
+```python
+from pyspark.sql import functions as F
+
+source_path = "/Volumes/banking/raw/policy_files/"
+documents = (
+    spark.read
+    .format("binaryFile")
+    .load(source_path)
+)
+parsed_documents = (
+    documents
+    .withColumn(
+        "parsed",
+        F.expr("ai_parse_document(content, map('version', '2.0'))")
+    )
+)
+display(
+    parsed_documents.select(
+        "path",
+        "parsed"
+    )
+)
 ```
-from pyspark.sql import functions as Fsource_path = (    "/Volumes/banking/raw/policy_files/")documents = (    spark.read    .format("binaryFile")    .load(source_path))parsed_documents = (    documents    .withColumn(        "parsed",        F.expr(            "ai_parse_document("            "content, map('version', '2.0'))"        )    ))display(    parsed_documents.select(        "path",        "parsed"    ))
-```
 
-This follows Databricks' documented Spark integration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+This follows Databricks' documented Spark integration.
 
 ### **Why use PySpark?**
 
@@ -858,18 +894,13 @@ PySpark is useful when parsing is part of a broader data engineering pipeline th
 
 For example:
 
-```
-Read files
-    ↓
-Filter supported inputs
-    ↓
-Parse documents
-    ↓
-Inspect errors
-    ↓
-Normalize elements
-    ↓
-Write Delta tables
+```mermaid
+flowchart TD
+    Read["Read Files"] --> Filter["Filter Supported Inputs"]
+    Filter --> Parse["Parse Documents"]
+    Parse --> Inspect["Inspect Errors"]
+    Inspect --> Norm["Normalize Elements"]
+    Norm --> Write["Write Delta Tables"]
 ```
 
 ### **A practical cost concern**
@@ -878,11 +909,11 @@ Parsing every file again whenever a notebook runs is generally undesirable.
 
 Use incremental processing, source hashes, or supported job tasks when the corpus is large or frequently updated.
 
-## **23. Understand the&#x20;**`VARIANT`**&#x20;output**
+## **23. Understand the**`VARIANT`**output**
 
 A simplified representation of the `ai_parse_document` output is:
 
-```
+```json
 
 {
   "document": {
@@ -945,13 +976,7 @@ This is an illustrative subset of the documented structure, not an actual parser
 | `error_status`       | Parsing error details                  |
 | `metadata.version`   | Output-schema version                  |
 
-The current documented element types include `text`, `table`, `figure`, `signature`, `title`, `caption`, `section_header`, `page_header`, `page_footer`, `page_number`, and `footnote`.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+The current documented element types include `text`, `table`, `figure`, `signature`, `title`, `caption`, `section_header`, `page_header`, `page_footer`, `page_number`, and `footnote`.
 
 ### **Why preserve bounding boxes?**
 
@@ -975,7 +1000,7 @@ This is useful because row and column relationships can be retained in a structu
 
 ### **Conceptual table element**
 
-```
+```json
 {
   "type": "table",
   "content": "<table><tr><th>Applicant</th><th>Evidence</th></tr><tr><td>Self-employed</td><td>Tax assessment</td></tr></table>"
@@ -1001,7 +1026,7 @@ The parser can also retain rendered page images in a Unity Catalog volume, allow
 
 Example:
 
-```
+```text
 SELECT
   path,
   ai_parse_document(
@@ -1056,7 +1081,7 @@ If a regulator or reviewer requests provenance, normalized text alone may be ins
 
 A manifest records document identity and ingestion metadata.
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS banking.prepared.document_manifest (
     document_id STRING,
     document_version INT,
@@ -1076,8 +1101,12 @@ A SHA-256 hash can help detect whether the source bytes have changed.
 
 Example:
 
-```
-import hashlibdef source_hash(document_bytes: bytes) -> str:    return hashlib.sha256(        document_bytes    ).hexdigest()
+```python
+import hashlib
+
+
+def source_hash(document_bytes: bytes) -> str:
+    return hashlib.sha256(document_bytes).hexdigest()
 ```
 
 This is useful for deduplication and reprocessing decisions.
@@ -1092,7 +1121,7 @@ The pipeline must account for both content changes and metadata changes.
 
 A straightforward first step is storing the complete structured output in a Delta table.
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS banking.prepared.parsed_documents (
     source_path STRING,
     parser_version STRING,
@@ -1104,7 +1133,7 @@ USING DELTA;
 
 The following example creates a new snapshot table from source files. It is intended for a first run, not an idempotent recurring production job.
 
-```
+```text
 
 CREATE OR REPLACE TABLE
   banking.prepared.parsed_documents
@@ -1129,7 +1158,7 @@ FROM READ_FILES(
 
 For a production pipeline, prefer a controlled incremental strategy keyed by document identity, source revision, and parser configuration.
 
-### **Why store&#x20;**`VARIANT`**?**
+### **Why store**`VARIANT`**?**
 
 It preserves the structured result without requiring every nested field to be represented in a separate column.
 
@@ -1141,7 +1170,7 @@ Downstream processing can later extract the required fields into normalized tabl
 
 Suppose the parsed result contains:
 
-```
+```text
 document.elements
 ```
 
@@ -1151,7 +1180,7 @@ We can turn the array into separate records.
 
 Databricks supports `variant_explode` for working with `VARIANT` arrays.
 
-```
+```text
 
 SELECT
   p.source_path,
@@ -1244,7 +1273,7 @@ If any part of this chain is lost, source verification becomes more difficult.
 
 ### **29.1 Proposed provenance contract**
 
-```
+```json
 {
   "document_id": "HOME-LOAN-POLICY",
   "document_version": 3,
@@ -1269,7 +1298,7 @@ Do not assume that the full path is a stable business identifier.
 
 For example:
 
-```
+```text
 /Volumes/banking/raw/policy_files/home_loan_v3.pdf
 ```
 
@@ -1425,7 +1454,7 @@ For version 2.0 results, errors are represented in the `error_status` array.
 
 A SQL query can inspect records with errors:
 
-```
+```text
 SELECT
   source_path,
   parsed:error_status AS errors
@@ -1489,19 +1518,26 @@ Potential change signals include:
 
 Databricks now supports AI Function tasks in Lakeflow Jobs as Beta features, including `ai_parse_document` tasks.
 
-These tasks can process new or changed documents from a volume or table and write results to a Unity Catalog table.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS+1
-
-
+These tasks can process new or changed documents from a volume or table and write results to a Unity Catalog table.
 
 This can simplify recurring document-processing jobs.
 
 For more control, teams may implement SQL or PySpark pipelines that manage their own change detection, parser configuration, validation, and write behavior.
 
 ## **34. End-to-end bank ingestion pipeline**
+
+```mermaid
+flowchart TD
+    File["Policy File Arrives<br/>(PDF, DOCX, HTML, Scanned Image)"] --> Checks["Ingestion Checks<br/>(File type, size, hash, authorization)"]
+    Checks --> UCVol[("Unity Catalog Volume<br/>banking.raw.policy_files")]
+    UCVol --> Manifest[("Source Manifest Table<br/>banking.prepared.document_manifest")]
+    Manifest --> Strategy{"Select Parsing Strategy"}
+    Strategy -->|Native Digital PDF| PDF["pypdf / PyMuPDF Parser"]
+    Strategy -->|Scanned / Complex Layout| Vision["Vision OCR / ai_parse_document"]
+    Strategy -->|Office Formats| Docx["python-docx / Mammoth"]
+    PDF & Vision & Docx --> Bronze[("Parsed Documents Delta Table<br/>banking.prepared.parsed_documents")]
+```
+
 
 **Policy file arrives**
 
@@ -1549,7 +1585,7 @@ These are related, but different operations.
 
 ### **Parsing output**
 
-```
+```text
 Document title
 Section header
 Paragraph
@@ -1562,7 +1598,7 @@ Paragraph
 
 ### **Chunking output**
 
-```
+```text
 Chunk 1:
 Document title + section header + paragraph
 
@@ -1581,35 +1617,25 @@ A policy exception should not be separated from the rule it qualifies without pr
 
 The full mechanics of token-based, recursive, semantic, and parent-child chunking will be covered in later Domain 2 lessons.
 
-## **36. Current Databricks&#x20;**`ai_prep_search`
+## **36. Current Databricks**`ai_prep_search`
 
 Databricks provides `ai_prep_search()` as a Beta function that can transform parsed documents into retrieval-ready chunks.
 
-It accepts `ai_parse_document` structured results or plain text and can enrich each chunk with titles, section headings, page references, and document context.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
+It accepts `ai_parse_document` structured results or plain text and can enrich each chunk with titles, section headings, page references, and document context.
 
 This creates a useful separation:
 
-```
-ai_parse_document()
-        ↓
-Structured document elements
-        ↓
-ai_prep_search()
-        ↓
-Semantic chunks
-        ↓
-AI Search source table
+```mermaid
+flowchart TD
+    Parse["ai_parse_document()"] --> Elements["Structured Document Elements"]
+    Elements --> Prep["ai_prep_search()"]
+    Prep --> Chunks["Semantic Chunks"]
+    Chunks --> Source["AI Search Source Table"]
 ```
 
 ### **Practical SQL example**
 
-```
+```text
 
 WITH parsed_documents AS (
   SELECT
@@ -1780,12 +1806,11 @@ A hybrid pipeline may inspect the source and select the appropriate technique.
 
 For example:
 
-```
-PDF received
-     ↓
-Does it contain usable embedded text?
-     ├── Yes → Native extraction
-     └── No  → OCR / document understanding
+```mermaid
+flowchart TD
+    PDF["PDF Received"] --> Usable{"Does it contain usable embedded text?"}
+    Usable -->|Yes| Native["Native Extraction (pypdf / PyMuPDF)"]
+    Usable -->|No| OCR["OCR / Document Understanding (ai_parse_document)"]
 ```
 
 However, a PDF with some embedded text can still contain important scanned tables.
@@ -1812,13 +1837,7 @@ Higher-fidelity processing should be prioritized where the business risk justifi
 
 ## **45. What the official exam expects**
 
-The March 2026 exam guide identifies several Data Preparation objectives, including choosing an appropriate Python extraction package, filtering extraneous content, selecting chunking strategies, writing prepared chunks into Delta Lake and Unity Catalog, and evaluating retrieval performance.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://www.databricks.com\&sz=32)
-
-Mar26
-
-
+The March 2026 exam guide identifies several Data Preparation objectives, including choosing an appropriate Python extraction package, filtering extraneous content, selecting chunking strategies, writing prepared chunks into Delta Lake and Unity Catalog, and evaluating retrieval performance.
 
 Lesson 2.1 concentrates on the beginning of that lifecycle: **turning source documents into reliable structured content**.
 
