@@ -1,0 +1,2 @@
+# Banking customer-service sample
+Use Python 3.9+ and snake_case, type annotations on public functions, small changes and explicit domain boundaries. Preserve authorization outside model logic. Never access .env or secrets/, disclose credentials, bypass approvals, or force-push. Run python -m pytest -q; add positive and negative tests. Target 80% coverage in CI (illustrative). Review diffs before proposing merge. Never claim unrun tests passed.
