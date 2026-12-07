@@ -1,0 +1,20 @@
+{
+  "markdown.validate.enabled": true,
+  "markdown.validate.fileLinks.enabled": "warning",
+  "markdown.validate.fragmentLinks.enabled": "warning",
+  "markdown.validate.referenceLinks.enabled": "warning",
+  "markdown.updateLinksOnFileMove.enabled": "always",
+  "markdown.copyFiles.destination": {
+    "**/*.md": "assets/${documentBaseName}/${fileName}"
+  },
+  "markdown.preview.breaks": false,
+  "search.exclude": {
+    "**/assets/**": true,
+    "**/.git/**": true
+  },
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/__pycache__": true
+  },
+  "explorer.sortOrder": "default"
+}
