@@ -57,7 +57,7 @@
 ## [Concepts](concepts/) (10 notes)
 
 - [characteristics](concepts/characteristics.md)
-- [concluding](concepts/concluding.md)
+- [concluding](concepts/conclusion.md)
 - [distributed-system-basic-concepts-and-theorems](concepts/distributed-system-basic-concepts-and-theorems.md)
 - [estimate-request-processing-time](concepts/estimate-request-processing-time.md)
 - [estimation](concepts/estimation.md)

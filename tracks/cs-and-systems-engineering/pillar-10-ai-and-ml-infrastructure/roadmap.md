@@ -140,7 +140,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 61: Distributed Training Fabrics, 3D Parallelism & ZeRO Memory Optimizers](day-061-distributed-training-fabrics-3-d-parallelism-and-ze-ro-optimizers.md)
+### 📍 [DAY 61: Distributed Training Fabrics, 3D Parallelism & ZeRO Memory Optimizers](day-061-distributed-training-fabrics-3d-parallelism-and-zero-optimizers.md)
 * **Pedagogical Objective:** Master distributed training architecture: 3D Parallelism (Data, Tensor, Pipeline). Data Parallelism (DDP) & Ring-AllReduce communication volume ($2 \\frac{N-1}{N} P$). Tensor Parallelism (Megatron-LM ColumnParallelLinear + RowParallelLinear splitting with forward/backward All-Reduce barriers). Pipeline Parallelism (GPipe vs 1F1B schedule, pipeline bubble ratio $F_{\\text{bubble}} = \\frac{p-1}{m + p - 1}$). ZeRO (Zero Redundancy Optimizer) memory partitioning (ZeRO-1: Optimizer state partitioning, ZeRO-2: Gradient partitioning, ZeRO-3: Parameter partitioning), and CPU/NVMe memory offloading.
 * **5W1H Taxonomy Focus:**
   * *What:* Coordinating clusters of thousands of GPUs to train multi-hundred-billion parameter models.
@@ -250,7 +250,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 | **Day 58** | Continuous Batching & Iteration-Level Dynamic Schedulers | [Day 58 Guide](day-058-continuous-batching-and-iteration-level-dynamic-schedulers.md) | `day_58_continuous_batching_engine.cpp` |
 | **Day 59** | Speculative Decoding & FlashAttention Tiling Physics | [Day 59 Guide](day-059-speculative-decoding-and-flash-attention-tiling-physics.md) | `day_59_speculative_decoding_verifier.cpp` |
 | **Day 60** | Vector Databases, Approximate Nearest Neighbors (ANN) & HNSW Skip-Graphs | [Day 60 Guide](day-060-vector-databases-ann-and-hnsw-skip-graphs.md) | `day_60_hnsw_vector_index.cpp` |
-| **Day 61** | Distributed Training Fabrics, 3D Parallelism & ZeRO Memory Optimizers | [Day 61 Guide](day-061-distributed-training-fabrics-3-d-parallelism-and-ze-ro-optimizers.md) | `day_61_distributed_tensor_parallel_simulator.cpp` |
+| **Day 61** | Distributed Training Fabrics, 3D Parallelism & ZeRO Memory Optimizers | [Day 61 Guide](day-061-distributed-training-fabrics-3d-parallelism-and-zero-optimizers.md) | `day_61_distributed_tensor_parallel_simulator.cpp` |
 | **Day 62** | Streaming Feature Stores, Chandy-Lamport & Lakehouse Engines (Flink & Iceberg) | [Day 62 Guide](day-062-streaming-feature-stores-chandy-lamport-and-lakehouse-engines.md) | `day_62_chandy_lamport_stream_snapshot.cpp` |
 | **Day 63** | Grand AI Infrastructure Capstone Crucible: End-to-End LLM Serving & Retrieval | [Day 63 Guide](day-063-ai-infrastructure-capstone-crucible-llm-serving-and-retrieval.md) | `day_63_ai_serving_rag_crucible.cpp` |
 

@@ -1,6 +1,6 @@
 # 🕸️ DAY 69: SERVICE MESH DATA PLANE: ENVOY PROXY, DYNAMIC xDS DISCOVERY & SPIFFE/SPIRE mTLS
 
-> **Navigation:** [⬅️ Previous: Day 68: Cloud-Native Networking: CNI Plugins, eBPF & IPVS](day-068-cloud-native-networking-cni-plugins-e-bpf-and-ipvs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 11 Roadmap](roadmap.md) | [Next: Day 70: Zero-Downtime Deployments, Canary Rollouts & Capstone Crucible ➡️](day-070-zero-downtime-deployments-canary-rollouts-and-pillar-11-capstone.md)
+> **Navigation:** [⬅️ Previous: Day 68: Cloud-Native Networking: CNI Plugins, eBPF & IPVS](day-068-cloud-native-networking-cni-plugins-ebpf-and-ipvs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 11 Roadmap](roadmap.md) | [Next: Day 70: Zero-Downtime Deployments, Canary Rollouts & Capstone Crucible ➡️](day-070-zero-downtime-deployments-canary-rollouts-and-pillar-11-capstone.md)
 
 ---
 
@@ -1972,4 +1972,4 @@ This allows backend caches to warm and JIT compilers to optimize before receivin
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 68: Cloud-Native Networking: CNI Plugins, eBPF & IPVS](day-068-cloud-native-networking-cni-plugins-e-bpf-and-ipvs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 11 Roadmap](roadmap.md) | [Next: Day 70: Zero-Downtime Deployments, Canary Rollouts & Capstone Crucible ➡️](day-070-zero-downtime-deployments-canary-rollouts-and-pillar-11-capstone.md)
+> **Navigation:** [⬅️ Previous: Day 68: Cloud-Native Networking: CNI Plugins, eBPF & IPVS](day-068-cloud-native-networking-cni-plugins-ebpf-and-ipvs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 11 Roadmap](roadmap.md) | [Next: Day 70: Zero-Downtime Deployments, Canary Rollouts & Capstone Crucible ➡️](day-070-zero-downtime-deployments-canary-rollouts-and-pillar-11-capstone.md)

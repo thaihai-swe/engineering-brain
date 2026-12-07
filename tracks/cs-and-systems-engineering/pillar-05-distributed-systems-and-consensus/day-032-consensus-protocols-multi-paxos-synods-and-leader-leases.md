@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 31: Raft Consensus Engine](day-031-consensus-protocols-raft-leader-election-and-log-replication.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 33: Distributed Transactions & Sagas ➡️](day-033-distributed-transactions-2-pc-3-pc-sagas-and-outbox-cdc.md)
+> **Navigation:** [⬅️ Previous: Day 31: Raft Consensus Engine](day-031-consensus-protocols-raft-leader-election-and-log-replication.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 33: Distributed Transactions & Sagas ➡️](day-033-distributed-transactions-2pc-3pc-sagas-and-outbox-cdc.md)
 
 ---
 
@@ -1289,4 +1289,4 @@ Before deploying a Multi-Paxos or consensus engine to mission-critical productio
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 31: Raft Consensus Engine](day-031-consensus-protocols-raft-leader-election-and-log-replication.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 33: Distributed Transactions & Sagas ➡️](day-033-distributed-transactions-2-pc-3-pc-sagas-and-outbox-cdc.md)
+> **Navigation:** [⬅️ Previous: Day 31: Raft Consensus Engine](day-031-consensus-protocols-raft-leader-election-and-log-replication.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 33: Distributed Transactions & Sagas ➡️](day-033-distributed-transactions-2pc-3pc-sagas-and-outbox-cdc.md)

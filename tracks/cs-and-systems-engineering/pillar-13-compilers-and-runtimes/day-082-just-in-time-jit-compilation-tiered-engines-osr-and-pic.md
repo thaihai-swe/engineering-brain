@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization](day-081-bytecode-v-ms-stack-vs-register-and-dispatch-optimization.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 83: Memory Safety without GC: Rust Affine Types, Borrow Checker & NLL Lifetimes ➡️](day-083-memory-safety-without-gc-rust-affine-types-and-borrow-checker.md)
+> **Navigation:** [⬅️ Previous: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization](day-081-bytecode-vms-stack-vs-register-and-dispatch-optimization.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 83: Memory Safety without GC: Rust Affine Types, Borrow Checker & NLL Lifetimes ➡️](day-083-memory-safety-without-gc-rust-affine-types-and-borrow-checker.md)
 
 ---
 
@@ -1902,4 +1902,4 @@ In Principal / Staff Systems Engineering interviews, candidates are evaluated on
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization](day-081-bytecode-v-ms-stack-vs-register-and-dispatch-optimization.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 83: Memory Safety without GC: Rust Affine Types, Borrow Checker & NLL Lifetimes ➡️](day-083-memory-safety-without-gc-rust-affine-types-and-borrow-checker.md)
+> **Navigation:** [⬅️ Previous: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization](day-081-bytecode-vms-stack-vs-register-and-dispatch-optimization.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 83: Memory Safety without GC: Rust Affine Types, Borrow Checker & NLL Lifetimes ➡️](day-083-memory-safety-without-gc-rust-affine-types-and-borrow-checker.md)

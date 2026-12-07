@@ -1,6 +1,6 @@
 # 🔍 DAY 60: VECTOR DATABASES, APPROXIMATE NEAREST NEIGHBORS (ANN) & HNSW SKIP-GRAPHS
 
-> **Navigation:** [⬅️ Previous: Day 59: Speculative Decoding & FlashAttention Tiling Physics](day-059-speculative-decoding-and-flash-attention-tiling-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO Optimizers ➡️](day-061-distributed-training-fabrics-3-d-parallelism-and-ze-ro-optimizers.md)
+> **Navigation:** [⬅️ Previous: Day 59: Speculative Decoding & FlashAttention Tiling Physics](day-059-speculative-decoding-and-flash-attention-tiling-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO Optimizers ➡️](day-061-distributed-training-fabrics-3d-parallelism-and-zero-optimizers.md)
 
 ---
 
@@ -1771,4 +1771,4 @@ Observe the **Instructions Per Cycle (IPC)**:
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 59: Speculative Decoding & FlashAttention Tiling Physics](day-059-speculative-decoding-and-flash-attention-tiling-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO Optimizers ➡️](day-061-distributed-training-fabrics-3-d-parallelism-and-ze-ro-optimizers.md)
+> **Navigation:** [⬅️ Previous: Day 59: Speculative Decoding & FlashAttention Tiling Physics](day-059-speculative-decoding-and-flash-attention-tiling-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO Optimizers ➡️](day-061-distributed-training-fabrics-3d-parallelism-and-zero-optimizers.md)

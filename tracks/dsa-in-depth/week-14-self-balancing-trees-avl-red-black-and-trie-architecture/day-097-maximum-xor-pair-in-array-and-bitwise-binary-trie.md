@@ -6,7 +6,7 @@ title: "Week 14 — Day 97: Maximum XOR Pair in Array & Bitwise Binary Trie"
 
 Welcome to **Day 97 of your DSA Mastery Journey**!
 
-Yesterday in [Day 96](day-096-word-search-ii-and-trie-pruned-2-d-grid-backtracking.md), we mastered the dual-automaton paradigm, coordinating 2D grid searches with Trie prefix trees and dynamic leaf pruning.
+Yesterday in [Day 96](day-096-word-search-ii-and-trie-pruned-2d-grid-backtracking.md), we mastered the dual-automaton paradigm, coordinating 2D grid searches with Trie prefix trees and dynamic leaf pruning.
 
 Today, we shift from string alphabets to **binary bitwise search trees**: the **Bitwise Binary Trie** ($|\Sigma| = \{0, 1\}$):
 1. **The Bitwise Trie Model:** Representing 32-bit integers as fixed-depth binary paths from MSB (Most Significant Bit) to LSB (Least Significant Bit).

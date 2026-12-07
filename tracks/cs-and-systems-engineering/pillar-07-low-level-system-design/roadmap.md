@@ -72,7 +72,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 44: Creational & Structural GoF Patterns in High-Throughput Engines](day-044-creational-and-structural-go-f-patterns-in-production.md)
+### 📍 [DAY 44: Creational & Structural GoF Patterns in High-Throughput Engines](day-044-creational-and-structural-gof-patterns-in-production.md)
 * **Pedagogical Objective:** Master Gang of Four (GoF) creational and structural patterns with mechanical sympathy: Thread-safe lazy Singleton with double-checked locking and memory fences (`std::memory_order_acquire`/`release`), Abstract Factory & Builder with immutable validation, Decorator stream middleware pipelines, Adapter protocol bridging, and Dynamic/Circuit-Breaker Proxies.
 * **5W1H Taxonomy Focus:**
   * *What:* Factory Method, Abstract Factory, Builder, Singleton, Decorator, Adapter, and Proxy.
@@ -97,7 +97,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 45: Behavioral GoF Patterns, State Machines & Command WAL](day-045-behavioral-go-f-patterns-state-machines-and-command-wal.md)
+### 📍 [DAY 45: Behavioral GoF Patterns, State Machines & Command WAL](day-045-behavioral-gof-patterns-state-machines-and-command-wal.md)
 * **Pedagogical Objective:** Master behavioral patterns and deterministic state transitions: Strategy pattern with zero-allocation dispatch, Observer pattern with reactive event dispatchers, Command pattern with Write-Ahead Log (WAL) undo/redo execution, explicit Finite State Machines (State Pattern) with atomic state transitions, and Chain of Responsibility interceptor middleware pipelines.
 * **5W1H Taxonomy Focus:**
   * *What:* Strategy, Observer, Command, State, and Chain of Responsibility patterns.

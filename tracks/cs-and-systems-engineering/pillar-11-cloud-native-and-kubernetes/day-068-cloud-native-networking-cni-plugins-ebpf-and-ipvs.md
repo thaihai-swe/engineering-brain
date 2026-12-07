@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 67: Kubelet Internals, PLEG Relist Dynamics, CRI Runtimes & cgroups v2](day-067-kubelet-internals-pleg-cri-runtimes-and-cgroups-v2.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS ➡️](day-069-service-mesh-data-plane-envoy-proxy-x-ds-and-spiffe.md)
+> **Navigation:** [⬅️ Previous: Day 67: Kubelet Internals, PLEG Relist Dynamics, CRI Runtimes & cgroups v2](day-067-kubelet-internals-pleg-cri-runtimes-and-cgroups-v2.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS ➡️](day-069-service-mesh-data-plane-envoy-proxy-xds-and-spiffe.md)
 
 ---
 
@@ -2089,4 +2089,4 @@ cilium-dbg endpoint list
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 67: Kubelet Internals, PLEG Relist Dynamics, CRI Runtimes & cgroups v2](day-067-kubelet-internals-pleg-cri-runtimes-and-cgroups-v2.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS ➡️](day-069-service-mesh-data-plane-envoy-proxy-x-ds-and-spiffe.md)
+> **Navigation:** [⬅️ Previous: Day 67: Kubelet Internals, PLEG Relist Dynamics, CRI Runtimes & cgroups v2](day-067-kubelet-internals-pleg-cri-runtimes-and-cgroups-v2.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS ➡️](day-069-service-mesh-data-plane-envoy-proxy-xds-and-spiffe.md)

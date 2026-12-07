@@ -98,7 +98,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 52: eBPF Architecture, Kernel Probes & Real-Time Socket Profiling](day-052-e-bpf-architecture-kernel-probes-and-socket-tracing.md)
+### 📍 [DAY 52: eBPF Architecture, Kernel Probes & Real-Time Socket Profiling](day-052-ebpf-architecture-kernel-probes-and-socket-tracing.md)
 * **Pedagogical Objective:** Master the in-kernel Extended Berkeley Packet Filter (eBPF) execution environment: RISC register set, BPF bytecode, in-kernel verifier (directed acyclic graph reachability, halting verification, memory boundary checks), JIT compilation, BPF maps (hash, LRU hash, array, per-cpu array, ring buffer), dynamic kprobes/kretprobes, uprobes/uretprobes, static kernel tracepoints, USDT, and XDP (eXpress Data Path) for packet filtering at line rate.
 * **5W1H Taxonomy Focus:**
   * *What:* In-kernel sandboxed event-driven bytecode execution without kernel modification.
@@ -186,7 +186,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 55: Observability Platforms: Metrics, Distributed Tracing & W3C Context](day-055-observability-platforms-metrics-distributed-tracing-and-w3-c-context.md)
+### 📍 [DAY 55: Observability Platforms: Metrics, Distributed Tracing & W3C Context](day-055-observability-platforms-metrics-distributed-tracing-and-w3c-context.md)
 * **Pedagogical Objective:** Master the Three Pillars of Observability: Metrics, Logs, and Traces. Architecture of OpenTelemetry (OTel API, SDK, Collector, OTLP protocol). Prometheus metric types: Counter, Gauge, Histogram, Summary; PromQL expressions (`rate()`, `histogram_quantile()`), high-cardinality label explosion pitfalls. Distributed tracing mechanics: Spans, 16-byte Trace ID, 8-byte Span ID, parent-child DAGs, sampling strategies (head-based vs tail-based). W3C TraceContext specification (`traceparent`, `tracestate`) across HTTP/gRPC boundaries. Distributed trace reconstruction and critical path analysis.
 * **5W1H Taxonomy Focus:**
   * *What:* Distributed telemetry data models, W3C context headers, and time-series metrics.
@@ -273,10 +273,10 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 | :--- | :--- | :--- | :--- |
 | **Day 50** | Linux Kernel Architecture, System Calls & Context Switch Physics | [Day 50 Guide](day-050-linux-kernel-architecture-syscalls-and-context-switch-physics.md) | `day_50_syscall_context_switch_bench.cpp` |
 | **Day 51** | Linux CLI Diagnostics Triage & Real-Time Incident Response | [Day 51 Guide](day-051-linux-cli-diagnostics-triage-and-real-time-incident-response.md) | `day_51_linux_diagnostics_triage.cpp` |
-| **Day 52** | eBPF Architecture, Kernel Probes & Real-Time Socket Profiling | [Day 52 Guide](day-052-e-bpf-architecture-kernel-probes-and-socket-tracing.md) | `day_52_ebpf_socket_tracer.cpp` |
+| **Day 52** | eBPF Architecture, Kernel Probes & Real-Time Socket Profiling | [Day 52 Guide](day-052-ebpf-architecture-kernel-probes-and-socket-tracing.md) | `day_52_ebpf_socket_tracer.cpp` |
 | **Day 53** | Linux Namespaces, cgroups v2 & Container Runtime Primitives | [Day 53 Guide](day-053-linux-namespaces-cgroups-v2-and-container-runtime-primitives.md) | `day_53_container_sandbox_runtime.cpp` |
 | **Day 54** | High-Performance Networking, epoll, Socket Buffers & TCP Tuning | [Day 54 Guide](day-054-high-performance-network-programming-epoll-and-tcp-tuning.md) | `day_54_epoll_high_perf_server.cpp` |
-| **Day 55** | Observability Platforms: Metrics, Distributed Tracing & W3C Context | [Day 55 Guide](day-055-observability-platforms-metrics-distributed-tracing-and-w3-c-context.md) | `day_55_opentelemetry_metrics_tracer.cpp` |
+| **Day 55** | Observability Platforms: Metrics, Distributed Tracing & W3C Context | [Day 55 Guide](day-055-observability-platforms-metrics-distributed-tracing-and-w3c-context.md) | `day_55_opentelemetry_metrics_tracer.cpp` |
 | **Day 56** | SRE Mathematics, Multi-Burn Rate Alerting & Grand Pillar 8 Capstone Crucible | [Day 56 Guide](day-056-sre-mathematics-multi-burn-rate-alerting-and-grand-capstone-crucible.md) | `day_56_sre_burn_rate_alerting_crucible.cpp` |
 
 ---

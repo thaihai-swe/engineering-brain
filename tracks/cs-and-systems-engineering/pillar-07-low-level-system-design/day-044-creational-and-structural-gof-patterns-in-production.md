@@ -1,6 +1,6 @@
 # 🏛️ DAY 44: CREATIONAL & STRUCTURAL GoF PATTERNS IN HIGH-THROUGHPUT ENGINES
 
-> **Navigation:** [⬅️ Previous: Day 43: SOLID Principles in Production, Clean Architecture & Hexagonal Ports](day-043-solid-principles-clean-architecture-and-hexagonal-ports.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 45: Behavioral GoF Patterns, State Machines & Command WAL ➡️](day-045-behavioral-go-f-patterns-state-machines-and-command-wal.md)
+> **Navigation:** [⬅️ Previous: Day 43: SOLID Principles in Production, Clean Architecture & Hexagonal Ports](day-043-solid-principles-clean-architecture-and-hexagonal-ports.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 45: Behavioral GoF Patterns, State Machines & Command WAL ➡️](day-045-behavioral-gof-patterns-state-machines-and-command-wal.md)
 
 ---
 
@@ -1906,4 +1906,4 @@ In the next masterclass, we advance from object creation and structural composit
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 43: SOLID Principles in Production, Clean Architecture & Hexagonal Ports](day-043-solid-principles-clean-architecture-and-hexagonal-ports.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 45: Behavioral GoF Patterns, State Machines & Command WAL ➡️](day-045-behavioral-go-f-patterns-state-machines-and-command-wal.md)
+> **Navigation:** [⬅️ Previous: Day 43: SOLID Principles in Production, Clean Architecture & Hexagonal Ports](day-043-solid-principles-clean-architecture-and-hexagonal-ports.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 45: Behavioral GoF Patterns, State Machines & Command WAL ➡️](day-045-behavioral-gof-patterns-state-machines-and-command-wal.md)

@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 34: CRDTs & Collaborative Text](day-034-conflict-free-replicated-data-types-crd-ts-and-collaborative-text.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 6: High-Level System Design (HLD) ➡️](../pillar-06-high-level-system-design/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 34: CRDTs & Collaborative Text](day-034-conflict-free-replicated-data-types-crdts-and-collaborative-text.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 6: High-Level System Design (HLD) ➡️](../pillar-06-high-level-system-design/roadmap.md)
 
 ---
 
@@ -1721,4 +1721,4 @@ In **Pillar 6: High-Level System Design (HLD) & Planetary-Scale Distributed Arch
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 34: CRDTs & Collaborative Text](day-034-conflict-free-replicated-data-types-crd-ts-and-collaborative-text.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 6: High-Level System Design (HLD) ➡️](../pillar-06-high-level-system-design/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 34: CRDTs & Collaborative Text](day-034-conflict-free-replicated-data-types-crdts-and-collaborative-text.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 6: High-Level System Design (HLD) ➡️](../pillar-06-high-level-system-design/roadmap.md)

@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 36: Edge Ingress, BGP Anycast, Maglev & Envoy Gateways](day-036-edge-ingress-bgp-anycast-maglev-and-envoy-gateways.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 38: Distributed Caching, Thundering Herd Defense & XFetch ➡️](day-038-distributed-caching-thundering-herd-defense-and-x-fetch.md)
+> **Navigation:** [⬅️ Previous: Day 36: Edge Ingress, BGP Anycast, Maglev & Envoy Gateways](day-036-edge-ingress-bgp-anycast-maglev-and-envoy-gateways.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 38: Distributed Caching, Thundering Herd Defense & XFetch ➡️](day-038-distributed-caching-thundering-herd-defense-and-xfetch.md)
 
 ---
 
@@ -1546,4 +1546,4 @@ wrk -t16 -c1000 -d60s -s custom_trace_workload.lua http://127.0.0.1:8080/api/v1/
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 36: Edge Ingress, BGP Anycast, Maglev & Envoy Gateways](day-036-edge-ingress-bgp-anycast-maglev-and-envoy-gateways.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 38: Distributed Caching, Thundering Herd Defense & XFetch ➡️](day-038-distributed-caching-thundering-herd-defense-and-x-fetch.md)
+> **Navigation:** [⬅️ Previous: Day 36: Edge Ingress, BGP Anycast, Maglev & Envoy Gateways](day-036-edge-ingress-bgp-anycast-maglev-and-envoy-gateways.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 38: Distributed Caching, Thundering Herd Defense & XFetch ➡️](day-038-distributed-caching-thundering-herd-defense-and-xfetch.md)

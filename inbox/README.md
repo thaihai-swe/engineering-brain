@@ -54,4 +54,4 @@
 - [Red Book](tasks/red-book.md)
 - [Request Timeout Delivery Timeout](tasks/request-timeout-delivery-timeout.md)
 - [Software Design & Architecture](tasks/software-design-and-architecture.md)
-- [System Design Interview Vol 1-2 (ByteByteGo)](tasks/system-design-interview-vol-1-2-byte-byte-go.md)
+- [System Design Interview Vol 1-2 (ByteByteGo)](tasks/system-design-interview-vol-1-2-bytebytego.md)

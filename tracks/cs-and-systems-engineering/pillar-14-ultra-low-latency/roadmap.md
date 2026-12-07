@@ -62,7 +62,7 @@ Pillar 14 guides Staff and Principal Systems Engineers through the microarchitec
 
 ---
 
-### 📍 [DAY 86: Remote Direct Memory Access (RDMA): RoCEv2, InfiniBand & Verbs Architecture](day-086-rdma-ro-c-ev2-infini-band-and-verbs-architecture.md)
+### 📍 [DAY 86: Remote Direct Memory Access (RDMA): RoCEv2, InfiniBand & Verbs Architecture](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md)
 * **Pedagogical Objective:** Master Remote Direct Memory Access (RDMA) over Converged Ethernet (RoCEv2) and InfiniBand. Understand how RDMA bypasses both local and remote operating system kernels and CPU pipelines to deliver sub-microsecond cross-node reads and writes. Verbs API architecture: Queue Pairs (QP = Send Queue + Receive Queue), Completion Queues (CQ), and Memory Regions (MR) registered with virtual-to-physical address translation tables pinned in NIC hardware. One-sided verbs (`RDMA_WRITE`, `RDMA_READ`) vs Two-sided verbs (`SEND`/`RECEIVE`). Lossless Ethernet fabrics: Priority Flow Control (PFC, IEEE 802.1Qbb) and Explicit Congestion Notification (ECN, RFC 3168).
 * **5W1H Taxonomy Focus:**
   * *What:* RDMA RoCEv2, Verbs API, and zero-copy remote memory access.

@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 27: Concurrency Control & MVCC](day-027-concurrency-control-2-pl-deadlock-detection-mvcc-and-snapshot-isolation.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 5: Distributed Systems & Consensus ➡️](../pillar-05-distributed-systems-and-consensus/day-029-distributed-foundations-cap-pacelc-flp-and-failure-detectors.md)
+> **Navigation:** [⬅️ Previous: Day 27: Concurrency Control & MVCC](day-027-concurrency-control-2pl-deadlock-detection-mvcc-and-snapshot-isolation.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 5: Distributed Systems & Consensus ➡️](../pillar-05-distributed-systems-and-consensus/day-029-distributed-foundations-cap-pacelc-flp-and-failure-detectors.md)
 
 ---
 
@@ -1557,4 +1557,4 @@ Prepare for **Pillar 5: Distributed Systems & Consensus**!
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 27: Concurrency Control & MVCC](day-027-concurrency-control-2-pl-deadlock-detection-mvcc-and-snapshot-isolation.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 5: Distributed Systems & Consensus ➡️](../pillar-05-distributed-systems-and-consensus/day-029-distributed-foundations-cap-pacelc-flp-and-failure-detectors.md)
+> **Navigation:** [⬅️ Previous: Day 27: Concurrency Control & MVCC](day-027-concurrency-control-2pl-deadlock-detection-mvcc-and-snapshot-isolation.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 5: Distributed Systems & Consensus ➡️](../pillar-05-distributed-systems-and-consensus/day-029-distributed-foundations-cap-pacelc-flp-and-failure-detectors.md)

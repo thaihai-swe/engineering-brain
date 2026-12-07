@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Pillar 3 Day 21: Network Security & Capstone Crucible](../pillar-03-networking-and-web-protocols/day-021-network-security-tls-1-3-handshake-hkdf-m-tls-dns-and-pillar-3-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 23: Buffer Pool Management ➡️](day-023-buffer-pool-management-2-q-lru-k-clock-sweep-and-direct-io.md)
+> **Navigation:** [⬅️ Previous: Pillar 3 Day 21: Network Security & Capstone Crucible](../pillar-03-networking-and-web-protocols/day-021-network-security-tls-1-3-handshake-hkdf-mtls-dns-and-pillar-3-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 23: Buffer Pool Management ➡️](day-023-buffer-pool-management-2q-lru-k-clock-sweep-and-direct-io.md)
 
 ---
 
@@ -1373,4 +1373,4 @@ perf stat -e \
 
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 3 Day 21: Network Security & Capstone Crucible](../pillar-03-networking-and-web-protocols/day-021-network-security-tls-1-3-handshake-hkdf-m-tls-dns-and-pillar-3-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 23: Buffer Pool Management ➡️](day-023-buffer-pool-management-2-q-lru-k-clock-sweep-and-direct-io.md)
+> **Navigation:** [⬅️ Previous: Pillar 3 Day 21: Network Security & Capstone Crucible](../pillar-03-networking-and-web-protocols/day-021-network-security-tls-1-3-handshake-hkdf-mtls-dns-and-pillar-3-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 23: Buffer Pool Management ➡️](day-023-buffer-pool-management-2q-lru-k-clock-sweep-and-direct-io.md)

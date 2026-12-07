@@ -138,7 +138,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 68: Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection (Cilium) & IPVS](day-068-cloud-native-networking-cni-plugins-e-bpf-and-ipvs.md)
+### 📍 [DAY 68: Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection (Cilium) & IPVS](day-068-cloud-native-networking-cni-plugins-ebpf-and-ipvs.md)
 * **Pedagogical Objective:** Master cloud-native networking: CNI (Container Network Interface) specification, IPAM (IP Address Management), veth pair bridging. The architectural collapse of `iptables` and `conntrack` at hyperscale (linear $O(N)$ rule evaluation, mutex contention, table exhaustion). In-kernel eBPF networking with Cilium: `sock_ops` socket redirection ($O(1)$ BPF map socket lookup bypassing TCP/IP stack for intra-node communication), Direct Server Return (DSR), XDP line-rate packet filtering, and IPVS hash-based load balancing.
 * **5W1H Taxonomy Focus:**
   * *What:* High-performance pod-to-pod and service-to-pod networking fabric.
@@ -160,7 +160,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS](day-069-service-mesh-data-plane-envoy-proxy-x-ds-and-spiffe.md)
+### 📍 [DAY 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS](day-069-service-mesh-data-plane-envoy-proxy-xds-and-spiffe.md)
 * **Pedagogical Objective:** Master the Service Mesh data plane: Envoy Proxy architecture (event-driven libevent loop, zero-copy buffer slices, thread-per-core worker affinity without lock contention). Dynamic discovery via xDS gRPC APIs (LDS - Listener, RDS - Route, CDS - Cluster, EDS - Endpoint Discovery Service). Load balancing algorithms: Peak-EWMA (Exponentially Weighted Moving Average) vs Power of Two Random Choices (P2C). Zero-trust workload identity: SPIFFE ID URI standard (`spiffe://cluster.local/ns/prod/sa/payment`), SPIRE agent/server, and X.509 SVID automated rotation without proxy restarts.
 * **5W1H Taxonomy Focus:**
   * *What:* L7 proxy mesh enforcing traffic routing, observability, and cryptographic identity.
@@ -240,8 +240,8 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 | **Day 65** | Declarative Reconciliation, Client-Go Informers & Custom Controllers | [Day 65 Guide](day-065-declarative-reconciliation-client-go-informers-and-controllers.md) | `day_65_client_go_informer_workqueue.cpp` |
 | **Day 66** | Kube-Scheduler Algorithms, Multidimensional Bin-Packing & Topology Affinity | [Day 66 Guide](day-066-kube-scheduler-algorithms-bin-packing-and-topology-affinity.md) | `day_66_kube_scheduler_bin_packing.cpp` |
 | **Day 67** | Kubelet Internals, PLEG Relist Dynamics, CRI Runtimes & cgroups v2 | [Day 67 Guide](day-067-kubelet-internals-pleg-cri-runtimes-and-cgroups-v2.md) | `day_67_kubelet_pleg_container_runtime.cpp` |
-| **Day 68** | Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection & IPVS | [Day 68 Guide](day-068-cloud-native-networking-cni-plugins-e-bpf-and-ipvs.md) | `day_68_cni_ebpf_sockops_redirector.cpp` |
-| **Day 69** | Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS | [Day 69 Guide](day-069-service-mesh-data-plane-envoy-proxy-x-ds-and-spiffe.md) | `day_69_envoy_xds_spiffe_mtls_mesh.cpp` |
+| **Day 68** | Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection & IPVS | [Day 68 Guide](day-068-cloud-native-networking-cni-plugins-ebpf-and-ipvs.md) | `day_68_cni_ebpf_sockops_redirector.cpp` |
+| **Day 69** | Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS | [Day 69 Guide](day-069-service-mesh-data-plane-envoy-proxy-xds-and-spiffe.md) | `day_69_envoy_xds_spiffe_mtls_mesh.cpp` |
 | **Day 70** | Zero-Downtime Deployments, Progressive Traffic Shifting & Grand Capstone Crucible | [Day 70 Guide](day-070-zero-downtime-deployments-canary-rollouts-and-pillar-11-capstone.md) | `day_70_zero_downtime_canary_orchestrator_crucible.cpp` |
 
 ---

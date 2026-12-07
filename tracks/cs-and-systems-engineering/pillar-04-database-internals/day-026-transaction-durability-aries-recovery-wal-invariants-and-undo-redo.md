@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 25: LSM-Trees & Compaction](day-025-lsm-trees-mem-table-ss-tables-bloom-filters-and-compaction-strategies.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 27: Concurrency Control & MVCC ➡️](day-027-concurrency-control-2-pl-deadlock-detection-mvcc-and-snapshot-isolation.md)
+> **Navigation:** [⬅️ Previous: Day 25: LSM-Trees & Compaction](day-025-lsm-trees-memtable-sstables-bloom-filters-and-compaction-strategies.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 27: Concurrency Control & MVCC ➡️](day-027-concurrency-control-2pl-deadlock-detection-mvcc-and-snapshot-isolation.md)
 
 ---
 
@@ -1692,4 +1692,4 @@ Use this 10-point checklist to audit storage engine implementations for ACID dur
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 25: LSM-Trees & Compaction](day-025-lsm-trees-mem-table-ss-tables-bloom-filters-and-compaction-strategies.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 27: Concurrency Control & MVCC ➡️](day-027-concurrency-control-2-pl-deadlock-detection-mvcc-and-snapshot-isolation.md)
+> **Navigation:** [⬅️ Previous: Day 25: LSM-Trees & Compaction](day-025-lsm-trees-memtable-sstables-bloom-filters-and-compaction-strategies.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 27: Concurrency Control & MVCC ➡️](day-027-concurrency-control-2pl-deadlock-detection-mvcc-and-snapshot-isolation.md)

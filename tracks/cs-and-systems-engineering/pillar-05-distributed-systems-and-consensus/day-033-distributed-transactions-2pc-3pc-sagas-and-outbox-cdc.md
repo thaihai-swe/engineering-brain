@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 32: Multi-Paxos & EPaxos](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 34: CRDTs & Collaborative Text ➡️](day-034-conflict-free-replicated-data-types-crd-ts-and-collaborative-text.md)
+> **Navigation:** [⬅️ Previous: Day 32: Multi-Paxos & EPaxos](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 34: CRDTs & Collaborative Text ➡️](day-034-conflict-free-replicated-data-types-crdts-and-collaborative-text.md)
 
 ---
 
@@ -1613,4 +1613,4 @@ When an interviewer probes deeper:
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 32: Multi-Paxos & EPaxos](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 34: CRDTs & Collaborative Text ➡️](day-034-conflict-free-replicated-data-types-crd-ts-and-collaborative-text.md)
+> **Navigation:** [⬅️ Previous: Day 32: Multi-Paxos & EPaxos](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 34: CRDTs & Collaborative Text ➡️](day-034-conflict-free-replicated-data-types-crdts-and-collaborative-text.md)

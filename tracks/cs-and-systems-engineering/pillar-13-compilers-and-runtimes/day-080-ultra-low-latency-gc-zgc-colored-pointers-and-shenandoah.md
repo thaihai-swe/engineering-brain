@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 79: Generational GC: Card Tables, Remembered Sets & TLABs](day-079-generational-gc-card-tables-remembered-sets-and-tla-bs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization ➡️](day-081-bytecode-v-ms-stack-vs-register-and-dispatch-optimization.md)
+> **Navigation:** [⬅️ Previous: Day 79: Generational GC: Card Tables, Remembered Sets & TLABs](day-079-generational-gc-card-tables-remembered-sets-and-tlabs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization ➡️](day-081-bytecode-vms-stack-vs-register-and-dispatch-optimization.md)
 
 ---
 
@@ -1947,4 +1947,4 @@ To eliminate this overhead, modern JIT compilers (C2 and Graal) execute **Load B
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 79: Generational GC: Card Tables, Remembered Sets & TLABs](day-079-generational-gc-card-tables-remembered-sets-and-tla-bs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization ➡️](day-081-bytecode-v-ms-stack-vs-register-and-dispatch-optimization.md)
+> **Navigation:** [⬅️ Previous: Day 79: Generational GC: Card Tables, Remembered Sets & TLABs](day-079-generational-gc-card-tables-remembered-sets-and-tlabs.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Day 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization ➡️](day-081-bytecode-vms-stack-vs-register-and-dispatch-optimization.md)

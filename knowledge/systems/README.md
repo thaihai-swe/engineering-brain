@@ -9,7 +9,7 @@
 
 ## [Cloud](cloud/) (1 note)
 
-- [AWS EC2 instance types](cloud/finalize-aws.md)
+- [AWS EC2 instance types](cloud/aws-overview.md)
 
 ## [Concurrency](concurrency/) (1 note)
 

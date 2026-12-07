@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 19: Modern Transport & QUIC](day-019-modern-transport-udp-quic-protocol-0-rtt-and-ho-l-blocking-elimination.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 21: Network Security, TLS 1.3 & Capstone Crucible ➡️](day-021-network-security-tls-1-3-handshake-hkdf-m-tls-dns-and-pillar-3-capstone-crucible.md)
+> **Navigation:** [⬅️ Previous: Day 19: Modern Transport & QUIC](day-019-modern-transport-udp-quic-protocol-0-rtt-and-hol-blocking-elimination.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 21: Network Security, TLS 1.3 & Capstone Crucible ➡️](day-021-network-security-tls-1-3-handshake-hkdf-mtls-dns-and-pillar-3-capstone-crucible.md)
 
 ---
 
@@ -1442,4 +1442,4 @@ The modern application layer is a masterclass in information-theoretic efficienc
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 19: Modern Transport & QUIC](day-019-modern-transport-udp-quic-protocol-0-rtt-and-ho-l-blocking-elimination.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 21: Network Security, TLS 1.3 & Capstone Crucible ➡️](day-021-network-security-tls-1-3-handshake-hkdf-m-tls-dns-and-pillar-3-capstone-crucible.md)
+> **Navigation:** [⬅️ Previous: Day 19: Modern Transport & QUIC](day-019-modern-transport-udp-quic-protocol-0-rtt-and-hol-blocking-elimination.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 21: Network Security, TLS 1.3 & Capstone Crucible ➡️](day-021-network-security-tls-1-3-handshake-hkdf-mtls-dns-and-pillar-3-capstone-crucible.md)

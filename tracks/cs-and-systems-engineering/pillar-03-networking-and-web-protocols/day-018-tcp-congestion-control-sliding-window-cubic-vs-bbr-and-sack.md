@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 17: Transport Layer & TCP Lifecycle](day-017-transport-layer-tcp-connection-lifecycle-handshake-and-time-wait-mechanics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 19: Modern Transport & QUIC ➡️](day-019-modern-transport-udp-quic-protocol-0-rtt-and-ho-l-blocking-elimination.md)
+> **Navigation:** [⬅️ Previous: Day 17: Transport Layer & TCP Lifecycle](day-017-transport-layer-tcp-connection-lifecycle-handshake-and-time-wait-mechanics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 19: Modern Transport & QUIC ➡️](day-019-modern-transport-udp-quic-protocol-0-rtt-and-hol-blocking-elimination.md)
 
 ---
 
@@ -1439,4 +1439,4 @@ Use this 10-point audit checklist when configuring high-performance distributed 
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 17: Transport Layer & TCP Lifecycle](day-017-transport-layer-tcp-connection-lifecycle-handshake-and-time-wait-mechanics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 19: Modern Transport & QUIC ➡️](day-019-modern-transport-udp-quic-protocol-0-rtt-and-ho-l-blocking-elimination.md)
+> **Navigation:** [⬅️ Previous: Day 17: Transport Layer & TCP Lifecycle](day-017-transport-layer-tcp-connection-lifecycle-handshake-and-time-wait-mechanics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 19: Modern Transport & QUIC ➡️](day-019-modern-transport-udp-quic-protocol-0-rtt-and-hol-blocking-elimination.md)

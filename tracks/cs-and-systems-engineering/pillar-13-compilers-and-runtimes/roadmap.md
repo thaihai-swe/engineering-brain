@@ -63,7 +63,7 @@ Pillar 13 explores the three foundational paradigms of memory management and exe
 
 ---
 
-### 📍 [DAY 79: Generational Garbage Collection: Card Tables, Remembered Sets & TLABs](day-079-generational-gc-card-tables-remembered-sets-and-tla-bs.md)
+### 📍 [DAY 79: Generational Garbage Collection: Card Tables, Remembered Sets & TLABs](day-079-generational-gc-card-tables-remembered-sets-and-tlabs.md)
 * **Pedagogical Objective:** Master generational heap architecture and lock-free allocation. Generational heap topology: Eden, Survivor (From/To), and Tenured/Old generation. Thread-Local Allocation Buffers (TLABs): lock-free bump-pointer allocation in thread arenas via atomic CAS, eliminating allocator lock contention. Inter-generational root tracking: why scanning the entire old generation on minor GC destroys latency ($O(	ext{heap})$ vs $O(	ext{young})$). Card Tables: 512-byte heap cards mapped to 1-byte card table entries (`card_index = ptr >> 9`), post-write barriers intercepting old-to-young pointer stores (`card_table[card_index] = 0x01`). Remembered sets (RSet) in regionalized collectors (G1 GC).
 * **5W1H Taxonomy Focus:**
   * *What:* Generational heap partitioning, TLABs, and card table write barriers.
@@ -110,7 +110,7 @@ Pillar 13 explores the three foundational paradigms of memory management and exe
 
 ---
 
-### 📍 [DAY 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization](day-081-bytecode-v-ms-stack-vs-register-and-dispatch-optimization.md)
+### 📍 [DAY 81: Bytecode Virtual Machines, Stack vs Register Architectures & Dispatch Optimization](day-081-bytecode-vms-stack-vs-register-and-dispatch-optimization.md)
 * **Pedagogical Objective:** Engineer high-throughput bytecode virtual machine execution engines. Stack-based VMs (JVM bytecode, WebAssembly, Python bytecode: zero-operand instructions, push/pop overhead, deep evaluation stack) vs Register-based VMs (LuaJIT, Dalvik/Android: explicit 3-address instructions, smaller instruction count, higher decode complexity). Instruction dispatch techniques: Direct switch dispatch ($O(1)$ switch jump table, severe CPU branch predictor stalls) vs Direct Threaded Code (address labels `&&label`, GCC computed `goto *dispatch_table[opcode]`) eliminating branch prediction stalls. Nan-boxing / pointer tagging: representing IEEE-754 doubles, integers, booleans, and 48-bit heap pointers within a single 64-bit word.
 * **5W1H Taxonomy Focus:**
   * *What:* Bytecode virtual machine microarchitectures, computed goto dispatch, and nan-boxing.

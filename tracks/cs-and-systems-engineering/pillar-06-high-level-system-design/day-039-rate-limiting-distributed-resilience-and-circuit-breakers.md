@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 38: Distributed Caching, Thundering Herd Defense & XFetch](day-038-distributed-caching-thundering-herd-defense-and-x-fetch.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat ➡️](day-040-high-throughput-event-streaming-newsfeed-and-real-time-chat.md)
+> **Navigation:** [⬅️ Previous: Day 38: Distributed Caching, Thundering Herd Defense & XFetch](day-038-distributed-caching-thundering-herd-defense-and-xfetch.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat ➡️](day-040-high-throughput-event-streaming-newsfeed-and-real-time-chat.md)
 
 ---
 
@@ -1758,4 +1758,4 @@ interval:s:1 {
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 38: Distributed Caching, Thundering Herd Defense & XFetch](day-038-distributed-caching-thundering-herd-defense-and-x-fetch.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat ➡️](day-040-high-throughput-event-streaming-newsfeed-and-real-time-chat.md)
+> **Navigation:** [⬅️ Previous: Day 38: Distributed Caching, Thundering Herd Defense & XFetch](day-038-distributed-caching-thundering-herd-defense-and-xfetch.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat ➡️](day-040-high-throughput-event-streaming-newsfeed-and-real-time-chat.md)

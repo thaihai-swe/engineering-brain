@@ -80,7 +80,7 @@ ceil$, Write Amplification Factor $	ext{WAF} = rac{	ext{Bytes Written to Storag
 
 ---
 
-### 📍 [DAY 23: Buffer Pool Management: 2Q, LRU-K, Clock-Sweep & Direct I/O](day-023-buffer-pool-management-2-q-lru-k-clock-sweep-and-direct-io.md)
+### 📍 [DAY 23: Buffer Pool Management: 2Q, LRU-K, Clock-Sweep & Direct I/O](day-023-buffer-pool-management-2q-lru-k-clock-sweep-and-direct-io.md)
 * **Pedagogical Objective:** Master database buffer pool architecture (Frame table, Page table hash map, Free list), why naive LRU fails catastrophically under sequential table scans (cache pollution), Clock-Sweep (Second-Chance) eviction, LRU-K backward distance estimation, 2Q (Two-Queue) scan-resistant replacement, dirty page writeback daemons, and Direct I/O (`O_DIRECT`) kernel page cache bypass.
 * **5W1H Taxonomy Focus:**
   * *What:* Buffer pool frames, page latching (`pin_count`), dirty bits, and page eviction algorithms.
@@ -134,7 +134,7 @@ ceil \le k \le M$), cache-conscious node binary search, node split and merge mec
 
 ---
 
-### 📍 [DAY 25: LSM-Trees, MemTable, SSTables, Bloom Filters & Compaction Strategies](day-025-lsm-trees-mem-table-ss-tables-bloom-filters-and-compaction-strategies.md)
+### 📍 [DAY 25: LSM-Trees, MemTable, SSTables, Bloom Filters & Compaction Strategies](day-025-lsm-trees-memtable-sstables-bloom-filters-and-compaction-strategies.md)
 * **Pedagogical Objective:** Master Log-Structured Merge-Tree architecture, transforming random writes into sequential disk I/O, MemTable concurrent SkipList, Write-Ahead Log (WAL), immutable Sorted String Tables (SSTables: data blocks, index block, filter block), Bloom Filter mathematics ($m = -rac{n \ln p}{(\ln 2)^2}$, $k = rac{m}{n} \ln 2$), double-hashing Bloom filters (Kirsch-Mitzenmacher optimization), Compaction strategies: Size-Tiered (STCS) vs Leveled Compaction (LCS), write amplification factor (WAF), read amplification, and space amplification.
 * **5W1H Taxonomy Focus:**
   * *What:* The LSM-Tree storage hierarchy (RAM MemTable $	o$ L0 $	o$ L1 $\dots$ LN SSTables), Bloom filters, and compaction engines.
@@ -189,7 +189,7 @@ ceil \le k \le M$), cache-conscious node binary search, node split and merge mec
 
 ---
 
-### 📍 [DAY 27: Concurrency Control, 2PL, Deadlock Detection, MVCC & Snapshot Isolation](day-027-concurrency-control-2-pl-deadlock-detection-mvcc-and-snapshot-isolation.md)
+### 📍 [DAY 27: Concurrency Control, 2PL, Deadlock Detection, MVCC & Snapshot Isolation](day-027-concurrency-control-2pl-deadlock-detection-mvcc-and-snapshot-isolation.md)
 * **Pedagogical Objective:** Master transaction isolation & ANSI SQL levels (Read Uncommitted, Read Committed, Repeatable Read, Serializable), Concurrency anomalies: Dirty Read, Non-Repeatable Read, Phantom Read, Lost Update, Write Skew, Two-Phase Locking (2PL: Growing phase, Shrinking phase), Strict 2PL (S2PL) vs Rigorous 2PL, Deadlock handling: Wait-For Graph cycle detection (Tarjan/DFS) vs Deadlock prevention (Wait-Die vs Wound-Wait timestamp ordering), Multi-Version Concurrency Control (MVCC): row version chains (roll pointer, `xmin`/`xmax`, `txid`), Read Views / Active Transaction Snapshots ("Readers never block Writers; Writers never block Readers"), Snapshot Isolation (SI) vs Serializable Snapshot Isolation (SSI: tracking $rw$-antidependency cycles).
 * **5W1H Taxonomy Focus:**
   * *What:* Lock manager hash tables, Wait-For graphs, MVCC row version headers, and SSI trackers.

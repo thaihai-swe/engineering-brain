@@ -13,7 +13,7 @@
 - [acid-base](internals/acid-base.md)
 - [architecture](internals/architecture.md)
 - [concurrency-control](internals/concurrency-control.md)
-- [database-for-ms](internals/database-for-ms.md)
+- [database-for-ms](internals/database-for-microservices.md)
 - [database-hub](internals/database-hub.md)
 - [different-types-of-indexes](internals/indexes/different-types-of-indexes.md)
 - [index-maintenance](internals/indexes/index-maintenance.md)

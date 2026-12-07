@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 45: Behavioral GoF Patterns, State Machines & Command WAL](day-045-behavioral-go-f-patterns-state-machines-and-command-wal.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 47: Tactical DDD, Domain Events & Production API Schemas ➡️](day-047-tactical-ddd-domain-events-and-production-api-schemas.md)
+> **Navigation:** [⬅️ Previous: Day 45: Behavioral GoF Patterns, State Machines & Command WAL](day-045-behavioral-gof-patterns-state-machines-and-command-wal.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 47: Tactical DDD, Domain Events & Production API Schemas ➡️](day-047-tactical-ddd-domain-events-and-production-api-schemas.md)
 
 ---
 
@@ -1290,4 +1290,4 @@ Use this 10-point audit rubric when reviewing high-throughput concurrent code in
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 45: Behavioral GoF Patterns, State Machines & Command WAL](day-045-behavioral-go-f-patterns-state-machines-and-command-wal.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 47: Tactical DDD, Domain Events & Production API Schemas ➡️](day-047-tactical-ddd-domain-events-and-production-api-schemas.md)
+> **Navigation:** [⬅️ Previous: Day 45: Behavioral GoF Patterns, State Machines & Command WAL](day-045-behavioral-gof-patterns-state-machines-and-command-wal.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [Next: Day 47: Tactical DDD, Domain Events & Production API Schemas ➡️](day-047-tactical-ddd-domain-events-and-production-api-schemas.md)

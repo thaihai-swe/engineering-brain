@@ -6,7 +6,7 @@ title: "Week 15 — Day 103: Order-Statistic Tree (Rank Tree) & Advanced Invaria
 
 Welcome to **Day 103 of your DSA Mastery Journey**!
 
-Yesterday in [Day 102](day-102-interval-trees-and-augmented-bs-ts-for-interval-overlap.md), we explored BST augmentation by adding a subtree `Max` endpoint to build the Interval Tree.
+Yesterday in [Day 102](day-102-interval-trees-and-augmented-bsts-for-interval-overlap.md), we explored BST augmentation by adding a subtree `Max` endpoint to build the Interval Tree.
 
 Today, we conquer the **most universally useful augmentation in computer science**: the **Order-Statistic Tree (Rank Tree)**:
 1. **The Subtree Size Augmentation:** Enhancing a self-balancing BST node with `Size = 1 + left.Size + right.Size`.

@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 71: Modern Identity Authentication: OAuth 2.0 PKCE, OIDC & Token Lifecycles](day-071-modern-identity-authentication-o-auth2-pkce-and-oidc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 73: Symmetric AEAD (AES-GCM, ChaCha20-Poly1305) & Nonce Physics ➡️](day-073-symmetric-aead-aes-gcm-poly-val-and-nonce-reuse-physics.md)
+> **Navigation:** [⬅️ Previous: Day 71: Modern Identity Authentication: OAuth 2.0 PKCE, OIDC & Token Lifecycles](day-071-modern-identity-authentication-oauth2-pkce-and-oidc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 73: Symmetric AEAD (AES-GCM, ChaCha20-Poly1305) & Nonce Physics ➡️](day-073-symmetric-aead-aes-gcm-polyval-and-nonce-reuse-physics.md)
 
 ---
 
@@ -2171,4 +2171,4 @@ In `run_jwks_concurrency_stress_test`:
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 71: Modern Identity Authentication: OAuth 2.0 PKCE, OIDC & Token Lifecycles](day-071-modern-identity-authentication-o-auth2-pkce-and-oidc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 73: Symmetric AEAD (AES-GCM, ChaCha20-Poly1305) & Nonce Physics ➡️](day-073-symmetric-aead-aes-gcm-poly-val-and-nonce-reuse-physics.md)
+> **Navigation:** [⬅️ Previous: Day 71: Modern Identity Authentication: OAuth 2.0 PKCE, OIDC & Token Lifecycles](day-071-modern-identity-authentication-oauth2-pkce-and-oidc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 73: Symmetric AEAD (AES-GCM, ChaCha20-Poly1305) & Nonce Physics ➡️](day-073-symmetric-aead-aes-gcm-polyval-and-nonce-reuse-physics.md)

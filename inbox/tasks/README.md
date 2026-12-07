@@ -20,7 +20,7 @@
 | [Red Book](red-book.md) | Book | Low | New |
 | [Request Timeout Delivery Timeout](request-timeout-delivery-timeout.md) | Knowledge | 🔥 High | New |
 | [Software Design & Architecture](software-design-and-architecture.md) | Course | Low | New |
-| [System Design Interview Vol 1-2 (ByteByteGo)](system-design-interview-vol-1-2-byte-byte-go.md) | Book | Low | New |
+| [System Design Interview Vol 1-2 (ByteByteGo)](system-design-interview-vol-1-2-bytebytego.md) | Book | Low | New |
 | [A Common-Sense Guide to DSA](a-common-sense-guide-to-dsa.md) | Book | — | Completed |
 | [Algorithm Toolbox](algorithm-toolbox.md) | Course | Low | Completed |
 | [Clean Code](clean-code.md) | Book | Low | Completed |

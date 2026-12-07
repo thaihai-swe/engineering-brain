@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 37: Advanced Load Balancing Algorithms (P2C, Peak-EWMA & Outlier Detection)](day-037-advanced-load-balancing-algorithms-p2-c-peak-ewma-and-outlier-detection.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 39: Rate Limiting, Distributed Resilience & Circuit Breakers ➡️](day-039-rate-limiting-distributed-resilience-and-circuit-breakers.md)
+> **Navigation:** [⬅️ Previous: Day 37: Advanced Load Balancing Algorithms (P2C, Peak-EWMA & Outlier Detection)](day-037-advanced-load-balancing-algorithms-p2c-peak-ewma-and-outlier-detection.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 39: Rate Limiting, Distributed Resilience & Circuit Breakers ➡️](day-039-rate-limiting-distributed-resilience-and-circuit-breakers.md)
 
 ---
 
@@ -1381,4 +1381,4 @@ Use this 10-point rubric to evaluate the resilience of any distributed caching a
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 37: Advanced Load Balancing Algorithms (P2C, Peak-EWMA & Outlier Detection)](day-037-advanced-load-balancing-algorithms-p2-c-peak-ewma-and-outlier-detection.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 39: Rate Limiting, Distributed Resilience & Circuit Breakers ➡️](day-039-rate-limiting-distributed-resilience-and-circuit-breakers.md)
+> **Navigation:** [⬅️ Previous: Day 37: Advanced Load Balancing Algorithms (P2C, Peak-EWMA & Outlier Detection)](day-037-advanced-load-balancing-algorithms-p2c-peak-ewma-and-outlier-detection.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 39: Rate Limiting, Distributed Resilience & Circuit Breakers ➡️](day-039-rate-limiting-distributed-resilience-and-circuit-breakers.md)

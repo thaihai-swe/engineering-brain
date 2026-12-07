@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 35: Byzantine Fault Tolerance & Capstone Crucible](../pillar-05-distributed-systems-and-consensus/day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 37: Advanced Load Balancing: P2C, Peak-EWMA & Outlier Detection ➡️](day-037-advanced-load-balancing-algorithms-p2-c-peak-ewma-and-outlier-detection.md)
+> **Navigation:** [⬅️ Previous: Day 35: Byzantine Fault Tolerance & Capstone Crucible](../pillar-05-distributed-systems-and-consensus/day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 37: Advanced Load Balancing: P2C, Peak-EWMA & Outlier Detection ➡️](day-037-advanced-load-balancing-algorithms-p2c-peak-ewma-and-outlier-detection.md)
 
 ---
 
@@ -1473,4 +1473,4 @@ Use this 10-point quantitative verification rubric when auditing planetary edge 
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 35: Byzantine Fault Tolerance & Capstone Crucible](../pillar-05-distributed-systems-and-consensus/day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 37: Advanced Load Balancing: P2C, Peak-EWMA & Outlier Detection ➡️](day-037-advanced-load-balancing-algorithms-p2-c-peak-ewma-and-outlier-detection.md)
+> **Navigation:** [⬅️ Previous: Day 35: Byzantine Fault Tolerance & Capstone Crucible](../pillar-05-distributed-systems-and-consensus/day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [Next: Day 37: Advanced Load Balancing: P2C, Peak-EWMA & Outlier Detection ➡️](day-037-advanced-load-balancing-algorithms-p2c-peak-ewma-and-outlier-detection.md)

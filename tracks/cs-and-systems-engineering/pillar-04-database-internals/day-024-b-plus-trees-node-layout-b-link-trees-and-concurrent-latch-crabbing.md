@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 23: Buffer Pool Management](day-023-buffer-pool-management-2-q-lru-k-clock-sweep-and-direct-io.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 25: LSM-Trees & Compaction ➡️](day-025-lsm-trees-mem-table-ss-tables-bloom-filters-and-compaction-strategies.md)
+> **Navigation:** [⬅️ Previous: Day 23: Buffer Pool Management](day-023-buffer-pool-management-2q-lru-k-clock-sweep-and-direct-io.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 25: LSM-Trees & Compaction ➡️](day-025-lsm-trees-memtable-sstables-bloom-filters-and-compaction-strategies.md)
 
 ---
 
@@ -1240,4 +1240,4 @@ sudo bpftrace btree_split_latency.bt
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 23: Buffer Pool Management](day-023-buffer-pool-management-2-q-lru-k-clock-sweep-and-direct-io.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 25: LSM-Trees & Compaction ➡️](day-025-lsm-trees-mem-table-ss-tables-bloom-filters-and-compaction-strategies.md)
+> **Navigation:** [⬅️ Previous: Day 23: Buffer Pool Management](day-023-buffer-pool-management-2q-lru-k-clock-sweep-and-direct-io.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 4 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 25: LSM-Trees & Compaction ➡️](day-025-lsm-trees-memtable-sstables-bloom-filters-and-compaction-strategies.md)

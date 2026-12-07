@@ -20,7 +20,7 @@ We'll examine the three fundamental components of MLflow evaluation, understand 
 
 During development, an evaluation harness helps you quickly execute your application for every record in your evaluation set and then run each output through your LLM judges and metric computations. In this module, we focus on the evaluation-specific capabilities that are purpose-built for assessing AI agents using Databricks AI Agent Evaluation.
 
-![Illustration of MLflow agent evaluation](assets/02-m-lflows-evaluation-framework/image.png)
+![Illustration of MLflow agent evaluation](assets/02-mlflows-evaluation-framework/image.png)
 
 MLflow traces are fully compatible with OpenTelemetry specs, enabling export to external observability platforms (Datadog, Grafana, Splunk, etc.) via MLflow-only, OTel-only, or dual export modes.
 
@@ -28,7 +28,7 @@ MLflow traces are fully compatible with OpenTelemetry specs, enabling export to 
 
 MLflow's evaluation architecture centers on three components that flow into `mlflow.genai.evaluate()`:
 
-![Illustration of MLflow evaluation architecture](assets/02-m-lflows-evaluation-framework/image-1.png)
+![Illustration of MLflow evaluation architecture](assets/02-mlflows-evaluation-framework/image-1.png)
 
 ### 2.1. Evaluation Dataset
 
@@ -85,7 +85,7 @@ results = mlflow.genai.evaluate(
 
 ### 3.2. Key Parameters
 
-![Illustration of evaluation parameters](assets/02-m-lflows-evaluation-framework/image-2.png)
+![Illustration of evaluation parameters](assets/02-mlflows-evaluation-framework/image-2.png)
 
 **`predict_fn` requirements**
 
@@ -93,11 +93,11 @@ When provided, `predict_fn` must accept keys from the `inputs` dictionary as key
 
 ### 3.3. Evaluation Workflow
 
-![Illustration of the MLflow evaluation workflow](assets/02-m-lflows-evaluation-framework/image-3.png)
+![Illustration of the MLflow evaluation workflow](assets/02-mlflows-evaluation-framework/image-3.png)
 
 ### 3.4. Return Value and Results Access
 
-![Illustration of evaluation results access](assets/02-m-lflows-evaluation-framework/image-4.png)
+![Illustration of evaluation results access](assets/02-mlflows-evaluation-framework/image-4.png)
 
 
 The function returns an `EvaluationResult` object with `run_id`, `metrics` (aggregated dictionary), artifacts, and tables (per-example DataFrames). Per-example traces and feedback are accessed separately.
@@ -129,11 +129,11 @@ for trace in eval_traces:
 
 MLflow Tracing provides comprehensive observability into agent execution, capturing every step of your agent's reasoning process. Tracing is enabled when using `mlflow.genai.evaluate()` with properly instrumented predict functions.
 
-![Illustration of MLflow tracing observability](assets/02-m-lflows-evaluation-framework/image-5.png)
+![Illustration of MLflow tracing observability](assets/02-mlflows-evaluation-framework/image-5.png)
 
 ### 4.2. Span Types in Traces
 
-![Illustration of span types in MLflow traces](assets/02-m-lflows-evaluation-framework/image-6.png)
+![Illustration of span types in MLflow traces](assets/02-mlflows-evaluation-framework/image-6.png)
 
 ```text
 MLflow supports additional span types including LLM, EMBEDDING, GUARDRAIL, PARSER, RERANKER, EVALUATOR, MEMORY, TASK, WORKFLOW, and UNKNOWN. See the complete reference: (AWS | Azure | GCP)
@@ -148,7 +148,7 @@ Tracing also enables debugging by allowing you to inspect exactly what happened 
 
 ## 5. AI Gateway Integration and Production Monitoring
 
-![Illustration of AI Gateway integration](assets/02-m-lflows-evaluation-framework/image-7.png)
+![Illustration of AI Gateway integration](assets/02-mlflows-evaluation-framework/image-7.png)
 
 - **Automatic logging:** Every request captured without additional instrumentation
 - **Rich metadata:** Request/response content, timestamps, latency, model versions, trace data

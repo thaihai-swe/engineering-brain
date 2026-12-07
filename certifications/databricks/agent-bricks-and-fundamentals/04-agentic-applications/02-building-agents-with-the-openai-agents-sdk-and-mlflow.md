@@ -4,7 +4,7 @@
 
 The OpenAI Agents SDK supports multiple patterns for coordinating agents. These fall into two categories: LLM-driven (the model decides what happens next) and code-driven (your code controls the flow deterministically).
 
-![](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image.png)
+![](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image.png)
 
 ### 1.1 Handoffs
 
@@ -16,7 +16,7 @@ When to use: The specialist should respond directly, prompts need to stay focuse
 
 SDK pattern: Agent(handoffs=[agent_a, agent_b])
 
-![](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image-1.png)
+![](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image-1.png)
 
 ### 1.2  Agents as Tools
 
@@ -28,7 +28,7 @@ When to use: You want one agent to own the final answer, combine outputs from mu
 
 SDK pattern: Agent(tools=[specialist.as_tool()])
 
-![alt text](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image-2.png)
+![alt text](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image-2.png)
 
 ### 1.3 Sequential Chaining
 
@@ -42,7 +42,7 @@ Code pattern: result1 = await Runner.run(agent1, input); result2 = await Runner.
 
 Use result1.to_input_list() rather than result1.final_output to carry the full conversation history forward, not just the final text string.
 
-![](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image-3.png)
+![](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image-3.png)
 
 
 ### 1.4 Parallel Execution
@@ -55,7 +55,7 @@ When to use: Multiple independent analyses of the same input, or different persp
 
 Code pattern: results = await asyncio.gather(Runner.run(a1, q), Runner.run(a2, q), Runner.run(a3, q))
 
-![alt text](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image-4.png)
+![alt text](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image-4.png)
 
 ### 1.5 Feedback Loops
 
@@ -75,13 +75,13 @@ while not approved and iterations < max_iter:
 
 Runner.run() returns a RunResult object — always extract .final_output before passing output between agents. The evaluator agent requires an output_type (e.g. a Pydantic model with approved: bool and feedback: str) so its result can be parsed as structured data.
 
-![alt text](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image-5.png)
+![alt text](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image-5.png)
 
 ## 2. Databricks MCP Tools with databricks_openai.agents.McpServer
 
 For production agents, Databricks provides McpServer (source) which connects agents to Unity Catalog functions, AI Search Indexes, and other Databricks services through the Model Context Protocol.
 
-![alt text](assets/02-building-agents-with-the-open-ai-agents-sdk-and-m-lflow/image-6.png)
+![alt text](assets/02-building-agents-with-the-openai-agents-sdk-and-mlflow/image-6.png)
 
 ### 2.1 Agent Layer
 

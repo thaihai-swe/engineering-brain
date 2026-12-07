@@ -1,6 +1,6 @@
 # 🏛️ DAY 43: SOLID PRINCIPLES IN PRODUCTION, CLEAN ARCHITECTURE & HEXAGONAL PORTS
 
-> **Navigation:** [⬅️ Previous: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible](../pillar-06-high-level-system-design/day-042-financial-ledgers-idempotency-and-hld-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 44: Creational & Structural GoF Patterns in Production ➡️](day-044-creational-and-structural-go-f-patterns-in-production.md)
+> **Navigation:** [⬅️ Previous: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible](../pillar-06-high-level-system-design/day-042-financial-ledgers-idempotency-and-hld-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 44: Creational & Structural GoF Patterns in Production ➡️](day-044-creational-and-structural-gof-patterns-in-production.md)
 
 ---
 
@@ -2108,9 +2108,9 @@ In Day 43, we established the low-level architectural foundation of high-reliabi
 - **Hardware Sympathy:** Benchmarked the mechanical costs of dynamic $vtable$ dispatch against C++20 Concepts, demonstrating a **3.31x speedup** through compile-time inlining and BTB optimization.
 
 In **Day 44**, we advance from architectural boundaries to micro-architectural design patterns:
-👉 **[Day 44: Creational & Structural GoF Patterns in High-Throughput Engines](day-044-creational-and-structural-go-f-patterns-in-production.md)**  
+👉 **[Day 44: Creational & Structural GoF Patterns in High-Throughput Engines](day-044-creational-and-structural-gof-patterns-in-production.md)**  
 *Mastering thread-safe Singletons with double-checked locking and acquire-release memory fences, zero-allocation Builders, composable Decorator stream pipelines, and high-performance Dynamic Proxies.*
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible](../pillar-06-high-level-system-design/day-042-financial-ledgers-idempotency-and-hld-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 44: Creational & Structural GoF Patterns in Production ➡️](day-044-creational-and-structural-go-f-patterns-in-production.md)
+> **Navigation:** [⬅️ Previous: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible](../pillar-06-high-level-system-design/day-042-financial-ledgers-idempotency-and-hld-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 7 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 44: Creational & Structural GoF Patterns in Production ➡️](day-044-creational-and-structural-gof-patterns-in-production.md)

@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 73: Symmetric AEAD: AES-GCM, PolyVal & Nonce Reuse Physics](day-073-symmetric-aead-aes-gcm-poly-val-and-nonce-reuse-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 75: Secrets Management, Dynamic Credentials & Zero-Trust Architecture ➡️](day-075-secrets-management-dynamic-credentials-and-zero-trust-architecture.md)
+> **Navigation:** [⬅️ Previous: Day 73: Symmetric AEAD: AES-GCM, PolyVal & Nonce Reuse Physics](day-073-symmetric-aead-aes-gcm-polyval-and-nonce-reuse-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 75: Secrets Management, Dynamic Credentials & Zero-Trust Architecture ➡️](day-075-secrets-management-dynamic-credentials-and-zero-trust-architecture.md)
 
 ---
 
@@ -2419,4 +2419,4 @@ cat /proc/$PID/status | grep -E "VmSize|VmLck|VmRSS"
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 73: Symmetric AEAD: AES-GCM, PolyVal & Nonce Reuse Physics](day-073-symmetric-aead-aes-gcm-poly-val-and-nonce-reuse-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 75: Secrets Management, Dynamic Credentials & Zero-Trust Architecture ➡️](day-075-secrets-management-dynamic-credentials-and-zero-trust-architecture.md)
+> **Navigation:** [⬅️ Previous: Day 73: Symmetric AEAD: AES-GCM, PolyVal & Nonce Reuse Physics](day-073-symmetric-aead-aes-gcm-polyval-and-nonce-reuse-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Day 75: Secrets Management, Dynamic Credentials & Zero-Trust Architecture ➡️](day-075-secrets-management-dynamic-credentials-and-zero-trust-architecture.md)

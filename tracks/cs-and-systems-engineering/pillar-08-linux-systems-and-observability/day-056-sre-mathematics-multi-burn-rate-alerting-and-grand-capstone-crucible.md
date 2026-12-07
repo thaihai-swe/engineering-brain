@@ -1,6 +1,6 @@
 # 🏛️ DAY 56: SRE MATHEMATICS, MULTI-BURN RATE ALERTING & THE GRAND PILLAR 8 CAPSTONE CRUCIBLE
 
-> **Navigation:** [⬅️ Previous: Day 55: Observability Platforms, Metrics, Distributed Tracing & W3C Context](day-055-observability-platforms-metrics-distributed-tracing-and-w3-c-context.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 8 Roadmap](roadmap.md) | [Next: Pillar 9: Behavioral & Engineering Leadership ➡️](../pillar-09-behavioral-and-leadership/behavioral-and-engineering-leadership.md)
+> **Navigation:** [⬅️ Previous: Day 55: Observability Platforms, Metrics, Distributed Tracing & W3C Context](day-055-observability-platforms-metrics-distributed-tracing-and-w3c-context.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 8 Roadmap](roadmap.md) | [Next: Pillar 9: Behavioral & Engineering Leadership ➡️](../pillar-09-behavioral-and-leadership/behavioral-and-engineering-leadership.md)
 
 ---
 
@@ -1980,4 +1980,4 @@ You are now prepared to advance to **Pillar 9: Behavioral and Engineering Leader
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 55: Observability Platforms, Metrics, Distributed Tracing & W3C Context](day-055-observability-platforms-metrics-distributed-tracing-and-w3-c-context.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 8 Roadmap](roadmap.md) | [Next: Pillar 9: Behavioral & Engineering Leadership ➡️](../pillar-09-behavioral-and-leadership/behavioral-and-engineering-leadership.md)
+> **Navigation:** [⬅️ Previous: Day 55: Observability Platforms, Metrics, Distributed Tracing & W3C Context](day-055-observability-platforms-metrics-distributed-tracing-and-w3c-context.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 8 Roadmap](roadmap.md) | [Next: Pillar 9: Behavioral & Engineering Leadership ➡️](../pillar-09-behavioral-and-leadership/behavioral-and-engineering-leadership.md)

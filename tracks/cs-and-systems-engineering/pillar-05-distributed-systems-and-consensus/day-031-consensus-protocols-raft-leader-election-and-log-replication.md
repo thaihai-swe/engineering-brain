@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 30: Time, Clocks & Ordering](day-030-logical-time-vector-clocks-true-time-and-spanner-commit-wait.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 32: Multi-Paxos & EPaxos ➡️](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md)
+> **Navigation:** [⬅️ Previous: Day 30: Time, Clocks & Ordering](day-030-logical-time-vector-clocks-truetime-and-spanner-commit-wait.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 32: Multi-Paxos & EPaxos ➡️](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md)
 
 ---
 
@@ -1617,4 +1617,4 @@ uprobe:/usr/local/bin/raft_daemon:RaftNode::BroadcastHeartbeat {
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 30: Time, Clocks & Ordering](day-030-logical-time-vector-clocks-true-time-and-spanner-commit-wait.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 32: Multi-Paxos & EPaxos ➡️](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md)
+> **Navigation:** [⬅️ Previous: Day 30: Time, Clocks & Ordering](day-030-logical-time-vector-clocks-truetime-and-spanner-commit-wait.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 32: Multi-Paxos & EPaxos ➡️](day-032-consensus-protocols-multi-paxos-synods-and-leader-leases.md)

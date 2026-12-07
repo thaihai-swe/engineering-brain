@@ -44,7 +44,7 @@ Pillar 12 guides Staff and Principal Systems Engineers through the microarchitec
 
 ---
 
-### 📍 [DAY 71: Modern Identity & Authentication Protocols: OAuth 2.0 PKCE, OIDC & Token Lifecycles](day-071-modern-identity-authentication-o-auth2-pkce-and-oidc.md)
+### 📍 [DAY 71: Modern Identity & Authentication Protocols: OAuth 2.0 PKCE, OIDC & Token Lifecycles](day-071-modern-identity-authentication-oauth2-pkce-and-oidc.md)
 * **Pedagogical Objective:** Master enterprise identity federation protocols: OAuth 2.0 Authorization Code Grant with Proof Key for Code Exchange (RFC 7636). Understand why the legacy Implicit Grant is cryptographically deprecated for public clients (SPAs, mobile apps). Mathematical formulation of high-entropy code verifier ($V \in [43, 128]$ characters) and cryptographic challenge transformation ($C = 	ext{BASE64URL}(	ext{SHA256}(V))$). OpenID Connect (OIDC) identity layer (`id_token` vs `access_token` vs `refresh_token`). Refresh Token Rotation (RTR) state machines: automatic family invalidation upon concurrent token reuse detection.
 * **5W1H Taxonomy Focus:**
   * *What:* RFC 7636 PKCE Authorization Code Grant and OIDC identity federation.
@@ -88,7 +88,7 @@ Pillar 12 guides Staff and Principal Systems Engineers through the microarchitec
 
 ---
 
-### 📍 [DAY 73: Applied Cryptography: Symmetric AEAD (AES-256-GCM, ChaCha20-Poly1305) & Nonce Physics](day-073-symmetric-aead-aes-gcm-poly-val-and-nonce-reuse-physics.md)
+### 📍 [DAY 73: Applied Cryptography: Symmetric AEAD (AES-256-GCM, ChaCha20-Poly1305) & Nonce Physics](day-073-symmetric-aead-aes-gcm-polyval-and-nonce-reuse-physics.md)
 * **Pedagogical Objective:** Master modern Authenticated Encryption with Associated Data (AEAD). Explore AES-GCM mechanics: Counter (CTR) mode encryption paired with the GHASH polynomial authenticator over the Galois Field $GF(2^{128})$ with irreducible polynomial $f(x) = x^{128} + x^7 + x^2 + x + 1$. ChaCha20 stream cipher with Poly1305 authenticator ($2^{130}-5$ prime field). Unpack the catastrophic mathematics of Nonce Reuse in AES-GCM: Joux's polynomial forgery attack ($\Delta C_1 \oplus \Delta C_2 = 0 \Rightarrow$ solving for GHASH subkey $H$, granting total forgery capability). Synthetic IVs / Nonce-Misuse Resistance (AES-GCM-SIV, RFC 8452).
 * **5W1H Taxonomy Focus:**
   * *What:* AEAD ciphers, Galois Field arithmetic, and cryptographic nonces.
@@ -149,7 +149,7 @@ Pillar 12 guides Staff and Principal Systems Engineers through the microarchitec
 
 ---
 
-### 📍 [DAY 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks](day-076-threat-modeling-stride-and-modern-app-sec-ssrf-and-timing-attacks.md)
+### 📍 [DAY 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks](day-076-threat-modeling-stride-and-modern-appsec-ssrf-and-timing-attacks.md)
 * **Pedagogical Objective:** Apply rigorous systems engineering to threat modeling and application security. STRIDE methodology (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege) across Data Flow Diagrams (DFDs) and trust boundaries. Modern Application Security vulnerabilities and deep systems defenses: Server-Side Request Forgery (SSRF) targeting cloud metadata services (AWS IMDSv1 vs IMDSv2 token-based session defense via `X-aws-ec2-metadata-token-ttl-seconds: 21600` and `Put` hop limit = 1 to defeat open proxies); DNS Rebinding race conditions and socket-level IP pin defenses; AST-level parameterized SQL engines defeating SQL injection; timing oracles in crypto/auth and constant-time execution invariants.
 * **5W1H Taxonomy Focus:**
   * *What:* STRIDE threat analysis, IMDSv2 SSRF mitigation, and DNS rebinding defenses.

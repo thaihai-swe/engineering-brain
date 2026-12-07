@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks](day-076-threat-modeling-stride-and-modern-app-sec-ssrf-and-timing-attacks.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Pillar 13: Compilers, Runtimes & Garbage Collection ➡️](../pillar-13-compilers-and-runtimes/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks](day-076-threat-modeling-stride-and-modern-appsec-ssrf-and-timing-attacks.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Pillar 13: Compilers, Runtimes & Garbage Collection ➡️](../pillar-13-compilers-and-runtimes/roadmap.md)
 
 ---
 
@@ -2470,4 +2470,4 @@ To verify complete mastery of Pillar 12 and the Grand Capstone Crucible, audit s
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks](day-076-threat-modeling-stride-and-modern-app-sec-ssrf-and-timing-attacks.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Pillar 13: Compilers, Runtimes & Garbage Collection ➡️](../pillar-13-compilers-and-runtimes/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks](day-076-threat-modeling-stride-and-modern-appsec-ssrf-and-timing-attacks.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 12 Roadmap](roadmap.md) | [Next: Pillar 13: Compilers, Runtimes & Garbage Collection ➡️](../pillar-13-compilers-and-runtimes/roadmap.md)

@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS](day-069-service-mesh-data-plane-envoy-proxy-x-ds-and-spiffe.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Pillar 12: Security, Identity & Applied Cryptography ➡️](../pillar-12-security-and-cryptography/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS](day-069-service-mesh-data-plane-envoy-proxy-xds-and-spiffe.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Pillar 12: Security, Identity & Applied Cryptography ➡️](../pillar-12-security-and-cryptography/roadmap.md)
 
 ---
 
@@ -1902,4 +1902,4 @@ I file an immediate postmortem action item to enforce our cluster-wide Open Poli
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS](day-069-service-mesh-data-plane-envoy-proxy-x-ds-and-spiffe.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Pillar 12: Security, Identity & Applied Cryptography ➡️](../pillar-12-security-and-cryptography/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 69: Service Mesh Data Plane: Envoy Proxy, Dynamic xDS Discovery & SPIFFE/SPIRE mTLS](day-069-service-mesh-data-plane-envoy-proxy-xds-and-spiffe.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Pillar 12: Security, Identity & Applied Cryptography ➡️](../pillar-12-security-and-cryptography/roadmap.md)

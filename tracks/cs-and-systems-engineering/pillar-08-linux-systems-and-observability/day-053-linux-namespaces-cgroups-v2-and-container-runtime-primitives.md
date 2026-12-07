@@ -1,7 +1,7 @@
 # 📦 DAY 53: LINUX NAMESPACES, CGROUPS V2 & CONTAINER RUNTIME PRIMITIVES
 ## *The Definitive Systems Architecture Guide to Process Virtualization, Unified Resource Control & OCI Sandbox Engineering*
 
-> **Navigation:** [⬅️ Previous: Day 52: eBPF Architecture, Kernel Probes & Socket Tracing](day-052-e-bpf-architecture-kernel-probes-and-socket-tracing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 54: High-Performance Network Programming, epoll & TCP Tuning ➡️](day-054-high-performance-network-programming-epoll-and-tcp-tuning.md)
+> **Navigation:** [⬅️ Previous: Day 52: eBPF Architecture, Kernel Probes & Socket Tracing](day-052-ebpf-architecture-kernel-probes-and-socket-tracing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 54: High-Performance Network Programming, epoll & TCP Tuning ➡️](day-054-high-performance-network-programming-epoll-and-tcp-tuning.md)
 
 ---
 
@@ -1933,4 +1933,4 @@ throttled_usec 2450000
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 52: eBPF Architecture, Kernel Probes & Socket Tracing](day-052-e-bpf-architecture-kernel-probes-and-socket-tracing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 54: High-Performance Network Programming, epoll & TCP Tuning ➡️](day-054-high-performance-network-programming-epoll-and-tcp-tuning.md)
+> **Navigation:** [⬅️ Previous: Day 52: eBPF Architecture, Kernel Probes & Socket Tracing](day-052-ebpf-architecture-kernel-probes-and-socket-tracing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 54: High-Performance Network Programming, epoll & TCP Tuning ➡️](day-054-high-performance-network-programming-epoll-and-tcp-tuning.md)

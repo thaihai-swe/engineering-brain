@@ -1,6 +1,6 @@
 # ⚡ DAY 87: LOCK-FREE MECHANICAL SYMPATHY: LMAX DISRUPTOR & CACHE LINE ENGINEERING
 
-> **Navigation:** [⬅️ Previous: Day 86: RDMA & RoCEv2 Verbs Architecture](day-086-rdma-ro-c-ev2-infini-band-and-verbs-architecture.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 14 Roadmap](roadmap.md) | [Next: Day 88: OS Tuning, Hardware Determinism, CPU Isolation & NUMA ➡️](day-088-os-tuning-hardware-determinism-cpu-isolation-and-numa.md)
+> **Navigation:** [⬅️ Previous: Day 86: RDMA & RoCEv2 Verbs Architecture](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 14 Roadmap](roadmap.md) | [Next: Day 88: OS Tuning, Hardware Determinism, CPU Isolation & NUMA ➡️](day-088-os-tuning-hardware-determinism-cpu-isolation-and-numa.md)
 
 ---
 
@@ -1593,4 +1593,4 @@ Verify that the IPC (Instructions Per Cycle) of the Padded benchmark exceeds $2.
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 86: RDMA & RoCEv2 Verbs Architecture](day-086-rdma-ro-c-ev2-infini-band-and-verbs-architecture.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 14 Roadmap](roadmap.md) | [Next: Day 88: OS Tuning, Hardware Determinism, CPU Isolation & NUMA ➡️](day-088-os-tuning-hardware-determinism-cpu-isolation-and-numa.md)
+> **Navigation:** [⬅️ Previous: Day 86: RDMA & RoCEv2 Verbs Architecture](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 14 Roadmap](roadmap.md) | [Next: Day 88: OS Tuning, Hardware Determinism, CPU Isolation & NUMA ➡️](day-088-os-tuning-hardware-determinism-cpu-isolation-and-numa.md)

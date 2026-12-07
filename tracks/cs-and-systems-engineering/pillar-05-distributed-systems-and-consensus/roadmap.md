@@ -75,7 +75,7 @@ floor + 1$, PBFT $3f + 1$ bounds).
 
 ---
 
-### 📍 [DAY 30: Logical Time, Vector Clocks, TrueTime & Spanner Commit-Wait](day-030-logical-time-vector-clocks-true-time-and-spanner-commit-wait.md)
+### 📍 [DAY 30: Logical Time, Vector Clocks, TrueTime & Spanner Commit-Wait](day-030-logical-time-vector-clocks-truetime-and-spanner-commit-wait.md)
 * **Pedagogical Objective:** Master the breakdown of physical clocks in distributed systems (oscillator drift, NTP jitter $\pm 100	ext{ ms}$), Lamport Timestamps ($a 	o b \implies C(a) < C(b)$), Vector Clocks (detecting causal independence / concurrent siblings), Matrix Clocks, and Google TrueTime API with Spanner Commit-Wait linearizability.
 * **5W1H Taxonomy Focus:**
   * *What:* Physical vs logical clocks, Vector Clock lattices, and TrueTime uncertainty intervals $[t_{	ext{earliest}}, t_{	ext{latest}}]$.
@@ -157,7 +157,7 @@ floor + 1$), term numbers, commit indexes, and log entries.
 
 ---
 
-### 📍 [DAY 33: Distributed Transactions: 2PC, 3PC, Sagas & Outbox CDC](day-033-distributed-transactions-2-pc-3-pc-sagas-and-outbox-cdc.md)
+### 📍 [DAY 33: Distributed Transactions: 2PC, 3PC, Sagas & Outbox CDC](day-033-distributed-transactions-2pc-3pc-sagas-and-outbox-cdc.md)
 * **Pedagogical Objective:** Master atomic commitment protocols across heterogeneous storage systems, Two-Phase Commit (2PC): Prepare phase, Commit phase, The 2PC Blocking Problem (coordinator crash leaving participants holding locks indefinitely), Three-Phase Commit (3PC): Pre-Commit phase and why it fails under network partitions, The Saga Pattern for microservices: Compensating transactions ($C_1, \dots, C_n$), Orchestration vs Choreography, The Dual-Write Problem, and the Transactional Outbox Pattern with Debezium Change Data Capture (CDC).
 * **5W1H Taxonomy Focus:**
   * *What:* 2PC protocol states, Saga compensating state machines, and outbox event tables.
@@ -188,7 +188,7 @@ floor + 1$), term numbers, commit indexes, and log entries.
 
 ---
 
-### 📍 [DAY 34: Conflict-Free Replicated Data Types (CRDTs) & Collaborative Text](day-034-conflict-free-replicated-data-types-crd-ts-and-collaborative-text.md)
+### 📍 [DAY 34: Conflict-Free Replicated Data Types (CRDTs) & Collaborative Text](day-034-conflict-free-replicated-data-types-crdts-and-collaborative-text.md)
 * **Pedagogical Objective:** Master Strong Eventual Consistency (SEC) without central consensus, Conflict-Free Replicated Data Types (CRDTs / Shapiro et al. 2011), Mathematical foundations: Bounded semilattices, partial orders, join/least upper bound ($\sqcup$), Monotonicity, Commutativity, Associativity, Idempotency ($x \sqcup x = x$), State-Based (CvRDT) vs Operation-Based (CmRDT), PN-Counter, OR-Set (Observed-Remove Set), and Sequence/Text CRDTs: Replicated Growable Array (RGA), Logoot, Yjs/Automerge fractional indexing algorithms for real-time collaborative editing.
 * **5W1H Taxonomy Focus:**
   * *What:* Bounded semilattices, join-irreducible elements, unique element tags, and fractional positions.

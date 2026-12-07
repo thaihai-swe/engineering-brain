@@ -1,6 +1,6 @@
 # 🚨 DAY 51: LINUX CLI DIAGNOSTICS TRIAGE, KERNEL SUBSYSTEM FORENSICS & REAL-TIME INCIDENT RESPONSE
 
-> **Navigation:** [⬅️ Previous: Day 50: Linux Kernel Architecture, System Calls & Context Switch Physics](day-050-linux-kernel-architecture-syscalls-and-context-switch-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [Next: Day 52: eBPF Architecture, Kernel Probes & Real-Time Socket Profiling ➡️](day-052-e-bpf-architecture-kernel-probes-and-socket-tracing.md)
+> **Navigation:** [⬅️ Previous: Day 50: Linux Kernel Architecture, System Calls & Context Switch Physics](day-050-linux-kernel-architecture-syscalls-and-context-switch-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [Next: Day 52: eBPF Architecture, Kernel Probes & Real-Time Socket Profiling ➡️](day-052-ebpf-architecture-kernel-probes-and-socket-tracing.md)
 
 ---
 
@@ -2414,4 +2414,4 @@ Mastering systems engineering requires articulating precise architectural diagno
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 50: Linux Kernel Architecture, System Calls & Context Switch Physics](day-050-linux-kernel-architecture-syscalls-and-context-switch-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [Next: Day 52: eBPF Architecture, Kernel Probes & Real-Time Socket Profiling ➡️](day-052-e-bpf-architecture-kernel-probes-and-socket-tracing.md)
+> **Navigation:** [⬅️ Previous: Day 50: Linux Kernel Architecture, System Calls & Context Switch Physics](day-050-linux-kernel-architecture-syscalls-and-context-switch-physics.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 8 Roadmap](roadmap.md) | [Next: Day 52: eBPF Architecture, Kernel Probes & Real-Time Socket Profiling ➡️](day-052-ebpf-architecture-kernel-probes-and-socket-tracing.md)

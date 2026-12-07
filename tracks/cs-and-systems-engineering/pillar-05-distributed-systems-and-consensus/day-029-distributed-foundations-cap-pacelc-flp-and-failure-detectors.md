@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Pillar 4 Day 28: Distributed Storage & Capstone Crucible](../pillar-04-database-internals/day-028-distributed-storage-replication-quorums-vector-clocks-and-pillar-4-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 30: Time, Clocks & Ordering ➡️](day-030-logical-time-vector-clocks-true-time-and-spanner-commit-wait.md)
+> **Navigation:** [⬅️ Previous: Pillar 4 Day 28: Distributed Storage & Capstone Crucible](../pillar-04-database-internals/day-028-distributed-storage-replication-quorums-vector-clocks-and-pillar-4-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 30: Time, Clocks & Ordering ➡️](day-030-logical-time-vector-clocks-truetime-and-spanner-commit-wait.md)
 
 ---
 
@@ -1337,4 +1337,4 @@ Time 260 ms:    Node 3 assumes Node 2 is dead! Triggers YET ANOTHER leader elect
 
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 4 Day 28: Distributed Storage & Capstone Crucible](../pillar-04-database-internals/day-028-distributed-storage-replication-quorums-vector-clocks-and-pillar-4-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 30: Time, Clocks & Ordering ➡️](day-030-logical-time-vector-clocks-true-time-and-spanner-commit-wait.md)
+> **Navigation:** [⬅️ Previous: Pillar 4 Day 28: Distributed Storage & Capstone Crucible](../pillar-04-database-internals/day-028-distributed-storage-replication-quorums-vector-clocks-and-pillar-4-capstone-crucible.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 30: Time, Clocks & Ordering ➡️](day-030-logical-time-vector-clocks-truetime-and-spanner-commit-wait.md)

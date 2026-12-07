@@ -1,6 +1,6 @@
 # ☸️ DAY 67: KUBELET INTERNALS, PLEG RELIST DYNAMICS, CRI RUNTIMES & CGROUPS V2
 
-> **Navigation:** [⬅️ Previous: Day 66: Kube-Scheduler Algorithms, Multidimensional Bin-Packing & Topology Affinity](day-066-kube-scheduler-algorithms-bin-packing-and-topology-affinity.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 68: Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection & IPVS ➡️](day-068-cloud-native-networking-cni-plugins-e-bpf-and-ipvs.md)
+> **Navigation:** [⬅️ Previous: Day 66: Kube-Scheduler Algorithms, Multidimensional Bin-Packing & Topology Affinity](day-066-kube-scheduler-algorithms-bin-packing-and-topology-affinity.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 68: Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection & IPVS ➡️](day-068-cloud-native-networking-cni-plugins-ebpf-and-ipvs.md)
 
 ---
 
@@ -2249,4 +2249,4 @@ To verify complete mastery of Day 67, cross-examine your operational comprehensi
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 66: Kube-Scheduler Algorithms, Multidimensional Bin-Packing & Topology Affinity](day-066-kube-scheduler-algorithms-bin-packing-and-topology-affinity.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 68: Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection & IPVS ➡️](day-068-cloud-native-networking-cni-plugins-e-bpf-and-ipvs.md)
+> **Navigation:** [⬅️ Previous: Day 66: Kube-Scheduler Algorithms, Multidimensional Bin-Packing & Topology Affinity](day-066-kube-scheduler-algorithms-bin-packing-and-topology-affinity.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 11 Roadmap](roadmap.md) | [Next: Day 68: Cloud-Native Networking: CNI Plugins, eBPF Socket Redirection & IPVS ➡️](day-068-cloud-native-networking-cni-plugins-ebpf-and-ipvs.md)

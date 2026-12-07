@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 20: Application Protocols: HTTP/2, HPACK & gRPC](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-web-sockets-and-g-rpc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 4: Database Storage Engines ➡️](../pillar-04-database-internals/day-022-storage-hierarchy-slotted-pages-and-row-vs-columnar-layouts.md)
+> **Navigation:** [⬅️ Previous: Day 20: Application Protocols: HTTP/2, HPACK & gRPC](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-websockets-and-grpc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 4: Database Storage Engines ➡️](../pillar-04-database-internals/day-022-storage-hierarchy-slotted-pages-and-row-vs-columnar-layouts.md)
 
 ---
 
@@ -1616,4 +1616,4 @@ bpftool prog dump jited name xdp_maglev_ingress
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 20: Application Protocols: HTTP/2, HPACK & gRPC](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-web-sockets-and-g-rpc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 4: Database Storage Engines ➡️](../pillar-04-database-internals/day-022-storage-hierarchy-slotted-pages-and-row-vs-columnar-layouts.md)
+> **Navigation:** [⬅️ Previous: Day 20: Application Protocols: HTTP/2, HPACK & gRPC](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-websockets-and-grpc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Pillar 4: Database Storage Engines ➡️](../pillar-04-database-internals/day-022-storage-hierarchy-slotted-pages-and-row-vs-columnar-layouts.md)

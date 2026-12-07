@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO](day-061-distributed-training-fabrics-3-d-parallelism-and-ze-ro-optimizers.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 63: Grand AI Serving & RAG Crucible ➡️](day-063-ai-infrastructure-capstone-crucible-llm-serving-and-retrieval.md)
+> **Navigation:** [⬅️ Previous: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO](day-061-distributed-training-fabrics-3d-parallelism-and-zero-optimizers.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 63: Grand AI Serving & RAG Crucible ➡️](day-063-ai-infrastructure-capstone-crucible-llm-serving-and-retrieval.md)
 
 ---
 
@@ -1870,4 +1870,4 @@ int main() {
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO](day-061-distributed-training-fabrics-3-d-parallelism-and-ze-ro-optimizers.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 63: Grand AI Serving & RAG Crucible ➡️](day-063-ai-infrastructure-capstone-crucible-llm-serving-and-retrieval.md)
+> **Navigation:** [⬅️ Previous: Day 61: Distributed Training Fabrics, 3D Parallelism & ZeRO](day-061-distributed-training-fabrics-3d-parallelism-and-zero-optimizers.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 10 Roadmap](roadmap.md) | [Next: Day 63: Grand AI Serving & RAG Crucible ➡️](day-063-ai-infrastructure-capstone-crucible-llm-serving-and-retrieval.md)

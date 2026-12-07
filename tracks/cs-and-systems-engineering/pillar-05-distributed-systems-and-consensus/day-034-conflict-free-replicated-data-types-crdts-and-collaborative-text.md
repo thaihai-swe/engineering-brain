@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 33: Distributed Transactions & Sagas](day-033-distributed-transactions-2-pc-3-pc-sagas-and-outbox-cdc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 35: Byzantine Fault Tolerance & Capstone Crucible ➡️](day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md)
+> **Navigation:** [⬅️ Previous: Day 33: Distributed Transactions & Sagas](day-033-distributed-transactions-2pc-3pc-sagas-and-outbox-cdc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 35: Byzantine Fault Tolerance & Capstone Crucible ➡️](day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md)
 
 ---
 
@@ -1210,4 +1210,4 @@ Use this 10-point checklist when designing, reviewing, or deploying production C
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 33: Distributed Transactions & Sagas](day-033-distributed-transactions-2-pc-3-pc-sagas-and-outbox-cdc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 35: Byzantine Fault Tolerance & Capstone Crucible ➡️](day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md)
+> **Navigation:** [⬅️ Previous: Day 33: Distributed Transactions & Sagas](day-033-distributed-transactions-2pc-3pc-sagas-and-outbox-cdc.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 5 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 35: Byzantine Fault Tolerance & Capstone Crucible ➡️](day-035-byzantine-fault-tolerance-pbft-and-pillar-5-capstone-crucible.md)

@@ -153,7 +153,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 19: Modern Transport: UDP, QUIC Protocol, 0-RTT & HoL Blocking Elimination](day-019-modern-transport-udp-quic-protocol-0-rtt-and-ho-l-blocking-elimination.md)
+### 📍 [DAY 19: Modern Transport: UDP, QUIC Protocol, 0-RTT & HoL Blocking Elimination](day-019-modern-transport-udp-quic-protocol-0-rtt-and-hol-blocking-elimination.md)
 * **Pedagogical Objective:** Master UDP header minimalism (8 bytes), the fundamental architectural flaws of TCP on the modern interactive web (Transport Head-of-Line blocking, ossification, multi-RTT connection setup), QUIC (RFC 9000) wire mechanics, multiplexed independent streams, 0-RTT resumption, and Connection IDs (CID) for seamless client network migration.
 * **5W1H Taxonomy Focus:**
   * *What:* QUIC Long and Short packet headers, variable-length integer encoding, frame types (STREAM, ACK, CRYPTO), and Connection IDs.
@@ -182,7 +182,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 20: Application Layer: HTTP/1.1 vs HTTP/2 Binary Framing, HPACK, HTTP/3, WebSockets & gRPC](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-web-sockets-and-g-rpc.md)
+### 📍 [DAY 20: Application Layer: HTTP/1.1 vs HTTP/2 Binary Framing, HPACK, HTTP/3, WebSockets & gRPC](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-websockets-and-grpc.md)
 * **Pedagogical Objective:** Master the evolution of web application protocols: HTTP/1.1 keep-alive and pipelining, HTTP/2 binary framing layer (HEADERS, DATA, SETTINGS, RST_STREAM), HPACK header compression (Static Table of 61 entries, dynamic eviction, Huffman encoding), HTTP/3 over QUIC with QPACK, WebSockets (RFC 6455) full-duplex framing, Server-Sent Events (SSE), and gRPC over HTTP/2 with Protocol Buffers.
 * **5W1H Taxonomy Focus:**
   * *What:* 9-byte HTTP/2 frame header, stream states, HPACK index representation, and gRPC 5-byte length-prefixed framing.
@@ -208,7 +208,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 21: Network Security, TLS 1.3 Handshake, HKDF, mTLS, DNS & Pillar 3 Capstone Crucible](day-021-network-security-tls-1-3-handshake-hkdf-m-tls-dns-and-pillar-3-capstone-crucible.md)
+### 📍 [DAY 21: Network Security, TLS 1.3 Handshake, HKDF, mTLS, DNS & Pillar 3 Capstone Crucible](day-021-network-security-tls-1-3-handshake-hkdf-mtls-dns-and-pillar-3-capstone-crucible.md)
 * **Pedagogical Objective:** Master DNS hierarchical resolution, record types (A, AAAA, CNAME, ALIAS), DNS-over-HTTPS (DoH), TLS 1.3 1-RTT handshake mechanics, ECDHE key exchange over Curve25519, HKDF key derivation schedule (Early, Handshake, Master secrets), mutual TLS (mTLS) with SPIFFE/SPIRE x509 SVID identity, and execute the Pillar 3 Capstone Crucible.
 * **5W1H Taxonomy Focus:**
   * *What:* TLS 1.3 RFC 8446 state machine, ClientHello `key_share`, HKDF-Extract and HKDF-Expand, and mTLS client certificates.

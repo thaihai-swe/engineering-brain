@@ -73,7 +73,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 37: Advanced Load Balancing: P2C, Peak-EWMA & Outlier Detection](day-037-advanced-load-balancing-algorithms-p2-c-peak-ewma-and-outlier-detection.md)
+### 📍 [DAY 37: Advanced Load Balancing: P2C, Peak-EWMA & Outlier Detection](day-037-advanced-load-balancing-algorithms-p2c-peak-ewma-and-outlier-detection.md)
 * **Pedagogical Objective:** Master Layer 7 load balancing dynamics, why Round-Robin and Weighted Least Connections fail under heterogeneous latency spikes, the Power of Two Random Choices (P2C / Mitzenmacher) theorem exponentially reducing queue variance, P2C with Peak-EWMA (Exponentially Weighted Moving Average) latency weighting, and Envoy-style Outlier Detection (consecutive 5xx errors and statistical success rate ejection).
 * **5W1H Taxonomy Focus:**
   * *What:* L7 request balancing, P2C random sampling, Peak-EWMA latency decay, and outlier ejection.
@@ -101,7 +101,7 @@ Every day in this 7-day curriculum adheres to our publication-grade standard:
 
 ---
 
-### 📍 [DAY 38: Distributed Caching, Thundering Herd Defense & XFetch](day-038-distributed-caching-thundering-herd-defense-and-x-fetch.md)
+### 📍 [DAY 38: Distributed Caching, Thundering Herd Defense & XFetch](day-038-distributed-caching-thundering-herd-defense-and-xfetch.md)
 * **Pedagogical Objective:** Master distributed caching patterns (Cache-Aside, Read-Through, Write-Through, Write-Behind with dirty queues), cache invalidation races, the Cache Stampede / Thundering Herd failure mode on hot key expiration, Mutex Coalescing (Go `singleflight` pattern), and the XFetch Probabilistic Early Expiration algorithm (Vattani et al. 2015).
 * **5W1H Taxonomy Focus:**
   * *What:* Cache-aside caching, stampede mutexes, probabilistic background refresh, and dirty writeback.

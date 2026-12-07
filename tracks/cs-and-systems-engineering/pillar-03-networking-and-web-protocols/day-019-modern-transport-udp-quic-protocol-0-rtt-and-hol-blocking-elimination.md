@@ -1,4 +1,4 @@
-> **Navigation:** [⬅️ Previous: Day 18: TCP Congestion Control & SACK](day-018-tcp-congestion-control-sliding-window-cubic-vs-bbr-and-sack.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 20: Application Protocols: HTTP/2, HPACK & gRPC ➡️](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-web-sockets-and-g-rpc.md)
+> **Navigation:** [⬅️ Previous: Day 18: TCP Congestion Control & SACK](day-018-tcp-congestion-control-sliding-window-cubic-vs-bbr-and-sack.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 20: Application Protocols: HTTP/2, HPACK & gRPC ➡️](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-websockets-and-grpc.md)
 
 ---
 
@@ -1522,4 +1522,4 @@ Engineers import generated `.qlog` files into **qvis** (`https://qvis.quictools.
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 18: TCP Congestion Control & SACK](day-018-tcp-congestion-control-sliding-window-cubic-vs-bbr-and-sack.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 20: Application Protocols: HTTP/2, HPACK & gRPC ➡️](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-web-sockets-and-g-rpc.md)
+> **Navigation:** [⬅️ Previous: Day 18: TCP Congestion Control & SACK](day-018-tcp-congestion-control-sliding-window-cubic-vs-bbr-and-sack.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📋 Pillar 3 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 20: Application Protocols: HTTP/2, HPACK & gRPC ➡️](day-020-application-layer-http1-vs-http2-binary-framing-hpack-http3-websockets-and-grpc.md)

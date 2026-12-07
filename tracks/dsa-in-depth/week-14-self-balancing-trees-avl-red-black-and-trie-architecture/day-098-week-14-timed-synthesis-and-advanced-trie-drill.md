@@ -11,7 +11,7 @@ Today marks the **capstone synthesis of Week 14**. Throughout this week, we navi
 - [Day 93](day-093-red-black-tree-architecture-and-systems-memory-layout.md): Red-Black Trees & the 2-3-4 B-Tree isomorphism ($O(1)$ rotation bounds).
 - [Day 94](day-094-trie-architecture-and-from-scratch-implementation.md): Digital search tree foundations & CLR object layouts.
 - [Day 95](day-095-trie-prefix-search-wildcard-matching-and-auto-complete.md): Backtracking wildcard queries (`.`) & Top-$K$ caching.
-- [Day 96](day-096-word-search-ii-and-trie-pruned-2-d-grid-backtracking.md): Dual-automaton 2D grid backtracking & dynamic dead-leaf pruning.
+- [Day 96](day-096-word-search-ii-and-trie-pruned-2d-grid-backtracking.md): Dual-automaton 2D grid backtracking & dynamic dead-leaf pruning.
 - [Day 97](day-097-maximum-xor-pair-in-array-and-bitwise-binary-trie.md): Bitwise Binary Tries & greedy MSB dominance.
 
 Today, we consolidate these patterns under timed interview conditions with two advanced Trie capstones:

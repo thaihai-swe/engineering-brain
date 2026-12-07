@@ -1,6 +1,6 @@
 # 🔐 DAY 75: SECRETS MANAGEMENT, DYNAMIC CREDENTIALS & ZERO-TRUST ARCHITECTURE
 
-> **Navigation:** [⬅️ Previous: Day 74: Envelope Encryption, KMS Architecture & Volatile Memory Scrubbing](day-074-envelope-encryption-kms-architecture-and-volatile-memory-scrubbing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 12 Roadmap](roadmap.md) | [Next: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks ➡️](day-076-threat-modeling-stride-and-modern-app-sec-ssrf-and-timing-attacks.md)
+> **Navigation:** [⬅️ Previous: Day 74: Envelope Encryption, KMS Architecture & Volatile Memory Scrubbing](day-074-envelope-encryption-kms-architecture-and-volatile-memory-scrubbing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 12 Roadmap](roadmap.md) | [Next: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks ➡️](day-076-threat-modeling-stride-and-modern-appsec-ssrf-and-timing-attacks.md)
 
 ---
 
@@ -2025,4 +2025,4 @@ The companion test suite systematically validates every layer of the secrets man
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 74: Envelope Encryption, KMS Architecture & Volatile Memory Scrubbing](day-074-envelope-encryption-kms-architecture-and-volatile-memory-scrubbing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 12 Roadmap](roadmap.md) | [Next: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks ➡️](day-076-threat-modeling-stride-and-modern-app-sec-ssrf-and-timing-attacks.md)
+> **Navigation:** [⬅️ Previous: Day 74: Envelope Encryption, KMS Architecture & Volatile Memory Scrubbing](day-074-envelope-encryption-kms-architecture-and-volatile-memory-scrubbing.md) | [🏠 Master Navigation Hub](../roadmap.md) | [📖 Pillar 12 Roadmap](roadmap.md) | [Next: Day 76: Threat Modeling (STRIDE) & Modern AppSec: SSRF, Rebinding & Timing Attacks ➡️](day-076-threat-modeling-stride-and-modern-appsec-ssrf-and-timing-attacks.md)
