@@ -1,44 +1,77 @@
 # Engineering Brain
 
-A personal software and AI engineering knowledge system—separating evergreen reference notes (`knowledge/`), long-form curricula (`tracks/`), vendor certifications (`certifications/`), roadmaps (`roadmaps/`), career notes (`career/`), and staging (`inbox/`).
+A personal software and AI engineering knowledge system organized **domain-first** for VS Code and standard GitHub Markdown.
 
 ## Overview & Index
 
-| Section | Purpose | Notes |
+| Domain | Purpose | Notes |
 | :--- | :--- | ---: |
 | [`roadmaps/`](roadmaps/README.md) | Master learning plans, trackers, and enterprise engineering roadmaps. | 12 |
-| [`knowledge/`](knowledge/README.md) | Evergreen reference notes organized by engineering discipline. | 156 |
-| [`tracks/`](tracks/README.md) | Long-form sequential curricula and multi-phase deep-dive programs. | 656 |
-| [`certifications/`](certifications/README.md) | Vendor-specific certification prep, labs, and architecture kits. | 229 |
+| [`dsa/`](dsa/README.md) | Algorithms, data structures, learning guides, and 68-week DSA deep dive. | 537 |
+| [`systems/`](systems/README.md) | OS, networking, cloud, concurrency, and CS & Systems Engineering track (+ C++ labs). | 132 |
+| [`databases/`](databases/README.md) | Database fundamentals, internals, SQL, SQL Server guides, and Query Profiler. | 60 |
+| [`system-design/`](system-design/README.md) | High-level design: concepts, building blocks, architecture, APIs, and case studies. | 51 |
+| [`software-design/`](software-design/README.md) | Low-level design: OOD, SOLID principles, design patterns, and LLD case studies. | 22 |
+| [`languages/`](languages/README.md) | Language-specific notes and runtime internals (C# / .NET). | 6 |
+| [`ai-engineering/`](ai-engineering/README.md) | LLM & agentic engineering notes and Anthropic / Databricks tracks. | 229 |
 | [`career/`](career/README.md) | Resume guides, interview preparation, job search notes, and achievements. | 17 |
-| [`inbox/`](inbox/README.md) | Unprocessed captures, university course syllabi, and reading/course backlog. | 44 |
+| [`resources/`](resources/README.md) | Study & reading backlog, books, external courses, CMU syllabi, and interview prep. | 45 |
 | [`scripts/`](scripts/) | Repository automation, note template, index generation, and link verification. | 1 |
-| **Total** | | **1115** |
+| **Total** | | **1112** |
 
 ### Roadmaps
 
-- **Overview & Trackers** — [Architecture](roadmaps/architecture.md), [Khảo Sát Toàn Diện Hệ Thống Chương Trình Đào Tạo Khoa Học Máy Tính, Kỹ Nghệ Phần Mềm và Trí Tuệ Nhân Tạo tại Đại Học Carnegie Mellon](roadmaps/cmu-computing-course-offerings.md), [CMU Computer Science Curriculum & FAANG Software Engineering Roadmap: Complete Step-by-Step Learning Tracker](roadmaps/cmu-faang-step-by-step-learning-tracker.md), [FAANG SWE Roadmap — Complete Unified Master Edition](roadmaps/faang-swe-roadmap.md)
+- **[Career & SWE](roadmaps/career-and-swe/)** (4 notes)
 - **[Enterprise Engineering](roadmaps/enterprise-engineering/README.md)** (8 notes) · [Start here](roadmaps/enterprise-engineering/README.md)
 
-### Knowledge Wiki
+### DSA
 
-- **[AI Engineering](knowledge/ai-engineering/README.md)** (0 notes)
-- **[CS Fundamentals](knowledge/cs-fundamentals/README.md)** (45 notes) — [`algorithms`](knowledge/cs-fundamentals/algorithms/), [`data-structures`](knowledge/cs-fundamentals/data-structures/), [`design-patterns`](knowledge/cs-fundamentals/design-patterns/), [`learning-guides`](knowledge/cs-fundamentals/learning-guides/), [`ood`](knowledge/cs-fundamentals/ood/)
-- **[Databases](knowledge/databases/README.md)** (45 notes) — [`fundamentals`](knowledge/databases/fundamentals/), [`internals`](knowledge/databases/internals/), [`sql`](knowledge/databases/sql/)
-- **[Languages](knowledge/languages/README.md)** (3 notes) — [`csharp`](knowledge/languages/csharp/)
-- **[System Design](knowledge/system-design/README.md)** (50 notes) — [`api`](knowledge/system-design/api/), [`architecture`](knowledge/system-design/architecture/), [`building-blocks`](knowledge/system-design/building-blocks/), [`case-studies`](knowledge/system-design/case-studies/), [`concepts`](knowledge/system-design/concepts/), [`frontend`](knowledge/system-design/frontend/)
-- **[Systems](knowledge/systems/README.md)** (13 notes) — [`caching`](knowledge/systems/caching/), [`cloud`](knowledge/systems/cloud/), [`concurrency`](knowledge/systems/concurrency/), [`networking`](knowledge/systems/networking/), [`operating-systems`](knowledge/systems/operating-systems/), [`performance`](knowledge/systems/performance/), [`web-fundamentals`](knowledge/systems/web-fundamentals/)
+- **[Algorithms](dsa/algorithms/)** (8 notes)
+- **[Data Structures](dsa/data-structures/)** (10 notes)
+- **[DSA Deep Dive](dsa/deep-dive/)** (514 notes) · [Start here](dsa/deep-dive/dsa-roadmap.md)
+- **[Learning Guides](dsa/learning-guides/)** (5 notes)
 
-### Study Tracks
+### Systems
 
-- **[CS & Systems Engineering](tracks/cs-and-systems-engineering/)** (123 notes) · [Start here](tracks/cs-and-systems-engineering/roadmap.md)
-- **[DSA in Depth](tracks/dsa-in-depth/)** (514 notes) · [Start here](tracks/dsa-in-depth/dsa-roadmap.md)
-- **[Query Profiler](tracks/query-profiler/README.md)** (19 notes) · [Start here](tracks/query-profiler/README.md)
+- **[Caching](systems/caching/)** (1 note)
+- **[Cloud](systems/cloud/)** (1 note)
+- **[Concurrency](systems/concurrency/)** (1 note)
+- **[CS & Systems Engineering](systems/cs-and-systems-engineering/)** (123 notes) · [Start here](systems/cs-and-systems-engineering/roadmap.md)
+- **[Networking](systems/networking/)** (2 notes)
+- **[Operating Systems](systems/operating-systems/)** (2 notes)
+- **[Performance](systems/performance/)** (1 note)
+- **[Web Fundamentals](systems/web-fundamentals/)** (1 note)
 
-### Certifications
+### Databases
 
-- **[Anthropic](certifications/anthropic/)** — [CCAF](certifications/anthropic/ccaf/) (48), [CCAR-P](certifications/anthropic/ccar-p/README.md) (69), [CCDV-P](certifications/anthropic/ccdv-p/roadmap.md) (40)
-- **[Databricks](certifications/databricks/)** — [Agent Bricks & Fundamentals](certifications/databricks/agent-bricks-and-fundamentals/) (18), [GenAI Engineer](certifications/databricks/genai-engineer/roadmap.md) (54)
+- **[Fundamentals](databases/fundamentals/)** (2 notes)
+- **[Internals](databases/internals/)** (14 notes)
+- **[Query Profiler](databases/query-profiler/README.md)** (20 notes) · [Start here](databases/query-profiler/README.md)
+- **[SQL](databases/sql/)** (10 notes)
+- **[SQL Server](databases/sql-server/)** (14 notes)
+
+### System Design
+
+- **[API](system-design/api/)** (6 notes)
+- **[Architecture](system-design/architecture/)** (10 notes)
+- **[Building Blocks](system-design/building-blocks/)** (15 notes)
+- **[Case Studies](system-design/case-studies/)** (9 notes)
+- **[Concepts](system-design/concepts/)** (10 notes) · [Start here](system-design/concepts/overview.md)
+- **[Frontend](system-design/frontend/)** (1 note)
+
+### Software Design
+
+- **[Design Patterns](software-design/design-patterns/)** (1 note)
+- **[OOD](software-design/ood/)** (21 notes)
+
+### Languages
+
+- **[C#](languages/csharp/)** (6 notes)
+
+### AI Engineering
+
+- **[Anthropic](ai-engineering/anthropic/)** — [CCAF](ai-engineering/anthropic/ccaf/README.md) (48), [CCAR-P](ai-engineering/anthropic/ccar-p/README.md) (69), [CCDV-P](ai-engineering/anthropic/ccdv-p/roadmap.md) (40)
+- **[Databricks](ai-engineering/databricks/)** — [Agent Bricks & Fundamentals](ai-engineering/databricks/agent-bricks-and-fundamentals/README.md) (18), [GenAI Engineer](ai-engineering/databricks/genai-engineer/roadmap.md) (54)
 
 ### Career
 
@@ -48,75 +81,69 @@ A personal software and AI engineering knowledge system—separating evergreen r
 - **[Job Search](career/job-search/)** (3 notes)
 - **[Resume](career/resume/)** (9 notes)
 
-### Inbox
+### Resources
 
-- **Overview & Trackers** — [all-cmu-course](inbox/all-cmu-course.md)
-- **[CMU Courses](inbox/cmu-courses/)** (18 notes)
-- **[Tasks](inbox/tasks/README.md)** (25 notes) · [Start here](inbox/tasks/README.md)
+- **Overview & Trackers** — [Study & Reading Backlog](resources/backlog.md)
+- **[Books](resources/books/)** (8 notes)
+- **[CMU Courses](resources/cmu-courses/)** (19 notes)
+- **[Courses](resources/courses/)** (12 notes)
+- **[Interview Prep](resources/interview-prep/)** (5 notes)
 
 ## Folder Structure
 
 ```text
 engineering-brain/
 ├── roadmaps/
+│   ├── career-and-swe/
 │   └── enterprise-engineering/
-├── knowledge/
-│   ├── ai-engineering/
-│   ├── cs-fundamentals/
-│   │   ├── algorithms/
-│   │   ├── data-structures/
-│   │   ├── design-patterns/
-│   │   ├── learning-guides/
-│   │   └── ood/
-│   ├── databases/
-│   │   ├── fundamentals/
-│   │   ├── internals/
-│   │   └── sql/
-│   ├── languages/
-│   │   └── csharp/
-│   ├── system-design/
-│   │   ├── api/
-│   │   ├── architecture/
-│   │   ├── building-blocks/
-│   │   ├── case-studies/
-│   │   ├── concepts/
-│   │   └── frontend/
-│   └── systems/
-│       ├── caching/
-│       ├── cloud/
-│       ├── concurrency/
-│       ├── networking/
-│       ├── operating-systems/
-│       ├── performance/
-│       └── web-fundamentals/
-├── tracks/
+├── dsa/
+│   ├── algorithms/
+│   ├── data-structures/
+│   ├── deep-dive/
+│   │   ├── plans/
+│   │   └── phase-01-arrays-and-strings/ … phase-14-dp-opt-probabilistic-systems/ (14 phases)
+│   └── learning-guides/
+├── systems/
+│   ├── caching/
+│   ├── cloud/
+│   ├── concurrency/
 │   ├── cs-and-systems-engineering/
-│   │   ├── pillar-01-computer-architecture/
-│   │   ├── pillar-02-operating-systems/
-│   │   ├── pillar-03-networking-and-web-protocols/
-│   │   ├── pillar-04-database-internals/
-│   │   ├── pillar-05-distributed-systems-and-consensus/
-│   │   ├── pillar-06-high-level-system-design/
-│   │   ├── pillar-07-low-level-system-design/
-│   │   ├── pillar-08-linux-systems-and-observability/
-│   │   ├── pillar-09-behavioral-and-leadership/
-│   │   ├── pillar-10-ai-and-ml-infrastructure/
-│   │   ├── pillar-11-cloud-native-and-kubernetes/
-│   │   ├── pillar-12-security-and-cryptography/
-│   │   ├── pillar-13-compilers-and-runtimes/
-│   │   ├── pillar-14-ultra-low-latency/
-│   │   └── pillar-15-browser-engines/
-│   ├── dsa-in-depth/
-│   │   └── week-01-… to week-68-advanced-approximation-lp-relaxations-heuristics-and-parameterized-complexity/ (69 weekly modules)
-│   └── query-profiler/
-│       ├── phase-01-plan-fundamentals/
-│       ├── phase-02-physical-operators/
-│       ├── phase-03-optimizer-and-cardinality/
-│       ├── phase-04-runtime-and-storage/
-│       ├── phase-05-physical-design-and-rewriting/
-│       ├── phase-06-transactions-and-concurrency/
-│       └── phase-07-reliability-and-scalability/
-├── certifications/
+│   │   ├── 01-core-systems/
+│   │   ├── 02-distributed-and-design/
+│   │   ├── 03-modern-and-specialized/
+│   │   └── labs/
+│   ├── networking/
+│   ├── operating-systems/
+│   ├── performance/
+│   └── web-fundamentals/
+├── databases/
+│   ├── fundamentals/
+│   ├── internals/
+│   │   ├── indexes/
+│   │   ├── introduction/
+│   │   ├── storage/
+│   │   └── transactions/
+│   ├── query-profiler/
+│   │   └── phase-01-plan-fundamentals/ … phase-08-analytical-and-htap/ (8 phases)
+│   ├── sql/
+│   └── sql-server/
+├── system-design/
+│   ├── api/
+│   ├── architecture/
+│   ├── building-blocks/
+│   │   ├── messaging-and-caching/
+│   │   ├── storage/
+│   │   └── traffic-and-control/
+│   ├── case-studies/
+│   ├── concepts/
+│   └── frontend/
+├── software-design/
+│   ├── design-patterns/
+│   └── ood/
+│       └── case-studies/
+├── languages/
+│   └── csharp/
+├── ai-engineering/
 │   ├── anthropic/
 │   │   ├── ccaf/
 │   │   ├── ccar-p/
@@ -129,20 +156,26 @@ engineering-brain/
 │   ├── interview/
 │   ├── job-search/
 │   └── resume/
-├── inbox/
+├── resources/
+│   ├── books/
 │   ├── cmu-courses/
-│   └── tasks/
+│   │   ├── algorithms/
+│   │   ├── databases-and-security/
+│   │   └── systems-and-networking/
+│   ├── courses/
+│   └── interview-prep/
 └── scripts/
 ```
 
 ## Naming & Organization Conventions
 
-1. **Wiki vs. Courses:** Put atomic, evergreen reference notes in `knowledge/`; put multi-week curricula in `tracks/`; put vendor exam tracks in `certifications/`.
+1. **Domain-first root:** Place every note and deep-dive curriculum inside its engineering domain (`dsa/`, `systems/`, `databases/`, `system-design/`, `software-design/`, `languages/`, `ai-engineering/`).
 2. **Lowercase `kebab-case`:** Use ASCII lowercase letters, digits, and hyphens for all folders and Markdown files (no spaces, colons `:`, or em-dashes `—`).
 3. **Zero-padded sequences:** Prefix ordered folders/files with `01-`, `week-01-`, `day-001-`, or `lesson-03-01-` so VS Code and GitHub sort them naturally.
 4. **Local assets:** Store images and PDFs in a sibling `assets/` directory and reference them via standard relative Markdown paths.
-5. **New note template:** Start new notes from [`scripts/note-template.md`](scripts/note-template.md) with minimal YAML frontmatter.
-6. **Keep indexes & links healthy:**
+5. **Standard Markdown only:** Avoid Obsidian-only syntax (`[[wikilinks]]`, `> [!note]+`); use standard headings, relative links, and GFM alerts.
+6. **New note template:** Start new notes from [`scripts/note-template.md`](scripts/note-template.md) with minimal YAML frontmatter.
+7. **Keep indexes & links healthy:**
 
 ```bash
 python3 scripts/generate_readme_index.py --update-hubs --lint-names --check-links

@@ -1,28 +1,33 @@
 # Engineering Brain — Repository Guide
 
-This repository (`engineering-brain`) is a personal software and AI engineering knowledge system optimized for **VS Code / IDE** browsing and standard GitHub-compatible Markdown.
+This repository (`engineering-brain`) is a personal software and AI engineering knowledge system organized **domain-first** for **VS Code** browsing and standard GitHub-compatible Markdown.
 
 ## 1. Where Content Belongs
 
 | Folder | Put Here | Do NOT Put Here |
 | :--- | :--- | :--- |
-| `roadmaps/` | Master learning roadmaps, multi-domain study plans, and trackers | Individual topic notes |
-| `knowledge/` | Evergreen, atomic reference notes organized by discipline (`cs-fundamentals/`, `systems/`, `languages/`, `system-design/`, `databases/`, `ai-engineering/`) | Multi-week sequential courses or vendor exam prep |
-| `tracks/` | Long-form sequential curricula (`cs-and-systems-engineering/`, `dsa-in-depth/`, `query-profiler/`) | Loose one-off reference notes |
-| `certifications/` | Vendor-specific certification prep, labs, and exam guides (`anthropic/`, `databricks/`) | Vendor-agnostic reference concepts (distill those into `knowledge/`) |
-| `career/` | Resume guides, interview prep, job search notes, and annual `achievements/` brag logs | Study notes |
-| `inbox/` | Unprocessed captures, course syllabi, and reading/course backlogs | Finished evergreen notes |
-| `scripts/` | Repo maintenance scripts (index generator, filename linter, link checker) | Learning notes |
+| `roadmaps/` | Master learning roadmaps, multi-domain study plans, and trackers (`career-and-swe/`, `enterprise-engineering/`) | Individual topic notes |
+| `dsa/` | Algorithms, data structures, DSA learning guides, and the 68-week `deep-dive/` curriculum | System design or OOD notes |
+| `systems/` | OS, networking, concurrency, caching, cloud, performance, web fundamentals, and `cs-and-systems-engineering/` (including C++ `labs/`) | Application-level HLD case studies |
+| `databases/` | Database fundamentals, internals, SQL, SQL Server decision guides, and `query-profiler/` | General distributed systems notes |
+| `system-design/` | High-level design (HLD): concepts, building blocks, architecture patterns, API design, case studies, frontend | Low-level OOP/OOD class design |
+| `software-design/` | Low-level design (LLD): OOD, SOLID, design patterns, and OOD case studies | Distributed HLD architecture |
+| `languages/` | Language-specific notes and runtime internals (`csharp/`, and future languages) | Language-agnostic CS concepts |
+| `ai-engineering/` | AI & agentic systems, LLM architecture, and vendor tracks (`anthropic/`, `databricks/`) | Non-AI infrastructure notes |
+| `career/` | Resume guides, behavioral/interview prep, job search notes, and annual `achievements/` brag logs | Technical study notes |
+| `resources/` | Study & reading `backlog.md`, `books/`, `courses/`, `cmu-courses/`, and `interview-prep/` trackers | Finished evergreen reference notes |
+| `scripts/` | Repo maintenance scripts (index generator, filename linter, link checker, note template) | Learning notes |
 
 ## 2. Naming & Formatting Conventions
 
-1. **Lowercase `kebab-case`** for all folders and Markdown files (ASCII only: `a-z`, `0-9`, `-`). Never use spaces, colons (`:`), em-dashes (`—`), or uppercase letters in paths (exceptions: `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, and `.cpp` code files in `snake_case`).
+1. **Lowercase `kebab-case`** for all folders and Markdown files (ASCII only: `a-z`, `0-9`, `-`). Never use spaces, colons (`:`), em-dashes (`—`), or uppercase letters in paths (exceptions: `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, and `.cpp`/`.py` code files in `snake_case`).
 2. **Zero-padded sequences** wherever order matters:
    - Modules/phases/pillars/weeks: `01-`, `phase-01-`, `pillar-01-`, `week-01-`
    - 100+ item tracks: `day-001-`
    - Nested numbered lessons: `lesson-03-01-`
 3. **Local assets:** Store images, diagrams, and PDFs inside a sibling `assets/` directory (never `images/` or `resources/`), referenced with standard relative Markdown links.
-4. **Minimal YAML frontmatter for new notes** (see `scripts/note-template.md`):
+4. **Standard Markdown only (VS Code & GitHub):** Never use Obsidian-only syntax (`[[wikilinks]]`, `> [!note]+` collapsible callouts). Use standard Markdown headings, relative links, and GFM alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
+5. **Minimal YAML frontmatter for new notes** (see `scripts/note-template.md`):
    ```yaml
    ---
    status: draft | learning | evergreen
@@ -30,7 +35,7 @@ This repository (`engineering-brain`) is a personal software and AI engineering 
    updated: YYYY-MM
    ---
    ```
-5. **Formatting:** Follow `.github/skills/markdown-notes-formatter/SKILL.md` for Markdown visual polish and heading hierarchy.
+6. **Formatting:** Follow `.github/skills/markdown-notes-formatter/SKILL.md` for Markdown visual polish and heading hierarchy.
 
 ## 3. Maintenance Commands
 

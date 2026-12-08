@@ -1,3 +1,9 @@
+---
+status: learning
+tags: [roadmaps, enterprise-engineering]
+updated: 2026-12
+---
+
 # Phase 05 — Cloud & Infrastructure Engineering Roadmap
 
 [Master roadmap](README.md) | Status: **Planned — guide authoring and labs pending**

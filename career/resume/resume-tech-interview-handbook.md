@@ -1,7 +1,11 @@
 ---
+status: learning
+tags: [career, resume]
+updated: 2026-12
 Created: 2023-03-18T12:25:00
 ---
-# resume-tech-interview-handbook
+
+# Resume Guide (Tech Interview Handbook)
 The following content is by Christina Ng and rephrased for the purpose of this handbook. You can follow her on [Medium](https://medium.com/@christinang89) or [Quora](https://www.quora.com/profile/Christina-Ng).
 ## How your resume is screened
 While many engineers can be rather qualified for the role they are applying for, they miss out on getting a shot at the interview as they might never get past resume screening. The main issue was that they do not understand how recruiters worked.

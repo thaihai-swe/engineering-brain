@@ -1,10 +1,16 @@
 ---
+status: learning
+tags: [career, job-search]
+updated: 2026-12
 ---
-# Nhận official offer letter từ công ty mới:
+
+# Checklist When Changing Jobs
+
+## Nhận official offer letter từ công ty mới:
 - Official offer letter tốt nhất nên là một file PDF có chữ ký; nhưng một email gửi từ Head of HR hoặc Head of Department cũng ok. Chỉ chắc chắn là mình được nhận vào công ty mới sau khi đã nhận được offer letter.
 - Offer letter cần có các thông tin cơ bản về contract ([KET - Key Employment Terms](https://www.mom.gov.sg/employment-practices/contract-of-service)): Remuneration package (monthly + AWS), number of annual leave, insurance, probation, contract termination.
 - Đây là quyền lợi chính đáng và quan trọng hơn, đây là bùa hộ mệnh bảo vệ mình nếu xảy ra tranh chấp, vì thế đừng ngần ngại yêu cầu cty gửi, hoặc thay đổi chi tiết theo yêu cầu của mình.
-# Employment contract
+## Employment contract
 - Employment contract là căn cứ pháp lý để đòi quyền lợi và giải quyết tranh chấp sau này.
 - Cố gắng yêu cầu công ty cho đọc employment contract trước khi accept offer letter. Điều này khó, nhưng đáng để yêu cầu.
 - Kiểm tra kỹ xem employment contract có trùng với các chi tiết đã nêu trong offer letter không. Nếu có conflict, employment contract có giá trị pháp lý cao hơn.
@@ -15,7 +21,7 @@
 - Nếu công ty không chịu gửi employment contract (bản nháp) qua email, đề nghị được đến office để đọc.
 - ***Luôn phải đọc kỹ employment contract***, đặc biệt là các khoản quy định về contract termination, và benefits.
 - Có những công ty, đặc biệt là các công ty dạng "IT Consulting firm" hay "IT Services company" - tức là cty cho thuê người - có những điều khoản rất chặt chẽ đến mức vô lý trong employment contract hoặc offer letter, ví dụ như: Đã ký offer letter mà đổi ý phải đền 1 tháng lương; phải commitment làm đủ 12 tháng, nếu nghỉ sớm đền 2 tháng lương, hoặc sau khi nghỉ việc không được làm cho các công ty A, B, C...
-# Apply EP (và DP) mới:
+## Apply EP (và DP) mới:
 Chuẩn bị sẵn các thông tin để khai EP và DP form.
 - MOM đã chuyển sang EP application qua web form từ lâu, nên sẽ không có PDF form để mình khai. HR sẽ khai thay mình.
 - Để lấy các thông tin của mình, tùy từng công ty mà HR sẽ gửi cho mình một file excel hoặc yêu cầu mình trả lời các câu hỏi qua email.
@@ -34,7 +40,7 @@ Chuẩn bị sẵn các thông tin để khai EP và DP form.
 - Tự kiểm tra tại trang này [https://eponline.mom.gov.sg/epol/PEPOLENQM007DisplayAction.do](https://eponline.mom.gov.sg/epol/PEPOLENQM007DisplayAction.do)
 ## IPA
 - IPA (In Principal Approval) là căn cứ để chắc chắn rằng MOM đã approve EP application của mình. Yêu cầu HR gửi IPA càng sớm càng tốt sau khi biết mình đã được approve
-# Tender your resignation
+## Tender your resignation
 ## Before
 - Check lại employment contract và employment handbook (hoặc trang intranet có các internal policy) để đảm bảo nắm rõ quyền lợi và nghĩa vụ của mình liên quan đến resignation.
 - Thông thường, employment contract sẽ có một term liên quan đến "Termination and notice". Đọc kỹ phần đó để nắm rõ về notice period và các khả năng có thể xảy ra.
@@ -67,7 +73,7 @@ Ví dụ anh A có lương tháng $10,000 và làm việc 5 ngày một tuần, 
 - Để nghỉ việc được thuận lợi, nên discuss với công ty để cả hai bên cùng happy
 - Nếu cảm thấy công ty có dấu hiệu gây khó dễ, nên kiểm tra lại trên website của MOM để hiểu rõ quyền lợi, nếu cần thiết có thể đi tố cáo.
 - Thông thường thì HR không dám làm trái quy định của MOM, nên nếu thấy có gì bất thường thi việc đầu tiên là phải check kỹ trên website của MOM để đảm bảo bên công ty sai, rồi mới chất vấn.
-# On your last day
+## On your last day
 Cần yêu cầu HR cấp cho ít nhất là 2 documents:
 - **Social Visit Pass** (VISIT PASS AND EMBARKATION FORM): Đây là cái pass được ICA tự động cấp cho mình sau khi EP & DP của mình bị cancel. Cần giữ form này để khi cần thì dùng nó thay cho EP Card (trong thời gian chờ new EP Card)
 - **Experience letter**: Là một printed letter có stamp và signature của công ty, xác nhận là mình đã làm việc ở công ty. Giấy này rất quan trọng cho các thủ tục sau này, (gồm cả việc làm background check ở một công ty mới nhiều năm sau, hoặc việc xin PR ở Sing hoặc nước khác như Úc) và nếu đã rời công ty một thời gian thì việc xin giấy này sẽ khó khăn hơn nhiều. Nếu HR ko có mẫu sẵn, thì mình có thể tự google một mẫu và yêu cầu HR ký đóng dấu. Trong Experience Letter cần có các thông tin:

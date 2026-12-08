@@ -1,8 +1,12 @@
 ---
+status: learning
+tags: [career, resume]
+updated: 2026-12
 URL: https://www.linkedin.com/posts/jonathan-wonsulting_resume-jobsearch-jwow-activity-6848632858454695936-CFjV
 Created: 2023-03-18T12:25:00
 ---
-# im-breaking-down-step-by-step-the-resume-that-i-had-after-my-first-job-at-snap-inc
+
+# Snap Inc. First-Job Resume Breakdown
 ![](assets/im-breaking-down-step-by-step-the-resume-that-i-had-after-my-first-job-at-snap-inc-01.png)
 Let's break it down below, as I've color coordinated it so you can find parts of the resume easier👇
 💡Red = Action Verbs: I start each experience with an action verb; if it's in a current position, you can put as "present" and if past, you put as -Ed (Example of great action verbs: Collaborated, managed, improved, analyzed)

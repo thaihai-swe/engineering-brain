@@ -3,12 +3,12 @@
 
 [← Back to Engineering Brain](../README.md)
 
-## Notes
+## [Career & SWE](career-and-swe/) (4 notes)
 
-- [Architecture](architecture.md)
-- [Khảo Sát Toàn Diện Hệ Thống Chương Trình Đào Tạo Khoa Học Máy Tính, Kỹ Nghệ Phần Mềm và Trí Tuệ Nhân Tạo tại Đại Học Carnegie Mellon](cmu-computing-course-offerings.md)
-- [CMU Computer Science Curriculum & FAANG Software Engineering Roadmap: Complete Step-by-Step Learning Tracker](cmu-faang-step-by-step-learning-tracker.md)
-- [FAANG SWE Roadmap — Complete Unified Master Edition](faang-swe-roadmap.md)
+- [Khảo Sát Toàn Diện Hệ Thống Chương Trình Đào Tạo Khoa Học Máy Tính, Kỹ Nghệ Phần Mềm và Trí Tuệ Nhân Tạo tại Đại Học Carnegie Mellon](career-and-swe/cmu-computing-course-offerings.md)
+- [CMU Computer Science Curriculum & FAANG Software Engineering Roadmap: Complete Step-by-Step Learning Tracker](career-and-swe/cmu-faang-step-by-step-learning-tracker.md)
+- [FAANG SWE Roadmap — Complete Unified Master Edition](career-and-swe/faang-swe-roadmap.md)
+- [24-Week Operating System Study Plan for Software Engineers student](career-and-swe/operating-systems-study-plan.md)
 
 ## [Enterprise Engineering](enterprise-engineering/README.md) (8 notes)
 

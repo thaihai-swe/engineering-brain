@@ -1,8 +1,12 @@
 ---
+status: learning
+tags: [career, resume]
+updated: 2026-12
 URL: https://www.facebook.com/groups/1177470863076165/posts/1284503475706236/
 Created: 2023-03-18T12:25:00
 ---
-# vietnamese-tech-resume-guide
+
+# Vietnamese Tech Resume Guide
 **[Chia sẻ tất tần tật cách viết resume và nộp đơn cho mọi vị trí liên quan đến Tech (Software, Hardware, Data, Quant)]**
 Chào mọi người ạ,
 5 năm qua, mình đã tự tìm hiểu quá trình tuyển dụng mảng Tech ở Mỹ, và mỗi ngày nhìn vài LinkedIn và Resume để tự xây dựng resume. Và năm ngoái, mình đã áp dụng 1 trình tự mình 100% tự làm, với 1 mục đích: vượt qua vòng Resume Screen càng nhiều công ty / vị trí càng tốt.

@@ -1,3 +1,9 @@
+---
+status: learning
+tags: [roadmaps, enterprise-engineering]
+updated: 2026-12
+---
+
 # Phase 01 — SQL Server Engineering Roadmap
 
 [Master roadmap](README.md) | Status: **14 guides authored; implementation verification remains open**

@@ -1,7 +1,11 @@
 ---
+status: learning
+tags: [career, resume]
+updated: 2026-12
 Created: 2023-03-18T12:25:00
 ---
-# using-the-x-y-z-formula-at-google
+
+# Using the X-Y-Z Resume Formula at Google
 [https://youtu.be/BYUy1yvjHxE](https://youtu.be/BYUy1yvjHxE)
 ![](assets/using-the-x-y-z-formula-at-google-01.png)
 ## 1. Basic formatting

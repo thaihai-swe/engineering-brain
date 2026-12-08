@@ -1,7 +1,11 @@
 ---
+status: learning
+tags: [career, resume]
+updated: 2026-12
 Created: 2023-03-18T12:25:00
 ---
-# this-is-what-a-good-resume-should-look-like
+
+# What a Good Resume Should Look Like
 [https://www.careercup.com/resume](https://www.careercup.com/resume)
 ![](assets/resume-careercup-markedup.gif)
 1. One Page Resume: Recruiters do not read your resume; they do a 15 - 30 second "spot check" of your resume. When your resume is too long, it just takes your best stuff - the stuff that would have made the "one page cut" - and dilutes it with more mediocre content. Lengthy resumes do not make you more impressive, and [there are many other reasons to keep your resume short too](http://blog.careercup.com/2011/01/eight-reasons-why-you-need-a-one-page-resume/). A good rule of thumb is to keep your resume to one page if you have less than 10 years of experience or at most two pages if you have more than 10 years of experience. And if you think you can't get your resume to just one page, trust me, [you can](http://blog.careercup.com/2011/01/less-is-more-how-i-cut-my-resume-to-one-page/)! You just need to think about what is really important for a recruiter to see.

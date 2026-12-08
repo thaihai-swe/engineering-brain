@@ -1,7 +1,10 @@
 ---
-Tags:
+status: learning
+tags: [career, interview]
+updated: 2026-12
 ---
-# tips-for-answering-few-tricky-behavioural-interview-questions
+
+# Tips for Answering Tricky Behavioral Interview Questions
 I am trying to compile a list of tricky behavioural questions and sensible answers for the same.
 Feel free to add your inputs in Comments section.
 Please upvote if these tips help.

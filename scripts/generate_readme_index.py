@@ -17,44 +17,68 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AUTO_MARKER = "<!-- auto-generated: generate_readme_index.py -->"
 SKIP_DIRS = {".git", ".github", ".githooks", ".vscode", "__pycache__", ".venv", "node_modules", "assets"}
-TOP_ORDER = ["roadmaps", "knowledge", "tracks", "certifications", "career", "inbox", "scripts"]
+TOP_ORDER = [
+    "roadmaps",
+    "dsa",
+    "systems",
+    "databases",
+    "system-design",
+    "software-design",
+    "languages",
+    "ai-engineering",
+    "career",
+    "resources",
+    "scripts",
+]
+CONTENT_SECTIONS = [s for s in TOP_ORDER if s != "scripts"]
 SECTION_META = {
     "roadmaps": ("Roadmaps", "Master learning plans, trackers, and enterprise engineering roadmaps."),
-    "knowledge": ("Knowledge Wiki", "Evergreen reference notes organized by engineering discipline."),
-    "tracks": ("Study Tracks", "Long-form sequential curricula and multi-phase deep-dive programs."),
-    "certifications": ("Certifications", "Vendor-specific certification prep, labs, and architecture kits."),
+    "dsa": ("DSA", "Algorithms, data structures, learning guides, and 68-week DSA deep dive."),
+    "systems": ("Systems", "OS, networking, cloud, concurrency, and CS & Systems Engineering track (+ C++ labs)."),
+    "databases": ("Databases", "Database fundamentals, internals, SQL, SQL Server guides, and Query Profiler."),
+    "system-design": ("System Design", "High-level design: concepts, building blocks, architecture, APIs, and case studies."),
+    "software-design": ("Software Design", "Low-level design: OOD, SOLID principles, design patterns, and LLD case studies."),
+    "languages": ("Languages", "Language-specific notes and runtime internals (C# / .NET)."),
+    "ai-engineering": ("AI Engineering", "LLM & agentic engineering notes and Anthropic / Databricks tracks."),
     "career": ("Career", "Resume guides, interview preparation, job search notes, and achievements."),
-    "inbox": ("Inbox", "Unprocessed captures, university course syllabi, and reading/course backlog."),
+    "resources": ("Resources", "Study & reading backlog, books, external courses, CMU syllabi, and interview prep."),
     "scripts": ("Scripts", "Repository automation, note template, index generation, and link verification."),
 }
 SPECIAL_NAMES = {
     "ai-engineering": "AI Engineering",
+    "career-and-swe": "Career & SWE",
     "ccar-p": "CCAR-P",
     "ccdv-p": "CCDV-P",
     "cs-and-systems-engineering": "CS & Systems Engineering",
-    "dsa-in-depth": "DSA in Depth",
+    "deep-dive": "DSA Deep Dive",
     "agent-bricks-and-fundamentals": "Agent Bricks & Fundamentals",
 }
 ACRONYMS = {
     "ai": "AI",
     "api": "API",
+    "bst": "BST",
     "ccaf": "CCAF",
     "ccar": "CCAR",
     "ccdv": "CCDV",
     "cmu": "CMU",
     "cs": "CS",
     "csharp": "C#",
+    "dp": "DP",
     "dsa": "DSA",
     "genai": "GenAI",
     "hld": "HLD",
     "lld": "LLD",
     "ml": "ML",
+    "mst": "MST",
     "ood": "OOD",
     "os": "OS",
     "p": "P",
     "rag": "RAG",
     "sql": "SQL",
+    "sre": "SRE",
+    "swe": "SWE",
 }
+SMALL_WORDS = {"and", "or", "in", "of", "the", "for", "to"}
 ALLOWED_SPECIAL_FILENAMES = {
     "README.md",
     "AGENTS.md",
@@ -73,7 +97,16 @@ def humanize(name: str) -> str:
     if name.lower() in SPECIAL_NAMES:
         return SPECIAL_NAMES[name.lower()]
     words = re.sub(r"[-_]+", " ", name).strip().split()
-    return " ".join(ACRONYMS.get(w.lower(), w.title()) for w in words)
+    out = []
+    for i, w in enumerate(words):
+        lw = w.lower()
+        if lw in ACRONYMS:
+            out.append(ACRONYMS[lw])
+        elif i > 0 and lw in SMALL_WORDS:
+            out.append(lw)
+        else:
+            out.append(w.title())
+    return " ".join(out)
 
 
 def plural_notes(n: int) -> str:
@@ -82,6 +115,20 @@ def plural_notes(n: int) -> str:
 
 def count_md(path: Path) -> int:
     return sum(1 for p in path.rglob("*.md") if ".git" not in p.parts and p.name != "README.md")
+
+
+def count_code(path: Path) -> int:
+    return sum(1 for p in path.rglob("*") if p.is_file() and ".git" not in p.parts and p.suffix in {".cpp", ".py"})
+
+
+def format_dir_count(path: Path) -> str:
+    n_md = count_md(path)
+    if n_md > 0:
+        return plural_notes(n_md)
+    n_code = count_code(path)
+    if n_code > 0:
+        return f"{n_code} lab" if n_code == 1 else f"{n_code} labs"
+    return "0 notes"
 
 
 def doc_title(path: Path) -> str:
@@ -96,7 +143,7 @@ def doc_title(path: Path) -> str:
 
 
 def find_entrypoint(folder: Path) -> Path | None:
-    for name in ("README.md", "roadmap.md", "dsa-roadmap.md", "overview.md"):
+    for name in ("README.md", "roadmap.md", "dsa-roadmap.md", "overview.md", "backlog.md"):
         cand = folder / name
         if cand.exists():
             return cand
@@ -111,10 +158,19 @@ def build_tree(root: Path, max_depth: int = 3) -> str:
             [e for e in dp.iterdir() if e.is_dir() and e.name not in SKIP_DIRS and not e.name.startswith(".")],
             key=lambda e: (TOP_ORDER.index(e.name) if depth == 1 and e.name in TOP_ORDER else 999, e.name),
         )
-        if dp.relative_to(root).as_posix() == "tracks/dsa-in-depth":
-            week_dirs = [e for e in entries if e.name.startswith("week-")]
-            if week_dirs:
-                lines.append(f"{prefix}└── week-01-… to {week_dirs[-1].name}/ ({len(week_dirs)} weekly modules)")
+        rel_dp = dp.relative_to(root).as_posix() if dp != root else ""
+        if rel_dp == "dsa/deep-dive":
+            phases = [e for e in entries if e.name.startswith("phase-")]
+            others = [e for e in entries if not e.name.startswith("phase-")]
+            for e in others:
+                lines.append(f"{prefix}├── {e.name}/")
+            if phases:
+                lines.append(f"{prefix}└── {phases[0].name}/ … {phases[-1].name}/ ({len(phases)} phases)")
+            return
+        if rel_dp == "databases/query-profiler":
+            phases = [e for e in entries if e.name.startswith("phase-")]
+            if phases:
+                lines.append(f"{prefix}└── {phases[0].name}/ … {phases[-1].name}/ ({len(phases)} phases)")
                 return
         for i, e in enumerate(entries):
             last = i == len(entries) - 1
@@ -129,7 +185,7 @@ def build_tree(root: Path, max_depth: int = 3) -> str:
 
 def build_index(root: Path) -> str:
     lines: list[str] = []
-    lines.append("| Section | Purpose | Notes |")
+    lines.append("| Domain | Purpose | Notes |")
     lines.append("| :--- | :--- | ---: |")
     total_notes = 0
     for sec in TOP_ORDER:
@@ -144,7 +200,7 @@ def build_index(root: Path) -> str:
     lines.append(f"| **Total** | | **{total_notes}** |")
     lines.append("")
 
-    for sec in ("roadmaps", "knowledge", "tracks", "certifications", "career", "inbox"):
+    for sec in CONTENT_SECTIONS:
         sec_path = root / sec
         if not sec_path.exists():
             continue
@@ -160,15 +216,10 @@ def build_index(root: Path) -> str:
         subdirs = sorted(d for d in sec_path.iterdir() if d.is_dir() and d.name not in SKIP_DIRS)
         for d in subdirs:
             rel = d.relative_to(root).as_posix()
-            n = count_md(d)
             entry = find_entrypoint(d)
             d_link = f"{rel}/README.md" if (d / "README.md").exists() else f"{rel}/"
             children = sorted(c for c in d.iterdir() if c.is_dir() and c.name not in SKIP_DIRS)
-            if sec == "knowledge":
-                child_links = ", ".join(f"[`{c.name}`]({c.relative_to(root).as_posix()}/)" for c in children)
-                suffix = f" — {child_links}" if child_links else ""
-                lines.append(f"- **[{humanize(d.name)}]({d_link})** ({plural_notes(n)}){suffix}")
-            elif sec == "certifications":
+            if sec == "ai-engineering" and children:
                 child_parts = []
                 for c in children:
                     c_entry = find_entrypoint(c)
@@ -177,7 +228,7 @@ def build_index(root: Path) -> str:
                 lines.append(f"- **[{humanize(d.name)}]({d_link})** — " + ", ".join(child_parts))
             else:
                 entry_note = f" · [Start here]({entry.relative_to(root).as_posix()})" if entry else ""
-                lines.append(f"- **[{humanize(d.name)}]({d_link})** ({plural_notes(n)}){entry_note}")
+                lines.append(f"- **[{humanize(d.name)}]({d_link})** ({format_dir_count(d)}){entry_note}")
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
@@ -194,7 +245,7 @@ def can_write_hub(path: Path) -> bool:
 
 
 def render_domain_hub(folder: Path) -> str:
-    """Render a concise Map of Content README.md for a knowledge domain or top-level section."""
+    """Render a concise Map of Content README.md for a top-level domain."""
     title = humanize(folder.name)
     rel_root = Path(*([".."] * len(folder.relative_to(ROOT).parts))).as_posix()
     lines = [
@@ -219,9 +270,9 @@ def render_domain_hub(folder: Path) -> str:
         sub_readme = d / "README.md"
         entry = find_entrypoint(d)
         heading_link = f"{d.name}/README.md" if sub_readme.exists() else f"{d.name}/"
-        lines.append(f"## [{humanize(d.name)}]({heading_link}) ({plural_notes(n)})")
+        lines.append(f"## [{humanize(d.name)}]({heading_link}) ({format_dir_count(d)})")
         lines.append("")
-        # For very large directories (e.g. dsa-in-depth, cs-and-systems-engineering), link entrypoint + child dirs only
+        # For large directories (e.g. deep-dive, cs-and-systems-engineering, anthropic, databricks), link entrypoint + child dirs only
         if n > 60:
             if entry:
                 lines.append(f"- **Start here:** [{doc_title(entry)}]({entry.relative_to(folder).as_posix()})")
@@ -230,7 +281,7 @@ def render_domain_hub(folder: Path) -> str:
                 for c in sub_children:
                     c_entry = find_entrypoint(c)
                     c_target = c_entry.relative_to(folder).as_posix() if c_entry else f"{c.relative_to(folder).as_posix()}/"
-                    lines.append(f"- [{humanize(c.name)}]({c_target}) ({plural_notes(count_md(c))})")
+                    lines.append(f"- [{humanize(c.name)}]({c_target}) ({format_dir_count(c)})")
             else:
                 lines.append(f"- Contains **{len(sub_children)}** sequential modules (`{sub_children[0].name}` → `{sub_children[-1].name}`).")
             lines.append("")
@@ -247,20 +298,7 @@ def render_domain_hub(folder: Path) -> str:
 
 
 def update_hubs(root: Path) -> int:
-    targets: list[Path] = [
-        root / "roadmaps",
-        root / "knowledge",
-        root / "tracks",
-        root / "certifications",
-        root / "career",
-        root / "inbox",
-    ]
-    knowledge = root / "knowledge"
-    if knowledge.exists():
-        for d in sorted(knowledge.iterdir()):
-            if d.is_dir() and d.name not in SKIP_DIRS:
-                targets.append(d)
-
+    targets = [root / sec for sec in CONTENT_SECTIONS]
     written = 0
     for folder in targets:
         if not folder.exists():
@@ -286,8 +324,10 @@ def lint_names(root: Path) -> int:
         if "/lesson71-sample/" in f"/{rel}/":
             continue
         if p.is_dir():
-            if p.name in ("images", "resources"):
+            if p.name in ("images",):
                 issues.append(f"Deprecated media folder (use assets/): {rel}")
+            elif p.name == "resources" and len(parts) > 1:
+                issues.append(f"Deprecated nested media folder (use assets/): {rel}")
             elif not valid_seg.match(p.name):
                 issues.append(f"Non-kebab-case directory: {rel}")
             continue
@@ -371,9 +411,7 @@ def check_links(root: Path) -> int:
 def render_readme(root: Path) -> str:
     return (
         "# Engineering Brain\n\n"
-        "A personal software and AI engineering knowledge system—separating evergreen reference notes (`knowledge/`), "
-        "long-form curricula (`tracks/`), vendor certifications (`certifications/`), roadmaps (`roadmaps/`), "
-        "career notes (`career/`), and staging (`inbox/`).\n\n"
+        "A personal software and AI engineering knowledge system organized **domain-first** for VS Code and standard GitHub Markdown.\n\n"
         "## Overview & Index\n\n"
         f"{build_index(root)}\n"
         "## Folder Structure\n\n"
@@ -381,12 +419,13 @@ def render_readme(root: Path) -> str:
         f"{build_tree(root)}"
         "```\n\n"
         "## Naming & Organization Conventions\n\n"
-        "1. **Wiki vs. Courses:** Put atomic, evergreen reference notes in `knowledge/`; put multi-week curricula in `tracks/`; put vendor exam tracks in `certifications/`.\n"
+        "1. **Domain-first root:** Place every note and deep-dive curriculum inside its engineering domain (`dsa/`, `systems/`, `databases/`, `system-design/`, `software-design/`, `languages/`, `ai-engineering/`).\n"
         "2. **Lowercase `kebab-case`:** Use ASCII lowercase letters, digits, and hyphens for all folders and Markdown files (no spaces, colons `:`, or em-dashes `—`).\n"
         "3. **Zero-padded sequences:** Prefix ordered folders/files with `01-`, `week-01-`, `day-001-`, or `lesson-03-01-` so VS Code and GitHub sort them naturally.\n"
         "4. **Local assets:** Store images and PDFs in a sibling `assets/` directory and reference them via standard relative Markdown paths.\n"
-        "5. **New note template:** Start new notes from [`scripts/note-template.md`](scripts/note-template.md) with minimal YAML frontmatter.\n"
-        "6. **Keep indexes & links healthy:**\n\n"
+        "5. **Standard Markdown only:** Avoid Obsidian-only syntax (`[[wikilinks]]`, `> [!note]+`); use standard headings, relative links, and GFM alerts.\n"
+        "6. **New note template:** Start new notes from [`scripts/note-template.md`](scripts/note-template.md) with minimal YAML frontmatter.\n"
+        "7. **Keep indexes & links healthy:**\n\n"
         "```bash\n"
         "python3 scripts/generate_readme_index.py --update-hubs --lint-names --check-links\n"
         "```\n"

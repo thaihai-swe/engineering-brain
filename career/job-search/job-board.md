@@ -1,6 +1,10 @@
 ---
+status: learning
+tags: [career, job-search]
+updated: 2026-12
 ---
-# job-board
+
+# Job Boards
 [https://www.facebook.com/groups/viettechgroup/posts/1529629137860334/](https://www.facebook.com/groups/viettechgroup/posts/1529629137860334/)
 ### **VENTURE CAPITAL FIRM JOB BOARD:**
 *Disclaimer: these positions are for the companies that the VC firm invested in.*

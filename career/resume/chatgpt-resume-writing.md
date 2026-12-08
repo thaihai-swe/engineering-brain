@@ -1,7 +1,10 @@
 ---
-Tags:
+status: learning
+tags: [career, resume]
+updated: 2026-12
 ---
-# chat-gpt-to-write-resume
+
+# Using ChatGPT to Write a Resume
 Rewrite this section using professional language
 I will provide you with additional information about my work history. Please update the resume and incorporate the most relevant information as bullet points in the work experience section.
 I will send you bullet points from my resume's work experience section. I want you to rewrite them and make them better. For example, you could use more action verbs, improve the structure of the sentences, highlight more of my skills, and any other improvements you can think of.

@@ -1,8 +1,7 @@
 ---
-Tags:
-  - career
-  - experience
-  - skills
+status: learning
+tags: [career, experience, skills]
+updated: 2026-12
 ---
 
 # Experience & Accomplishments
@@ -81,19 +80,18 @@ RAG, numpy, pandas.
 
 ## 🔍 Incident Response & RCA Framework
 
-> [!note]+ Root Cause Analysis (RCA) Process
-> - **Define the event**:
->   - What happened?
->   - What knowledge and metrics do you have now?
-> - **Find causes**:
->   - What might be the immediate cause?
-> - **Find the root cause**:
->   - Once one possible cause is found, drill down (5 Whys) until reaching the foundational root cause.
-> - **Find solutions**:
->   - What short-term and long-term solutions can resolve the issue?
-> - **Take action**:
->   - Develop a clear action plan, process updates, and code/config fixes around the solution.
-> - **Verify solution effectiveness**:
->   - Test and monitor the solution to confirm permanent issue resolution.
+### Root Cause Analysis (RCA) Process
 
-
+- **Define the event**:
+  - What happened?
+  - What knowledge and metrics do you have now?
+- **Find causes**:
+  - What might be the immediate cause?
+- **Find the root cause**:
+  - Once one possible cause is found, drill down (5 Whys) until reaching the foundational root cause.
+- **Find solutions**:
+  - What short-term and long-term solutions can resolve the issue?
+- **Take action**:
+  - Develop a clear action plan, process updates, and code/config fixes around the solution.
+- **Verify solution effectiveness**:
+  - Test and monitor the solution to confirm permanent issue resolution.
