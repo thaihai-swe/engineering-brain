@@ -8,14 +8,14 @@ This repository (`engineering-brain`) is a personal software and AI engineering 
 | :--- | :--- | :--- |
 | `roadmaps/` | Master learning roadmaps, multi-domain study plans, and trackers (`software-engineering-career/`, `enterprise-engineering/`) | Individual topic notes |
 | `dsa/` | Algorithms, data structures, DSA learning guides, and the 68-week `deep-dive/` curriculum | System design or OOD notes |
-| `systems/` | OS, networking, concurrency, caching, cloud, performance, web fundamentals, and `cs-and-systems-engineering/` (including C++ `labs/`) | Application-level HLD case studies |
+| `systems/` | OS, networking, concurrency, caching, cloud, performance, web fundamentals (single-topic notes live flat in `fundamentals/`), and `cs-and-systems-engineering/` (including C++ `labs/`) | Application-level HLD case studies |
 | `databases/` | Database fundamentals, internals, SQL, `sql-server/` decision guides, and `query-profiling/` | General distributed systems notes |
-| `system-design/` | High-level design (HLD): concepts, building blocks, architecture patterns, API design, case studies, frontend | Low-level OOP/OOD class design |
-| `software-design/` | Low-level design (LLD): OOD, SOLID, design patterns, and OOD case studies | Distributed HLD architecture |
+| `system-design/` | High-level design (HLD): concepts, building blocks, architecture patterns, API design, case studies, frontend, and `decision-guides/` | Low-level OOP/OOD class design |
+| `software-design/` | Low-level design (LLD): OOD, SOLID, design patterns, OOD case studies, and LLD `decision-guides/` (SOLID, DI/IoC, DDD) | Distributed HLD architecture |
 | `languages/` | Language-specific notes and runtime internals (`csharp/`, and future languages) | Language-agnostic CS concepts |
 | `ai-engineering/` | AI & agentic systems, LLM architecture, and vendor courses (`anthropic/`, `databricks/`) | Non-AI infrastructure notes |
 | `career/` | Resume guides, behavioral/interview prep, job search notes, and annual `achievements/` brag logs | Technical study notes |
-| `resources/` | Study & reading `study-and-reading-backlog.md`, `books/`, `courses/`, `cmu-courses/`, and `interview-prep/` trackers | Finished evergreen reference notes |
+| `resources/` | Study & reading `study-and-reading-backlog.md`, `books/`, `courses/`, `cmu-courses/`, and external `interview-prep-trackers/` | Finished evergreen reference notes |
 | `scripts/` | Repo maintenance scripts (index generator, filename linter, link checker, note template) | Learning notes |
 
 Put topics, curricula, and vendor folders directly under their domain. Add another level only when it describes a meaningful subdivision, such as phases and weeks in a curriculum.
@@ -40,6 +40,13 @@ The root `README.md` links to domain READMEs. Domain READMEs link to notes and c
    ---
    ```
 6. **Formatting:** Follow `.github/skills/markdown-notes-formatter/SKILL.md` for Markdown visual polish and heading hierarchy.
+7. **Filename budget:** keep note basenames at or under 60 characters (including `.md`) and full paths under 200 characters. In the `dsa/deep-dive/` curriculum, keep the `day-NNN-` prefix and shorten the slug to the core topic; do not repeat `week-NN-` inside the note name.
+
+### Deliberate exceptions
+
+- `ai-engineering/anthropic/ccar-p/05-practical-kit/lesson-07-01-sample-team-repo/lesson71-sample/` is a sample project fixture: its nesting (`CLAUDE.md`, `.claude/skills/`) is part of the example and is exempt from restructuring and naming rules.
+- `dsa/deep-dive/.../week-59a-*` and `week-59b-*` split one curriculum week; renumbering would shift every later week, so the letter suffix is intentional.
+- `ai-engineering/anthropic/ccar-p/` numbering jumps from `03-` to `05-` because `04-` is reserved; do not renumber sibling folders.
 
 ## 3. Maintenance Commands
 
