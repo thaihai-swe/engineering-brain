@@ -34,7 +34,7 @@ For example, when creating an AI Search index with `embedding_model_endpoint_nam
 - **Respect context windows** — embedding models have token limits (e.g., 512 tokens). Text beyond the limit is silently truncated.
 - **Dimension trade-offs** — higher dimensions capture more nuance but cost more to store and search. The number of dimensions represents the amount of context the model considers when calculating the embeddings.
 
-![Embedding vectors](assets/03-ai-search-on-databricks/image.png)
+![Embedding vectors](assets/03-ai-search-databricks-00.png)
 
 
 ### 1.2 The Similarity Search Pipeline
@@ -45,7 +45,7 @@ When you search a vector index, the system:
 - Finds the closest vectors in the index (using cosine similarity or other distance metrics).
 - Returns the corresponding text chunks, ranked by relevance.
 
-![Similarity search pipeline](assets/03-ai-search-on-databricks/image-1.png)
+![Similarity search pipeline](assets/03-ai-search-databricks-01.png)
 
 When you use `similarity_search` on an AI Search index, your query text is embedded, compared against all vectors in the index, and the top matches are returned with their similarity scores. You'll see this in action in the next demo.
 
@@ -62,15 +62,15 @@ Every deployment is built from two components: endpoints and indexes. We look at
 
 - **Databricks-managed embeddings (Delta Sync)** — you point at a text column and choose an embedding model; Databricks computes the embeddings, optionally saves them to a table, and keeps the index synced as the source changes. The simplest path, and the one used in this course. At query time, (1) the query is embedded with the same model, (2) compared against the vector index, and (3) the nearest results are returned to the app.
 
-![Databricks-managed embeddings](assets/03-ai-search-on-databricks/image-2.png)
+![Databricks-managed embeddings](assets/03-ai-search-databricks-02.png)
 
 - **Self-managed embeddings (Delta Sync)** — you precompute embeddings and store them in the source table; the index still auto-syncs on changes, but there is no embedding model on the create side. You cannot later convert a self-managed index to managed — you would recreate it.
 
-![Self-managed embeddings](assets/03-ai-search-on-databricks/image-3.png)
+![Self-managed embeddings](assets/03-ai-search-databricks-03.png)
 
 - **Direct Access** — you write vectors directly through the REST API or SDK, with no source table and no automatic sync. Best when an external pipeline computes embeddings or you need real-time upserts.
 
-![Direct Access embeddings](assets/03-ai-search-on-databricks/image-4.png)
+![Direct Access embeddings](assets/03-ai-search-databricks-04.png)
 
 ### 1.5 CDF for RAG Workloads
 
@@ -79,22 +79,22 @@ A RAG agent is only as good as the index behind it. Source documents change cons
 - **Embeddings can be expensive:** Embeddings require compute or API calls. Without change tracking, you either re-embed the whole corpus or accept a stale nightly batch. CDF turns the work into a function of change volume, not corpus size.
 - **Two sync modes:** A Delta Sync index reads CDF either on demand or as a continuous stream.
 
-![Change Data Feed](assets/03-ai-search-on-databricks/image-5.png)
+![Change Data Feed](assets/03-ai-search-databricks-05.png)
 
-![Delta Sync modes](assets/03-ai-search-on-databricks/image-6.png)
+![Delta Sync modes](assets/03-ai-search-databricks-06.png)
 
 
 ### 1.6 Search Modes: Semantic, Keyword, and Hybrid
 
 Once an index exists, you can query it three ways — semantic (vector), keyword, or hybrid.
 
-![AI Search modes](assets/03-ai-search-on-databricks/image-7.png)
+![AI Search modes](assets/03-ai-search-databricks-07.png)
 
 ## 2. Managed vs. Custom RAG
 
 ### 2.1 Two Paths to RAG
 
-![Managed and custom RAG paths](assets/03-ai-search-on-databricks/image-8.png)
+![Managed and custom RAG paths](assets/03-ai-search-databricks-08.png)
 
 **Managed RAG (Genie Agents):**
 
@@ -114,7 +114,7 @@ Once an index exists, you can query it three ways — semantic (vector), keyword
 
 AI Search indexes are governed by Unity Catalog. Access to Unity Catalog objects in the retrieval pipeline is controlled with Unity Catalog privileges, while AI search endpoints are controlled with endpoint ACLs. Audit visibility is available through system tables, and lineage can be captured across Unity Catalog tables and paths used in the retrieval pipeline.
 
-![Unity Catalog governance](assets/03-ai-search-on-databricks/image-9.png)
+![Unity Catalog governance](assets/03-ai-search-databricks-09.png)
 
 ## 3. AI Search vs. Lakebase Search
 

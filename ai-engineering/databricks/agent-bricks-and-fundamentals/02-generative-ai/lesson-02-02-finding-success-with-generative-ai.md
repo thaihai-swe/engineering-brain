@@ -23,13 +23,13 @@ Success with generative AI is a **data problem, not a model problem**. This sect
 
 Frontier models keep getting better and cheaper, and every competitor can call the same one. What they cannot call is your data: your customers, contracts, catalog, and policies. That is why success with generative AI is a data-centric problem, not a model-selection problem.
 
-![The model is a commodity, while governed data is the advantage](assets/02-finding-success-with-generative-ai/image.png)
+![The model is a commodity, while governed data is the advantage](assets/02-finding-success-generative-ai-00.png)
 
 ## Data-Native Architecture: Bring the Model to Your Data
 
 The winning pattern is **data-native**: run the model and agent inside the platform where your governed data lives, rather than exporting data to a separate AI stack. Exporting data adds data-transfer (egress) cost, latency, fragmented governance, and observability gaps. Governance is enforced before the query runs, not filtered afterward.
 
-![Data-native architecture brings the model to governed data](assets/02-finding-success-with-generative-ai/image-1.png)
+![Data-native architecture brings the model to governed data](assets/02-finding-success-generative-ai-01.png)
 
 
 ## 2. The Databricks Platform for Generative AI
@@ -40,7 +40,7 @@ This section shows what running AI on your governed data looks like in practice:
 
 Not every generative AI task needs an application or an agent. **AI Functions** let you apply a model to your data with a single SQL call or notebook line, with no endpoint wiring and no app to deploy. They are the fastest way to put your governed data to work with a model.
 
-![AI Functions apply a model to data from SQL or a notebook](assets/02-finding-success-with-generative-ai/image-2.png)
+![AI Functions apply a model to data from SQL or a notebook](assets/02-finding-success-generative-ai-02.png)
 
 
 ## Real Applications Are Compound, Not a Single Call
@@ -48,13 +48,13 @@ Not every generative AI task needs an application or an agent. **AI Functions** 
 AI Functions show what one model call can do. Real applications go further: they are **compound AI systems** that coordinate a model with retrieval, tools, classical ML, and guardrails, all grounded in your data and evaluated in production. The model is the engine; your data and the surrounding system are the rest of the car. The most capable version of this pattern is an agent that reasons, acts, and loops, but the architectural principle applies to any production GenAI application.
 
 
-![Compound AI application components](assets/02-finding-success-with-generative-ai/image-3.png)
+![Compound AI application components](assets/02-finding-success-generative-ai-03.png)
 
 ## One Platform Across the GenAI Workflow
 
 Databricks AI is the set of AI capabilities built into the Data Intelligence Platform, governed by the same Unity Catalog as the rest of your data. It spans five workflow stages: access a model, build, prepare and serve data, deploy, and govern and monitor.
 
-![Databricks GenAI workflow stages](assets/02-finding-success-with-generative-ai/image-4.png)
+![Databricks GenAI workflow stages](assets/02-finding-success-generative-ai-04.png)
 
 ## From Model to Governed Application
 
@@ -128,7 +128,7 @@ End-to-end tracing and evaluation so you can see exactly what your application d
 
 Adopting AI is primarily an operating-model and behavior change, not a purchase. It calls for acting with urgency, building AI literacy, setting a clear strategy, funding a culture of experimentation, and investing in reskilling. The hardest part is trust and change, not tooling.
 
-![Organizational shifts required for AI adoption](assets/02-finding-success-with-generative-ai/image-5.png)
+![Organizational shifts required for AI adoption](assets/02-finding-success-generative-ai-05.png)
 
 
 ## 4. A Roadmap for AI Adoption
@@ -137,7 +137,7 @@ Adopting AI is primarily an operating-model and behavior change, not a purchase.
 
 The pattern that works is **foundation-first, not pilot-first**. Tie initiatives to named business outcomes, pick the highest-value use cases, get your governed data foundation ready, build and deploy on a governed platform, set the operating model, and invest in roles and upskilling.
 
-![Foundation-first roadmap for AI adoption](assets/02-finding-success-with-generative-ai/image-6.png)
+![Foundation-first roadmap for AI adoption](assets/02-finding-success-generative-ai-06.png)
 
 ## 5. Security Considerations
 
@@ -148,38 +148,38 @@ You saw guardrails listed as one component of a compound AI system earlier. This
 The OWASP Top 10 for LLM Applications names the security risks specific to language models. **Data leakage (LLM02)**, **prompt injection (LLM01, direct and indirect)**, and **excessive agency (LLM06)** lead the list. Data and model poisoning (LLM04) attacks the training data itself, the supply-side twin of the bias problem covered later. The 2025 revision added two more risks that surface once you build on retrieval: vector and embedding weaknesses (LLM08) and system prompt leakage (LLM07).
 
 
-![LLM security risks](assets/02-finding-success-with-generative-ai/image-7.png)
+![LLM security risks](assets/02-finding-success-generative-ai-07.png)
 
-![Prompt injection and data leakage risks](assets/02-finding-success-with-generative-ai/image-8.png)
+![Prompt injection and data leakage risks](assets/02-finding-success-generative-ai-08.png)
 
-![LLM application security risks](assets/02-finding-success-with-generative-ai/image-9.png)
+![LLM application security risks](assets/02-finding-success-generative-ai-09.png)
 
-![Security controls for LLM applications](assets/02-finding-success-with-generative-ai/image-10.png)
+![Security controls for LLM applications](assets/02-finding-success-generative-ai-10.png)
 
 ## Managing Security Risk on Databricks
 
 **Security is defense in depth, not a single lock.** The same governed platform you have seen throughout this lecture supplies the layers: Unity Catalog for access control and lineage, the Unity Gateway guardrails introduced earlier now doing double duty as a runtime safety filter and PII detector, inference tables for audit, and the Databricks AI Security Framework (DASF) for a structured way to catalog risks and controls.
 
-![Databricks security controls](assets/02-finding-success-with-generative-ai/image-11.png)
+![Databricks security controls](assets/02-finding-success-generative-ai-11.png)
 
-![Governance and security layers](assets/02-finding-success-with-generative-ai/image-12.png)
+![Governance and security layers](assets/02-finding-success-generative-ai-12.png)
 
-![AI security framework](assets/02-finding-success-with-generative-ai/image-13.png)
+![AI security framework](assets/02-finding-success-generative-ai-13.png)
 
-![Security risk and control mapping](assets/02-finding-success-with-generative-ai/image-14.png)
+![Security risk and control mapping](assets/02-finding-success-generative-ai-14.png)
 
 
 ## Governing AI Traffic with Unity Gateway
 
 The controls in F2 answer who can reach an asset. But once requests are flowing to models and tools, you also need to govern the traffic itself: where it routes, what it costs, what content is allowed, and what gets logged. That runtime control plane is Unity Gateway. Where Unity Catalog governs AI assets as securable objects, Unity Gateway governs the live requests to them. Click each control to see what it does.
 
-![Unity Gateway runtime controls](assets/02-finding-success-with-generative-ai/image-15.png)
+![Unity Gateway runtime controls](assets/02-finding-success-generative-ai-15.png)
 
-![Unity Gateway traffic governance](assets/02-finding-success-with-generative-ai/image-16.png)
+![Unity Gateway traffic governance](assets/02-finding-success-generative-ai-16.png)
 
-![Unity Gateway routing and cost controls](assets/02-finding-success-with-generative-ai/image-17.png)
+![Unity Gateway routing and cost controls](assets/02-finding-success-generative-ai-17.png)
 
-![Unity Gateway content and logging controls](assets/02-finding-success-with-generative-ai/image-18.png)
+![Unity Gateway content and logging controls](assets/02-finding-success-generative-ai-18.png)
 
 ## Knowing It Works: Evaluation and Monitoring
 
@@ -188,7 +188,7 @@ Governance and security decide what an application is allowed to do. This last s
 **Evaluation and LLM-as-Judge**
 MLflow is the govern-and-monitor layer, and here it gets concrete. Reading every response by hand does not scale, so the standard practice is LLM-as-judge: a model scores another model's output against a defined quality dimension, run through mlflow.genai.evaluate().
 
-![MLflow evaluation workflow](assets/02-finding-success-with-generative-ai/image-19.png)
+![MLflow evaluation workflow](assets/02-finding-success-generative-ai-19.png)
 
 Lflow Tracing — What happened inside the agent?
 When tracing is enabled and the relevant operations are instrumented, MLflow can record:

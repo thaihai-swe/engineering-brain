@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering]
 updated: 2026-12
 ---
 
-> **Navigation:** [🏠 Master Navigation Hub](roadmap.md) | [Next: Pillar 1: Computer Architecture & Hardware Sympathy ➡️](01-core-systems/pillar-01-computer-architecture/roadmap.md)
+> **Navigation:** [🏠 Master Navigation Hub](roadmap.md) | [Next: Pillar 1: Computer Architecture & Hardware Sympathy ➡️](01-core-systems/pillar-01-computer-architecture/computer-architecture-roadmap.md)
 
 ---
 
@@ -155,4 +155,4 @@ Senior, Staff, and Principal engineering interviews do not reward rambling or ha
 
 ---
 
-> **Navigation:** [🏠 Master Navigation Hub](roadmap.md) | [Next: Pillar 1: Computer Architecture & Hardware Sympathy ➡️](01-core-systems/pillar-01-computer-architecture/roadmap.md)
+> **Navigation:** [🏠 Master Navigation Hub](roadmap.md) | [Next: Pillar 1: Computer Architecture & Hardware Sympathy ➡️](01-core-systems/pillar-01-computer-architecture/computer-architecture-roadmap.md)

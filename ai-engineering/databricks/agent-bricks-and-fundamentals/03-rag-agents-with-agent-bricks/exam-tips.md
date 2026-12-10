@@ -15,7 +15,7 @@ updated: 2026-12
 
 Chunk size controls how much information is embedded together, while chunk overlap preserves continuity between adjacent chunks. Both should be tuned together. Excessive overlap can introduce redundancy and increase indexing costs.
 
-![Chunk size and overlap](assets/04-exam-tip/image.png)
+![Chunk size and overlap](assets/04-exam-tip-00.png)
 
 ### 1.2. Exam Tip
 
@@ -112,7 +112,7 @@ Full-time employees are entitled to
 information | Uses change information to update the index |
 
 
-![alt text](assets/04-exam-tip/image-1.png)
+![alt text](assets/04-exam-tip-01.png)
 
 ### 3.2. Exam Tip
 
@@ -202,7 +202,7 @@ Important exam rule: When a multi-turn agent becomes unreliable as conversation 
 | Embedding model | Convert text chunks into vectors | Numerical vectors |
 | Vector Search | Retrieve relevant indexed chunks | Search results |
 
-![](assets/04-exam-tip/image-2.png)
+![](assets/04-exam-tip-02.png)
 ### 7.2. Exam Tip
 
 | Question keywords | Correct concept |

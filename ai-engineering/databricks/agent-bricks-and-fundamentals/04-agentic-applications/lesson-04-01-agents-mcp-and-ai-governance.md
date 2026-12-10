@@ -18,13 +18,13 @@ An **AI agent** is an intelligent software system that can perceive its environm
 - Interact with external systems and data sources
 - Learn from experience to improve future performance
 
-![Single-agent architecture](assets/01-agents-mcp-and-ai-governance/image.png)
+![Single-agent architecture](assets/01-agents-mcp-ai-governance-00.png)
 
 ### 1.2. Multiple Agents
 
 An example of a common **multi-agent architecture** is the supervisor-worker (also called router-delegate) pattern:
 
-![Supervisor-worker multi-agent architecture](assets/01-agents-mcp-and-ai-governance/image-1.png)
+![Supervisor-worker multi-agent architecture](assets/01-agents-mcp-ai-governance-01.png)
 
 **How it works:**
 
@@ -61,7 +61,7 @@ supervisor = Agent(
 
 The main benefit of MCP is **standardization**. You can create a tool once and use it with different agent frameworks or clients that support MCP.
 
-![Model Context Protocol overview](assets/01-agents-mcp-and-ai-governance/image-2.png)
+![Model Context Protocol overview](assets/01-agents-mcp-ai-governance-02.png)
 
 #### Databricks MCP Tools with databricks_openai.agents.McpServer
 
@@ -76,7 +76,7 @@ For production agents, Databricks provides McpServer (source) which connects age
 
 ## 3. Governance and AI Management with Unity AI Gateway
 
-![Unity AI Gateway governance overview](assets/01-agents-mcp-and-ai-governance/image-3.png)
+![Unity AI Gateway governance overview](assets/01-agents-mcp-ai-governance-03.png)
 
 **Unity AI Gateway** is the Databricks central AI governance layer for `LLM` endpoints, `MCP` servers, and coding agents. Use Unity AI Gateway to analyze usage, configure permissions, enforce guardrails, and manage capacity across providers.
 

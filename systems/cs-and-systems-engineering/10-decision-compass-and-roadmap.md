@@ -6,7 +6,7 @@ updated: 2026-12
 
 # 🧭 THE GRAND 15-PILLAR SYSTEM DESIGN DECISION COMPASS & 24-WEEK ROADMAP SYNTHESIS
 
-> **Navigation:** [⬅️ Previous: Pillar 15: Browser Engines & WebAssembly](03-modern-and-specialized/pillar-15-browser-engines/roadmap.md) | [🏠 Master Navigation Hub](roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 15: Browser Engines & WebAssembly](03-modern-and-specialized/pillar-15-browser-engines/browser-engines-roadmap.md) | [🏠 Master Navigation Hub](roadmap.md)
 
 ---
 
@@ -175,4 +175,4 @@ May this 15-Pillar Master Curriculum serve as your permanent, battle-tested engi
 
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 15: Browser Engines & WebAssembly](03-modern-and-specialized/pillar-15-browser-engines/roadmap.md) | [🏠 Master Navigation Hub](roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 15: Browser Engines & WebAssembly](03-modern-and-specialized/pillar-15-browser-engines/browser-engines-roadmap.md) | [🏠 Master Navigation Hub](roadmap.md)

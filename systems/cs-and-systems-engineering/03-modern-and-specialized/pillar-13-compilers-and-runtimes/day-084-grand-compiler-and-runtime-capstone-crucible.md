@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering, modern-and-specialized]
 updated: 2026-12
 ---
 
-> **Navigation:** [⬅️ Previous: Day 83: Memory Safety without GC: Rust Affine Types & Borrow Checker](day-083-memory-safety-without-gc-rust-affine-types-and-borrow-checker.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Pillar 14: Ultra-Low Latency & Kernel Bypass ➡️](../pillar-14-ultra-low-latency/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 83: Memory Safety without GC: Rust Affine Types & Borrow Checker](day-083-memory-safety-without-gc-rust-affine-types-borrow.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 13 Roadmap](compilers-runtimes-roadmap.md) | [Next: Pillar 14: Ultra-Low Latency & Kernel Bypass ➡️](../pillar-14-ultra-low-latency/ultra-low-latency-roadmap.md)
 
 ---
 
@@ -2725,4 +2725,4 @@ Use this 10-point audit matrix to verify total architectural compliance across a
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 83: Memory Safety without GC: Rust Affine Types & Borrow Checker](day-083-memory-safety-without-gc-rust-affine-types-and-borrow-checker.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 13 Roadmap](roadmap.md) | [Next: Pillar 14: Ultra-Low Latency & Kernel Bypass ➡️](../pillar-14-ultra-low-latency/roadmap.md)
+> **Navigation:** [⬅️ Previous: Day 83: Memory Safety without GC: Rust Affine Types & Borrow Checker](day-083-memory-safety-without-gc-rust-affine-types-borrow.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 13 Roadmap](compilers-runtimes-roadmap.md) | [Next: Pillar 14: Ultra-Low Latency & Kernel Bypass ➡️](../pillar-14-ultra-low-latency/ultra-low-latency-roadmap.md)

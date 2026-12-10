@@ -6,4 +6,4 @@ updated: 2026-12
 
 # Real-World Impact
 
-![Real-world data and AI impact](assets/overview/image-7.png)
+![Real-world data and AI impact](assets/overview-07.png)

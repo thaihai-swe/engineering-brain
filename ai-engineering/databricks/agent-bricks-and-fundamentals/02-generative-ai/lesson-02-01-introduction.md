@@ -11,15 +11,15 @@ updated: 2026-12
 
 > **Key idea:** Generative AI creates new content, while predictive AI classifies or forecasts existing data.
 
-![Generative AI definition](assets/01-introduction/image.png)
+![Generative AI definition](assets/01-introduction-00.png)
 
 ## Use Cases
 
 One underlying capability, generating content from learned patterns, produces several output types. Early generative models were often separate and single-purpose. Current frontier models are multimodal by default: one model reads an image, answers in text, writes code, and can produce audio or video in a single session. These outputs are also the raw material that agents reason over and act on, which is where the later lectures pick up.
 
-![Generative AI use cases](assets/01-introduction/image-1.png)
+![Generative AI use cases](assets/01-introduction-01.png)
 
-![Multimodal generative AI outputs](assets/01-introduction/image-2.png)
+![Multimodal generative AI outputs](assets/01-introduction-02.png)
 
 # 2. How LLMs Work
 
@@ -27,17 +27,17 @@ One underlying capability, generating content from learned patterns, produces se
 
 A large language model is trained on massive text datasets to process and generate language. A foundation model is a broad, pretrained model adaptable to many tasks. Both are built on deep neural networks, chiefly the Transformer, and both are served on Databricks through Databricks AI.
 
-![LLMs and foundation models](assets/01-introduction/image-3.png)
+![LLMs and foundation models](assets/01-introduction-03.png)
 
 ## From text to output
 
-![From text input to model output](assets/01-introduction/image-4.png)
+![From text input to model output](assets/01-introduction-04.png)
 
 ## Choosing a Model
 
 No model is best for every job. The choice turns on four criteria: privacy, quality, cost, and latency.
 
-![Model selection criteria](assets/01-introduction/image-5.png)
+![Model selection criteria](assets/01-introduction-05.png)
 
 # 3. Building AI Systems with Data
 
@@ -45,23 +45,23 @@ No model is best for every job. The choice turns on four criteria: privacy, qual
 
 You can adapt a model in two ways: change what it sees, or change its weights. **Context engineering** does the first: assemble the right instructions and knowledge so the model works accurately, without training. It needs no GPUs and no training data, so it is where most enterprise AI work lands. Training the model is the rare exception, covered in E4.
 
-![Adapting models to data](assets/01-introduction/image-6.png)
+![Adapting models to data](assets/01-introduction-06.png)
 
 ### Context Engineering Stack
 
-![Context engineering stack](assets/01-introduction/image-7.png)
+![Context engineering stack](assets/01-introduction-07.png)
 
 ## Retrieval Augmented Generation (RAG)
 
 **RAG** is the most common enterprise pattern because it is the highest-leverage form of context engineering. Retrieval-augmented generation gives a model access to your current, external knowledge at query time. Rather than retraining, you retrieve relevant information and add it to the prompt. This keeps answers current and reduces **hallucination**, the tendency of a model to produce confident, fluent text that is factually wrong because it predicts likely tokens rather than looking facts up.
 
-![Retrieval-augmented generation](assets/01-introduction/image-8.png)
+![Retrieval-augmented generation](assets/01-introduction-08.png)
 
 ## When Context Isn't Enough: Model Customization
 
 Sometimes context is not enough, and the model itself must change. **Fine-tuning** adapts a base model on a small, domain-specific dataset. **Pre-training** builds one from scratch and is reserved for organizations creating foundational intellectual property, such as a biomedical model. Both are rare.
 
-![Model customization](assets/01-introduction/image-9.png)
+![Model customization](assets/01-introduction-09.png)
 
 # 4. From Models to Agents
 
@@ -71,7 +71,7 @@ Sometimes context is not enough, and the model itself must change. **Fine-tuning
 
 RAG grounds a model in your data with one fixed step: retrieve, then generate. An agent makes that step a decision. It reasons about what it needs, calls a tool, observes the result, and repeats until the task is done. This is where the field is heading, and where the next lectures pick up.
 
-![Agent reasoning and action loop](assets/01-introduction/image-10.png)
+![Agent reasoning and action loop](assets/01-introduction-10.png)
 
 # Conclusion
 

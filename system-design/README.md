@@ -3,14 +3,14 @@
 
 [← Back to Engineering Brain](../README.md)
 
-## [API Design](api-design/) (6 notes)
+## Notes
+
+- [Front-End System Design](frontend-system-design.md)
+
+## [API Design](api-design/) (2 notes)
 
 - [The Complete Guide to API Architecture Styles for Software Engineers](api-design/api-architecture-styles.md)
 - [API (Application Programming Interface)](api-design/api-design-fundamentals.md)
-- [File Service API Design](api-design/file-service.md)
-- [Messenger Service API Design](api-design/messenger-service.md)
-- [Search Service API Design](api-design/search-service.md)
-- [Video Streaming API Design](api-design/video-streaming.md)
 
 ## [Architecture Patterns](architecture-patterns/) (10 notes)
 
@@ -25,9 +25,7 @@
 - [Polling and Long Polling](architecture-patterns/polling-long-polling.md)
 - [Transaction Outbox Pattern](architecture-patterns/transaction-outbox-pattern.md)
 
-## [Backend Decision Guides](backend-decision-guides/README.md) (20 notes)
-
-## [Building Blocks](building-blocks/) (15 notes)
+## [Building Blocks](building-blocks/) (16 notes)
 
 - [Distributed Cache](building-blocks/messaging-and-caching/cache-distributed-cache.md)
 - [Distributed Logging](building-blocks/messaging-and-caching/distributed-logging.md)
@@ -42,24 +40,27 @@
 - [Distributed Task Scheduler](building-blocks/traffic-and-control/distributed-task-scheduler.md)
 - [Load Balancing](building-blocks/traffic-and-control/load-balancing.md)
 - [Rate Limiter](building-blocks/traffic-and-control/rate-limiter.md)
+- [Request Timeout Delivery Timeout](building-blocks/traffic-and-control/request-timeout-delivery-timeout.md)
 - [Sequencer](building-blocks/traffic-and-control/sequencer.md)
 - [Shared Counter](building-blocks/traffic-and-control/shared-counter.md)
 
-## [Case Studies](case-studies/) (9 notes)
+## [Case Studies](case-studies/) (13 notes)
 
 - [Collaborative Document Editing (Google Docs)](case-studies/collaborative-document-editing-google-docs.md)
+- [File Service API Design](case-studies/file-service.md)
 - [Instagram](case-studies/instagram.md)
+- [Messenger Service API Design](case-studies/messenger-service.md)
 - [Newsfeed](case-studies/newsfeed.md)
 - [Quora](case-studies/quora.md)
+- [Search Service API Design](case-studies/search-service.md)
 - [Twitter](case-studies/twitter.md)
 - [Uber](case-studies/uber.md)
 - [URL Shortening (TinyURL)](case-studies/url-shortening-tiny-url.md)
+- [Video Streaming API Design](case-studies/video-streaming.md)
 - [WhatsApp](case-studies/whatsapp.md)
 - [YouTube](case-studies/youtube.md)
 
-## [Frontend](frontend/) (1 note)
-
-- [Front-End System Design](frontend/frontend-system-design.md)
+## [Decision Guides](decision-guides/README.md) (16 notes)
 
 ## [Fundamentals](fundamentals/system-design-overview.md) (10 notes)
 

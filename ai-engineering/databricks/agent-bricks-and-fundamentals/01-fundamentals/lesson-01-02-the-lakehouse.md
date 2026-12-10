@@ -55,14 +55,14 @@ A data warehouse is a centralized system that stores structured, historical data
     - Expensive to scale, especially for large volumes of data
     - Poor support for real-time data processing, which can limit the ability to respond quickly to changing business needs
 
-![Data warehouse](assets/overview/image.png)
+![Data warehouse](assets/overview-00.png)
 
 ### Data Lake
 A data lake is a centralized repository that allows organizations to store all their structured and unstructured data at any scale. It enables organizations to store raw data in its native format and process it as needed. Data lakes are designed to handle large volumes of data and support various analytics and machine learning workloads.
 
 A data lake was designed for exactly what a warehouse could not handle.
 
-![Data lake](assets/overview/image-1.png)
+![Data lake](assets/overview-01.png)
 
 - Strengths:
     - Can store large volumes of structured and unstructured data
@@ -76,7 +76,7 @@ A data lake was designed for exactly what a warehouse could not handle.
     - May require additional tools and technologies to support analytics and reporting, which can increase complexity and cost
     - Governance and security can be challenging, especially when dealing with sensitive data
 
-![Data lake strengths and downsides](assets/overview/image-2.png)
+![Data lake strengths and downsides](assets/overview-02.png)
 
 ## 3. The Data Lakehouse Architecture
 
@@ -86,7 +86,7 @@ The Data Lakehouse is a modern data architecture that combines the best features
 
 > **Mission:** Democratize data and AI, make them easy to use, and ensure that they are used responsibly.
 
-![Data Lakehouse architecture](assets/overview/image-3.png)
+![Data Lakehouse architecture](assets/overview-03.png)
 
 ### Lakeflow
 **Lakeflow**, which handles data ingestion, ETL, and orchestration, is a key component of the Lakehouse architecture. It enables organizations to efficiently collect, process, and manage data from various sources, ensuring that it is clean, structured, and ready for analysis. Lakeflow supports both batch and streaming data processing, allowing organizations to respond quickly to changing business needs and make data-driven decisions in near real time.

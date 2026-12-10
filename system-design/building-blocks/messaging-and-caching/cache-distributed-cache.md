@@ -206,7 +206,7 @@ Static data consists of images, font files, CSS, and similar files. It also incl
 
 #### Cache aside
 
-![](assets/1-itqaus713sgkd4rkm-4-dg.webp)
+![](assets/messaging-caching-171344.webp)
 
 **Advantage: **
 

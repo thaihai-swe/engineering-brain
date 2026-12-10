@@ -6,4 +6,4 @@ updated: 2026-12
 
 # Trust, Governance, and the AI Foundation
 
-![Trust, governance, and the AI foundation](assets/overview/image-8.png)
+![Trust, governance, and the AI foundation](assets/overview-08.png)

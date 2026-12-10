@@ -6,7 +6,7 @@ updated: 2026-12
 
 # ⚡ DAY 86: REMOTE DIRECT MEMORY ACCESS (RDMA): ROCEV2, INFINIBAND & VERBS ARCHITECTURE
 
-> **Navigation:** [⬅️ Previous: Day 85: Kernel Bypass Networking: DPDK, Poll Mode Drivers & User-Space DMA](day-085-kernel-bypass-networking-dpdk-and-user-space-dma.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📖 Pillar 14 Roadmap](roadmap.md) | [Next: Day 87: Lock-Free Mechanical Sympathy: LMAX Disruptor & Cache Line Engineering ➡️](day-087-lock-free-mechanical-sympathy-lmax-disruptor-and-cache-lines.md)
+> **Navigation:** [⬅️ Previous: Day 85: Kernel Bypass Networking: DPDK, Poll Mode Drivers & User-Space DMA](day-085-kernel-bypass-networking-dpdk-and-user-space-dma.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📖 Pillar 14 Roadmap](ultra-low-latency-roadmap.md) | [Next: Day 87: Lock-Free Mechanical Sympathy: LMAX Disruptor & Cache Line Engineering ➡️](day-087-lock-free-mechanical-sympathy-lmax-disruptor.md)
 
 ---
 
@@ -2341,4 +2341,4 @@ You are now prepared to advance to **Day 87: Lock-Free Mechanical Sympathy: LMAX
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 85: Kernel Bypass Networking: DPDK, Poll Mode Drivers & User-Space DMA](day-085-kernel-bypass-networking-dpdk-and-user-space-dma.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📖 Pillar 14 Roadmap](roadmap.md) | [Next: Day 87: Lock-Free Mechanical Sympathy: LMAX Disruptor & Cache Line Engineering ➡️](day-087-lock-free-mechanical-sympathy-lmax-disruptor-and-cache-lines.md)
+> **Navigation:** [⬅️ Previous: Day 85: Kernel Bypass Networking: DPDK, Poll Mode Drivers & User-Space DMA](day-085-kernel-bypass-networking-dpdk-and-user-space-dma.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📖 Pillar 14 Roadmap](ultra-low-latency-roadmap.md) | [Next: Day 87: Lock-Free Mechanical Sympathy: LMAX Disruptor & Cache Line Engineering ➡️](day-087-lock-free-mechanical-sympathy-lmax-disruptor.md)

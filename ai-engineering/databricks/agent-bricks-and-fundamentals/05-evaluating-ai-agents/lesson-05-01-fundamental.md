@@ -16,11 +16,11 @@ updated: 2026-12
 
 Traditional software testing relies on deterministic inputs and expected outputs. You write unit tests, integration tests, and end-to-end tests that verify your code produces the exact same result every time given the same input.
 
-![Illustration of deterministic testing](assets/01-fundamental/image.png)
+![Illustration of deterministic testing](assets/01-fundamental-00.png)
 
 ### 1.2. How AI Agents Break the Paradigm
 
-![Illustration of how AI agents break deterministic testing](assets/01-fundamental/image-1.png)
+![Illustration of how AI agents break deterministic testing](assets/01-fundamental-01.png)
 
 
 **Example: Why exact matching fails**
@@ -37,7 +37,7 @@ All three are correct, helpful, and appropriate. Yet none match exactly. Traditi
 
 ### 2.1. Multi-Dimensional Complexity
 
-![Illustration of multi-dimensional agent evaluation](assets/01-fundamental/image-2.png)
+![Illustration of multi-dimensional agent evaluation](assets/01-fundamental-02.png)
 
 Evaluating AI agents introduces **unique complexities beyond traditional software**:
 
@@ -82,7 +82,7 @@ By clarifying goals, curating datasets, and selecting appropriate judges up fron
 
 ### 4.2. Designing Your Evaluation Dataset
 
-![Illustration of evaluation dataset design](assets/01-fundamental/image-3.png)
+![Illustration of evaluation dataset design](assets/01-fundamental-03.png)
 
 Your evaluation dataset defines what you test and how trustworthy your signals will be. At minimum, it should include inputs (queries) and, where appropriate, expected answers, per-row guidelines, and metadata that reflects retrieval and tool usage.
 
@@ -96,8 +96,8 @@ Your evaluation dataset defines what you test and how trustworthy your signals w
 
 ### 4.3. Operational Setup Requirements
 
-![Illustration of operational setup requirements](assets/01-fundamental/image-4.png)
+![Illustration of operational setup requirements](assets/01-fundamental-04.png)
 
 ## 5. Conclusion
 
-![Illustration summarizing AI agent evaluation](assets/01-fundamental/image-5.png)
+![Illustration summarizing AI agent evaluation](assets/01-fundamental-05.png)

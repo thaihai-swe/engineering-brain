@@ -14,13 +14,13 @@
 | [CS 186 Berkeley](courses/cs-186-berkeley.md) | `courses/` | Low | New |
 | [Database Systems Specialization](courses/database-systems-specialization.md) | `courses/` | Low | New |
 | [Grokking News Vietnam](courses/grokking-news-vietnam.md) | `courses/` | Low | New |
-| [Request Timeout Delivery Timeout](courses/request-timeout-delivery-timeout.md) | `courses/` | 🔥 High | New |
+| [Request Timeout Delivery Timeout](../system-design/building-blocks/traffic-and-control/request-timeout-delivery-timeout.md) | `courses/` | 🔥 High | New |
 | [Software Design & Architecture](courses/software-design-and-architecture.md) | `courses/` | Low | New |
-| [Crack Coding Interview](interview-prep/crack-coding-interview.md) | `interview-prep/` | Low | New |
-| [Grind 75](interview-prep/grind-75.md) | `interview-prep/` | 🔥 High | New |
-| [Grokking Coding Interview](interview-prep/grokking-coding-interview.md) | `interview-prep/` | Medium | New |
-| [Grokking DP Deep Dive](interview-prep/grokking-dp-deep-dive.md) | `interview-prep/` | Low | New |
-| [System Design Interview Vol 1-2 (ByteByteGo)](interview-prep/system-design-interview-vol-1-2-bytebytego.md) | `interview-prep/` | Low | New |
+| [Crack Coding Interview](interview-prep-trackers/crack-coding-interview.md) | `interview-prep/` | Low | New |
+| [Grind 75](interview-prep-trackers/grind-75.md) | `interview-prep/` | 🔥 High | New |
+| [Grokking Coding Interview](interview-prep-trackers/grokking-coding-interview.md) | `interview-prep/` | Medium | New |
+| [Grokking DP Deep Dive](interview-prep-trackers/grokking-dp-deep-dive.md) | `interview-prep/` | Low | New |
+| [System Design Interview Vol 1-2 (ByteByteGo)](interview-prep-trackers/system-design-interview-vol-1-2-bytebytego.md) | `interview-prep/` | Low | New |
 | [A Common-Sense Guide to DSA](books/a-common-sense-guide-to-dsa.md) | `books/` | — | Completed |
 | [Clean Code](books/clean-code.md) | `books/` | Low | Completed |
 | [Concurrency in C Cookbook](books/concurrency-in-c-cookbook.md) | `books/` | — | Completed |

@@ -20,8 +20,8 @@ Foundational Databricks Lakehouse, Generative AI, RAG with Agent Bricks, agentic
 - [02 — Finding Success with Generative AI](02-generative-ai/lesson-02-02-finding-success-with-generative-ai.md)
 
 ### 03 — RAG Agents with Agent Bricks
-- [01 — Retrieval Agents and Lakebase Search on Databricks](03-rag-agents-with-agent-bricks/lesson-03-01-retrieval-agents-and-lakebase-search-on-databricks.md)
-- [02 — Document Parsing and Chunking Strategies for AI Search](03-rag-agents-with-agent-bricks/lesson-03-02-document-parsing-and-chunking-strategies-for-ai-search.md)
+- [01 — Retrieval Agents and Lakebase Search on Databricks](03-rag-agents-with-agent-bricks/lesson-03-01-retrieval-agents-lakebase-search-databricks.md)
+- [02 — Document Parsing and Chunking Strategies for AI Search](03-rag-agents-with-agent-bricks/lesson-03-02-document-parsing-chunking-strategies-ai.md)
 - [03 — AI Search on Databricks](03-rag-agents-with-agent-bricks/lesson-03-03-ai-search-on-databricks.md)
 - [04 — Search Primitives](03-rag-agents-with-agent-bricks/lesson-03-04-search-primitives.md)
 - [04 — Exam Tips](03-rag-agents-with-agent-bricks/exam-tips.md)
@@ -29,7 +29,7 @@ Foundational Databricks Lakehouse, Generative AI, RAG with Agent Bricks, agentic
 
 ### 04 — Agentic Applications
 - [01 — Agents, MCP, and AI Governance](04-agentic-applications/lesson-04-01-agents-mcp-and-ai-governance.md)
-- [02 — Building Agents with the OpenAI Agents SDK and MLflow](04-agentic-applications/lesson-04-02-building-agents-with-the-openai-agents-sdk-and-mlflow.md)
+- [02 — Building Agents with the OpenAI Agents SDK and MLflow](04-agentic-applications/lesson-04-02-building-agents-openai-agents-sdk-mlflow.md)
 
 ### 05 — Evaluating AI Agents
 - [01 — Fundamentals of Agent Evaluation](05-evaluating-ai-agents/lesson-05-01-fundamental.md)

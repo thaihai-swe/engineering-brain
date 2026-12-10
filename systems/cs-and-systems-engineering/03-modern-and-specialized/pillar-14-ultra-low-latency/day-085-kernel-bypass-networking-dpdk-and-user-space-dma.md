@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering, modern-and-specialized]
 updated: 2026-12
 ---
 
-> **Navigation:** [⬅️ Previous: Day 84: Grand Compiler & Runtime Capstone Crucible](../pillar-13-compilers-and-runtimes/day-084-grand-compiler-and-runtime-capstone-crucible.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 14 Roadmap](roadmap.md) | [Next: Day 86: RDMA, RoCEv2, InfiniBand & Verbs Architecture ➡️](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md)
+> **Navigation:** [⬅️ Previous: Day 84: Grand Compiler & Runtime Capstone Crucible](../pillar-13-compilers-and-runtimes/day-084-grand-compiler-and-runtime-capstone-crucible.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 14 Roadmap](ultra-low-latency-roadmap.md) | [Next: Day 86: RDMA, RoCEv2, InfiniBand & Verbs Architecture ➡️](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md)
 
 ---
 
@@ -1673,4 +1673,4 @@ Second, without the hardware IOMMU provided by VFIO, granting a user-space appli
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 84: Grand Compiler & Runtime Capstone Crucible](../pillar-13-compilers-and-runtimes/day-084-grand-compiler-and-runtime-capstone-crucible.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 14 Roadmap](roadmap.md) | [Next: Day 86: RDMA, RoCEv2, InfiniBand & Verbs Architecture ➡️](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md)
+> **Navigation:** [⬅️ Previous: Day 84: Grand Compiler & Runtime Capstone Crucible](../pillar-13-compilers-and-runtimes/day-084-grand-compiler-and-runtime-capstone-crucible.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 14 Roadmap](ultra-low-latency-roadmap.md) | [Next: Day 86: RDMA, RoCEv2, InfiniBand & Verbs Architecture ➡️](day-086-rdma-rocev2-infiniband-and-verbs-architecture.md)

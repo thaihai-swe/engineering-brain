@@ -12,4 +12,4 @@ updated: 2026-12
 [System Design Principles (PDF)](../assets/system-design-principles.pdf)
 [System Design Interview Guide: FAANG and Startups (Exponent)](../assets/system-design-interview-guide-faang-and-startups-exponent-3-17-2025-11-35-46-pm.html)
 [Best Engineering Blogs, Articles, and Videos for System Design](../assets/best-engineering-blogs-articles-videos-for-system-design-4-28-2025-2-04-22-pm.html)
-![](assets/565670481-1348347013634408-8658250447395965458-n.jpg)
+![](assets/fundamentals-v2.jpg)

@@ -17,7 +17,7 @@ AI & agent state — Use Lakebase as an online feature store for ML models or as
 Native Unity Catalog integration — Governance, permissions, and identity flow seamlessly across the platform.
 With that foundation in place, the next question is: how do we search this data efficiently? That's where Lakebase Search comes in.
 
-![](assets/03-lakehouse-components/image.png)
+![](assets/03-lakehouse-components-00.png)
 
 ### 1.1  Lakebase Search for Retrieval
 
@@ -25,19 +25,19 @@ Managed retrieval products like Genie Agents handle document-based RAG end to en
 
 Lakebase Search (GA) adds hybrid vector and keyword search directly to Lakebase Postgres projects through two managed extensions:
 
-![alt text](assets/03-lakehouse-components/image-1.png)
+![alt text](assets/03-lakehouse-components-01.png)
 
 ### 1.2 Lakebase Search Modes: Vector, Keyword, and Hybrid
 
 
 - Vector (semantic) search
-![alt text](assets/03-lakehouse-components/image-3.png)
+![alt text](assets/03-lakehouse-components-03.png)
 
 - Keyword (full-text) search
-  ![alt text](assets/03-lakehouse-components/image-4.png)
+  ![alt text](assets/03-lakehouse-components-04.png)
 
 - Hybrid
- ![](assets/03-lakehouse-components/image-2.png)
+ ![](assets/03-lakehouse-components-02.png)
 
  
 ## 2. Comparing Lakeflow, Lakehouse, and Lakebase
@@ -62,12 +62,12 @@ Unity Cataklig as combination of database catalog, a file inventory and permissi
 ## 4. Genie Ontology
 Enable AI to understand enterprise context with a **continuously learning ontology**. Genie Ontology is a key component of the Lakehouse architecture, providing a structured representation of enterprise knowledge and relationships. It enables AI systems to understand the context of data and make informed decisions based on that understanding. Genie Ontology supports continuous learning, allowing organizations to adapt to changing business needs and improve the accuracy and relevance of AI-driven insights.
 
-![Genie Ontology](assets/overview/image-4.png)
+![Genie Ontology](assets/overview-04.png)
 
 ## 5. Genie One
 
 Genie One is a powerful AI assistant that leverages the capabilities of the Lakehouse architecture to provide intelligent insights and recommendations. It integrates seamlessly with the existing data infrastructure, enabling organizations to unlock the full potential of their data.
 
-![Genie One](assets/overview/image-5.png)
+![Genie One](assets/overview-05.png)
 
-![Genie One capabilities](assets/overview/image-6.png)
+![Genie One capabilities](assets/overview-06.png)

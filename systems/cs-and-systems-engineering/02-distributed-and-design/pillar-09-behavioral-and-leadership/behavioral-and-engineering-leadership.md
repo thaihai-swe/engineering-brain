@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering, distributed-and-design]
 updated: 2026-12
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 8: Linux Systems Programming & Observability](../pillar-08-linux-systems-and-observability/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [Next: Pillar 10: AI & Machine Learning Systems ➡️](../../03-modern-and-specialized/pillar-10-ai-and-ml-infrastructure/roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 8: Linux Systems Programming & Observability](../pillar-08-linux-systems-and-observability/linux-systems-observability-roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [Next: Pillar 10: AI & Machine Learning Systems ➡️](../../03-modern-and-specialized/pillar-10-ai-and-ml-infrastructure/ai-ml-infrastructure-roadmap.md)
 
 ---
 
@@ -204,4 +204,4 @@ Resilience cannot be proved through passive unit tests; it must be verified thro
 
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 8: Linux Systems Programming & Observability](../pillar-08-linux-systems-and-observability/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [Next: Pillar 10: AI & Machine Learning Systems ➡️](../../03-modern-and-specialized/pillar-10-ai-and-ml-infrastructure/roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 8: Linux Systems Programming & Observability](../pillar-08-linux-systems-and-observability/linux-systems-observability-roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [Next: Pillar 10: AI & Machine Learning Systems ➡️](../../03-modern-and-specialized/pillar-10-ai-and-ml-infrastructure/ai-ml-infrastructure-roadmap.md)

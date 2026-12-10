@@ -3,9 +3,16 @@
 
 [← Back to Engineering Brain](../README.md)
 
-## [Design Patterns](design-patterns/) (1 note)
+## Notes
 
-- [Comprehensive Software Design Patterns with When to Use](design-patterns/design-patterns.md)
+- [Comprehensive Software Design Patterns with When to Use](design-patterns.md)
+
+## [Decision Guides](decision-guides/) (4 notes)
+
+- [Backend Dependency Injection & Inversion of Control Decision Guide](decision-guides/dependency-injection-ioc-decision-guide.md)
+- [Backend Engineering Handbook — Guide 02: Domain-Driven Design Decision Guide](decision-guides/domain-driven-design-decision-guide.md)
+- [Backend Engineering Handbook — Guide 04](decision-guides/object-oriented-functional-design-decision-guide.md)
+- [Backend Engineering Handbook — Guide 03: SOLID & Software Design Principles](decision-guides/solid-software-design-principles-decision-guide.md)
 
 ## [Object Oriented Design](object-oriented-design/) (21 notes)
 

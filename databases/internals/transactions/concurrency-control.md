@@ -146,4 +146,4 @@ Way to implement: version number, timestamp. Version number is generally conside
 | Stages | Read --> Process --> Validate --> Commit/Abort | Validate --> Read --> Process --> Update |
 | Concurrency | High concurrency | Concurrency is limited |
 
-![](../assets/1-u6tjl1rzzjae1-wdttxbuw.webp)
+![](../assets/internals-1611.webp)

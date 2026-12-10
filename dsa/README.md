@@ -3,6 +3,11 @@
 
 [← Back to Engineering Brain](../README.md)
 
+## Notes
+
+- [DSA Learning Guide](dsa-learning.md)
+- [Roadmap Best Practice](roadmap-best-practice.md)
+
 ## [Algorithms](algorithms/) (8 notes)
 
 - [Algorithm Decision Guide](algorithms/algorithm-selection-guide.md)
@@ -28,8 +33,3 @@
 - [Trie (Prefix Tree)](data-structures/trie-prefix-tree.md)
 
 ## [DSA Deep Dive](deep-dive/README.md) (514 notes)
-
-## [Study Guides](study-guides/) (2 notes)
-
-- [DSA Learning Guide](study-guides/dsa-learning.md)
-- [Roadmap Best Practice](study-guides/roadmap-best-practice.md)

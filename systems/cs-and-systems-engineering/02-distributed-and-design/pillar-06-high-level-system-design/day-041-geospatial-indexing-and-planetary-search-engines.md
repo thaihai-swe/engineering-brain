@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering, distributed-and-design]
 updated: 2026-12
 ---
 
-> **Navigation:** [⬅️ Previous: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat](day-040-high-throughput-event-streaming-newsfeed-and-real-time-chat.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible ➡️](day-042-financial-ledgers-idempotency-and-hld-capstone-crucible.md)
+> **Navigation:** [⬅️ Previous: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat](day-040-high-throughput-event-streaming-newsfeed-real.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 6 Roadmap](high-level-system-design-roadmap.md) | [📖 Master Specification](high-level-system-design-master-specification.md) | [Next: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible ➡️](day-042-financial-ledgers-idempotency-hld-capstone.md)
 
 ---
 
@@ -1917,4 +1917,4 @@ When clients issue high-offset queries (`from: 100000`), coordinator nodes merge
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat](day-040-high-throughput-event-streaming-newsfeed-and-real-time-chat.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 6 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible ➡️](day-042-financial-ledgers-idempotency-and-hld-capstone-crucible.md)
+> **Navigation:** [⬅️ Previous: Day 40: High-Throughput Event Streaming, Newsfeed & Real-Time Chat](day-040-high-throughput-event-streaming-newsfeed-real.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 6 Roadmap](high-level-system-design-roadmap.md) | [📖 Master Specification](high-level-system-design-master-specification.md) | [Next: Day 42: Financial Ledgers, Idempotency & HLD Capstone Crucible ➡️](day-042-financial-ledgers-idempotency-hld-capstone.md)

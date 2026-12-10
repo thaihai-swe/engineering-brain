@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering, core-systems]
 updated: 2026-12
 ---
 
-> **Navigation:** [⬅️ Previous: Day 11: Syscalls & Zero-Copy](day-011-linux-io-subsystems-syscall-architecture-and-zero-copy.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 2 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 13: Synchronization, Futex & CAS ➡️](day-013-synchronization-primitives-and-lock-free-internals-futex-and-cas.md)
+> **Navigation:** [⬅️ Previous: Day 11: Syscalls & Zero-Copy](day-011-linux-io-subsystems-syscall-architecture-zero.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 2 Roadmap](operating-systems-roadmap.md) | [📖 Master Specification](operating-systems-master-specification.md) | [Next: Day 13: Synchronization, Futex & CAS ➡️](day-013-synchronization-primitives-lock-free-internals.md)
 
 ---
 
@@ -1661,4 +1661,4 @@ interval:s:5 {
 
 ---
 
-> **Navigation:** [⬅️ Previous: Day 11: Syscalls & Zero-Copy](day-011-linux-io-subsystems-syscall-architecture-and-zero-copy.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 2 Roadmap](roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Day 13: Synchronization, Futex & CAS ➡️](day-013-synchronization-primitives-and-lock-free-internals-futex-and-cas.md)
+> **Navigation:** [⬅️ Previous: Day 11: Syscalls & Zero-Copy](day-011-linux-io-subsystems-syscall-architecture-zero.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 2 Roadmap](operating-systems-roadmap.md) | [📖 Master Specification](operating-systems-master-specification.md) | [Next: Day 13: Synchronization, Futex & CAS ➡️](day-013-synchronization-primitives-lock-free-internals.md)

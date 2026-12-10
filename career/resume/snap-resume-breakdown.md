@@ -7,7 +7,7 @@ Created: 2023-03-18T12:25:00
 ---
 
 # Snap Inc. First-Job Resume Breakdown
-![](assets/im-breaking-down-step-by-step-the-resume-that-i-had-after-my-first-job-at-snap-inc-01.png)
+![](assets/snap-resume-breakdown-01.png)
 Let's break it down below, as I've color coordinated it so you can find parts of the resume easier👇
 💡Red = Action Verbs: I start each experience with an action verb; if it's in a current position, you can put as "present" and if past, you put as -Ed (Example of great action verbs: Collaborated, managed, improved, analyzed)
 💡Orange = Hard Skills: I put the specific hard skills and platform based skills throughout my resume to show that I fit the job description's qualifications; at the bottom, I also have the skills and match them to my experiences where applicable. (Example: I was going into Ops roles so I put relevant skills from the industry I learned from my own research/networking with others in the role)

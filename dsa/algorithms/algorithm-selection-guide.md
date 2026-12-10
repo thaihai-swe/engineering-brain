@@ -169,9 +169,9 @@ graph TD
   AE -->|No| AG[Brute Force]
 ```
 
-![](assets/untitled-diagram-2025-01-15-160909.png)
-![](assets/untitled-diagram-2025-01-15-160753.svg)
-![](assets/untitled-diagram-2025-01-15-160753.svg)
+![](assets/algorithms-20250115160909.png)
+![](assets/algorithms-20250115160753.svg)
+![](assets/algorithms-20250115160753.svg)
 
 ## Another tree
 
