@@ -3,6 +3,11 @@
 
 [← Back to Engineering Brain](../README.md)
 
+## Notes
+
+- [Fundamental Concept Comparison](software-engineering-concept-comparisons.md)
+- [Fundamental Concept](software-engineering-concepts.md)
+
 ## [Caching](caching/) (1 note)
 
 - [Cache Eviction Strategies](caching/cache-eviction-strategy.md)
@@ -15,7 +20,7 @@
 
 - [Out of Order Concurrency Handling](concurrency/out-of-order-concurrency-handling.md)
 
-## [CS & Systems Engineering](cs-and-systems-engineering/) (123 notes)
+## [CS & Systems Engineering](cs-and-systems-engineering/roadmap.md) (123 notes)
 
 - **Start here:** [🏛️ MASTER COMPUTER SCIENCE & SYSTEMS ENGINEERING ROADMAP](cs-and-systems-engineering/roadmap.md)
 - [01 Core Systems](cs-and-systems-engineering/01-core-systems/) (36 notes)
@@ -26,12 +31,12 @@
 ## [Networking](networking/) (2 notes)
 
 - [Communication Protocols](networking/communication-protocols.md)
-- [Networking](networking/networking.md)
+- [Networking](networking/networking-overview.md)
 
 ## [Operating Systems](operating-systems/) (2 notes)
 
-- [Operating Systems Interview Questions](operating-systems/interview-question.md)
-- [Operating Systems Notes](operating-systems/os-notes.md)
+- [Operating Systems Interview Questions](operating-systems/operating-systems-interview-questions.md)
+- [Operating Systems Notes](operating-systems/operating-systems-overview.md)
 
 ## [Performance](performance/) (1 note)
 

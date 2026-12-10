@@ -20,6 +20,6 @@ updated: 2026-12
 [Asia Tech Salary Report 2024 | NodeFlair](https://nodeflair.com/salaries/report-2024)
 
 [https://nodeflair.com/blog/the-only-salary-guide-singapore-based-software-engineers-need](https://nodeflair.com/blog/the-only-salary-guide-singapore-based-software-engineers-need)
-- [Note When Change Job](note-when-change-job.md)
+- [Note When Change Job](when-to-change-jobs.md)
 - Travel *(Notion page not exported)*
 - Referral *(Notion page not exported)*

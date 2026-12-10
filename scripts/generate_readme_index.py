@@ -28,25 +28,24 @@ TOP_ORDER = [
     "ai-engineering",
     "career",
     "resources",
-    "scripts",
 ]
-CONTENT_SECTIONS = [s for s in TOP_ORDER if s != "scripts"]
 SECTION_META = {
     "roadmaps": ("Roadmaps", "Master learning plans, trackers, and enterprise engineering roadmaps."),
     "dsa": ("DSA", "Algorithms, data structures, learning guides, and 68-week DSA deep dive."),
     "systems": ("Systems", "OS, networking, cloud, concurrency, and CS & Systems Engineering track (+ C++ labs)."),
-    "databases": ("Databases", "Database fundamentals, internals, SQL, SQL Server guides, and Query Profiler."),
+    "databases": ("Databases", "Database fundamentals, internals, SQL, SQL Server guides, and query profiling."),
     "system-design": ("System Design", "High-level design: concepts, building blocks, architecture, APIs, and case studies."),
     "software-design": ("Software Design", "Low-level design: OOD, SOLID principles, design patterns, and LLD case studies."),
     "languages": ("Languages", "Language-specific notes and runtime internals (C# / .NET)."),
     "ai-engineering": ("AI Engineering", "LLM & agentic engineering notes and Anthropic / Databricks tracks."),
     "career": ("Career", "Resume guides, interview preparation, job search notes, and achievements."),
     "resources": ("Resources", "Study & reading backlog, books, external courses, CMU syllabi, and interview prep."),
-    "scripts": ("Scripts", "Repository automation, note template, index generation, and link verification."),
 }
 SPECIAL_NAMES = {
     "ai-engineering": "AI Engineering",
-    "career-and-swe": "Career & SWE",
+    "software-engineering-career": "Software Engineering & Career",
+    "sql-server": "SQL Server",
+    "02-generative-ai": "02 Generative AI",
     "ccar-p": "CCAR-P",
     "ccdv-p": "CCDV-P",
     "cs-and-systems-engineering": "CS & Systems Engineering",
@@ -143,95 +142,21 @@ def doc_title(path: Path) -> str:
 
 
 def find_entrypoint(folder: Path) -> Path | None:
-    for name in ("README.md", "roadmap.md", "dsa-roadmap.md", "overview.md", "backlog.md"):
+    for name in ("README.md", "roadmap.md", "dsa-roadmap.md", "system-design-overview.md", "overview.md"):
         cand = folder / name
         if cand.exists():
             return cand
     return None
 
 
-def build_tree(root: Path, max_depth: int = 3) -> str:
-    lines = ["engineering-brain/"]
-
-    def walk(dp: Path, prefix: str = "", depth: int = 1):
-        entries = sorted(
-            [e for e in dp.iterdir() if e.is_dir() and e.name not in SKIP_DIRS and not e.name.startswith(".")],
-            key=lambda e: (TOP_ORDER.index(e.name) if depth == 1 and e.name in TOP_ORDER else 999, e.name),
-        )
-        rel_dp = dp.relative_to(root).as_posix() if dp != root else ""
-        if rel_dp == "dsa/deep-dive":
-            phases = [e for e in entries if e.name.startswith("phase-")]
-            others = [e for e in entries if not e.name.startswith("phase-")]
-            for e in others:
-                lines.append(f"{prefix}├── {e.name}/")
-            if phases:
-                lines.append(f"{prefix}└── {phases[0].name}/ … {phases[-1].name}/ ({len(phases)} phases)")
-            return
-        if rel_dp == "databases/query-profiler":
-            phases = [e for e in entries if e.name.startswith("phase-")]
-            if phases:
-                lines.append(f"{prefix}└── {phases[0].name}/ … {phases[-1].name}/ ({len(phases)} phases)")
-                return
-        for i, e in enumerate(entries):
-            last = i == len(entries) - 1
-            branch, cont = ("└── ", "    ") if last else ("├── ", "│   ")
-            lines.append(f"{prefix}{branch}{e.name}/")
-            if depth < max_depth:
-                walk(e, prefix + cont, depth + 1)
-
-    walk(root)
-    return "\n".join(lines) + "\n"
-
-
 def build_index(root: Path) -> str:
-    lines: list[str] = []
-    lines.append("| Domain | Purpose | Notes |")
-    lines.append("| :--- | :--- | ---: |")
-    total_notes = 0
-    for sec in TOP_ORDER:
-        p = root / sec
-        if not p.exists():
-            continue
-        _, desc = SECTION_META[sec]
-        n = count_md(p)
-        total_notes += n
-        link = f"{sec}/README.md" if (p / "README.md").exists() else f"{sec}/"
-        lines.append(f"| [`{sec}/`]({link}) | {desc} | {n} |")
-    lines.append(f"| **Total** | | **{total_notes}** |")
-    lines.append("")
-
-    for sec in CONTENT_SECTIONS:
-        sec_path = root / sec
-        if not sec_path.exists():
-            continue
-        title, _ = SECTION_META[sec]
-        lines.append(f"### {title}")
-        lines.append("")
-
-        top_mds = sorted(f for f in sec_path.iterdir() if f.is_file() and f.suffix == ".md" and f.name != "README.md")
-        if top_mds:
-            links = ", ".join(f"[{doc_title(f)}]({f.relative_to(root).as_posix()})" for f in top_mds)
-            lines.append(f"- **Overview & Trackers** — {links}")
-
-        subdirs = sorted(d for d in sec_path.iterdir() if d.is_dir() and d.name not in SKIP_DIRS)
-        for d in subdirs:
-            rel = d.relative_to(root).as_posix()
-            entry = find_entrypoint(d)
-            d_link = f"{rel}/README.md" if (d / "README.md").exists() else f"{rel}/"
-            children = sorted(c for c in d.iterdir() if c.is_dir() and c.name not in SKIP_DIRS)
-            if sec == "ai-engineering" and children:
-                child_parts = []
-                for c in children:
-                    c_entry = find_entrypoint(c)
-                    c_rel = c_entry.relative_to(root).as_posix() if c_entry else c.relative_to(root).as_posix() + "/"
-                    child_parts.append(f"[{humanize(c.name)}]({c_rel}) ({count_md(c)})")
-                lines.append(f"- **[{humanize(d.name)}]({d_link})** — " + ", ".join(child_parts))
-            else:
-                entry_note = f" · [Start here]({entry.relative_to(root).as_posix()})" if entry else ""
-                lines.append(f"- **[{humanize(d.name)}]({d_link})** ({format_dir_count(d)}){entry_note}")
-        lines.append("")
-
-    return "\n".join(lines).rstrip() + "\n"
+    lines = ["| Domain | What belongs here |", "| :--- | :--- |"]
+    for domain in TOP_ORDER:
+        folder = root / domain
+        if folder.is_dir():
+            title, description = SECTION_META[domain]
+            lines.append(f"| [{title}]({folder_link(folder, root)}) | {description} |")
+    return "\n".join(lines) + "\n"
 
 
 def can_write_hub(path: Path) -> bool:
@@ -244,68 +169,56 @@ def can_write_hub(path: Path) -> bool:
         return False
 
 
+def content_dirs(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.iterdir() if p.is_dir() and p.name not in SKIP_DIRS and not p.name.startswith("."))
+
+
+def folder_link(folder: Path, origin: Path) -> str:
+    entry = find_entrypoint(folder)
+    if entry:
+        return entry.relative_to(origin).as_posix()
+    return folder.relative_to(origin).as_posix() + "/"
+
+
 def render_domain_hub(folder: Path) -> str:
-    """Render a concise Map of Content README.md for a top-level domain."""
-    title = humanize(folder.name)
-    rel_root = Path(*([".."] * len(folder.relative_to(ROOT).parts))).as_posix()
-    lines = [
-        AUTO_MARKER,
-        f"# {title}",
-        "",
-        f"[← Back to Engineering Brain]({rel_root}/README.md)",
-        "",
-    ]
+    """List notes for small collections and link to entry points for large tracks."""
+    lines = [AUTO_MARKER, f"# {humanize(folder.name)}", "", "[← Back to Engineering Brain](../README.md)", ""]
 
-    direct_mds = sorted(f for f in folder.iterdir() if f.is_file() and f.suffix == ".md" and f.name != "README.md")
+    direct_mds = sorted(f for f in folder.glob("*.md") if f.name != "README.md")
     if direct_mds:
-        lines.append("## Notes")
-        lines.append("")
-        for f in direct_mds:
-            lines.append(f"- [{doc_title(f)}]({f.name})")
+        lines.extend(["## Notes", ""])
+        for md in direct_mds:
+            lines.append(f"- [{doc_title(md)}]({md.name})")
         lines.append("")
 
-    subdirs = sorted(d for d in folder.iterdir() if d.is_dir() and d.name not in SKIP_DIRS)
-    for d in subdirs:
-        n = count_md(d)
-        sub_readme = d / "README.md"
-        entry = find_entrypoint(d)
-        heading_link = f"{d.name}/README.md" if sub_readme.exists() else f"{d.name}/"
-        lines.append(f"## [{humanize(d.name)}]({heading_link}) ({format_dir_count(d)})")
-        lines.append("")
-        # For large directories (e.g. deep-dive, cs-and-systems-engineering, anthropic, databricks), link entrypoint + child dirs only
-        if n > 60:
-            if entry:
-                lines.append(f"- **Start here:** [{doc_title(entry)}]({entry.relative_to(folder).as_posix()})")
-            sub_children = sorted(c for c in d.iterdir() if c.is_dir() and c.name not in SKIP_DIRS)
-            if len(sub_children) <= 20:
-                for c in sub_children:
-                    c_entry = find_entrypoint(c)
-                    c_target = c_entry.relative_to(folder).as_posix() if c_entry else f"{c.relative_to(folder).as_posix()}/"
-                    lines.append(f"- [{humanize(c.name)}]({c_target}) ({format_dir_count(c)})")
-            else:
-                lines.append(f"- Contains **{len(sub_children)}** sequential modules (`{sub_children[0].name}` → `{sub_children[-1].name}`).")
-            lines.append("")
+    for child in content_dirs(folder):
+        entry = find_entrypoint(child)
+        target = folder_link(child, folder)
+        lines.extend([f"## [{humanize(child.name)}]({target}) ({format_dir_count(child)})", ""])
+        if entry and entry.name == "README.md":
             continue
-
-        # Otherwise list direct & nested markdown notes cleanly
-        mds = sorted(p for p in d.rglob("*.md") if p.name != "README.md" and ".git" not in p.parts)
-        for md in mds:
-            rel = md.relative_to(folder).as_posix()
-            lines.append(f"- [{doc_title(md)}]({rel})")
+        if count_md(child) > 60:
+            if entry:
+                lines.append(f"- **Start here:** [{doc_title(entry)}]({target})")
+            for subfolder in content_dirs(child):
+                lines.append(f"- [{humanize(subfolder.name)}]({folder_link(subfolder, folder)}) ({format_dir_count(subfolder)})")
+        else:
+            for md in sorted(child.rglob("*.md")):
+                if md.name != "README.md":
+                    lines.append(f"- [{doc_title(md)}]({md.relative_to(folder).as_posix()})")
         lines.append("")
-
     return "\n".join(lines).rstrip() + "\n"
 
 
 def update_hubs(root: Path) -> int:
-    targets = [root / sec for sec in CONTENT_SECTIONS]
     written = 0
-    for folder in targets:
-        if not folder.exists():
+    for sec in TOP_ORDER:
+        domain = root / sec
+        if not domain.is_dir():
             continue
-        hub = folder / "README.md"
+        hub = domain / "README.md"
         if can_write_hub(hub):
-            hub.write_text(render_domain_hub(folder), encoding="utf-8")
+            hub.write_text(render_domain_hub(domain), encoding="utf-8")
             written += 1
     return written
 
@@ -411,31 +324,20 @@ def check_links(root: Path) -> int:
 def render_readme(root: Path) -> str:
     return (
         "# Engineering Brain\n\n"
-        "A personal software and AI engineering knowledge system organized **domain-first** for VS Code and standard GitHub Markdown.\n\n"
-        "## Overview & Index\n\n"
+        "Software and AI engineering notes, study tracks, and decision guides. "
+        "Start with a domain below; its README links to the topics, courses, and individual notes.\n\n"
+        "## Browse by domain\n\n"
         f"{build_index(root)}\n"
-        "## Folder Structure\n\n"
-        "```text\n"
-        f"{build_tree(root)}"
-        "```\n\n"
-        "## Naming & Organization Conventions\n\n"
-        "1. **Domain-first root:** Place every note and deep-dive curriculum inside its engineering domain (`dsa/`, `systems/`, `databases/`, `system-design/`, `software-design/`, `languages/`, `ai-engineering/`).\n"
-        "2. **Lowercase `kebab-case`:** Use ASCII lowercase letters, digits, and hyphens for all folders and Markdown files (no spaces, colons `:`, or em-dashes `—`).\n"
-        "3. **Zero-padded sequences:** Prefix ordered folders/files with `01-`, `week-01-`, `day-001-`, or `lesson-03-01-` so VS Code and GitHub sort them naturally.\n"
-        "4. **Local assets:** Store images and PDFs in a sibling `assets/` directory and reference them via standard relative Markdown paths.\n"
-        "5. **Standard Markdown only:** Avoid Obsidian-only syntax (`[[wikilinks]]`, `> [!note]+`); use standard headings, relative links, and GFM alerts.\n"
-        "6. **New note template:** Start new notes from [`scripts/note-template.md`](scripts/note-template.md) with minimal YAML frontmatter.\n"
-        "7. **Keep indexes & links healthy:**\n\n"
-        "```bash\n"
-        "python3 scripts/generate_readme_index.py --update-hubs --lint-names --check-links\n"
-        "```\n"
+        "## Maintain the repository\n\n"
+        "- [Repository guide](AGENTS.md): placement, filenames, assets, and maintenance commands.\n"
+        "- [New note template](scripts/note-template.md)\n"
     )
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-write", action="store_true", help="Run checks without modifying README files.")
-    ap.add_argument("--update-hubs", action="store_true", help="Generate/update auto-generated domain README.md hubs.")
+    ap.add_argument("--update-hubs", action="store_true", help="Generate/update domain README.md hubs.")
     ap.add_argument("--lint-names", action="store_true", help="Lint folder and file naming conventions.")
     ap.add_argument("--check-links", action="store_true", help="Audit all local Markdown links.")
     args = ap.parse_args()

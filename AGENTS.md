@@ -6,17 +6,21 @@ This repository (`engineering-brain`) is a personal software and AI engineering 
 
 | Folder | Put Here | Do NOT Put Here |
 | :--- | :--- | :--- |
-| `roadmaps/` | Master learning roadmaps, multi-domain study plans, and trackers (`career-and-swe/`, `enterprise-engineering/`) | Individual topic notes |
+| `roadmaps/` | Master learning roadmaps, multi-domain study plans, and trackers (`software-engineering-career/`, `enterprise-engineering/`) | Individual topic notes |
 | `dsa/` | Algorithms, data structures, DSA learning guides, and the 68-week `deep-dive/` curriculum | System design or OOD notes |
 | `systems/` | OS, networking, concurrency, caching, cloud, performance, web fundamentals, and `cs-and-systems-engineering/` (including C++ `labs/`) | Application-level HLD case studies |
-| `databases/` | Database fundamentals, internals, SQL, SQL Server decision guides, and `query-profiler/` | General distributed systems notes |
+| `databases/` | Database fundamentals, internals, SQL, `sql-server/` decision guides, and `query-profiling/` | General distributed systems notes |
 | `system-design/` | High-level design (HLD): concepts, building blocks, architecture patterns, API design, case studies, frontend | Low-level OOP/OOD class design |
 | `software-design/` | Low-level design (LLD): OOD, SOLID, design patterns, and OOD case studies | Distributed HLD architecture |
 | `languages/` | Language-specific notes and runtime internals (`csharp/`, and future languages) | Language-agnostic CS concepts |
-| `ai-engineering/` | AI & agentic systems, LLM architecture, and vendor tracks (`anthropic/`, `databricks/`) | Non-AI infrastructure notes |
+| `ai-engineering/` | AI & agentic systems, LLM architecture, and vendor courses (`anthropic/`, `databricks/`) | Non-AI infrastructure notes |
 | `career/` | Resume guides, behavioral/interview prep, job search notes, and annual `achievements/` brag logs | Technical study notes |
-| `resources/` | Study & reading `backlog.md`, `books/`, `courses/`, `cmu-courses/`, and `interview-prep/` trackers | Finished evergreen reference notes |
+| `resources/` | Study & reading `study-and-reading-backlog.md`, `books/`, `courses/`, `cmu-courses/`, and `interview-prep/` trackers | Finished evergreen reference notes |
 | `scripts/` | Repo maintenance scripts (index generator, filename linter, link checker, note template) | Learning notes |
+
+Put topics, curricula, and vendor folders directly under their domain. Add another level only when it describes a meaningful subdivision, such as phases and weeks in a curriculum.
+
+The root `README.md` links to domain READMEs. Domain READMEs link to notes and course entry points; course READMEs own the lesson order. Keep one canonical copy of each note and link to it from other collections. Keep distinct notes when they serve different purposes, such as an engine-agnostic SQL explanation and a SQL Server decision guide.
 
 ## 2. Naming & Formatting Conventions
 

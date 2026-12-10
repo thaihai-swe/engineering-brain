@@ -4,7 +4,7 @@ tags: [systems, cs-and-systems-engineering, modern-and-specialized]
 updated: 2026-12
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 14: Ultra-Low Latency](../pillar-14-ultra-low-latency/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 15 Roadmap](roadmap.md) | [Next: Master Decision Compass & 24-Week Roadmap ➡️](../../10-master-decision-compass-and-16-week-roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 14: Ultra-Low Latency](../pillar-14-ultra-low-latency/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 15 Roadmap](roadmap.md) | [Next: Master Decision Compass & 24-Week Roadmap ➡️](../../10-decision-compass-and-roadmap.md)
 
 ---
 
@@ -1443,4 +1443,4 @@ Master these 20–30 second verbal explanations for high-pressure technical arch
 
 ---
 
-> **Navigation:** [⬅️ Previous: Pillar 14: Ultra-Low Latency](../pillar-14-ultra-low-latency/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 15 Roadmap](roadmap.md) | [Next: Master Decision Compass & 24-Week Roadmap ➡️](../../10-master-decision-compass-and-16-week-roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 14: Ultra-Low Latency](../pillar-14-ultra-low-latency/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📋 Pillar 15 Roadmap](roadmap.md) | [Next: Master Decision Compass & 24-Week Roadmap ➡️](../../10-decision-compass-and-roadmap.md)

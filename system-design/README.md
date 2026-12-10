@@ -3,27 +3,29 @@
 
 [← Back to Engineering Brain](../README.md)
 
-## [API](api/) (6 notes)
+## [API Design](api-design/) (6 notes)
 
-- [The Complete Guide to API Architecture Styles for Software Engineers](api/api-architecture-styles.md)
-- [API (Application Programming Interface)](api/api-design.md)
-- [File Service API Design](api/file-service.md)
-- [Messenger Service API Design](api/messenger-service.md)
-- [Search Service API Design](api/search-service.md)
-- [Video Streaming API Design](api/video-streaming.md)
+- [The Complete Guide to API Architecture Styles for Software Engineers](api-design/api-architecture-styles.md)
+- [API (Application Programming Interface)](api-design/api-design-fundamentals.md)
+- [File Service API Design](api-design/file-service.md)
+- [Messenger Service API Design](api-design/messenger-service.md)
+- [Search Service API Design](api-design/search-service.md)
+- [Video Streaming API Design](api-design/video-streaming.md)
 
-## [Architecture](architecture/) (10 notes)
+## [Architecture Patterns](architecture-patterns/) (10 notes)
 
-- [Architecture for Containerized .NET Applications](architecture/architecture-for-containerized-net-applications.md)
-- [Dead Letter Queue (DLQ)](architecture/dlq.md)
-- [Enterprise Architecture Taxonomy](architecture/enterprise-architecture-taxonomy.md)
-- [Event Driven Architecture](architecture/event-driven-architecture.md)
-- [Event Sourcing](architecture/event-sourcing.md)
-- [Idempotent Handling](architecture/idempotent-handling.md)
-- [Kafka and RabbitMQ](architecture/kafka-and-rabbit-mq.md)
-- [Microservice Challenges](architecture/microservice-challenges.md)
-- [Polling and Long Polling](architecture/polling-long-polling.md)
-- [Transaction Outbox Pattern](architecture/transaction-outbox-pattern.md)
+- [Architecture for Containerized .NET Applications](architecture-patterns/architecture-for-containerized-net-applications.md)
+- [Dead Letter Queue (DLQ)](architecture-patterns/dead-letter-queues.md)
+- [Enterprise Architecture Taxonomy](architecture-patterns/enterprise-architecture-taxonomy.md)
+- [Event Driven Architecture](architecture-patterns/event-driven-architecture.md)
+- [Event Sourcing](architecture-patterns/event-sourcing.md)
+- [Idempotent Handling](architecture-patterns/idempotent-handling.md)
+- [Kafka and RabbitMQ](architecture-patterns/kafka-and-rabbit-mq.md)
+- [Microservice Challenges](architecture-patterns/microservice-challenges.md)
+- [Polling and Long Polling](architecture-patterns/polling-long-polling.md)
+- [Transaction Outbox Pattern](architecture-patterns/transaction-outbox-pattern.md)
+
+## [Backend Decision Guides](backend-decision-guides/README.md) (20 notes)
 
 ## [Building Blocks](building-blocks/) (15 notes)
 
@@ -55,19 +57,19 @@
 - [WhatsApp](case-studies/whatsapp.md)
 - [YouTube](case-studies/youtube.md)
 
-## [Concepts](concepts/) (10 notes)
-
-- [System Design Characteristics](concepts/characteristics.md)
-- [System Design Summary & Conclusion](concepts/conclusion.md)
-- [Distributed System Basic Concepts and Theorems](concepts/distributed-system-basic-concepts-and-theorems.md)
-- [Estimate Request Processing Time](concepts/estimate-request-processing-time.md)
-- [Estimation](concepts/estimation.md)
-- [How to Do System Design](concepts/how-to-do-system-design.md)
-- [Non Functional System Characteristic](concepts/non-functional-system-characteristic.md)
-- [System Design Overview](concepts/overview.md)
-- [System Design Hub & Reading Resources](concepts/system-design-hub.md)
-- [System Design Use Cases](concepts/use-case.md)
-
 ## [Frontend](frontend/) (1 note)
 
-- [Front-End System Design](frontend/frontend.md)
+- [Front-End System Design](frontend/frontend-system-design.md)
+
+## [Fundamentals](fundamentals/system-design-overview.md) (10 notes)
+
+- [Distributed System Basic Concepts and Theorems](fundamentals/distributed-system-basic-concepts-and-theorems.md)
+- [Estimate Request Processing Time](fundamentals/estimate-request-processing-time.md)
+- [Estimation](fundamentals/estimation.md)
+- [How to Do System Design](fundamentals/how-to-do-system-design.md)
+- [Non Functional System Characteristic](fundamentals/non-functional-system-characteristic.md)
+- [System Design Characteristics](fundamentals/system-characteristics.md)
+- [System Design Overview](fundamentals/system-design-overview.md)
+- [System Design Hub & Reading Resources](fundamentals/system-design-reading-guide.md)
+- [System Design Summary & Conclusion](fundamentals/system-design-summary.md)
+- [System Design Use Cases](fundamentals/system-design-use-cases.md)

@@ -7,7 +7,7 @@ updated: 2026-12
 # 🌐 PILLAR 15: BROWSER ENGINES, CLIENT PLATFORMS & WEBASSEMBLY
 ## *Granular 7-Day Mastery Roadmap, Daily Production Labs & Grand Silicon-to-AI Capstone Crucible (Days 92–98)*
 
-> **Navigation:** [⬅️ Previous: Pillar 14: Ultra-Low Latency](../pillar-14-ultra-low-latency/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Master Decision Compass & 24-Week Roadmap ➡️](../../10-master-decision-compass-and-16-week-roadmap.md)
+> **Navigation:** [⬅️ Previous: Pillar 14: Ultra-Low Latency](../pillar-14-ultra-low-latency/roadmap.md) | [🏠 Master Navigation Hub](../../roadmap.md) | [📖 Master Specification](master-specification.md) | [Next: Master Decision Compass & 24-Week Roadmap ➡️](../../10-decision-compass-and-roadmap.md)
 
 ---
 

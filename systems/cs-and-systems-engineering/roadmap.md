@@ -49,7 +49,7 @@ The curriculum is modularized into 17 dedicated, publication-grade engineering s
 | **13** | **Pillar 13: Compilers & Low-Latency GC**| Generational Tracing GC, Card Tables, Java ZGC Colored Pointers & Load Barriers (<1ms pause), Go Tri-Color Collector, Tiered JIT (C1/C2, V8), Rust Borrow Checker | [PILLAR_13_COMPILERS_RUNTIMES_AND_GARBAGE_COLLECTION/ROADMAP.md](03-modern-and-specialized/pillar-13-compilers-and-runtimes/roadmap.md) |
 | **14** | **Pillar 14: Ultra-Low Latency & Bypass**| Linux Stack Overhead vs DPDK PMD (<500ns), RDMA RoCEv2 Zero-Copy DMA, LMAX Disruptor Single-Writer Ring Buffer, Core Pinning (`isolcpus`), PCIe Gen5 / CXL | [PILLAR_14_ULTRA_LOW_LATENCY_AND_KERNEL_BYPASS/ROADMAP.md](03-modern-and-specialized/pillar-14-ultra-low-latency/roadmap.md) |
 | **15** | **Pillar 15: Browser Engines & WebAssembly**| Chromium Blink Multi-Process, Critical Rendering Pipeline (Reflow vs Paint vs Compositor), V8 Event Loop Microtask Checkpoint Invariant, Wasm SIMD128, Web Vitals | [PILLAR_15_BROWSER_ENGINES_AND_CLIENT_PLATFORMS/ROADMAP.md](03-modern-and-specialized/pillar-15-browser-engines/roadmap.md) |
-| **Compass** | **Master Decision Compass & 24-Week Plan** | Grand 15-Pillar Decision Tree, Cross-Pillar 24-Week Study Calendar, 45-Minute Senior/Staff Interview Playbook, Big Tech Candidate Scoring Audit Rubric | [10_MASTER_DECISION_COMPASS_AND_16_WEEK_ROADMAP.md](10-master-decision-compass-and-16-week-roadmap.md) |
+| **Compass** | **Master Decision Compass & 24-Week Plan** | Grand 15-Pillar Decision Tree, Cross-Pillar 24-Week Study Calendar, 45-Minute Senior/Staff Interview Playbook, Big Tech Candidate Scoring Audit Rubric | [10_MASTER_DECISION_COMPASS_AND_16_WEEK_ROADMAP.md](10-decision-compass-and-roadmap.md) |
 
 ---
 
@@ -169,4 +169,4 @@ When executing a Senior (L5) or Staff (L6+) System Design interview at Google, M
 
 > [!TIP]
 > **Recommended Study Path:**
-> Start by reading [00_MANIFESTO_AND_PEDAGOGICAL_FRAMEWORK.md](00-manifesto-and-pedagogical-framework.md) to internalize the 5W1H taxonomy and the 20–30s spoken interview drill protocol. Then follow the 24-week progression through [Pillar 1](01-core-systems/pillar-01-computer-architecture/roadmap.md) to [Pillar 15](03-modern-and-specialized/pillar-15-browser-engines/roadmap.md), and culminate with [The Grand Decision Compass & 24-Week Roadmap](10-master-decision-compass-and-16-week-roadmap.md).
+> Start by reading [00_MANIFESTO_AND_PEDAGOGICAL_FRAMEWORK.md](00-manifesto-and-pedagogical-framework.md) to internalize the 5W1H taxonomy and the 20–30s spoken interview drill protocol. Then follow the 24-week progression through [Pillar 1](01-core-systems/pillar-01-computer-architecture/roadmap.md) to [Pillar 15](03-modern-and-specialized/pillar-15-browser-engines/roadmap.md), and culminate with [The Grand Decision Compass & 24-Week Roadmap](10-decision-compass-and-roadmap.md).

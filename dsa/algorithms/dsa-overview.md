@@ -34,7 +34,7 @@ Set of operations performed in a step-by-step manner to execute a task.
 | O (2^n) | Exponential | Time doubles with each + 1 to input | Each +1 to input doubles operations | Recursive Fibonacci | 1024 |   |   |
 
 ![](assets/dsa-overview-01.png)
-[Algorithm Decision Guide](decision.md)
+[Algorithm Decision Guide](algorithm-selection-guide.md)
 [Data Structures](../README.md)
 [Algorithms Overview](algorithms-overview.md)
 [Decision Techniques and Patterns](decision-technique-and-patterns.md)

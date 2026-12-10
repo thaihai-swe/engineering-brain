@@ -5,23 +5,23 @@
 
 ## Notes
 
-- [Experience & Accomplishments](experience.md)
+- [Experience & Accomplishments](experience-and-accomplishments.md)
 
 ## [Achievements](achievements/) (1 note)
 
-- [2026 Achievements & Brag Log](achievements/2026.md)
+- [2026 Achievements & Brag Log](achievements/2026-achievements.md)
 
-## [Interview](interview/) (3 notes)
+## [Interview Prep](interview-prep/) (3 notes)
 
-- [Grokking the Product Architecture Interview](interview/grokking-the-product-architecture-interview.md)
-- [General Behavioral Interview Questions](interview/interview-general-behavioral-questions.md)
-- [Tips for Answering Tricky Behavioral Interview Questions](interview/tricky-behavioral-interview-questions.md)
+- [General Behavioral Interview Questions](interview-prep/behavioral-interview-questions.md)
+- [Grokking the Product Architecture Interview](interview-prep/grokking-the-product-architecture-interview.md)
+- [Tips for Answering Tricky Behavioral Interview Questions](interview-prep/tricky-behavioral-interview-questions.md)
 
 ## [Job Search](job-search/) (3 notes)
 
 - [Job Boards](job-search/job-board.md)
-- [Checklist When Changing Jobs](job-search/note-when-change-job.md)
 - [Singapore Job Search Notes](job-search/singapore-job-search.md)
+- [Checklist When Changing Jobs](job-search/when-to-change-jobs.md)
 
 ## [Resume](resume/) (9 notes)
 

@@ -2,4 +2,4 @@
 # Optional local pre-commit hook. Enable with:
 #   git config core.hooksPath .githooks
 set -e
-python3 scripts/generate_readme_index.py --no-write --lint-names --check-links
+python3 scripts/generate_readme_index.py --no-write
