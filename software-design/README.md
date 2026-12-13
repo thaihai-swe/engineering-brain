@@ -9,10 +9,10 @@
 
 ## [Decision Guides](decision-guides/) (4 notes)
 
-- [Backend Dependency Injection & Inversion of Control Decision Guide](decision-guides/dependency-injection-ioc-decision-guide.md)
-- [Backend Engineering Handbook — Guide 02: Domain-Driven Design Decision Guide](decision-guides/domain-driven-design-decision-guide.md)
-- [Backend Engineering Handbook — Guide 04](decision-guides/object-oriented-functional-design-decision-guide.md)
-- [Backend Engineering Handbook — Guide 03: SOLID & Software Design Principles](decision-guides/solid-software-design-principles-decision-guide.md)
+- [Backend Dependency Injection & Inversion of Control Decision Guide](decision-guides/dependency-injection.md)
+- [Backend Engineering Handbook — Guide 02: Domain-Driven Design Decision Guide](decision-guides/domain-driven-design.md)
+- [Backend Engineering Handbook — Guide 04](decision-guides/object-oriented-and-functional-design.md)
+- [Backend Engineering Handbook — Guide 03: SOLID & Software Design Principles](decision-guides/solid-principles.md)
 
 ## [Object Oriented Design](object-oriented-design/) (21 notes)
 

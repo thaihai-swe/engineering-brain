@@ -62,6 +62,8 @@
 
 ## [Decision Guides](decision-guides/README.md) (16 notes)
 
+## [Distributed Systems](distributed-systems/README.md) (18 notes)
+
 ## [Fundamentals](fundamentals/system-design-overview.md) (10 notes)
 
 - [Distributed System Basic Concepts and Theorems](fundamentals/distributed-system-basic-concepts-and-theorems.md)

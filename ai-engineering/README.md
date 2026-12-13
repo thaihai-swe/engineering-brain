@@ -12,4 +12,5 @@
 ## [Databricks](databricks/) (72 notes)
 
 - [Agent Bricks & Fundamentals](databricks/agent-bricks-and-fundamentals/README.md) (18 notes)
+- [Data Engineer](databricks/data-engineer/) (0 notes)
 - [GenAI Engineer](databricks/genai-engineer/README.md) (54 notes)

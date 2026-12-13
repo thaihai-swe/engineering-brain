@@ -4,35 +4,35 @@ Use the reference architecture for an overview, then browse the guides by the de
 
 ## 1. Architecture and domain modeling
 
-- [Enterprise Reference Architecture](enterprise-reference-architecture-decision-guide.md)
-- [Architecture Design Patterns](architecture-design-patterns-decision-guide.md)
-- [Domain Driven Design](../../software-design/decision-guides/domain-driven-design-decision-guide.md)
-- [Solid Software Design Principles](../../software-design/decision-guides/solid-software-design-principles-decision-guide.md)
-- [Object Oriented Functional Design](../../software-design/decision-guides/object-oriented-functional-design-decision-guide.md)
-- [Dependency Injection IoC](../../software-design/decision-guides/dependency-injection-ioc-decision-guide.md)
+- [Enterprise Reference Architecture](enterprise-reference-architecture.md)
+- [Architecture Design Patterns](architecture-patterns.md)
+- [Domain Driven Design](../../software-design/decision-guides/domain-driven-design.md)
+- [Solid Software Design Principles](../../software-design/decision-guides/solid-principles.md)
+- [Object Oriented Functional Design](../../software-design/decision-guides/object-oriented-and-functional-design.md)
+- [Dependency Injection IoC](../../software-design/decision-guides/dependency-injection.md)
 
 ## 2. APIs and application behavior
 
-- [API Design Architecture](api-design-architecture-decision-guide.md)
-- [Application Validation](application-validation-decision-guide.md)
-- [Exception Handling Error Contracts](exception-handling-error-contracts-decision-guide.md)
-- [Application Security](application-security-decision-guide.md)
-- [Software Testing Strategy](software-testing-strategy-decision-guide.md)
+- [API Design Architecture](api-design-and-architecture.md)
+- [Application Validation](validation.md)
+- [Exception Handling Error Contracts](exception-handling-and-error-contracts.md)
+- [Application Security](application-security.md)
+- [Software Testing Strategy](software-testing.md)
 
 ## 3. Data and messaging
 
-- [Application Data Access Patterns](application-data-access-patterns-decision-guide.md)
-- [Application Transaction Management](application-transaction-management-decision-guide.md)
-- [Application Caching Strategy](application-caching-strategy-decision-guide.md)
-- [Cqrs Command Processing](cqrs-command-processing-decision-guide.md)
-- [Domain Events Event Sourcing](domain-events-event-sourcing-decision-guide.md)
+- [Application Data Access Patterns](data-access-patterns.md)
+- [Application Transaction Management](transaction-management.md)
+- [Application Caching Strategy](application-caching.md)
+- [Cqrs Command Processing](cqrs-and-command-processing.md)
+- [Domain Events Event Sourcing](domain-events-and-event-sourcing.md)
 
 ## 4. Concurrency and operations
 
-- [Concurrency Asynchronous Programming](concurrency-asynchronous-programming-decision-guide.md)
-- [Background Jobs Scheduling](background-jobs-scheduling-decision-guide.md)
-- [Application Observability](application-observability-decision-guide.md)
-- [Performance Resilience](performance-resilience-decision-guide.md)
+- [Concurrency Asynchronous Programming](concurrency-and-async-programming.md)
+- [Background Jobs Scheduling](background-jobs-and-scheduling.md)
+- [Application Observability](observability.md)
+- [Performance Resilience](performance-and-resilience.md)
 
 ## 5. Related tracks
 
