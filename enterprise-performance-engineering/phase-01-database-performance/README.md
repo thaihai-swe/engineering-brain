@@ -2,7 +2,7 @@
 
 A 7-phase, 18-lesson deep dive into SQL execution plans, query optimizers, runtime internals, physical design, transactions, observability, and distributed scalability.
 
-- [Overview — SQL Execution Plans & Query Profiling](execution-plans-and-query-profiling.md)
+- [Overview — SQL Execution Plans & Query Profiling](lesson-020-execution-plan-forensics.md.md)
 
 ## Phases
 
