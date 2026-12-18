@@ -112,9 +112,29 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <div class="explorer" ref="panel">
+  <div class="explorer" :class="{ dense: workspace.compactTree }" ref="panel">
     <div class="explorer-tools">
-      <strong>Explorer</strong><button title="Reveal current document" @click="reveal">Locate</button>
+      <strong>Explorer</strong>
+      <button
+        class="density"
+        title="Compact sidebar"
+        aria-label="Compact sidebar"
+        :aria-pressed="workspace.compactTree"
+        @click="workspace.compactTree = !workspace.compactTree"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            :d="workspace.compactTree ? 'M1 2h14M1 6h14M1 10h14M1 14h14' : 'M1 2h14M1 8h14M1 14h14'"
+          />
+        </svg></button
+      ><button title="Reveal current document" @click="reveal">Locate</button>
       <button :disabled="!open.size" @click="open.clear()">Collapse all</button>
       <input
         type="search"

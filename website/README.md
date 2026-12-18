@@ -28,9 +28,17 @@ The production build regenerates the snapshot, builds static HTML and checks loc
 - The build reports unavailable source targets separately from broken output links. Missing targets are shown without a working hyperlink, not invented pages. Restore the destination or fix the original reference when appropriate. Duplicate normalized routes fail the build.
 - Select **Search** in the navbar or on the homepage. Pagefind loads on demand and searches locally. Diagrams load near the viewport. Select **Fullscreen** to zoom or fit, and press **Escape** to return. Unparseable diagrams and formulas fall back to source text.
 
+### Browsing and reading
+
+- Switch between grid and list on the homepage or Books shelf. These views are saved independently on this browser. New top-level folders get a fallback icon and description without registration.
+- Use the density icon in the desktop Explorer for compact rows. Numbered lessons show sequence badges without changing titles or URLs. Select the arrow beside a breadcrumb to browse its children.
+- For a Mermaid block, choose **Source** to inspect or copy the original text. **Fullscreen** offers width and height fitting, zoom, pan, and SVG or PNG download.
+
 ### Standalone HTML books
 
 Choose **Books** in the navbar to filter folders and chapters. Each deck opens in a separate tab. Add trusted `.html` or `.htm` pages under `books-page/<book name>/` and keep related images, CSS and JavaScript alongside them. The build uses HTML titles, sorts numbered chapters naturally and preserves relative paths. Files referencing a missing local `common.css` or `common.js` use the shared copy at the collection root. Missing illustrations are reported and hidden in the published copy only.
+
+To supply a cover, add `cover.png`, `cover.jpg`, `cover.webp` or `cover.avif` inside a book folder or its `assets/` directory. Otherwise the shelf uses the first available local chapter illustration or renders a title cover.
 
 These pages execute JavaScript on the site origin. Only publish trusted content that you have permission to share. Do not put private files in a public book folder.
 

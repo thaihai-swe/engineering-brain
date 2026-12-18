@@ -17,6 +17,8 @@ const defaults = () => ({
   searches: [] as string[],
   positions: {} as Record<string, Position>,
   list: false,
+  compactTree: false,
+  bookList: false,
   byCount: false,
   depth: 6,
   paper: false,
@@ -30,7 +32,8 @@ export function restore(raw: string) {
     if (Array.isArray(data[k])) clean[k] = data[k].filter((s: unknown) => typeof s === 'string')
   if (Number.isInteger(data.width) && data.width >= 220 && data.width <= 520) clean.width = data.width
   if ([2, 3, 4, 6].includes(data.depth)) clean.depth = data.depth
-  for (const k of ['list', 'byCount', 'paper'] as const) clean[k] = data[k] === true
+  for (const k of ['list', 'byCount', 'paper', 'compactTree', 'bookList'] as const)
+    clean[k] = data[k] === true
   for (const [path, pos] of Object.entries<Position>(data.positions || {})) {
     if (
       path.startsWith('/docs/') &&

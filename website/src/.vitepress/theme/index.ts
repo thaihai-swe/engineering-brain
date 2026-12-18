@@ -1,6 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
-import { type Theme, useData, withBase } from 'vitepress'
+import { type Theme, useData } from 'vitepress'
 import { h } from 'vue'
+import Breadcrumbs from './Breadcrumbs.vue'
 import Explorer from './Explorer.vue'
 import Library from './Library.vue'
 import ReaderTools from './ReaderTools.vue'
@@ -20,14 +21,7 @@ export default {
     return h(DefaultTheme.Layout, null, {
       'nav-bar-content-before': () => [h(Search), frontmatter.value.crumbs && h(ReaderTools)],
       'sidebar-nav-before': () => h(Explorer),
-      'doc-before': () =>
-        h(
-          'nav',
-          { class: 'crumbs', 'aria-label': 'Breadcrumb' },
-          [{ text: 'Library', link: '/#library' }, ...(frontmatter.value.crumbs || [])].map((c) =>
-            h('a', { href: withBase(c.link) }, c.text),
-          ),
-        ),
+      'doc-before': () => h(Breadcrumbs),
     })
   },
   enhanceApp({ app, router }) {

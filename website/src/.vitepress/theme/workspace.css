@@ -1,5 +1,5 @@
 .hero-search,
-.library-head :is(select, button),
+.library-head select,
 .scopes select,
 .explorer-tools input,
 .outline-options select {
@@ -21,11 +21,6 @@
   font-size: 16px;
   box-shadow: var(--vp-shadow-1);
 }
-.hero-search::after {
-  content: '→';
-  float: right;
-  color: var(--vp-c-brand-1);
-}
 .library-head,
 .scopes,
 .outline-options,
@@ -46,18 +41,6 @@
 .cards.compact {
   grid-template-columns: 1fr;
   gap: 6px;
-}
-.compact a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 18px;
-}
-.compact strong {
-  margin: 0;
-  order: -1;
-  font-size: 16px;
 }
 .scopes {
   margin: 10px 0;
@@ -332,4 +315,63 @@ html.paper:not(.dark) {
   --vp-c-bg-soft: #f5efdf;
   --vp-sidebar-bg-color: #f5efdf;
   --vp-c-text-1: #40352b;
+}
+.note .diagram {
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  padding: 0;
+}
+.diagram-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.diagram-tools button {
+  margin: 0;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+.diagram-tools button:nth-child(3) {
+  margin-left: auto;
+}
+.diagram-tools button:hover,
+.diagram-tools button[aria-pressed='true'] {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+.diagram-content {
+  padding: 16px;
+  background: white;
+  color: #233;
+}
+.diagram [hidden] {
+  display: none !important;
+}
+.note .diagram pre {
+  padding: 16px;
+  max-height: 65vh;
+  font-size: 0.875em;
+  line-height: 1.65;
+  color: var(--vp-c-text-1);
+}
+.zoom-view :is(img, svg) {
+  margin-inline: auto;
+}
+.expanded output {
+  min-width: 54px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 540px) {
+  .expanded button,
+  .diagram-tools button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .diagram-content {
+    padding: 8px;
+  }
 }

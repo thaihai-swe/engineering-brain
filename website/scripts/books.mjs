@@ -11,6 +11,8 @@ export function publishBooks(eligible, write) {
     ),
   )
   const groups = new Map()
+  const illustrations = new Map()
+  const publicLink = (file) => '/' + file.split('/').map(encodeURIComponent).join('/')
   const missing = new Set()
   const compare = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' }).compare
   let total = 0
@@ -29,7 +31,7 @@ export function publishBooks(eligible, write) {
         .match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]
         .replace(/\s+/g, ' ')
         .trim() || path.basename(file)
-    const link = '/' + file.split('/').map(encodeURIComponent).join('/')
+    const link = publicLink(file)
     groups.get(book).push({ title, link })
     total++
     // Some decks use common.js and common.css in the book folder, others use ../.
@@ -49,13 +51,31 @@ export function publishBooks(eligible, write) {
     const output = html.replace(/<img\b[^>]*?\ssrc=["']([^"']+)["'][^>]*>/gi, (tag, src) => {
       if (/^(?:[a-z]+:|\/|#)/i.test(src)) return tag
       const image = path.join(folder, decodeURI(src.split(/[?#]/)[0]))
-      if (files.has(image)) return tag
+      if (files.has(image)) {
+        if (
+          image.startsWith(folder + '/') &&
+          /\.(?:png|jpe?g|webp|avif)$/i.test(image) &&
+          !illustrations.has(folder)
+        )
+          illustrations.set(folder, image)
+        return tag
+      }
       missing.add(image)
       return tag.replace(/\ssrc=["'][^"']+["']/i, ' hidden')
     })
     write(target, output)
   }
-  const books = [...groups].map(([name, pages]) => ({ name: name.trim(), pages }))
+  const books = [...groups].map(([name, pages]) => {
+    const folder = path.join('books-page', name === 'Standalone pages' ? '' : name)
+    const cover =
+      [...files].find(
+        (file) =>
+          [folder, path.join(folder, 'images'), path.join(folder, 'assets')].includes(
+            path.dirname(file),
+          ) && /^cover\.(?:png|jpe?g|webp|avif)$/i.test(path.basename(file)),
+      ) || illustrations.get(folder)
+    return { name: name.trim(), pages, cover: cover ? publicLink(cover) : null }
+  })
   write('src/.vitepress/books.json', JSON.stringify({ books, total }))
   console.log(
     `${total} standalone HTML pages across ${books.length} book folders; ${missing.size} unavailable illustrations`,
