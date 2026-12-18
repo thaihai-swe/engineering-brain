@@ -34,9 +34,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if ! pages_json=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1); then
+            echo "::error::Could not read GitHub Pages settings for $GITHUB_REPOSITORY (API returned: $pages_json). This usually means Pages is not enabled yet: open Settings > Pages > Build and deployment > Source, select 'GitHub Actions', then rerun this workflow."
+            exit 1
+          fi
+          source=$(echo "$pages_json" | jq -r '.build_type // ""')
           if [[ "$source" != workflow ]]; then
-            echo "::error::Select GitHub Actions under Settings > Pages > Build and deployment > Source, then rerun this workflow."
+            echo "::error::Pages publishing source is '$source', not 'workflow'. Open Settings > Pages > Build and deployment > Source, select 'GitHub Actions', then rerun this workflow."
             exit 1
           fi
 
