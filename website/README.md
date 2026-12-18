@@ -1,0 +1,54 @@
+# Engineering Brain website
+
+Write notes in the repository's domain folders, not in `website/`. The VitePress site generates its catalog, folder indexes, reading order, rendered pages and Pagefind search index from those files. No registration or frontmatter is required.
+
+## Run locally
+
+Use Node.js 24, npm and a Git checkout. From the repository root:
+
+```bash
+cd website
+npm ci
+npm run docs:dev
+```
+
+Open the URL printed by VitePress, normally `http://localhost:5173/Learning-Notebooks/`. Theme changes use Vite's live reload. **Restart `docs:dev` after changing source notes or assets** to refresh the snapshot, including search. Do not run development and production builds concurrently in one checkout.
+
+```bash
+npm run docs:build
+npm run docs:preview
+```
+
+The production build regenerates the snapshot, builds static HTML and checks local links and fragments. Run `npm run verify` to repeat just the output check. To serve at another prefix, export `SITE_BASE` with leading and trailing slashes before running the commands, for example `export SITE_BASE=/`.
+
+## Add and maintain notes
+
+- Use lowercase kebab-case paths and zero-padded numbers for ordered material. Folder names become categories and sidebar groups. A folder's `README.md` is its landing page; otherwise the build creates a listing. The first H1 supplies the title, falling back to the filename. Empty notes retain a searchable placeholder.
+- Use normal relative Markdown links and GitHub heading fragments. Keep images and PDFs in `assets/` alongside their notes. Use fenced `mermaid` blocks, dollar or bracket TeX delimiters, and language-tagged code fences. Arbitrary HTML and Vue expressions are not executed.
+- The build reports unavailable source targets separately from broken output links. Missing targets are shown without a working hyperlink, not invented pages. Restore the destination or fix the original reference when appropriate. Duplicate normalized routes fail the build.
+- Search with **Cmd/Ctrl+K**. Pagefind loads on demand and searches locally. Diagrams load near the viewport. Select **Fullscreen** to zoom or fit, and press **Escape** to return. Unparseable diagrams and formulas fall back to source text.
+
+### Publication boundary
+
+The generator considers tracked and non-ignored untracked files below top-level directories. CI only sees committed files. The root README is replaced by the library homepage. Hidden and underscore-prefixed paths, maintenance and website directories, agent instructions, personal career records, private paths and symlinks are excluded. Only referenced eligible media, PDFs and eligible C++ labs are copied alongside the site runtime.
+
+**Treat new domain folders as public by default.** Use a `private/` directory, a `.private.md` suffix, or YAML `private: true` or `publish: false` on a note to opt out. Place private attachments under a private directory too. Exclusion from Pages does not hide anything in Git or redact text in a public note. Review `scripts/sync-docs.mjs` before adding another category of sensitive content.
+
+## Implementation
+
+| Location | Responsibility |
+| :--- | :--- |
+| `scripts/sync-docs.mjs` | Discover the tree, map links and assets, render Markdown with Highlight.js and KaTeX, and emit VitePress route metadata. |
+| `scripts/verify.mjs` | Verify the built route set, local references, assets and fragments. |
+| `src/.vitepress/config.ts` | Configure Pages base, shared metadata, navigation and the development snapshot handler. |
+| `src/.vitepress/theme/` | Extend the default Vue theme with the library, search, breadcrumbs, note reader and lazy diagrams. |
+
+Markdown is rendered once into `.generated/`. Pagefind indexes those articles without navigation noise. VitePress embeds each article in its static HTML; the reader reuses that HTML during client navigation instead of shipping a second copy in JavaScript. The build recreates `.generated/`, `src/docs/`, `src/public/` and `src/.vitepress/catalog.json`. Never edit or commit generated files. Keep the lockfile committed.
+
+## Deploy to GitHub Pages
+
+1. In **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**. Do not select a branch or configure Jekyll.
+2. Push to `master`, or run [Deploy Engineering Brain to GitHub Pages](../.github/workflows/deploy-docs.yml) manually from Actions. The workflow checks the publishing source, obtains the Pages base path, installs locked dependencies, builds and verifies the site, and uploads only `website/src/.vitepress/dist/`.
+3. The separate deploy job publishes the artifact to the `github-pages` environment. Open the URL reported by that job. If required, approve deployment in the environment settings.
+
+Push triggers intentionally cover new directories without maintaining a paths list. Monitor output size with `du -sh src/.vitepress/dist` as the library grows. After a theme or dependency upgrade, test a deep link, a search result, a formula, a diagram, dark mode and the narrow-screen menu in preview.

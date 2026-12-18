@@ -1,0 +1,7 @@
+node_modules/
+src/docs/
+src/public/
+src/.vitepress/cache/
+src/.vitepress/dist/
+src/.vitepress/catalog.json
+.generated/

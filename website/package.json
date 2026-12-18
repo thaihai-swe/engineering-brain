@@ -1,0 +1,30 @@
+{
+  "name": "engineering-brain",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@mdit/plugin-katex": "^1.2.1",
+    "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.1.0",
+    "markdown-it-github-alerts": "^1.0.1",
+    "markdown-it-task-lists": "^2.1.1",
+    "mermaid": "^13.0.0",
+    "pagefind": "^1.6.0",
+    "typescript": "^7.1.2",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.47"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs && pagefind --site .generated --output-path src/public/pagefind --exclude-selectors \".katex-mathml\"",
+    "docs:dev": "npm run sync && vitepress dev src",
+    "docs:build": "npm run sync && vitepress build src && npm run verify",
+    "docs:preview": "vitepress preview src",
+    "verify": "node scripts/verify.mjs"
+  },
+  "overrides": {
+    "vite": "6.4.6"
+  }
+}

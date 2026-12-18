@@ -232,7 +232,7 @@ def lint_names(root: Path) -> int:
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root).as_posix()
         parts = rel.split("/")
-        if parts[0] in (".git", ".github", ".githooks", ".vscode"):
+        if parts[0] in (".git", ".github", ".githooks", ".vscode", "website"):
             continue
         if "/lesson71-sample/" in f"/{rel}/":
             continue
@@ -275,7 +275,7 @@ def check_links(root: Path) -> int:
 
     for p in sorted(root.rglob("*.md")):
         rel = p.relative_to(root).as_posix()
-        if rel.startswith((".git/", ".github/")):
+        if rel.startswith((".git/", ".github/", "website/")):
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
         in_fence = False
