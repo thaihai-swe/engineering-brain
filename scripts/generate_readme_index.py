@@ -21,7 +21,9 @@ TOP_ORDER = [
     "roadmaps",
     "dsa",
     "systems",
+    "Cloud & Infrastructure Engineering Handbook",
     "databases",
+    "enterprise-performance-engineering",
     "system-design",
     "software-design",
     "languages",
@@ -32,8 +34,16 @@ TOP_ORDER = [
 SECTION_META = {
     "roadmaps": ("Roadmaps", "Master learning plans, trackers, and enterprise engineering roadmaps."),
     "dsa": ("DSA", "Algorithms, data structures, learning guides, and 68-week DSA deep dive."),
-    "systems": ("Systems", "OS, networking, cloud, concurrency, and CS & Systems Engineering track (+ C++ labs)."),
+    "systems": ("Systems", "OS, networking, security, concurrency, and CS & Systems Engineering track (+ C++ labs)."),
+    "Cloud & Infrastructure Engineering Handbook": (
+        "Cloud & Infrastructure Engineering Handbook",
+        "Cloud architecture, Kubernetes, networking, IAM, FinOps, data platform, and integration-review decision guides.",
+    ),
     "databases": ("Databases", "Database fundamentals, internals, SQL, SQL Server guides, and query profiling."),
+    "enterprise-performance-engineering": (
+        "Enterprise Performance Engineering",
+        "Phases 01-08 curriculum, lessons, labs, projects, runbooks, and decision guides for production data platforms.",
+    ),
     "system-design": ("System Design", "High-level design: concepts, building blocks, architecture, APIs, and case studies."),
     "software-design": ("Software Design", "Low-level design: OOD, SOLID principles, design patterns, and LLD case studies."),
     "languages": ("Languages", "Language-specific notes and runtime internals (C# / .NET)."),
@@ -144,7 +154,7 @@ def doc_title(path: Path) -> str:
 def find_entrypoint(folder: Path) -> Path | None:
     for name in ("README.md", "roadmap.md", "dsa-roadmap.md", "system-design-overview.md", "overview.md"):
         cand = folder / name
-        if cand.exists():
+        if cand.exists() and cand.stat().st_size > 0:
             return cand
     return None
 
@@ -155,7 +165,8 @@ def build_index(root: Path) -> str:
         folder = root / domain
         if folder.is_dir():
             title, description = SECTION_META[domain]
-            lines.append(f"| [{title}]({folder_link(folder, root)}) | {description} |")
+            link = urllib.parse.quote(folder_link(folder, root), safe="/")
+            lines.append(f"| [{title}]({link}) | {description} |")
     return "\n".join(lines) + "\n"
 
 
@@ -232,7 +243,11 @@ def lint_names(root: Path) -> int:
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root).as_posix()
         parts = rel.split("/")
-        if parts[0] in (".git", ".github", ".githooks", ".vscode", "website"):
+        if parts[0] in (".git", ".github", ".githooks", ".vscode", "website", "books-page"):
+            continue
+        if parts[0].endswith(" Handbook"):
+            continue
+        if any(part.startswith(".") for part in parts):
             continue
         if "/lesson71-sample/" in f"/{rel}/":
             continue
@@ -324,12 +339,14 @@ def check_links(root: Path) -> int:
 def render_readme(root: Path) -> str:
     return (
         "# Engineering Brain\n\n"
-        "Software and AI engineering notes, study tracks, and decision guides. "
-        "Start with a domain below; its README links to the topics, courses, and individual notes.\n\n"
+        "A domain-first software, systems, and AI engineering knowledge base. "
+        "The notes double as a local VS Code workspace and a static VitePress library with search, diagrams, and a standalone books shelf.\n\n"
         "## Browse by domain\n\n"
         f"{build_index(root)}\n"
-        "## Maintain the repository\n\n"
-        "- [Repository guide](AGENTS.md): placement, filenames, assets, and maintenance commands.\n"
+        "## Read, publish, and maintain\n\n"
+        "- [Website guide](website/README.md): VitePress library, search, local preview, verification, and GitHub Pages deployment.\n"
+        "- [Standalone HTML books](books-page/): trusted slide decks shown on the website Books shelf.\n"
+        "- [Repository guide](AGENTS.md): where content belongs, naming rules, publication boundaries, and maintenance commands.\n"
         "- [New note template](scripts/note-template.md)\n"
     )
 

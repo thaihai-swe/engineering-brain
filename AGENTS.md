@@ -1,37 +1,42 @@
-# Engineering Brain — Repository Guide
+# Engineering Brain — Agent & Contributor Guide
 
-This repository (`engineering-brain`) is a personal software and AI engineering knowledge system organized **domain-first** for **VS Code** browsing and standard GitHub-compatible Markdown.
+This repository is a personal, domain-first knowledge base for software, systems, data, and AI engineering. Notes are plain GitHub-compatible Markdown that works in VS Code and on GitHub, and the same files feed a generated VitePress library (search, diagrams, reading order, and a standalone books shelf). Read this file before adding, moving, renaming, or publishing content.
 
-## 1. Where Content Belongs
+## 1. Repository Map
 
-| Folder | Put Here | Do NOT Put Here |
+| Path | Purpose | Do not put here |
 | :--- | :--- | :--- |
-| `roadmaps/` | Master learning roadmaps, multi-domain study plans, and trackers (`software-engineering-career/`, `enterprise-engineering/`) | Individual topic notes |
-| `dsa/` | Algorithms, data structures, DSA learning guides, and the 68-week `deep-dive/` curriculum | System design or OOD notes |
-| `systems/` | OS, networking, concurrency, caching, cloud, performance, web fundamentals (single-topic notes live flat in `fundamentals/`), and `cs-and-systems-engineering/` (including C++ `labs/`) | Application-level HLD case studies |
-| `databases/` | Database fundamentals, internals, SQL, `sql-server/` decision guides, and `query-profiling/` | General distributed systems notes |
-| `system-design/` | High-level design (HLD): concepts, building blocks, architecture patterns, API design, case studies, frontend, and `decision-guides/` | Low-level OOP/OOD class design |
-| `software-design/` | Low-level design (LLD): OOD, SOLID, design patterns, OOD case studies, and LLD `decision-guides/` (SOLID, DI/IoC, DDD) | Distributed HLD architecture |
-| `languages/` | Language-specific notes and runtime internals (`csharp/`, and future languages) | Language-agnostic CS concepts |
-| `ai-engineering/` | AI & agentic systems, LLM architecture, and vendor courses (`anthropic/`, `databricks/`) | Non-AI infrastructure notes |
-| `career/` | Resume guides, behavioral/interview prep, job search notes, and annual `achievements/` brag logs | Technical study notes |
-| `resources/` | Study & reading `study-and-reading-backlog.md`, `books/`, `courses/`, `cmu-courses/`, and external `interview-prep-trackers/` | Finished evergreen reference notes |
-| `scripts/` | Repo maintenance scripts (index generator, filename linter, link checker, note template) | Learning notes |
+| `roadmaps/` | Master study plans, trackers, and curated tracks (`software-engineering-career/`, `enterprise-engineering/`) | Individual topic notes |
+| `dsa/` | Algorithms, data structures, DSA study guides, and the `deep-dive/` curriculum | System design or OOD notes |
+| `systems/` | OS, networking, security engineering, concurrency, cloud and web fundamentals, plus the `cs-and-systems-engineering/` track with C++ `labs/` | Application-level HLD case studies |
+| `Cloud & Infrastructure Engineering Handbook/` | Flat cloud decision guides (architecture, compute, networking, IAM, Kubernetes, IaC, FinOps, observability, data platforms) and the phase-05 integration review | Notes unrelated to cloud infrastructure |
+| `databases/` | Database fundamentals, internals, SQL, `sql-server/` decision guides, and `query-profiling/` | General distributed-systems notes |
+| `enterprise-performance-engineering/` | `master-roadmap.md`, phases 01–08 (`phase-NN-*`), numbered `lesson-NNN-*` notes, plus `laboratories/`, `projects/`, `runbooks/`, `decision-guides/`, `cheat-sheets/`, `benchmarks/`, `architecture/`, and `references/` | Standalone beginner notes that belong in `databases/` or `systems/` |
+| `system-design/` | High-level design: fundamentals, building blocks, architecture patterns, API design, distributed systems, case studies, frontend design, and `decision-guides/` | Low-level OOP/OOD class design |
+| `software-design/` | Low-level design: OOD, SOLID, design patterns, OOD case studies, and LLD `decision-guides/` (SOLID, DI/IoC, DDD) | Distributed HLD architecture |
+| `languages/` | Language-specific notes and runtime internals (`csharp/`, future languages) | Language-agnostic CS concepts |
+| `ai-engineering/` | LLM and agentic systems, AI infrastructure, and vendor tracks (`anthropic/`, `databricks/`) | Non-AI infrastructure notes |
+| `career/` | Resume material, interview prep, job-search notes, and annual `achievements/` logs | Technical reference notes |
+| `resources/` | Reading backlog, `books/`, external `courses/`, `cmu-courses/`, and `interview-prep-trackers/` | Finished evergreen reference notes |
+| `books-page/` | Trusted standalone HTML book decks and their local images, CSS, and JavaScript; rendered on the website Books shelf | Markdown notes or untrusted/private material |
+| `website/` | VitePress app, theme, and build scripts that generate the published library from domain notes | Authored notes (write them in the domain folders) |
+| `scripts/` | Repository tooling: `generate_readme_index.py` (README/hubs, naming lint, link audit) and `note-template.md` | Learning notes |
+| `.github/`, `.githooks/`, `.vscode/` | CI workflows, optional hook, Markdown formatting skill, and shared editor settings | Notes or assets |
 
-Put topics, curricula, and vendor folders directly under their domain. Add another level only when it describes a meaningful subdivision, such as phases and weeks in a curriculum.
+### Placement rules
 
-The root `README.md` links to domain READMEs. Domain READMEs link to notes and course entry points; course READMEs own the lesson order. Keep one canonical copy of each note and link to it from other collections. Keep distinct notes when they serve different purposes, such as an engine-agnostic SQL explanation and a SQL Server decision guide.
+- Put topics, curricula, phases, weeks, and vendor folders directly inside their domain. Add nesting only for a meaningful subdivision (for example `phase-04-.../lesson-045-...md` or `anthropic/ccar-p/`).
+- Keep one canonical copy of a note and link to it from other collections. Keep separate notes only when they serve different purposes (for example an engine-agnostic SQL explanation versus a SQL Server decision guide).
+- Every domain has a hub `README.md`. Hand-authored hubs must not be overwritten; auto-generated hubs carry `<!-- auto-generated: generate_readme_index.py -->`.
+- The root `README.md` is regenerated by `scripts/generate_readme_index.py`. To add or reorder a top-level domain, update `TOP_ORDER` and `SECTION_META` in that script rather than editing the README table by hand.
 
-## 2. Naming & Formatting Conventions
+## 2. Naming & Formatting
 
-1. **Lowercase `kebab-case`** for all folders and Markdown files (ASCII only: `a-z`, `0-9`, `-`). Never use spaces, colons (`:`), em-dashes (`—`), or uppercase letters in paths (exceptions: `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, and `.cpp`/`.py` code files in `snake_case`).
-2. **Zero-padded sequences** wherever order matters:
-   - Modules/phases/pillars/weeks: `01-`, `phase-01-`, `pillar-01-`, `week-01-`
-   - 100+ item tracks: `day-001-`
-   - Nested numbered lessons: `lesson-03-01-`
-3. **Local assets:** Store images, diagrams, and PDFs inside a sibling `assets/` directory (never `images/` or `resources/`), referenced with standard relative Markdown links.
-4. **Standard Markdown only (VS Code & GitHub):** Never use Obsidian-only syntax (`[[wikilinks]]`, `> [!note]+` collapsible callouts). Use standard Markdown headings, relative links, and GFM alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
-5. **Minimal YAML frontmatter for new notes** (see `scripts/note-template.md`):
+1. **Paths:** Use lowercase ASCII `kebab-case` (`a-z`, `0-9`, `-`) for folders and Markdown files. No spaces, colons, em-dashes, or uppercase letters. Allowed special filenames: `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, and `.gitignore`. C++/Python lab files use `snake_case` (`a-z`, `0-9`, `_`).
+2. **Ordered sequences:** Zero-pad numbers wherever order matters: phases `phase-01-`, weeks `week-01-`, modules `01-`, pillars `pillar-01-`, long tracks `day-001-` and `lesson-037-`, nested lessons `lesson-03-01-`.
+3. **Assets:** Keep images, diagrams, and PDFs in a sibling `assets/` directory and reference them with relative Markdown links. Never create `images/` or nested `resources/` media folders. Only referenced media is copied into the website build.
+4. **Markdown only:** Use standard Markdown and GFM alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`). Do not use Obsidian syntax such as `[[wikilinks]]` or collapsible `> [!note]+` callouts. Fenced `mermaid` blocks, `$...$`/`$$...$$` TeX math, and language-tagged code fences are supported by the site. Raw HTML is limited to safe inline tags (`details`, `summary`, `br`, `sup`, `sub`, `kbd`, tables, etc.).
+5. **Frontmatter:** New notes start from `scripts/note-template.md`:
    ```yaml
    ---
    status: draft | learning | evergreen
@@ -39,19 +44,66 @@ The root `README.md` links to domain READMEs. Domain READMEs link to notes and c
    updated: YYYY-MM
    ---
    ```
-6. **Formatting:** Follow `.github/skills/markdown-notes-formatter/SKILL.md` for Markdown visual polish and heading hierarchy.
-7. **Filename budget:** keep note basenames at or under 60 characters (including `.md`) and full paths under 200 characters. In the `dsa/deep-dive/` curriculum, keep the `day-NNN-` prefix and shorten the slug to the core topic; do not repeat `week-NN-` inside the note name.
+6. **Title:** The first H1 supplies the page title in the website; fall back to the filename when absent.
+7. **Formatting polish:** Follow `.github/skills/markdown-notes-formatter/SKILL.md` for heading hierarchy, emphasis, tables, and scan-friendly layout while preserving technical content.
+8. **Filename budget:** Keep note basenames at or under 60 characters (including `.md`) and full paths under 200 characters. In `dsa/deep-dive/`, keep the `day-NNN-` prefix and shorten the slug to the core topic; do not repeat `week-NN-` in the note name.
+9. **No filename collisions after normalization:** The website derives routes from folder/file names; duplicate normalized routes fail the build.
 
 ### Deliberate exceptions
 
-- `ai-engineering/anthropic/ccar-p/05-practical-kit/lesson-07-01-sample-team-repo/lesson71-sample/` is a sample project fixture: its nesting (`CLAUDE.md`, `.claude/skills/`) is part of the example and is exempt from restructuring and naming rules.
-- `dsa/deep-dive/.../week-59a-*` and `week-59b-*` split one curriculum week; renumbering would shift every later week, so the letter suffix is intentional.
-- `ai-engineering/anthropic/ccar-p/` numbering jumps from `03-` to `05-` because `04-` is reserved; do not renumber sibling folders.
+- Top-level `... Handbook/` directories (for example `Cloud & Infrastructure Engineering Handbook/`) keep human-readable title-case names with spaces and `&`. They are exempt from the directory naming linter, and their README links are URL-encoded. Add new handbooks to `TOP_ORDER` and `SECTION_META` in `scripts/generate_readme_index.py` once they contain notes.
+- `books-page/` preserves original book-folder names and deck filenames (including non-ASCII titles, spaces, and `book_slides*.html`). It is exempt from the naming linter. Keep shared `common.css`/`common.js` at the collection root; missing local copies are satisfied from there.
+- `ai-engineering/anthropic/ccar-p/05-practical-kit/lesson-07-01-sample-team-repo/lesson71-sample/` is a sample project fixture whose nesting (`CLAUDE.md`, `.claude/skills/`) demonstrates the lesson; do not restructure it.
+- `dsa/deep-dive/.../week-59a-*` and `week-59b-*` intentionally split one curriculum week; renumbering would shift later weeks.
+- `ai-engineering/anthropic/ccar-p/` numbering jumps from `03-` to `05-` because `04-` is reserved; do not renumber siblings.
 
-## 3. Maintenance Commands
+## 3. Publishing Boundary
 
-After adding, moving, or renaming notes, regenerate indexes and run hygiene checks:
+The website is built from tracked and non-ignored untracked files; CI sees only committed files. Treat every new domain folder as public by default.
+
+- **Opt out of publication:** Exclude a note with YAML `private: true` or `publish: false`, a `.private.md` suffix, or a path under a `private/` directory (place private attachments there too). Paths with leading `.` or `_` segments, `website/`, `scripts/`, `node_modules/`, `maintenance/`, `personal/`, `achievements/`, `experience-and-accomplishments*`, and agent/skill instruction files are also excluded by `website/scripts/sync-docs.mjs`.
+- **Git is not private:** Excluding a file from the site does not hide it in Git or redact text inside a public note.
+- **HTML books execute JavaScript on the site origin.** Only add books you trust and have permission to publish; never place private files in `books-page/`.
+- **Generated output is never committed:** `website/.gitignore` covers `node_modules/`, `src/docs/`, `src/public/`, `src/.vitepress/cache/`, `src/.vitepress/dist/`, `src/.vitepress/catalog.json`, `src/.vitepress/books.json`, and `.generated/`. Keep `website/package-lock.json` committed.
+- A folder's `README.md` becomes its landing page; otherwise the build creates a listing. No frontmatter or registration is needed for a note to appear.
+- The site replaces the root README with the library homepage and shows domain notes, referenced assets, eligible C++ labs/PDFs, and standalone books. Review `website/scripts/sync-docs.mjs` before introducing another excluded path category.
+
+## 4. Maintenance Commands
+
+### Repository indexes and hygiene
+
+Run from the repository root:
 
 ```bash
+# Regenerate root README.md and refresh auto-generated domain hubs, then run checks
 python3 scripts/generate_readme_index.py --update-hubs --lint-names --check-links
+
+# Regenerate root README.md only
+python3 scripts/generate_readme_index.py
+
+# Read-only audit (used by CI)
+python3 scripts/generate_readme_index.py --no-write --lint-names --check-links
 ```
+
+- `--lint-names` enforces path naming rules for notes and code files.
+- `--check-links` audits relative Markdown links; fix real broken links or restore the original target.
+- CI workflow `.github/workflows/repo-hygiene.yml` runs the read-only audit on pushes and pull requests.
+- Optional local pre-commit hook: `git config core.hooksPath .githooks`.
+
+### Website
+
+Requires Node.js 24, npm, and a Git checkout. From the repository root:
+
+```bash
+cd website
+npm ci
+npm run docs:dev      # sync snapshot + VitePress dev server
+npm run docs:build    # sync + production build + link/fragment verification
+npm run docs:preview  # serve the production build locally
+npm run verify        # re-run output verification only
+```
+
+- Notes live outside `website/`; the site generates its catalog, folder indexes, reading order, rendered pages, and Pagefind index from the domain tree.
+- Restart `docs:dev` after changing source notes or assets so the snapshot and search refresh. Do not run development and production builds concurrently in the same checkout.
+- Set `SITE_BASE` (with leading and trailing slash, e.g. `SITE_BASE=/`) to serve under another prefix.
+- Deployment uses `.github/workflows/deploy-docs.yml` on pushes to `master` or manual dispatch. GitHub Pages must be configured with **Source: GitHub Actions**, and only `website/src/.vitepress/dist/` is uploaded.

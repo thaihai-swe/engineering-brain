@@ -1,6 +1,6 @@
 # Engineering Brain
 
-Software and AI engineering notes, study tracks, and decision guides. Start with a domain below; its README links to the topics, courses, and individual notes.
+A domain-first software, systems, and AI engineering knowledge base. The notes double as a local VS Code workspace and a static VitePress library with search, diagrams, and a standalone books shelf.
 
 ## Browse by domain
 
@@ -8,8 +8,10 @@ Software and AI engineering notes, study tracks, and decision guides. Start with
 | :--- | :--- |
 | [Roadmaps](roadmaps/README.md) | Master learning plans, trackers, and enterprise engineering roadmaps. |
 | [DSA](dsa/README.md) | Algorithms, data structures, learning guides, and 68-week DSA deep dive. |
-| [Systems](systems/README.md) | OS, networking, cloud, concurrency, and CS & Systems Engineering track (+ C++ labs). |
+| [Systems](systems/README.md) | OS, networking, security, concurrency, and CS & Systems Engineering track (+ C++ labs). |
+| [Cloud & Infrastructure Engineering Handbook](Cloud%20%26%20Infrastructure%20Engineering%20Handbook/) | Cloud architecture, Kubernetes, networking, IAM, FinOps, data platform, and integration-review decision guides. |
 | [Databases](databases/README.md) | Database fundamentals, internals, SQL, SQL Server guides, and query profiling. |
+| [Enterprise Performance Engineering](enterprise-performance-engineering/) | Phases 01-08 curriculum, lessons, labs, projects, runbooks, and decision guides for production data platforms. |
 | [System Design](system-design/README.md) | High-level design: concepts, building blocks, architecture, APIs, and case studies. |
 | [Software Design](software-design/README.md) | Low-level design: OOD, SOLID principles, design patterns, and LLD case studies. |
 | [Languages](languages/README.md) | Language-specific notes and runtime internals (C# / .NET). |
@@ -17,7 +19,9 @@ Software and AI engineering notes, study tracks, and decision guides. Start with
 | [Career](career/README.md) | Resume guides, interview preparation, job search notes, and achievements. |
 | [Resources](resources/README.md) | Study & reading backlog, books, external courses, CMU syllabi, and interview prep. |
 
-## Maintain the repository
+## Read, publish, and maintain
 
-- [Repository guide](AGENTS.md): placement, filenames, assets, and maintenance commands.
+- [Website guide](website/README.md): VitePress library, search, local preview, verification, and GitHub Pages deployment.
+- [Standalone HTML books](books-page/): trusted slide decks shown on the website Books shelf.
+- [Repository guide](AGENTS.md): where content belongs, naming rules, publication boundaries, and maintenance commands.
 - [New note template](scripts/note-template.md)
