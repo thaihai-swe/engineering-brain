@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const root = 'src/.vitepress/dist'
-const base = process.env.SITE_BASE || '/Learning-Notebooks/'
+const base = process.env.SITE_BASE || '/'
 const routes = fs.readdirSync('.generated', { recursive: true }).filter((f) => f.endsWith('/index.html'))
 const ids = new Map()
 const fragments = []

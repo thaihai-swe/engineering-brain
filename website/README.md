@@ -12,14 +12,14 @@ npm ci
 npm run docs:dev
 ```
 
-Open the URL printed by VitePress, normally `http://localhost:5173/Learning-Notebooks/`. Theme changes use Vite's live reload. **Restart `docs:dev` after changing source notes or assets** to refresh the snapshot, including search. Do not run development and production builds concurrently in one checkout.
+Open the URL printed by VitePress, normally `http://localhost:5173/`. Theme changes use Vite's live reload. **Restart `docs:dev` after changing source notes or assets** to refresh the snapshot, including search. Do not run development and production builds concurrently in one checkout.
 
 ```bash
 npm run docs:build
 npm run docs:preview
 ```
 
-The production build regenerates the snapshot, builds static HTML and checks local links and fragments. Run `npm run verify` to repeat just the output check. To serve at another prefix, export `SITE_BASE` with leading and trailing slashes before running the commands, for example `export SITE_BASE=/`.
+The production build regenerates the snapshot, builds static HTML and checks local links and fragments. Run `npm run verify` to repeat just the output check. To serve at another prefix, export `SITE_BASE` with leading and trailing slashes before running the commands, for example `export SITE_BASE=/Learning-Notebooks/`. Cloudflare Pages and local development default to `/`.
 
 ## Add and maintain notes
 
@@ -59,10 +59,22 @@ The generator considers tracked and non-ignored untracked files below top-level 
 
 Markdown is rendered once into `.generated/`. Pagefind indexes those articles without navigation noise. VitePress embeds each article in its static HTML; the reader reuses that HTML during client navigation instead of shipping a second copy in JavaScript. The build recreates `.generated/`, `src/docs/`, `src/public/` and `src/.vitepress/catalog.json`. Never edit or commit generated files. Keep the lockfile committed.
 
-## Deploy to GitHub Pages
+## Deploy to Cloudflare Pages
 
-1. In **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**. Do not select a branch or configure Jekyll.
-2. Push to `master`, or run [Deploy Engineering Brain to GitHub Pages](../.github/workflows/deploy-docs.yml) manually from Actions. The workflow checks the publishing source, obtains the Pages base path, installs locked dependencies, builds and verifies the site, and uploads only `website/src/.vitepress/dist/`.
-3. The separate deploy job publishes the artifact to the `github-pages` environment. Open the URL reported by that job. If required, approve deployment in the environment settings.
+[GitHub Actions](../.github/workflows/deploy-docs.yml) is the only publisher. It installs the locked dependencies, runs `npm run docs:build` including verification, then deploys `website/src/.vitepress/dist/` using Wrangler. Cloudflare hosts the output; it does not build from Git.
 
-Push triggers intentionally cover new directories without maintaining a paths list. Monitor output size with `du -sh src/.vitepress/dist` as the library grows. After a theme or dependency upgrade, test a deep link, a search result, a formula, a diagram, dark mode and the narrow-screen menu in preview.
+### One-time setup
+
+1. Create a Cloudflare Pages **Direct Upload** project named `engineering-brain` with production branch `master`. Do **not** connect the Git repository to Cloudflare. You can create the empty project from a terminal with Node 24:
+
+   ```bash
+   npx wrangler@4.176.0 login
+   npx wrangler@4.176.0 pages project create engineering-brain --production-branch master
+   ```
+
+   If you already have a Direct Upload project, confirm the project name and production branch match the workflow. If you choose a different name, change `--project-name` in the workflow. Cloudflare may assign a different `pages.dev` hostname.
+2. Create a Cloudflare API token with **Account → Cloudflare Pages → Edit**, restricted to the target account. Copy the **Account ID** from the Cloudflare dashboard, not the Zone ID.
+3. In GitHub, go to **Settings → Environments**, create `cloudflare-pages`, restrict deployments to `master`, and add two environment secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Repository Actions secrets also work. Never put either value into the site source, a `VITE_` variable or a workflow file.
+4. Push the workflow and website changes to `master`, or run **Deploy Engineering Brain to Cloudflare Pages** manually with `master` selected. Open the deployment URL from the Actions run and confirm it is marked **Production** in Pages. Use the stable project URL from Cloudflare for sharing.
+
+Every push to `master` covers new content directories automatically. Verify a direct `/docs/` link, search, diagrams and a standalone chapter under `/books/`. This workflow no longer updates GitHub Pages. If an older GitHub Pages site is still live, keep it until Cloudflare is verified and then unpublish it or arrange redirects separately. No branch-based publishing or Jekyll is needed.

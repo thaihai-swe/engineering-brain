@@ -1,4 +1,4 @@
-name: Deploy Engineering Brain to GitHub Pages
+name: Deploy Engineering Brain to Cloudflare Pages
 
 on:
   push:
@@ -7,66 +7,46 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: cloudflare-pages-production
   cancel-in-progress: false
 
 jobs:
-  build:
+  publish:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    environment:
+      name: cloudflare-pages
+      url: ${{ steps.deploy.outputs.deployment-url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: website/package-lock.json
 
-      - name: Check Pages publishing source
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
-          if [[ "$source" != workflow ]]; then
-            echo "::error::Select GitHub Actions under Settings > Pages > Build and deployment > Source, then rerun this workflow."
-            exit 1
-          fi
-
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v5
-
       - name: Install website dependencies
         working-directory: website
         run: npm ci
 
-      - name: Build static site
+      - name: Build and verify the static site
         working-directory: website
         env:
-          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE_BASE: /
         run: npm run docs:build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
-          path: website/src/.vitepress/dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    name: Deploy to GitHub Pages
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.176.0'
+          packageManager: npm
+          command: pages deploy website/src/.vitepress/dist --project-name=engineering-brain --branch=master --commit-hash=${{ github.sha }}

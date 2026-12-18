@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import catalog from './catalog.json'
 
-const base = process.env.SITE_BASE || '/Learning-Notebooks/'
+const base = process.env.SITE_BASE || '/'
 export default defineConfig({
   title: 'Engineering Brain',
   description: 'Software and AI engineering notes, decision guides and learning roadmaps.',

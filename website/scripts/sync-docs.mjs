@@ -11,7 +11,7 @@ import hljs from 'highlight.js'
 import { mathFallback } from './math.mjs'
 import Slugger from 'github-slugger'
 
-const base = process.env.SITE_BASE || '/Learning-Notebooks/'
+const base = process.env.SITE_BASE || '/'
 const files = execFileSync('git', ['-C', '..', 'ls-files', '-co', '--exclude-standard', '-z'], {
   encoding: 'utf8',
 })
