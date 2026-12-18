@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuôi Con Không Phải Là Cuộc Chiến — Chương 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.10.0/dist/mermaid.min.js"
+    integrity="sha384-PY+AFiXLIHkR5jE4nk0JwPQQmmQlT4mJXFlgeT4jJeuARaBQBK+nSwwxzrPRAtUM"
+    crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../common.css">
+</head>
+
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="chapter-menu">
+    <button class="menu-btn" id="chapterMenuBtn" onclick="toggleChapterMenu()" aria-haspopup="true"
+      aria-expanded="false">Chapters &#9662;</button>
+    <div class="chapter-menu-panel" id="chapterMenuPanel" role="menu"></div>
+  </div>
+
+  <div class="slide-container" id="slideContainer">
+
+    <section class="slide chapter-divider">
+      <div class="chapter-number">Chương 3</div>
+      <h2>Ăn Dặm Bé Chỉ Huy (Baby Led Weaning)</h2>
+      <p class="chapter-meta">~19.100 từ · Độ khó: Trung bình · 3 phần chính</p>
+      <div class="bullet-grid" style="margin-top:2rem">
+        <div class="bullet-card">
+          <div class="bullet-icon">🥦</div>
+          <div class="bullet-heading">BLW là gì?</div>
+          <div class="bullet-body">Bé tự bốc ăn ngay từ đầu — không xay nghiền, không đút thìa, không ép ăn</div>
+        </div>
+        <div class="bullet-card">
+          <div class="bullet-icon">📅</div>
+          <div class="bullet-heading">Các giai đoạn BLW</div>
+          <div class="bullet-body">6 tháng bắt đầu → 8-9 tháng bốc nhón → 1 tuổi ăn như người lớn</div>
+        </div>
+        <div class="bullet-card">
+          <div class="bullet-icon">🔀</div>
+          <div class="bullet-heading">BLW không hoàn toàn</div>
+          <div class="bullet-body">Kết hợp BLW với ăn dặm truyền thống — linh hoạt theo nhu cầu của bé</div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · Ý TƯỞNG CỐT LÕI</div>
+      <h2>Ý Tưởng Cốt Lõi</h2>
+      <div class="takeaway-hero">
+        <div class="kicker">CH 3 · Ý TƯỞNG CỐT LÕI</div>
+        <div class="headline">Tự ăn là bản năng của trẻ — nhiệm vụ của mẹ là tạo điều kiện, không phải kiểm soát từng
+          miếng ăn.</div>
+        <div class="subline">BLW không phải trào lưu mới — đó là cách trẻ em đã ăn hàng nghìn năm trước khi có máy xay
+          sinh tố và thìa đút.</div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · SO SÁNH</div>
+      <h2>BLW vs Ăn Dặm Truyền Thống</h2>
+      <div class="split-layout">
+        <div class="split-left">
+          <h4 style="color:var(--accent-emerald);margin-bottom:1rem">✅ Ăn Dặm BLW</h4>
+          <ul style="list-style:none;padding:0;margin:0">
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">🥦 Bé tự bốc ăn ngay từ đầu</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">🎨 Thức ăn nguyên miếng, nhiều màu sắc
+            </li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">🧠 Kích thích não bộ, phối hợp tay-mắt
+            </li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">😊 Bé tự quyết ăn gì, ăn bao nhiêu</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">🍽️ Ngồi ăn cùng gia đình từ đầu</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">💪 Phát triển tính tự lập, tự tin</li>
+            <li style="padding:0.5rem 0">🚫 Không ép ăn, không bữa ăn nước mắt</li>
+          </ul>
+        </div>
+        <div class="split-right">
+          <h4 style="color:var(--accent-red);margin-bottom:1rem">❌ Ăn Dặm Truyền Thống (Đút Thìa)</h4>
+          <ul style="list-style:none;padding:0;margin:0">
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">🥣 Xay nghiền nhuyễn, một màu nhờ nhờ
+            </li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">👩‍🍳 Người lớn kiểm soát từng thìa</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">📺 Hay phải dùng tivi/đồ chơi dụ ăn</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">😰 Bé không học được cảm giác no đói</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">🏃 Bế đi rong, chạy theo con để đút</li>
+            <li style="padding:0.5rem 0;border-bottom:1px solid var(--border)">😭 Bữa ăn căng thẳng, nước mắt</li>
+            <li style="padding:0.5rem 0">⚖️ Dễ cho ăn quá nhiều calo</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:1.2rem">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content"><strong>BLW không hoàn toàn loại trừ đút thìa</strong> — có thể kết hợp linh hoạt.
+          Quan trọng là bé được tự chủ và không bị ép ăn. <span class="page-ref">Ch 3, Phần III</span></div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · CÁC GIAI ĐOẠN</div>
+      <h2>Lộ Trình BLW Từ 6 Tháng Đến 1 Tuổi</h2>
+      <div class="mermaid">
+        flowchart TD
+        A["6 tháng\n🥦 Bắt đầu BLW\nRau củ hấp cắt thanh dài\nThịt thái dọc thớ luộc chín\nTrái cây mềm"] --> B["7-8
+        tháng\n🤌 Phát triển kĩ năng\nBốc bằng cả bàn tay\nKhám phá mùi vị, kết cấu\nĂn cùng gia đình"]
+        B --> C["8-9 tháng\n✌️ Bốc nhón 2 ngón\nThức ăn nhỏ hơn\nĐa dạng hơn về loại"]
+        C --> D["10-12 tháng\n🥄 Tập dùng thìa\nĂn hầu hết đồ ăn gia đình\nTự xúc được"]
+        D --> E["12 tháng+\n🍽️ Ăn như người lớn\nĐủ 4 nhóm thực phẩm\nTự lập hoàn toàn"]
+
+        style A fill:#059669,color:#fff,stroke:#047857
+        style B fill:#0891b2,color:#fff,stroke:#0e7490
+        style C fill:#635BFF,color:#fff,stroke:#4f46e5
+        style D fill:#D97706,color:#fff,stroke:#b45309
+        style E fill:#7c3aed,color:#fff,stroke:#6d28d9
+      </div>
+      <div class="callout" style="margin-top:1.2rem">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-content"><strong>Dấu hiệu sẵn sàng ăn dặm:</strong> Bé ngồi vững có hỗ trợ, mất phản xạ đẩy
+          lưỡi, với tay lấy đồ ăn của mẹ, quan tâm đến bữa ăn của gia đình. Không nhất thiết phải đúng 6 tháng. <span
+            class="page-ref">Ch 3, Phần I</span></div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · BÀI HỌC CHÍNH</div>
+      <h2>5 Bài Học Không Thể Bỏ Qua</h2>
+      <div class="takeaway-list">
+        <div class="takeaway-item">
+          <div class="takeaway-badge">1</div>
+          <div>
+            <div class="takeaway-text"><strong>Tự ăn là bản năng — không phải kĩ năng cần dạy</strong>, chỉ cần tạo điều
+              kiện và tin tưởng vào con. <span class="page-ref">Ch 3, Phần I</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Bé từ 4-6 tháng đã chủ động với tay lấy đồ ăn của mẹ
+              — đó là tín hiệu bản năng, không phải tò mò. <strong>Áp dụng:</strong> Cho bé ngồi cùng bàn ăn từ sớm, để
+              bé quan sát và với tay lấy thức ăn.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">2</div>
+          <div>
+            <div class="takeaway-text"><strong>BLW kích thích toàn bộ giác quan</strong> — mắt, mũi, lưỡi, tay, hàm —
+              giúp phát triển não bộ toàn diện hơn ăn dặm truyền thống. <span class="page-ref">Ch 3, Phần I</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Đồ ăn nghiền nhuyễn một màu không kích thích thị
+              giác, không luyện nhai, không phát triển phối hợp tay-mắt. <strong>Áp dụng:</strong> Cắt thức ăn thành
+              thanh dài, nhiều màu sắc, nhiều kết cấu khác nhau.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">3</div>
+          <div>
+            <div class="takeaway-text"><strong>Sặc và nôn trớ là hai việc khác nhau</strong> — nôn trớ là cơ chế bảo vệ
+              tự nhiên, không phải nguy hiểm. <span class="page-ref">Ch 3, Phần I</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Phản xạ nôn của bé nằm ở giữa lưỡi (không phải cuống
+              họng như người lớn), giúp bé tự đẩy thức ăn ra nếu chưa xử lý được. <strong>Áp dụng:</strong> Học cách
+              phân biệt sặc và nôn trớ. Không hoảng loạn khi bé nôn trớ — đó là bình thường.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">4</div>
+          <div>
+            <div class="takeaway-text"><strong>Sữa vẫn là nguồn dinh dưỡng chính đến 1 tuổi</strong> — ăn dặm chỉ là
+              "tập ăn", không phải thay thế sữa. <span class="page-ref">Ch 3, Phần II</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Hệ tiêu hóa của bé chưa hoàn thiện để hấp thụ đủ chất
+              từ thức ăn đặc trước 1 tuổi. <strong>Áp dụng:</strong> Cho bú/uống sữa trước bữa ăn dặm. Không lo nếu bé
+              ăn ít — sữa vẫn đủ dinh dưỡng.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">5</div>
+          <div>
+            <div class="takeaway-text"><strong>Không thêm muối, đường, gia vị vào đồ ăn của bé dưới 1 tuổi</strong> —
+              thận bé chưa xử lý được natri. <span class="page-ref">Ch 3, Phần II</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Thận bé chưa phát triển đủ để lọc natri. Thêm muối
+              sớm gây hại thận và tạo thói quen ăn mặn. <strong>Áp dụng:</strong> Nấu đồ ăn gia đình nhạt hơn bình
+              thường, lấy phần cho bé trước khi nêm gia vị.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · CẢNH BÁO</div>
+      <h2>5 Sai Lầm Phổ Biến Nhất</h2>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Hoảng loạn khi bé nôn
+          trớ trong BLW</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Nôn trớ là phản xạ bảo vệ tự nhiên — bé đang tự đẩy
+          thức ăn ra khi chưa xử lý được. Hoảng loạn của mẹ làm bé sợ ăn. <span class="page-ref">Ch 3, Phần I</span>
+        </div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Thêm muối, đường, mắm
+          vào đồ ăn của bé dưới 1 tuổi</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Thận bé chưa xử lý được natri. Gây hại thận lâu dài và
+          tạo thói quen ăn mặn khó bỏ. <span class="page-ref">Ch 3, Phần II</span></div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Lo lắng khi bé ăn ít
+          trong những tuần đầu BLW</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Sữa vẫn là nguồn dinh dưỡng chính đến 1 tuổi. Những
+          tuần đầu BLW là "tập ăn" — bé khám phá, không phải nạp dinh dưỡng. <span class="page-ref">Ch 3, Phần II</span>
+        </div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Cấm bé gặm tay và đồ
+          chơi</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Gặm tay/đồ chơi là cách bé khám phá thế giới bằng giác
+          quan. Cấm cản là ngăn bước phát triển tự nhiên của con. <span class="page-ref">Ch 3, Phần I</span></div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Để bé ăn một mình
+          không có người lớn giám sát</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Dù nôn trớ là bình thường, vẫn cần người lớn ngồi cạnh
+          để phân biệt nôn trớ với sặc thật sự và xử lý kịp thời. <span class="page-ref">Ch 3, Phần I</span></div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · HƯỚNG DẪN THỰC HÀNH</div>
+      <h2>Chuẩn Bị &amp; Thực Phẩm Theo Giai Đoạn</h2>
+      <div class="deep-section" style="margin-top:0.5rem">
+        <h4 style="color:var(--accent);margin-bottom:1rem">🛒 Chuẩn bị trước khi bắt đầu BLW</h4>
+        <ul class="checklist">
+          <li>Ghế ăn dặm có dây đai an toàn — bé ngồi thẳng lưng, không ngả</li>
+          <li>Khay ăn hoặc bát nặng không lật — để bé tự bốc không bị đổ</li>
+          <li>Yếm chống thấm có túi hứng — giảm dọn dẹp</li>
+          <li>Trải thảm/tấm lót dưới ghế — thức ăn rơi là chuyện bình thường</li>
+          <li>Học sơ cứu sặc trẻ em — bắt buộc trước khi bắt đầu BLW</li>
+          <li>Chuẩn bị tâm lý: bữa ăn sẽ bừa bộn — đó là dấu hiệu bé đang học</li>
+        </ul>
+      </div>
+      <div class="deep-section practical" style="margin-top:1.2rem">
+        <h4 style="color:var(--accent-emerald);margin-bottom:1rem">🥕 Thực phẩm phù hợp cho từng giai đoạn</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Giai đoạn</th>
+              <th>Hình dạng</th>
+              <th>Ví dụ thực phẩm</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>6–8 tháng</td>
+              <td>Thanh dài bằng ngón tay, mềm</td>
+              <td>Cà rốt hấp, bông cải, chuối, khoai lang, thịt gà luộc xé dọc thớ</td>
+            </tr>
+            <tr>
+              <td>8–10 tháng</td>
+              <td>Miếng nhỏ hơn, bốc nhón được</td>
+              <td>Đậu hũ, trứng chiên cắt miếng, mì ống, cơm nắm nhỏ</td>
+            </tr>
+            <tr>
+              <td>10–12 tháng</td>
+              <td>Gần như đồ ăn gia đình</td>
+              <td>Hầu hết đồ ăn gia đình — lấy phần trước khi nêm gia vị</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 3 · HÀNH ĐỘNG NGAY</div>
+      <h2>3 Việc Cần Làm Trước Khi Bé 6 Tháng</h2>
+      <ul class="action-list">
+        <li class="action-item">
+          <div>
+            <div class="action-headline">Học sơ cứu sặc trẻ em — bắt buộc trước khi bắt đầu BLW</div>
+            <div class="action-detail">Tìm khóa học sơ cứu trẻ em tại địa phương hoặc xem video hướng dẫn "infant
+              choking first aid" trên YouTube. Thực hành với búp bê. Đây là kĩ năng không thể thiếu.</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <div>
+            <div class="action-headline">Cho bé ngồi cùng bàn ăn gia đình từ 4 tháng — trước khi bắt đầu ăn dặm</div>
+            <div class="action-detail">Đặt bé trong lòng hoặc ghế bouncer cạnh bàn ăn. Giới thiệu các món ăn, để bé quan
+              sát. Đây là bước chuẩn bị tâm lý quan trọng nhất cho BLW.</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <div>
+            <div class="action-headline">Mua ghế ăn dặm có dây đai + yếm chống thấm có túi hứng trước khi bé 6 tháng
+            </div>
+            <div class="action-detail">Ghế ăn dặm tốt là đầu tư quan trọng nhất cho BLW. Bé cần ngồi thẳng lưng, hai tay
+              tự do. Yếm có túi hứng giảm 80% công dọn dẹp.</div>
+          </div>
+        </li>
+      </ul>
+
+    </section>
+
+  </div>
+
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()" aria-label="Previous slide">&#8592;</button>
+    <div class="counter" id="counter" aria-live="polite">1 / 1</div>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()" aria-label="Next slide">&#8594;</button>
+  </div>
+
+  <script src="../common.js"></script>
+</body>
+
+</html>

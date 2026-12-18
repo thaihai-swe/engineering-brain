@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuôi Con Không Phải Là Cuộc Chiến — Chương 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.10.0/dist/mermaid.min.js"
+    integrity="sha384-PY+AFiXLIHkR5jE4nk0JwPQQmmQlT4mJXFlgeT4jJeuARaBQBK+nSwwxzrPRAtUM"
+    crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../common.css">
+</head>
+
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="chapter-menu">
+    <button class="menu-btn" id="chapterMenuBtn" onclick="toggleChapterMenu()" aria-haspopup="true"
+      aria-expanded="false">Chapters &#9662;</button>
+    <div class="chapter-menu-panel" id="chapterMenuPanel" role="menu"></div>
+  </div>
+
+  <div class="slide-container" id="slideContainer">
+
+    <section class="slide chapter-divider">
+      <div class="chapter-number">Chương 4</div>
+      <h2>Dinh Dưỡng Cho Bé</h2>
+      <p class="chapter-meta">~8.978 từ · Độ khó: Trung bình · 4 phần chính</p>
+      <div class="bullet-grid" style="margin-top:2rem">
+        <div class="bullet-card">
+          <div class="bullet-icon">🧪</div>
+          <div class="bullet-heading">Con có thiếu chất?</div>
+          <div class="bullet-body">Sự thật về canxi, sắt, vitamin — và tại sao sữa mẹ vẫn là số 1</div>
+        </div>
+        <div class="bullet-card">
+          <div class="bullet-icon">🍽️</div>
+          <div class="bullet-heading">Cho con ăn đúng và đủ</div>
+          <div class="bullet-body">4 nhóm thực phẩm, khẩu phần theo tuổi, và nguyên tắc chia sẻ trách nhiệm</div>
+        </div>
+        <div class="bullet-card">
+          <div class="bullet-icon">⚠️</div>
+          <div class="bullet-heading">Sai lầm phổ biến</div>
+          <div class="bullet-body">Những lỗi thường gặp khi chuẩn bị thức ăn và vai trò của sữa bò</div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 4 · Ý TƯỞNG CỐT LÕI</div>
+      <h2>Ý Tưởng Cốt Lõi</h2>
+      <div class="takeaway-hero">
+        <div class="kicker">CH 4 · Ý TƯỞNG CỐT LÕI</div>
+        <div class="headline">Con bạn gần như chắc chắn không thiếu chất — nếu bú mẹ hoàn toàn và sinh đủ tháng đủ cân.
+        </div>
+        <div class="subline">Nỗi lo "con thiếu canxi, thiếu sắt" thường xuất phát từ thông tin sai lệch. Sữa mẹ là nguồn
+          dinh dưỡng tối ưu nhất — không thứ gì thay thế được trong 6 tháng đầu.</div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 4 · XẾP HẠNG DINH DƯỠNG</div>
+      <h2>Nguồn Dinh Dưỡng — Từ Tốt Nhất Đến Kém Nhất</h2>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--accent-emerald)">1️⃣</div>
+          <div class="metric-label">Sữa mẹ</div>
+          <div class="metric-detail">Hấp thụ canxi & sắt cao nhất. Đủ dinh dưỡng hoàn toàn đến 6 tháng. <span
+              class="page-ref">Ch 4, Phần I</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--accent)">2️⃣</div>
+          <div class="metric-label">Sữa công thức</div>
+          <div class="metric-detail">Hấp thụ tốt, thay thế sữa mẹ khi cần. Đủ dinh dưỡng cho bé không bú mẹ được.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--accent-amber)">3️⃣</div>
+          <div class="metric-label">Rau củ quả</div>
+          <div class="metric-detail">Nguồn vitamin và khoáng chất tốt sau 6 tháng. Hấp thụ thấp hơn sữa mẹ.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--accent-red)">⚠️</div>
+          <div class="metric-label">Sữa bò tươi</div>
+          <div class="metric-detail">Hấp thụ chỉ ~10%. Dạ dày bé chưa đủ phát triển — dùng sớm gây ngộ độc dạ dày. Không
+            dùng trước 1 tuổi. <span class="page-ref">Ch 4, Phần IV</span></div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:1.2rem">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content"><strong>Sự thật về "thiếu canxi":</strong> Bé sinh đủ tháng, đủ cân, bú mẹ hoàn
+          toàn → KHÔNG thiếu canxi trong 6 tháng đầu. Canxi tích trữ từ 3 tháng cuối thai kỳ đủ dùng đến 6 tháng. <span
+            class="page-ref">Ch 4, Phần I</span></div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 4 · BÀI HỌC CHÍNH</div>
+      <h2>5 Bài Học Không Thể Bỏ Qua</h2>
+      <div class="takeaway-list">
+        <div class="takeaway-item">
+          <div class="takeaway-badge">1</div>
+          <div>
+            <div class="takeaway-text"><strong>Bé bú mẹ hoàn toàn, sinh đủ tháng đủ cân → không thiếu chất trong 6 tháng
+                đầu</strong> — không cần bổ sung canxi, sắt hay vitamin thêm. <span class="page-ref">Ch 4, Phần I</span>
+            </div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Bé tích trữ đủ canxi và khoáng chất từ 3 tháng cuối
+              thai kỳ. Sữa mẹ cung cấp đủ dinh dưỡng đến 6 tháng. <strong>Áp dụng:</strong> Không tự ý mua canxi hay
+              vitamin bổ sung khi chưa có chỉ định của bác sĩ.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">2</div>
+          <div>
+            <div class="takeaway-text"><strong>Chia sẻ trách nhiệm trong bữa ăn</strong> — mẹ quyết định cho ăn gì, khi
+              nào, ở đâu; con quyết định ăn bao nhiêu và có ăn không. <span class="page-ref">Ch 4, Phần II</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Ép con ăn phá vỡ cơ chế tự điều tiết no đói tự nhiên,
+              dẫn đến biếng ăn tâm lý lâu dài. <strong>Áp dụng:</strong> Dọn thức ăn lên bàn, ngồi ăn cùng con, không
+              ép, không dụ, không đe dọa.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">3</div>
+          <div>
+            <div class="takeaway-text"><strong>Không dùng sữa bò tươi trước 1 tuổi</strong> — dạ dày bé chưa đủ phát
+              triển để hấp thụ, gây ngộ độc dạ dày. <span class="page-ref">Ch 4, Phần IV</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Tỉ lệ hấp thụ canxi từ sữa bò chỉ ~10%. Protein trong
+              sữa bò quá lớn, thận bé chưa xử lý được. <strong>Áp dụng:</strong> Sau 1 tuổi mới cho uống sữa bò tươi.
+              Trước đó dùng sữa mẹ hoặc sữa công thức.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">4</div>
+          <div>
+            <div class="takeaway-text"><strong>Đa dạng thực phẩm quan trọng hơn lượng ăn</strong> — 4 nhóm thực phẩm mỗi
+              ngày giúp bé hấp thụ đủ chất hơn là ép ăn nhiều một loại. <span class="page-ref">Ch 4, Phần II</span>
+            </div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Các chất dinh dưỡng hỗ trợ nhau hấp thụ — vitamin C
+              giúp hấp thụ sắt, chất béo giúp hấp thụ vitamin tan trong dầu. <strong>Áp dụng:</strong> Mỗi bữa có đủ
+              tinh bột + đạm + rau + chất béo, dù lượng ít.</div>
+          </div>
+        </div>
+        <div class="takeaway-item">
+          <div class="takeaway-badge">5</div>
+          <div>
+            <div class="takeaway-text"><strong>Không thêm muối, đường, mắm vào đồ ăn của bé dưới 1 tuổi</strong> — thận
+              bé chưa xử lý được natri. <span class="page-ref">Ch 4, Phần III</span></div>
+            <div class="takeaway-detail"><strong>Tại sao:</strong> Thận bé chỉ xử lý được lượng natri rất nhỏ. Thêm muối
+              sớm gây hại thận và tạo thói quen ăn mặn khó bỏ. <strong>Áp dụng:</strong> Nấu nhạt cho cả nhà, lấy phần
+              bé trước khi nêm gia vị.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 4 · CẢNH BÁO</div>
+      <h2>4 Sai Lầm Phổ Biến Nhất</h2>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Tự ý mua canxi, sắt,
+          vitamin bổ sung khi chưa có chỉ định bác sĩ</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Bé bú mẹ đủ tháng đủ cân không thiếu chất trong 6
+          tháng đầu. Bổ sung thừa canxi gây táo bón, cản trở hấp thụ sắt và kẽm. <span class="page-ref">Ch 4, Phần
+            I</span></div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Cho bé uống sữa bò
+          tươi trước 1 tuổi</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Dạ dày và thận bé chưa đủ phát triển. Protein sữa bò
+          quá lớn gây ngộ độc dạ dày, cản trở hấp thụ sắt. <span class="page-ref">Ch 4, Phần IV</span></div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Ép con ăn nhiều hơn
+          nhu cầu của bé</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Phá vỡ cơ chế tự điều tiết no đói tự nhiên. Dẫn đến
+          biếng ăn tâm lý, sợ bữa ăn, và thừa cân về lâu dài. <span class="page-ref">Ch 4, Phần II</span></div>
+      </div>
+      <div class="warning-card"
+        style="background:var(--surface);border-left:4px solid var(--accent-red);padding:1.2rem 1.5rem;border-radius:8px;margin-bottom:1rem">
+        <div class="warning-headline"
+          style="color:var(--accent-red);font-weight:700;font-size:1.05rem;margin-bottom:0.4rem">❌ Nấu đồ ăn riêng quá
+          nhạt nhẽo cho bé</div>
+        <div class="warning-detail"><strong>Tại sao sai:</strong> Bé cần được làm quen với hương vị tự nhiên của thực
+          phẩm. Nấu đồ ăn gia đình nhạt hơn, lấy phần bé trước khi nêm gia vị là đủ. <span class="page-ref">Ch 4, Phần
+            III</span></div>
+      </div>
+
+    </section>
+
+    <section class="slide">
+      <div class="slide-kicker">CH 4 · HÀNH ĐỘNG NGAY</div>
+      <h2>3 Việc Cần Làm Ngay</h2>
+      <ul class="action-list">
+        <li class="action-item">
+          <div>
+            <div class="action-headline">Học nguyên tắc "chia sẻ trách nhiệm" trong bữa ăn — áp dụng ngay từ bữa ăn dặm
+              đầu tiên</div>
+            <div class="action-detail">Mẹ quyết định: cho ăn gì, khi nào, ở đâu. Con quyết định: ăn bao nhiêu và có ăn
+              không. Không ép, không dụ, không đe dọa. Ngồi ăn cùng con và làm gương.</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <div>
+            <div class="action-headline">Lập danh sách thực phẩm 4 nhóm — luân phiên mỗi tuần</div>
+            <div class="action-detail">Tinh bột (gạo, khoai, mì) + Đạm (thịt, cá, trứng, đậu) + Rau củ (đa màu sắc) +
+              Chất béo (dầu ô liu, bơ, mỡ cá). Đa dạng trong tuần quan trọng hơn đủ trong một bữa.</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <div>
+            <div class="action-headline">Đặt lịch khám dinh dưỡng định kỳ thay vì tự chẩn đoán "thiếu chất"</div>
+            <div class="action-detail">Khi lo con thiếu chất, đi khám bác sĩ nhi khoa hoặc chuyên gia dinh dưỡng thay vì
+              tự mua thuốc bổ. Xét nghiệm máu mới cho kết quả chính xác.</div>
+          </div>
+        </li>
+      </ul>
+
+    </section>
+
+  </div>
+
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()" aria-label="Previous slide">&#8592;</button>
+    <div class="counter" id="counter" aria-live="polite">1 / 1</div>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()" aria-label="Next slide">&#8594;</button>
+  </div>
+
+  <script src="../common.js"></script>
+</body>
+
+</html>

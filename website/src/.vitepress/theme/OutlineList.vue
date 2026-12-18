@@ -1,7 +1,34 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, watch, ref, onMounted, onUnmounted } from 'vue'
+import { initialize, workspace } from './workspace'
+const list = ref<HTMLElement>()
+let observer: MutationObserver | undefined
+onMounted(() => {
+  initialize()
+  if (!props.root) return
+  const panel = list.value?.closest('.aside-container')
+  if (!panel) return
+  let previous = ''
+  observer = new MutationObserver(() => {
+    const active = list.value?.querySelector<HTMLElement>('a.active')
+    if (!active || active.getAttribute('href') === previous) return
+    previous = active.getAttribute('href') || ''
+    const row = rows.value.find((r) => r.heading.link === previous)
+    if (!row) return
+    const collapsed = row.parents.find((id) => folded.has(id))
+    const target = collapsed
+      ? list.value?.querySelector<HTMLElement>(`a[href="${CSS.escape(collapsed)}"]`)
+      : active
+    if (!target?.offsetHeight) return
+    const y = target.getBoundingClientRect().top
+    if (y < 140 || y > innerHeight - 90) panel.scrollTop += y - innerHeight / 2
+  })
+  observer.observe(list.value!, { attributes: true, subtree: true, attributeFilter: ['class'] })
+})
+onUnmounted(() => observer?.disconnect())
 interface Heading {
+  level: number
   title: string
   link: string
   children?: Heading[]
@@ -34,18 +61,26 @@ function toggleAll() {
 }
 </script>
 <template>
-  <button v-if="groups.length" class="fold-all" @click="toggleAll">
-    {{ folded.size ? 'Expand all' : 'Collapse all' }}
-  </button>
-  <ul class="VPDocOutlineItem reader-outline">
+  <div class="outline-options">
+    <select aria-label="Heading depth" v-model="workspace.depth">
+      <option :value="2">H2</option>
+      <option :value="3">H2–3</option>
+      <option :value="4">H2–4</option>
+      <option :value="6">All levels</option>
+    </select>
+    <button v-if="groups.length && workspace.depth > 2" class="fold-all" @click="toggleAll">
+      {{ folded.size ? 'Expand all' : 'Collapse all' }}
+    </button>
+  </div>
+  <ul ref="list" class="VPDocOutlineItem reader-outline">
     <li
       v-for="{ heading, parents } in rows"
       :key="heading.link"
-      v-show="!parents.some((id) => folded.has(id))"
+      v-show="heading.level <= workspace.depth && !parents.some((id) => folded.has(id))"
       :style="{ paddingLeft: parents.length * 10 + 'px' }"
     >
       <button
-        v-if="heading.children?.length"
+        v-if="heading.children?.some((h) => h.level <= workspace.depth)"
         :aria-expanded="!folded.has(heading.link)"
         :aria-label="`${folded.has(heading.link) ? 'Expand' : 'Collapse'} ${heading.title}`"
         @click="toggle(heading.link)"

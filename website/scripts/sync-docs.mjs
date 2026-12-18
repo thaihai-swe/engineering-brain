@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { publishBooks } from './books.mjs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import matter from 'gray-matter'
@@ -47,6 +48,7 @@ function write(file, content) {
 }
 for (const dir of ['src/docs', 'src/public', '.generated'])
   fs.rmSync(dir, { recursive: true, force: true })
+publishBooks(eligible, write)
 function folder(name) {
   if (!dirs.has(name)) {
     const parent = name.includes('/') ? folder(path.dirname(name)) : null
@@ -153,6 +155,10 @@ function resolve(url, page) {
   if (file === 'README.md' || !file) return base + (suffix === '#browse-by-domain' ? '#library' : '')
   const dest = pages.get(file) || dirs.get(file)
   if (dest) {
+    if (dest.link !== page.link && !page.file.endsWith('/README.md')) {
+      if (!incoming.has(dest.link)) incoming.set(dest.link, new Map())
+      incoming.get(dest.link).set(page.link, item(page))
+    }
     if (suffix.startsWith('#') && suffix.length > 1)
       anchors.push([page.file, dest.hub || dest, decodeURIComponent(suffix.slice(1))])
     return raw ? base + dest.link.slice(1) + suffix : suffix
@@ -190,7 +196,27 @@ md.core.ruler.push('routes', (state) => {
     }
   }
 })
+// Resolve all last edits in one history walk rather than spawning Git per page.
+const dates = new Map()
+const history = execFileSync('git', ['-C', '..', 'log', '--format=%as', '--name-only', '--', '*.md'], {
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+})
+let date
+for (const line of history.split('\n')) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(line)) date = line
+  else if (line && !dates.has(line)) dates.set(line, date)
+}
+function directory(dir, list) {
+  const rows = list.map(
+    (p) =>
+      `<li><a href="${base + p.link.slice(1)}"><span>${esc(p.text)}</span><small>${p.file ? 'Note' : p.count ? `${p.count} notes` : 'Folder'} →</small></a></li>`,
+  )
+  return `<h1>${esc(dir.text)}</h1><p>${dir.children.length} folders · ${dir.notes.length} notes here</p><ul class="directory">${rows.join('')}</ul>`
+}
 const routes = new Set()
+const metadata = new Map()
+const incoming = new Map()
 for (const dir of dirs.values()) {
   const crumbs = []
   for (let d = dir; d; d = d.parent) crumbs.unshift(item(d))
@@ -206,17 +232,22 @@ for (const dir of dirs.values()) {
       if (page.file === 'career/README.md')
         source = source.replace(/^.*\]\((?:achievements\/|experience-and-accomplishments\.md).*$/gm, '')
       html = md.render(source, page)
-    } else
-      html = `<h1>${esc(dir.text)}</h1><ul>${list.map((p) => `<li><a href="${base + p.link.slice(1)}">${esc(p.text)}</a></li>`).join('')}</ul>`
+      front.updated = dates.get(page.file)
+      front.words = source.match(/\S+/g)?.length || 0
+    } else html = directory(dir, list)
     if (!html.trim()) html = `<h1>${esc(page.text)}</h1><p>This note is currently empty.</p>`
     for (const file of dir.downloads || [])
       if (!i) html += `<p><a href="${base}files/${encodeURI(file)}">${esc(path.basename(file))}</a></p>`
     write(
       '.generated' + page.link + 'index.html',
-      `<html lang="en"><head><title>${esc(page.text)}</title></head><body><article class="note">${html}</article></body></html>`,
+      `<html lang="en"><head><title>${esc(page.text)}</title></head><body><span hidden data-pagefind-filter="domain">${esc(crumbs[0].text)}</span><span hidden data-pagefind-meta="trail">${esc(crumbs.map((c) => c.text).join(' / '))}</span><article class="note">${html}</article></body></html>`,
     )
-    write('src' + page.link + 'index.md', `---\n${JSON.stringify(front)}\n---\n\n<NoteBody />\n`)
+    metadata.set(page.link, front)
   }
+}
+for (const [link, front] of metadata) {
+  if (incoming.has(link)) front.references = [...incoming.get(link).values()]
+  write('src' + link + 'index.md', `---\n${JSON.stringify(front)}\n---\n\n<NoteBody />\n`)
 }
 for (const [from, to, id] of anchors)
   if (!to.ids?.has(id)) {
@@ -237,7 +268,11 @@ if (routes.size !== pages.size + [...dirs.values()].filter((d) => !d.hub).length
   throw Error('Incomplete document coverage')
 // Store each branch once; the explorer renders only expanded descendants.
 function branch(dir) {
-  return { ...item(dir), count: dir.count, children: [...dir.notes.map(item), ...dir.children.map(branch)] }
+  return {
+    ...item(dir),
+    count: dir.count,
+    children: [...dir.notes.map(item), ...dir.children.map(branch)],
+  }
 }
 const tree = roots.map(branch)
 const categories = roots.map((d) => ({ ...item(d), count: d.count }))

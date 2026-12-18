@@ -6,7 +6,7 @@ interface Entry {
   count?: number
   children?: Entry[]
 }
-defineProps<{ nodes: Entry[]; current: string; expanded: Set<string> }>()
+defineProps<{ nodes: Entry[]; query: string; current: string; expanded: Set<string> }>()
 const emit = defineEmits<{ toggle: [link: string] }>()
 </script>
 
@@ -33,13 +33,23 @@ const emit = defineEmits<{ toggle: [link: string] }>()
           <svg v-if="!node.children?.length" aria-hidden="true" viewBox="0 0 16 16">
             <path d="M3 1.5h6l4 4v9H3z M9 2v4h4 M6 9h4 M6 12h3" />
           </svg>
-          <span>{{ node.text }}</span>
+          <span v-if="query && node.text.toLowerCase().includes(query)"
+            >{{ node.text.slice(0, node.text.toLowerCase().indexOf(query))
+            }}<mark>{{
+              node.text.slice(
+                node.text.toLowerCase().indexOf(query),
+                node.text.toLowerCase().indexOf(query) + query.length,
+              )
+            }}</mark
+            >{{ node.text.slice(node.text.toLowerCase().indexOf(query) + query.length) }}</span
+          ><span v-else>{{ node.text }}</span>
           <small v-if="node.count" :aria-label="`${node.count} documents`">{{ node.count }}</small>
         </a>
       </div>
       <Branches
         v-if="node.children?.length && expanded.has(node.link)"
         :nodes="node.children"
+        :query="query"
         :current="current"
         :expanded="expanded"
         @toggle="emit('toggle', $event)"

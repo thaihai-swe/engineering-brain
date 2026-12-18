@@ -1,14 +1,26 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, watch } from 'vue'
+import { onMounted, onUnmounted, reactive, watch, ref } from 'vue'
+import { initialize, workspace } from './workspace'
+const focus = ref(false)
+function toggleFocus() {
+  focus.value = !focus.value
+  apply()
+}
 const key = 'engineering-brain:reader'
 const options = reactive({ left: true, right: true, size: 16 })
 function apply() {
   const root = document.documentElement
-  root.classList.toggle('hide-explorer', !options.left)
-  root.classList.toggle('hide-outline', !options.right)
+  root.classList.toggle('hide-explorer', focus.value || !options.left)
+  root.classList.toggle('hide-outline', focus.value || !options.right)
   root.style.setProperty('--reading-size', `${options.size}px`)
 }
+watch(
+  () => workspace.paper,
+  (value) => document.documentElement.classList.toggle('paper', value),
+)
 onMounted(() => {
+  initialize()
+  document.documentElement.classList.toggle('paper', workspace.paper)
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}')
     options.left = saved.left !== false
@@ -28,9 +40,16 @@ watch(options, () => {
   }
 })
 onUnmounted(() => {
-  document.documentElement.classList.remove('hide-explorer', 'hide-outline')
+  document.documentElement.classList.remove('hide-explorer', 'hide-outline', 'paper')
   document.documentElement.style.removeProperty('--reading-size')
 })
+function togglePanel(side: 'left' | 'right') {
+  if (focus.value) {
+    toggleFocus()
+    return
+  }
+  options[side] = !options[side]
+}
 </script>
 <template>
   <div class="reader-tools" role="group" aria-label="Reading controls">
@@ -39,7 +58,7 @@ onUnmounted(() => {
       :aria-expanded="options.left"
       aria-controls="VPSidebarNav"
       :title="options.left ? 'Hide sidebar' : 'Show sidebar'"
-      @click="options.left = !options.left"
+      @click="togglePanel('left')"
     >
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="2" y="3" width="16" height="14" rx="2" />
@@ -58,12 +77,18 @@ onUnmounted(() => {
         </button>
         <button @click="options.size = 16">Reset</button>
       </div>
+      <button class="focus" :aria-pressed="focus" @click="toggleFocus">
+        {{ focus ? 'Exit focus' : 'Focus mode' }}
+      </button>
+      <button :aria-pressed="workspace.paper" @click="workspace.paper = !workspace.paper">
+        Paper (light)
+      </button>
     </div>
     <button
       class="right-panel"
       :aria-expanded="options.right"
       :title="options.right ? 'Hide table of contents' : 'Show table of contents'"
-      @click="options.right = !options.right"
+      @click="togglePanel('right')"
     >
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="2" y="3" width="16" height="14" rx="2" />
@@ -134,11 +159,28 @@ output {
   }
 }
 @media (max-width: 959px) {
+  .focus,
   .left-panel {
     display: none;
   }
   .reader-tools {
     margin: 0;
+  }
+}
+#font-controls {
+  max-width: 94vw;
+  text-align: center;
+}
+#font-controls > button {
+  display: inline-block;
+  margin: 6px 4px 0;
+}
+#font-controls button[aria-pressed='true'] {
+  color: var(--vp-c-brand-1);
+}
+@media (max-width: 959px) {
+  #font-controls > .focus {
+    display: none;
   }
 }
 </style>

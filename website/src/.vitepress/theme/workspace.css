@@ -1,0 +1,335 @@
+.hero-search,
+.library-head :is(select, button),
+.scopes select,
+.explorer-tools input,
+.outline-options select {
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.hero-search {
+  margin: 24px auto 0;
+  text-align: left;
+  max-width: 100%;
+  width: 490px;
+  display: block;
+  padding: 16px 20px;
+  font-size: 16px;
+  box-shadow: var(--vp-shadow-1);
+}
+.hero-search::after {
+  content: '→';
+  float: right;
+  color: var(--vp-c-brand-1);
+}
+.library-head,
+.scopes,
+.outline-options,
+.reading-meta,
+.resume,
+.block-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.library-head {
+  margin-bottom: 20px;
+}
+.library-head h2 {
+  margin: 0 auto 0 0;
+}
+.cards.compact {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.compact a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+}
+.compact strong {
+  margin: 0;
+  order: -1;
+  font-size: 16px;
+}
+.scopes {
+  margin: 10px 0;
+  font-size: 14px;
+}
+.scopes select {
+  max-width: 100%;
+  width: 240px;
+}
+.scopes input[type='checkbox'] {
+  width: auto;
+  accent-color: var(--vp-c-brand-1);
+}
+.lookup .scopes button {
+  float: none;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lookup small {
+  display: block;
+  font-size: 12px;
+  color: var(--vp-c-brand-1);
+}
+.explorer-tools {
+  flex-wrap: wrap;
+}
+.explorer-tools input {
+  width: 100%;
+  background: var(--vp-c-bg);
+  cursor: text;
+  font-size: 13px;
+}
+.explorer mark {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+.resize-tree {
+  display: none;
+}
+@media (min-width: 960px) {
+  html:not(.hide-explorer) .resize-tree {
+    display: block;
+    position: fixed;
+    left: calc(max(0px, (100vw - var(--vp-layout-max-width))/2) + var(--vp-sidebar-width) - 4px);
+    width: 8px;
+    top: var(--vp-nav-height);
+    bottom: 0;
+    z-index: 30;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .resize-tree:is(:hover, :focus-visible, :active) {
+    background: var(--vp-c-brand-soft);
+    border-left: 2px solid var(--vp-c-brand-1);
+  }
+  .resize-tree:active {
+    user-select: none;
+  }
+}
+.reading-meta {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+  margin-bottom: 14px;
+}
+.reading-meta:empty {
+  display: none;
+}
+.resume {
+  margin: 12px 0;
+  justify-content: space-between;
+}
+.resume button,
+.references summary {
+  color: var(--vp-c-brand-1);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.references {
+  margin-top: 32px;
+}
+.back-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  box-shadow: var(--vp-shadow-2);
+  z-index: 15;
+}
+.vp-doc ul.directory {
+  padding: 0;
+  list-style: none;
+}
+.directory a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 9px;
+  text-decoration: none;
+  background: var(--vp-c-bg-soft);
+}
+.directory a:hover {
+  border-color: currentColor;
+}
+.directory small {
+  white-space: nowrap;
+  color: var(--vp-c-text-2);
+}
+.section-copy {
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 1.4;
+  padding: 4px;
+  color: var(--vp-c-brand-1);
+  margin-left: 6px;
+  opacity: 0;
+}
+:is(h1, h2, h3, h4, h5, h6):hover .section-copy,
+.section-copy:focus-visible {
+  opacity: 1;
+}
+.block-tools {
+  gap: 3px;
+  justify-content: flex-end;
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.block-tools strong {
+  margin-right: auto;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vp-c-text-2);
+}
+.block-tools button {
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+}
+.block-tools button:is(:hover, [aria-pressed='true']) {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+.note .enhanced :is(.copy, .lang) {
+  display: none !important;
+}
+.vp-doc .note div.language-code.enhanced,
+.vp-doc .note table {
+  margin-top: 6px;
+}
+.vp-doc .note .enhanced code {
+  padding: 0 16px;
+  width: auto;
+}
+.vp-doc .note pre.wrapped code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note .short {
+  max-height: 19em;
+}
+.numbers {
+  display: none;
+}
+.note .numbered {
+  display: flex;
+}
+.numbered .numbers {
+  display: block;
+  user-select: none;
+  padding-left: 12px;
+  color: var(--vp-c-text-3);
+  font-size: 0.875em;
+  line-height: 1.65;
+  text-align: right;
+}
+.vp-doc .note table {
+  max-height: 70vh;
+  overflow: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.note th,
+.note .pinned td:first-child {
+  position: sticky;
+  background: var(--vp-c-bg-soft);
+}
+.note th {
+  top: 0;
+  z-index: 2;
+}
+.note .pinned :is(th, td):first-child {
+  left: 0;
+}
+.note .pinned th:first-child {
+  z-index: 3;
+}
+.note tr:hover td {
+  background: var(--vp-c-default-soft);
+}
+.note .zoom-image {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+  cursor: zoom-in;
+}
+.expanded[open] {
+  display: flex;
+  flex-direction: column;
+}
+.expanded > div:first-child {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.expanded > div + div {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+}
+.expanded > div.zoom-view {
+  touch-action: none;
+  background: white;
+  cursor: grab;
+  user-select: none;
+}
+.zoom-view :is(img, svg) {
+  display: block;
+  max-width: none !important;
+  height: auto;
+  pointer-events: none;
+}
+.enlarged {
+  padding: 0 3vw 24px;
+}
+.enlarged table,
+.enlarged .short {
+  max-height: none !important;
+}
+@media (max-width: 639px) {
+  .library-head h2 {
+    width: 100%;
+  }
+  .block-tools {
+    gap: 2px;
+  }
+  .block-tools button {
+    padding: 5px;
+  }
+  .vp-doc .note div.language-code.enhanced {
+    margin-inline: 0;
+  }
+  .directory a {
+    padding: 10px;
+  }
+  .section-copy {
+    opacity: 1;
+  }
+}
+html.paper:not(.dark) {
+  --vp-c-bg: #fcf8ed;
+  --vp-c-bg-soft: #f5efdf;
+  --vp-sidebar-bg-color: #f5efdf;
+  --vp-c-text-1: #40352b;
+}

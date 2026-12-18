@@ -15,7 +15,10 @@ export default defineConfig({
   themeConfig: {
     ...catalog,
     logo: '/mark.svg',
-    nav: [{ text: 'Library', link: '/#library' }],
+    nav: [
+      { text: 'Library', link: '/#library' },
+      { text: 'Books', link: '/books/' },
+    ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/thaihai-swe/Learning-Notebooks' }],
     outline: { level: [2, 6] },
     sidebar: { '/docs/': [{ text: '← All categories', link: '/#library' }] },

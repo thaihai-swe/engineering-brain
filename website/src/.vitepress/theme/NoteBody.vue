@@ -21,9 +21,12 @@ export async function prepareNote(href: string) {
 }
 </script>
 <script setup lang="ts">
-import { useRoute } from 'vitepress'
+import Reading from './Reading.vue'
+import { useData, useRoute } from 'vitepress'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { observeDiagrams } from './diagrams'
+import { enhance } from './article'
+const { frontmatter } = useData()
 const route = useRoute()
 const body = import.meta.env.SSR
   ? extract(
@@ -36,8 +39,20 @@ pending.delete(route.path)
 const note = ref<HTMLElement>()
 let stop: () => void
 onMounted(() => {
+  enhance(note.value!)
   stop = observeDiagrams(note.value!)
 })
 onUnmounted(() => stop?.())
 </script>
-<template><article class="note" ref="note" v-html="body"></article></template>
+<template>
+  <Reading />
+  <article class="note" ref="note" v-html="body"></article>
+  <details v-if="frontmatter.references" class="references">
+    <summary>Referenced by ({{ frontmatter.references.length }})</summary>
+    <ul>
+      <li v-for="entry in frontmatter.references" :key="entry.link">
+        <a :href="withBase(entry.link)">{{ entry.text }}</a>
+      </li>
+    </ul>
+  </details>
+</template>

@@ -5,3 +5,4 @@ src/.vitepress/cache/
 src/.vitepress/dist/
 src/.vitepress/catalog.json
 .generated/
+src/.vitepress/books.json

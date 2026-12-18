@@ -11,6 +11,7 @@ import 'markdown-it-github-alerts/styles/github-base.css'
 import 'markdown-it-github-alerts/styles/github-colors-light.css'
 import 'markdown-it-github-alerts/styles/github-colors-dark-class.css'
 import './custom.css'
+import './workspace.css'
 
 export default {
   extends: DefaultTheme,

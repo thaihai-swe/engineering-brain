@@ -8,12 +8,22 @@ const ids = new Map()
 const fragments = []
 const problems = new Set()
 let count = 0
-for (const file of ['index.html', ...routes]) {
+const { books, total } = JSON.parse(fs.readFileSync('src/.vitepress/books.json', 'utf8'))
+const bookFiles = books.flatMap((book) =>
+  book.pages.map((page) => decodeURIComponent(page.link.slice(1))),
+)
+const library = fs.readFileSync(path.join(root, 'books/index.html'), 'utf8')
+if ((library.match(/target="_blank"[^>]*href="[^"]*books-page\//g) || []).length !== total)
+  throw Error('Missing standalone book links')
+console.log(`Checking ${total} standalone HTML pages`)
+for (const file of ['index.html', 'books/index.html', ...bookFiles, ...routes]) {
   const html = fs.readFileSync(path.join(root, file), 'utf8')
-  if (file !== 'index.html' && !html.includes('<article class="note">'))
+  if (file.startsWith('docs/') && !html.includes('<article class="note">'))
     throw Error(`Missing note: ${file}`)
   ids.set(file, new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1])))
-  for (const [, href] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+  // Standalone slides can contain escaped HTML examples, not actual resource tags.
+  const markup = file.startsWith('books-page/') ? (html.match(/<[a-z][^>]*>/gi) || []).join(' ') : html
+  for (const [, href] of markup.matchAll(/\s(?:href|src)=["']([^"']+)["']/gi)) {
     if (/^(?:[a-z]+:|\/\/)/i.test(href)) continue
     const url = new URL(href.replaceAll('&amp;', '&'), 'https://example.org' + base + file)
     const target =

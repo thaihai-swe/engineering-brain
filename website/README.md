@@ -26,7 +26,13 @@ The production build regenerates the snapshot, builds static HTML and checks loc
 - Use lowercase kebab-case paths and zero-padded numbers for ordered material. Folder names become categories and sidebar groups. A folder's `README.md` is its landing page; otherwise the build creates a listing. The first H1 supplies the title, falling back to the filename. Empty notes retain a searchable placeholder.
 - Use normal relative Markdown links and GitHub heading fragments. Keep images and PDFs in `assets/` alongside their notes. Use fenced `mermaid` blocks, dollar or bracket TeX delimiters, and language-tagged code fences. Arbitrary HTML and Vue expressions are not executed.
 - The build reports unavailable source targets separately from broken output links. Missing targets are shown without a working hyperlink, not invented pages. Restore the destination or fix the original reference when appropriate. Duplicate normalized routes fail the build.
-- Search with **Cmd/Ctrl+K**. Pagefind loads on demand and searches locally. Diagrams load near the viewport. Select **Fullscreen** to zoom or fit, and press **Escape** to return. Unparseable diagrams and formulas fall back to source text.
+- Select **Search** in the navbar or on the homepage. Pagefind loads on demand and searches locally. Diagrams load near the viewport. Select **Fullscreen** to zoom or fit, and press **Escape** to return. Unparseable diagrams and formulas fall back to source text.
+
+### Standalone HTML books
+
+Choose **Books** in the navbar to filter folders and chapters. Each deck opens in a separate tab. Add trusted `.html` or `.htm` pages under `books-page/<book name>/` and keep related images, CSS and JavaScript alongside them. The build uses HTML titles, sorts numbered chapters naturally and preserves relative paths. Files referencing a missing local `common.css` or `common.js` use the shared copy at the collection root. Missing illustrations are reported and hidden in the published copy only.
+
+These pages execute JavaScript on the site origin. Only publish trusted content that you have permission to share. Do not put private files in a public book folder.
 
 ### Publication boundary
 
