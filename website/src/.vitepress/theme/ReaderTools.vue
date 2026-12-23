@@ -7,12 +7,16 @@ function toggleFocus() {
   apply()
 }
 const key = 'engineering-brain:reader'
-const options = reactive({ left: true, right: true, size: 16 })
+const options = reactive({ left: true, right: true, size: 16, leading: 1.78, serif: false })
+const serifStack = 'Georgia, "Iowan Old Style", "Palatino Linotype", serif'
 function apply() {
   const root = document.documentElement
   root.classList.toggle('hide-explorer', focus.value || !options.left)
   root.classList.toggle('hide-outline', focus.value || !options.right)
   root.style.setProperty('--reading-size', `${options.size}px`)
+  root.style.setProperty('--reading-leading', String(options.leading))
+  if (options.serif) root.style.setProperty('--reading-font', serifStack)
+  else root.style.removeProperty('--reading-font')
 }
 watch(
   () => workspace.paper,
@@ -26,6 +30,9 @@ onMounted(() => {
     options.left = saved.left !== false
     options.right = saved.right !== false
     if (Number.isInteger(saved.size) && saved.size >= 14 && saved.size <= 24) options.size = saved.size
+    if (Number.isFinite(saved.leading) && saved.leading >= 1.4 && saved.leading <= 2.2)
+      options.leading = saved.leading
+    options.serif = saved.serif === true
   } catch {
     /* Storage may be disabled. */
   }
@@ -40,9 +47,16 @@ watch(options, () => {
   }
 })
 onUnmounted(() => {
-  document.documentElement.classList.remove('hide-explorer', 'hide-outline', 'paper')
-  document.documentElement.style.removeProperty('--reading-size')
+  const root = document.documentElement
+  root.classList.remove('hide-explorer', 'hide-outline', 'paper')
+  for (const name of ['--reading-size', '--reading-leading', '--reading-font'])
+    root.style.removeProperty(name)
 })
+function resetOptions() {
+  options.size = 16
+  options.leading = 1.78
+  options.serif = false
+}
 function togglePanel(side: 'left' | 'right') {
   if (focus.value) {
     toggleFocus()
@@ -75,7 +89,19 @@ function togglePanel(side: 'left' | 'right') {
         <button title="Increase text size" :disabled="options.size >= 24" @click="options.size++">
           A+
         </button>
-        <button @click="options.size = 16">Reset</button>
+        <button @click="resetOptions">Reset</button>
+      </div>
+      <div class="font-row leading-row">
+        <label
+          >Line height
+          <select v-model.number="options.leading" aria-label="Line height">
+            <option :value="1.6">Compact</option>
+            <option :value="1.78">Comfortable</option>
+            <option :value="2">Relaxed</option>
+          </select></label
+        ><button :aria-pressed="options.serif" @click="options.serif = !options.serif">
+          Serif
+        </button>
       </div>
       <button class="focus" :aria-pressed="focus" @click="toggleFocus">
         {{ focus ? 'Exit focus' : 'Focus mode' }}
@@ -152,6 +178,35 @@ output {
   text-align: center;
   min-width: 60px;
   font-variant-numeric: tabular-nums;
+}
+.leading-row {
+  justify-content: center;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+.leading-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.leading-row select {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 7px;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-soft);
+}
+.leading-row button {
+  min-height: 34px;
+  padding: 0 10px;
+  background: var(--vp-c-bg-soft);
+  font-size: 12px;
+}
+.leading-row button[aria-pressed='true'] {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
 }
 @media (max-width: 1279px) {
   .right-panel {

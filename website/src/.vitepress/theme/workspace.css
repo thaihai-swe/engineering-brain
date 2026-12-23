@@ -100,6 +100,25 @@
     user-select: none;
   }
 }
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+  height: 2px;
+  pointer-events: none;
+}
+.reading-progress span {
+  display: block;
+  height: 100%;
+  background: var(--vp-c-brand-1);
+  transform-origin: 0 50%;
+  transition: transform 90ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress span {
+    transition: none;
+  }
+}
 .reading-meta {
   font-size: 13px;
   color: var(--vp-c-text-2);
@@ -243,8 +262,7 @@
 .note .enhanced :is(.copy, .lang) {
   display: none !important;
 }
-.vp-doc .note div.language-code.enhanced,
-.vp-doc .note table {
+.vp-doc .note div.language-code.enhanced {
   margin-top: 6px;
 }
 .vp-doc .note .enhanced code {
@@ -290,9 +308,23 @@
   line-height: 1.65;
   text-align: right;
 }
-.vp-doc .note table {
+.table-scroll {
+  max-width: 100%;
   max-height: 70vh;
+  margin: 6px auto 18px;
   overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--eb-radius-sm);
+  background: var(--vp-c-bg);
+  box-shadow: inset -10px 0 10px -12px rgb(0 0 0 / 0.22);
+}
+.vp-doc .note .table-scroll table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  max-height: none;
+  overflow: visible;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -308,11 +340,17 @@
 .note .pinned :is(th, td):first-child {
   left: 0;
 }
+.note .pinned td:first-child {
+  background: var(--vp-c-bg);
+}
 .note .pinned th:first-child {
   z-index: 3;
 }
 .note tr:hover td {
   background: var(--vp-c-default-soft);
+}
+.note .pinned tr:hover td:first-child {
+  background: color-mix(in srgb, var(--vp-c-bg) 92%, var(--vp-c-text-1));
 }
 .note .zoom-image {
   display: block;
@@ -323,6 +361,8 @@
 .media-figure {
   margin: 18px auto;
   max-width: 100%;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 .media-figure .zoom-image {
   width: fit-content;
@@ -379,8 +419,14 @@
   padding: 0 3vw 24px;
 }
 .enlarged table,
-.enlarged .short {
+.enlarged .short,
+.enlarged .table-scroll {
   max-height: none !important;
+}
+.enlarged .table-scroll {
+  overflow: visible;
+  border: 0;
+  box-shadow: none;
 }
 @media (max-width: 639px) {
   .library-head h2 {
@@ -404,9 +450,19 @@
 }
 html.paper:not(.dark) {
   --vp-c-bg: #fcf8ed;
+  --vp-c-bg-alt: #f7f1e4;
+  --vp-c-bg-elv: #fffdf6;
   --vp-c-bg-soft: #f5efdf;
   --vp-sidebar-bg-color: #f5efdf;
   --vp-c-text-1: #40352b;
+  --vp-c-text-2: #665747;
+  --vp-c-text-3: #84725e;
+  --vp-c-divider: #e2d8c4;
+  --vp-c-border: #d8ccb6;
+  --vp-c-gutter: #eae1cd;
+  --vp-c-default-soft: rgb(64 53 43 / 0.06);
+  --vp-code-block-bg: #f4eddd;
+  --vp-code-bg: rgb(64 53 43 / 0.07);
 }
 .note .diagram {
   background: var(--vp-c-bg-soft);

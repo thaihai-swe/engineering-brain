@@ -94,7 +94,14 @@ function codeTools(block: HTMLElement) {
   })
 }
 function tableTools(table: HTMLTableElement) {
-  const bar = toolBar(table)
+  const scroll = document.createElement('div')
+  scroll.className = 'table-scroll'
+  scroll.tabIndex = 0
+  scroll.setAttribute('role', 'region')
+  scroll.setAttribute('aria-label', table.caption?.textContent?.trim() || 'Scrollable table')
+  table.before(scroll)
+  scroll.append(table)
+  const bar = toolBar(scroll)
   const pin = button('Pin column', () =>
     pin.setAttribute('aria-pressed', String(table.classList.toggle('pinned'))),
   )
@@ -131,14 +138,24 @@ export function enhance(note: HTMLElement) {
     if (img.closest('a')) continue
     img.loading ||= 'lazy'
     img.decoding = 'async'
+    const anchor = img.parentElement?.tagName === 'P' ? img.parentElement : null
+    const standalone =
+      !!anchor &&
+      anchor.children.length === 1 &&
+      Array.from(anchor.childNodes).every(
+        (node) => node === img || (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()),
+      )
     const figure = document.createElement('figure')
     figure.className = 'media-figure'
-    img.before(figure)
     const b = button('', () => zoomMedia(img))
     b.className = 'zoom-image'
     b.setAttribute('aria-label', 'Enlarge ' + (img.alt || 'image'))
+    const marker = standalone ? null : document.createComment('')
+    if (marker) img.before(marker)
     figure.append(b)
     b.append(img)
+    if (standalone) anchor!.replaceWith(figure)
+    else marker!.replaceWith(figure)
     const captionText = (img.title || img.alt || '').trim()
     if (captionText && !/\.(png|jpe?g|svg|gif|webp|avif)$/i.test(captionText)) {
       const caption = document.createElement('figcaption')

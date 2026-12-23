@@ -4,6 +4,7 @@
   --eb-brand-3: #0f9188;
   --eb-brand-soft: rgba(15, 118, 110, 0.12);
   --eb-measure: 72ch;
+  --eb-wide: 880px;
   --eb-radius-sm: 8px;
   --eb-radius: 12px;
   --eb-shadow-sm: var(--vp-shadow-1);
@@ -41,17 +42,26 @@
 html {
   scroll-behavior: smooth;
 }
-a,
-button,
-input,
-select,
-.tree-row {
+.tree-row,
+.tree-row a,
+.tree-row button,
+.explorer-tools button,
+.reader-tools button,
+.block-tools button,
+.diagram-tools button,
+.crumb button,
+.cards a,
+.directory a,
+#crumb-menu a,
+.lookup a {
   transition:
     color var(--eb-motion-fast) var(--eb-ease),
     background-color var(--eb-motion-fast) var(--eb-ease),
     border-color var(--eb-motion-fast) var(--eb-ease),
-    box-shadow var(--eb-motion-fast) var(--eb-ease),
-    transform var(--eb-motion-fast) var(--eb-ease);
+    box-shadow var(--eb-motion-fast) var(--eb-ease);
+}
+.tree-row a {
+  transition-property: color, background-color, border-color, box-shadow, transform;
 }
 .skip-link {
   position: fixed;
@@ -90,7 +100,8 @@ select,
   .block-tools,
   .diagram-tools,
   .back-top,
-  .reader-tools {
+  .reader-tools,
+  .reading-progress {
     display: none !important;
   }
   .vp-doc .note {
@@ -572,10 +583,11 @@ body:has(dialog[open]) {
   display: none;
 }
 .vp-doc .note {
+  font-family: var(--reading-font, var(--vp-font-family-base));
   font-size: var(--reading-size, 16px);
-  line-height: 1.78;
+  line-height: var(--reading-leading, 1.78);
   font-optical-sizing: auto;
-  max-width: var(--eb-measure);
+  max-width: var(--eb-wide);
   margin-inline: auto;
 }
 .vp-doc .note :is(h1, h2, h3, h4, h5, h6) {
@@ -720,4 +732,19 @@ body:has(dialog[open]) {
   .explorer-tools .density {
     display: none;
   }
+}
+
+/* Prose stays at a comfortable measure; technical blocks use the full column. */
+.vp-doc .note > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, dl, hr, details, .custom-block) {
+  max-width: var(--eb-measure);
+  margin-left: auto;
+  margin-right: auto;
+}
+.vp-doc .note > :is(.language-code, .table-scroll, .diagram, .media-figure) {
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.vp-doc .note :is(code, pre, kbd, samp) {
+  font-family: var(--vp-font-family-mono);
 }

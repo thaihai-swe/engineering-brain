@@ -9,7 +9,8 @@ const progress = ref(0),
   top = ref(false)
 let article: HTMLElement,
   headings: HTMLElement[] = [],
-  timer: number
+  timer: number,
+  frame = 0
 function update() {
   const rect = article.getBoundingClientRect()
   progress.value = Math.min(
@@ -17,6 +18,13 @@ function update() {
     Math.max(0, (100 - rect.top) / Math.max(1, rect.height - innerHeight + 100)),
   )
   top.value = scrollY > innerHeight
+}
+function schedule() {
+  if (!frame)
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      update()
+    })
 }
 function save() {
   if (!article.isConnected || resume.value) return
@@ -32,7 +40,7 @@ function save() {
   }
 }
 function scroll() {
-  update()
+  schedule()
   clearTimeout(timer)
   timer = window.setTimeout(save, 350)
 }
@@ -62,6 +70,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   clearTimeout(timer)
+  cancelAnimationFrame(frame)
   window.removeEventListener('scroll', scroll)
   window.removeEventListener('resize', update)
   window.removeEventListener('pagehide', save)
@@ -72,6 +81,16 @@ function dismiss() {
 }
 </script>
 <template>
+  <div
+    class="reading-progress"
+    role="progressbar"
+    aria-label="Reading progress"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    :aria-valuenow="Math.round(progress * 100)"
+  >
+    <span :style="{ transform: `scaleX(${progress})` }"></span>
+  </div>
   <div class="reading-meta">
     <span v-if="frontmatter.words"
       >{{ Math.ceil(frontmatter.words / 220) }} min read ·
