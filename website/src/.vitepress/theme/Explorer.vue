@@ -23,6 +23,7 @@ const nodes = computed(() => {
   }
   return prune(theme.value.tree)
 })
+const matchCount = computed(() => (query.value ? flatten(nodes.value).length : 0))
 const mounted = ref(false)
 let sidebar: HTMLElement | null = null
 let before = 0
@@ -51,6 +52,9 @@ function reveal() {
 function toggle(link: string) {
   if (open.value.has(link)) open.value.delete(link)
   else open.value.add(link)
+}
+function expandAll() {
+  for (const e of flatten(nodes.value)) if (e.children?.length) open.value.add(e.link)
 }
 watch(current, reveal, { immediate: true })
 const max = ref(520)
@@ -134,8 +138,25 @@ onUnmounted(() => {
             :d="workspace.compactTree ? 'M1 2h14M1 6h14M1 10h14M1 14h14' : 'M1 2h14M1 8h14M1 14h14'"
           />
         </svg></button
-      ><button title="Reveal current document" @click="reveal">Locate</button>
-      <button :disabled="!open.size" @click="open.clear()">Collapse all</button>
+      ><button title="Reveal current document" aria-label="Reveal current document" @click="reveal">
+        Locate
+      </button>
+      <button
+        title="Expand all folders"
+        aria-label="Expand all folders"
+        :disabled="!nodes.length"
+        @click="expandAll"
+      >
+        Expand all
+      </button>
+      <button
+        title="Collapse all folders"
+        aria-label="Collapse all folders"
+        :disabled="!open.size"
+        @click="open.clear()"
+      >
+        Collapse all
+      </button>
       <input
         type="search"
         aria-label="Filter files and folders"
@@ -144,7 +165,10 @@ onUnmounted(() => {
         @keydown.esc.stop.prevent="filter = ''"
       />
     </div>
-    <p v-if="!nodes.length" role="status">No matching files or folders.</p>
+    <p v-if="query && matchCount" class="explorer-status" role="status">
+      {{ matchCount }} {{ matchCount === 1 ? 'match' : 'matches' }}
+    </p>
+    <p v-else-if="!nodes.length" role="status">No matching files or folders.</p>
     <Branches :nodes="nodes" :query="query" :current="current" :expanded="open" @toggle="toggle" />
   </div>
   <Teleport to="body" v-if="mounted"

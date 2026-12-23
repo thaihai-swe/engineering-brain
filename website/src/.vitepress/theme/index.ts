@@ -19,6 +19,9 @@ export default {
   Layout() {
     const { frontmatter } = useData()
     return h(DefaultTheme.Layout, null, {
+      'layout-top': () => [
+        h('a', { href: '#VPContent', class: 'skip-link' }, 'Skip to content'),
+      ],
       'nav-bar-content-before': () => [h(Search), frontmatter.value.crumbs && h(ReaderTools)],
       'sidebar-nav-before': () => h(Explorer),
       'doc-before': () => h(Breadcrumbs),

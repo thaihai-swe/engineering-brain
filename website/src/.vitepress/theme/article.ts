@@ -1,15 +1,4 @@
-import { button, download, viewer, zoomMedia } from './media'
-
-async function copy(b: HTMLButtonElement, text: string) {
-  const before = b.textContent
-  try {
-    await navigator.clipboard.writeText(text)
-    b.textContent = 'Copied'
-  } catch {
-    b.textContent = 'Copy unavailable'
-  }
-  setTimeout(() => (b.textContent = before), 1600)
-}
+import { button, copyText as copy, download, viewer, zoomMedia } from './media'
 function toolBar(block: HTMLElement) {
   const bar = document.createElement('div')
   bar.className = 'block-tools'
@@ -48,8 +37,16 @@ function codeTools(block: HTMLElement) {
     text: 'txt',
   }
   const bar = toolBar(block)
+  bar.classList.add('code-tools')
+  const title = block.dataset.title
   const name = document.createElement('strong')
-  name.textContent = lang
+  name.textContent = title || lang
+  if (title) {
+    const badge = document.createElement('span')
+    badge.className = 'code-lang'
+    badge.textContent = lang
+    name.append(badge)
+  }
   const lines = button('Lines', () => {
     let numbers = pre.querySelector('.numbers')
     if (!numbers) {
@@ -72,6 +69,8 @@ function codeTools(block: HTMLElement) {
     pre.classList.remove('numbered')
     lines.setAttribute('aria-pressed', 'false')
   })
+  lines.setAttribute('aria-pressed', 'false')
+  wrap.setAttribute('aria-pressed', 'false')
   const copyCode = button('Copy', () => copy(copyCode, text))
   bar.prepend(name, lines, wrap)
   if (text.split('\n').length > 35) {
@@ -90,6 +89,9 @@ function codeTools(block: HTMLElement) {
     copyCode,
   )
   block.classList.add('enhanced')
+  requestAnimationFrame(() => {
+    if (block.getBoundingClientRect().height > 520) bar.classList.add('is-sticky')
+  })
 }
 function tableTools(table: HTMLTableElement) {
   const bar = toolBar(table)
@@ -127,11 +129,22 @@ export function enhance(note: HTMLElement) {
   note.querySelectorAll<HTMLTableElement>('table').forEach(tableTools)
   for (const img of note.querySelectorAll<HTMLImageElement>('img[src]')) {
     if (img.closest('a')) continue
+    img.loading ||= 'lazy'
+    img.decoding = 'async'
+    const figure = document.createElement('figure')
+    figure.className = 'media-figure'
+    img.before(figure)
     const b = button('', () => zoomMedia(img))
     b.className = 'zoom-image'
     b.setAttribute('aria-label', 'Enlarge ' + (img.alt || 'image'))
-    img.before(b)
+    figure.append(b)
     b.append(img)
+    const captionText = (img.title || img.alt || '').trim()
+    if (captionText && !/\.(png|jpe?g|svg|gif|webp|avif)$/i.test(captionText)) {
+      const caption = document.createElement('figcaption')
+      caption.textContent = captionText
+      figure.append(caption)
+    }
   }
   for (const a of note.querySelectorAll<HTMLAnchorElement>('a.header-anchor')) {
     const b = button('Copy link', () => copy(b, a.href))

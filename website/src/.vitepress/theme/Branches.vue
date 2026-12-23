@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import { computed } from 'vue'
-interface Entry {
-  text: string
-  link: string
-  count?: number
-  children?: Entry[]
-}
+import type { Entry } from './workspace'
 const props = defineProps<{ nodes: Entry[]; query: string; current: string; expanded: Set<string> }>()
 const emit = defineEmits<{ toggle: [link: string] }>()
 // Keep original names for filtering and accessible labels. Route segments retain zero padding.

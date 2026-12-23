@@ -136,17 +136,102 @@ md.inline.ruler.before('escape', 'safe_tag', (state, silent) => {
   return true
 })
 let diagrams = 0
+function parseRanges(spec, into = new Set()) {
+  if (!spec) return into
+  for (const part of String(spec).split(',')) {
+    const [start, end] = part.trim().split('-').map(Number)
+    if (!Number.isInteger(start)) continue
+    const last = Number.isInteger(end) ? end : start
+    for (let n = Math.min(start, last); n <= Math.max(start, last); n++) into.add(n)
+  }
+  return into
+}
+function addLineClass(classes, line, name) {
+  if (!classes.has(line)) classes.set(line, new Set())
+  classes.get(line).add(name)
+}
+function fenceMeta(info) {
+  const trimmed = info.trim()
+  const match = trimmed.match(/^([^\s{]*)\s*(?:\{([^}]*)\})?(?:\s+(.*))?$/)
+  const lang = (match?.[1] || '').toLowerCase()
+  const classes = new Map()
+  parseRanges(match?.[2]).forEach((n) => addLineClass(classes, n, 'highlighted'))
+  const rest = match?.[3] || ''
+  for (const m of rest.matchAll(/(focus|error|warning)\s*=\s*"?([0-9][0-9,-]*)"?/gi)) {
+    const kind = m[1].toLowerCase()
+    for (const n of parseRanges(m[2])) {
+      if (kind === 'focus') addLineClass(classes, n, 'has-focus')
+      else {
+        addLineClass(classes, n, 'highlighted')
+        addLineClass(classes, n, kind)
+      }
+    }
+  }
+  const titleMatch = rest.match(/(?:title|filename)=(?:"([^"]+)"|'([^']+)'|([^\s]+))/i)
+  return { lang, title: titleMatch?.[1] || titleMatch?.[2] || titleMatch?.[3] || '', classes }
+}
+function codeDirectives(content, classes) {
+  const directive = /\[!code\s+(highlight|hl|focus|error|warning|--|\+\+)(?::(\d+))?\]/g
+  const cleaned = content.split('\n').map((line, index) => {
+    let found = false
+    for (const m of line.matchAll(directive)) {
+      found = true
+      const kind = m[1].toLowerCase()
+      const count = m[2] ? Number(m[2]) : 1
+      const names =
+        kind === 'highlight' || kind === 'hl'
+          ? ['highlighted']
+          : kind === 'focus'
+            ? ['has-focus']
+            : kind === 'error'
+              ? ['highlighted', 'error']
+              : kind === 'warning'
+                ? ['highlighted', 'warning']
+                : kind === '--'
+                  ? ['diff', 'remove']
+                  : ['diff', 'add']
+      for (let offset = 0; offset < count; offset++)
+        names.forEach((name) => addLineClass(classes, index + 1 + offset, name))
+    }
+    if (!found) return line
+    return line.replace(/\s*(?:\/\/|#|--|<!--)?\s*\[!code[^\]]*\]\s*(?:-->)?\s*$/, '')
+  })
+  return { text: cleaned.join('\n'), classes }
+}
+function wrapLines(html, classes) {
+  const open = []
+  return html
+    .split('\n')
+    .map((raw, index) => {
+      let line = open.join('') + raw
+      const tag = /<span\b[^>]*>|<\/span>/g
+      for (const found of raw.matchAll(tag)) {
+        if (found[0] === '</span>') open.pop()
+        else open.push(found[0])
+      }
+      line += '</span>'.repeat(open.length)
+      const extra = classes.get(index + 1)
+      const cls = extra?.size ? `line ${[...extra].join(' ')}` : 'line'
+      return `<span class="${cls}">${line}</span>`
+    })
+    .join('\n')
+}
 md.renderer.rules.fence = (tokens, i) => {
   const { info, content } = tokens[i],
-    lang = info.trim().split(/\s/)[0].toLowerCase()
+    { lang, title, classes } = fenceMeta(info)
   if (lang === 'mermaid') {
     diagrams++
     return `<figure class="diagram" data-pagefind-ignore><pre>${esc(content)}</pre></figure>`
   }
-  const code = hljs.getLanguage(lang)
-    ? hljs.highlight(content, { language: lang, ignoreIllegals: true }).value
-    : esc(content)
-  return `<div class="language-code"><button class="copy" title="Copy code" aria-label="Copy code"></button><span class="lang">${esc(lang)}</span><pre><code>${code}</code></pre></div>`
+  const { text, classes: lineClasses } = codeDirectives(content, classes)
+  const highlighted = hljs.getLanguage(lang)
+    ? hljs.highlight(text, { language: lang, ignoreIllegals: true }).value
+    : esc(text)
+  const code = lineClasses.size ? wrapLines(highlighted, lineClasses) : highlighted
+  const focused = [...lineClasses.values()].some((set) => set.has('has-focus'))
+  const codeAttrs = focused ? ' class="has-focused-lines"' : ''
+  const attrs = title ? ` data-title="${esc(title)}"` : ''
+  return `<div class="language-code"${attrs}><button class="copy" title="Copy code" aria-label="Copy code"></button><span class="lang">${esc(lang)}</span><pre><code${codeAttrs}>${code}</code></pre></div>`
 }
 function resolve(url, page) {
   if (/^(?:\w+:|\/\/)/.test(url)) return url

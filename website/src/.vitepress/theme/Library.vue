@@ -41,7 +41,6 @@ const { theme } = useData()
         </button>
         <nav class="hero-links" aria-label="Quick access">
           <a :href="withBase('/#library')">Browse library</a>
-          <a :href="withBase('/docs/roadmaps/')">Study roadmaps</a>
           <a :href="withBase('/books/')">Books shelf</a>
         </nav>
       </div>

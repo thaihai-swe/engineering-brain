@@ -5,6 +5,32 @@ export function button(label: string, action: () => void) {
   b.onclick = action
   return b
 }
+const copyTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>()
+export async function copyText(
+  b: HTMLButtonElement,
+  text: string,
+  success = 'Copied',
+  failure = 'Copy unavailable',
+) {
+  const before = b.textContent
+  clearTimeout(copyTimers.get(b))
+  b.setAttribute('aria-live', 'polite')
+  try {
+    await navigator.clipboard.writeText(text)
+    b.textContent = success
+    b.classList.add('copied')
+  } catch {
+    b.textContent = failure
+    b.classList.add('copy-failed')
+  }
+  copyTimers.set(
+    b,
+    setTimeout(() => {
+      b.textContent = before
+      b.classList.remove('copied', 'copy-failed')
+    }, 1600),
+  )
+}
 export function download(data: Blob, name: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(data)
@@ -44,7 +70,7 @@ async function savePNG(svg: SVGSVGElement) {
   canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
   canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#16181d' : '#fff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve))
@@ -61,8 +87,14 @@ export function zoomMedia(source: SVGSVGElement | HTMLImageElement) {
   }
   view.append(media)
   view.className = 'zoom-view'
+  view.tabIndex = 0
+  view.setAttribute(
+    'aria-label',
+    'Zoomable media. Use plus and minus keys to zoom, 0 to fit, and arrow keys to pan.',
+  )
   let scale = 1
   const status = document.createElement('output')
+  status.setAttribute('aria-live', 'polite')
   function zoom(value: number, x = view.clientWidth / 2, y = view.clientHeight / 2) {
     const next = Math.max(0.001, Math.min(16, value))
     const ratio = next / scale
@@ -115,6 +147,25 @@ export function zoomMedia(source: SVGSVGElement | HTMLImageElement) {
     })
     add(png)
   }
+  view.addEventListener('keydown', (e) => {
+    if (e.key === '+' || e.key === '=') {
+      zoom(scale * 1.25)
+      e.preventDefault()
+    } else if (e.key === '-') {
+      zoom(scale / 1.25)
+      e.preventDefault()
+    } else if (e.key === '0') {
+      fit()
+      e.preventDefault()
+    } else if (e.key.startsWith('Arrow')) {
+      const step = 60
+      view.scrollBy({
+        left: e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0,
+        top: e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0,
+      })
+      e.preventDefault()
+    }
+  })
   view.ondblclick = () => fit()
   view.onwheel = (e) => {
     e.preventDefault()
