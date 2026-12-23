@@ -49,6 +49,23 @@ const styles: Record<string, [string, string]> = {
     'Database performance, benchmarks and production diagnostics.',
   ],
 }
+const accents: Record<string, string> = {
+  'ai-engineering': '#7c3aed',
+  databases: '#b45309',
+  dsa: '#2563eb',
+  career: '#be123c',
+  languages: '#c2410c',
+  resources: '#475569',
+  roadmaps: '#0369a1',
+  systems: '#4338ca',
+  'system-design': '#0d9488',
+  'software-design': '#db2777',
+  'cloud-infrastructure-engineering-handbook': '#0891b2',
+  'enterprise-performance-engineering': '#4d7c0f',
+}
 export function domain(link: string) {
   return styles[link.split('/')[2]] ?? ['M2 5h7l2 2h11v13H2z', 'Browse notes, guides and subfolders.']
+}
+export function accent(link: string) {
+  return accents[link.split('/')[2]] ?? 'var(--vp-c-brand-1)'
 }

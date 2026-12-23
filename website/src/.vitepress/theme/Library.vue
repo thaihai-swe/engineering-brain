@@ -2,7 +2,7 @@
 import { useData, withBase } from 'vitepress'
 import { computed, onMounted } from 'vue'
 import { initialize, workspace } from './workspace'
-import { domain } from './domains'
+import { accent, domain } from './domains'
 import ViewSwitch from './ViewSwitch.vue'
 onMounted(initialize)
 function openSearch() {
@@ -19,6 +19,7 @@ const { theme } = useData()
   <div class="library">
     <section class="intro">
       <div>
+        <span class="eyebrow">Engineering knowledge library</span>
         <h1>Engineering Brain</h1>
         <p>
           {{ theme.total.toLocaleString('en-US') }} documents across {{ categories.length }} knowledge
@@ -38,6 +39,11 @@ const { theme } = useData()
           </svg>
           Search engineering knowledge…
         </button>
+        <nav class="hero-links" aria-label="Quick access">
+          <a :href="withBase('/#library')">Browse library</a>
+          <a :href="withBase('/docs/roadmaps/')">Study roadmaps</a>
+          <a :href="withBase('/books/')">Books shelf</a>
+        </nav>
       </div>
     </section>
     <section id="library">
@@ -50,7 +56,12 @@ const { theme } = useData()
         <ViewSwitch v-model="workspace.list" />
       </div>
       <div class="cards" :class="{ compact: workspace.list }">
-        <a v-for="category in categories" :key="category.link" :href="withBase(category.link)">
+        <a
+          v-for="category in categories"
+          :key="category.link"
+          :href="withBase(category.link)"
+          :style="{ '--domain-accent': accent(category.link) }"
+        >
           <svg
             class="domain-icon"
             viewBox="0 0 24 24"
@@ -96,6 +107,31 @@ const { theme } = useData()
   color: var(--vp-c-brand-1);
   flex: none;
 }
+.hero-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.hero-links a {
+  padding: 7px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg-soft);
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--vp-c-text-1);
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
+}
+.hero-links a:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
 .hero-search:hover,
 .cards a:hover {
   border-color: var(--vp-c-brand-1);
@@ -111,13 +147,20 @@ const { theme } = useData()
   transition:
     background 0.2s,
     border-color 0.2s,
-    box-shadow 0.2s;
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.cards a:hover {
+  transform: translateY(-2px);
 }
 .domain-icon {
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
-  border-radius: 12px;
+  color: var(--domain-accent, var(--vp-c-brand-1));
+  background: color-mix(in srgb, var(--domain-accent, var(--vp-c-brand-1)) 13%, transparent);
+  border-radius: var(--eb-radius, 12px);
   padding: 9px;
+}
+.dark .domain-icon {
+  color: color-mix(in srgb, var(--domain-accent, var(--vp-c-brand-1)) 58%, white);
 }
 .cards strong,
 .cards p {
@@ -159,6 +202,15 @@ const { theme } = useData()
   height: 34px;
   width: 34px;
   padding: 7px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards a,
+  .hero-links a {
+    transition: none;
+  }
+  .cards a:hover {
+    transform: none;
+  }
 }
 @media (max-width: 540px) {
   .cards.compact a {

@@ -1,8 +1,16 @@
 :root {
-  --vp-c-brand-1: #0f766e;
-  --vp-c-brand-2: #0d9488;
-  --vp-c-brand-3: #14b8a6;
-  --vp-c-brand-soft: rgba(20, 184, 166, 0.14);
+  --eb-brand-1: #0f766e;
+  --eb-brand-2: #0d7f73;
+  --eb-brand-3: #0f9188;
+  --eb-brand-soft: rgba(15, 118, 110, 0.12);
+  --eb-measure: 72ch;
+  --eb-radius: 12px;
+  --eb-hairline: 1px solid var(--vp-c-divider);
+
+  --vp-c-brand-1: var(--eb-brand-1);
+  --vp-c-brand-2: var(--eb-brand-2);
+  --vp-c-brand-3: var(--eb-brand-3);
+  --vp-c-brand-soft: var(--eb-brand-soft);
 
   --vp-home-hero-name-color: transparent;
   --vp-home-hero-name-background: linear-gradient(120deg, #0f766e 15%, #0284c7 85%);
@@ -16,10 +24,14 @@
 }
 
 .dark {
-  --vp-c-brand-1: #2dd4bf;
-  --vp-c-brand-2: #14b8a6;
-  --vp-c-brand-3: #0d9488;
-  --vp-c-brand-soft: rgba(45, 212, 191, 0.16);
+  --eb-brand-1: #2dd4bf;
+  --eb-brand-2: #14b8a6;
+  --eb-brand-3: #0d9488;
+  --eb-brand-soft: rgba(45, 212, 191, 0.16);
+  --vp-c-brand-1: var(--eb-brand-1);
+  --vp-c-brand-2: var(--eb-brand-2);
+  --vp-c-brand-3: var(--eb-brand-3);
+  --vp-c-brand-soft: var(--eb-brand-soft);
   --vp-home-hero-name-background: linear-gradient(120deg, #2dd4bf 15%, #38bdf8 85%);
 }
 
@@ -33,6 +45,8 @@
   padding: 56px 0;
 }
 .library .eyebrow {
+  display: block;
+  margin-bottom: 12px;
   color: var(--vp-c-brand-1);
   text-transform: uppercase;
   font-size: 12px;
@@ -117,20 +131,54 @@
   cursor: pointer;
 }
 .note .hljs-keyword,
-.note .hljs-built_in {
+.note .hljs-selector-tag,
+.note .hljs-literal,
+.note .hljs-section {
   color: var(--vp-c-purple-1);
 }
 .note .hljs-string,
-.note .hljs-number {
-  color: var(--vp-c-brand-1);
+.note .hljs-regexp,
+.note .hljs-addition,
+.note .hljs-attribute,
+.note .hljs-meta .hljs-string {
+  color: var(--vp-c-green-1);
 }
-.note .hljs-comment {
-  color: var(--vp-c-text-2);
-  font-style: italic;
+.note .hljs-number,
+.note .hljs-symbol,
+.note .hljs-bullet {
+  color: var(--vp-c-yellow-1);
 }
 .note .hljs-title,
-.note .hljs-type {
+.note .hljs-title.function_,
+.note .hljs-title.class_,
+.note .hljs-type,
+.note .hljs-built_in {
   color: var(--vp-c-indigo-1);
+}
+.note .hljs-comment,
+.note .hljs-quote,
+.note .hljs-meta {
+  color: var(--vp-c-text-3, var(--vp-c-text-2));
+  font-style: italic;
+}
+.note .hljs-attr,
+.note .hljs-variable,
+.note .hljs-template-variable,
+.note .hljs-property {
+  color: var(--vp-c-brand-1);
+}
+.note .hljs-name,
+.note .hljs-tag {
+  color: var(--vp-c-green-1);
+}
+.note .hljs-deletion {
+  color: var(--vp-c-red-1);
+}
+.note .hljs-emphasis {
+  font-style: italic;
+}
+.note .hljs-strong {
+  font-weight: 600;
 }
 .note .diagram {
   margin: 24px 0;
@@ -448,7 +496,21 @@ body:has(dialog[open]) {
 }
 .vp-doc .note {
   font-size: var(--reading-size, 16px);
-  line-height: 1.75;
+  line-height: 1.78;
+  font-optical-sizing: auto;
+  max-width: var(--eb-measure);
+  margin-inline: auto;
+}
+.vp-doc .note :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--vp-nav-height, 64px) + 20px);
+}
+@media (min-width: 960px) {
+  .VPDoc.has-aside .content-container {
+    max-width: 880px;
+  }
+}
+.hide-outline .VPDoc.has-aside .content-container {
+  max-width: 880px;
 }
 .vp-doc .note :is(th, td, blockquote > p) {
   font-size: 0.9em;
