@@ -11,18 +11,31 @@ Evidence legend: **O** observed source text; **P** proposed; **I** illustrative;
 An architectural decision is a commitment that materially constrains the system's structure, behavior, quality attributes, economics or evolution. Significance depends on impact and cost of reversal, not the seniority of the person making it. Choosing a local variable name is usually design; choosing the authority for financial posting is architecture. An ADR captures why a choice was made under particular conditions, not just what the diagram looks like.
 
 | Concept | Meaning | Banking example |
+
 |---|---|---|
+
 | Context | Situation requiring choice | Regional recovery with one financial authority |
+
 | Driver | Desired outcome | Recover without unexplained financial effects |
+
 | Constraint | Non-negotiable boundary | No concurrent independently writable ledger copies |
+
 | Assumption | Testable uncertain premise | Validated SQL envelope of 370 connections |
+
 | Alternative | Feasible competing choice | Managed Instance or SQL VM |
+
 | Rationale | Argument linking evidence to choice | Compatibility and recoverability over convenience |
+
 | Consequence | Result of commitment, positive or negative | Managed platform dependency, less guest maintenance |
+
 | Sensitivity point | Parameter strongly affecting quality | SQL connection hold time |
+
 | Trade-off point | Parameter affecting multiple qualities | Pool size changes throughput and overload risk |
+
 | Risk | Uncertain adverse outcome | Provider failover does not meet business RTO |
+
 | Dependency | Another decision needed for validity | Private DNS and identity before private deployment |
+
 | Reversibility | Ability to change without unacceptable loss | Routing rollback with compatible schema; not undoing committed journals |
 
 Decision scope must identify capability, environments, tenants, data classes and affected authorities. Ownership means maintaining the rationale and initiating review; authority means the delegated right to decide. Neither automatically confers release approval. Separate the proposer, accountable decision owner, verifier, risk acceptor and deployment operator. Uncertainty is not a reason to fabricate precision: record what would falsify an assumption and who will measure it.
@@ -68,31 +81,53 @@ Decision drift means implementation or operational practice differs from the acc
 ## 03 — Capability comparison matrices
 
 | Format | Best use | Limitations |
+
 |---|---|---|
+
 | Nygard ADR | Lightweight context, decision, status, consequences | Add scope and evidence for critical decisions |
+
 | MADR | Options, drivers, decision outcome and pros/cons | Template version must be explicit |
+
 | Y-statement | Compact rationale: in context, facing concern, choose option over alternatives to achieve outcome, accepting downside | Insufficient alone for high-risk acceptance |
+
 | Enterprise ADR | Scope, risk, owners, dependencies, evidence, migration | Review overhead; scale by risk |
+
 | Technology decision record | Lifecycle, compatibility, supplier and exit | Cannot replace business rationale |
+
 | Security decision record | Threats, controls, residual risk, independent tests | Must connect to actual financial authority |
+
 | Data decision record | Ownership, consistency, retention, residency | Requires legal and operational input |
+
 | Infrastructure decision record | Placement, network, identity, IaC and recovery | Provider behavior needs runtime proof |
+
 | Governance record | Decision rights, exception, expiry, escalation | Cannot self-authorize release |
 
 | Repository approach | Strength | Weakness | Selection |
+
 |---|---|---|---|
+
 | Markdown only | Human-readable, low cost | Weak reference validation | Generated review view |
+
 | JSON/YAML plus Git | Stable IDs, deterministic checks, review diffs | Schema maintenance and trusted evidence integration | Proposed canonical register |
+
 | Commercial ALM | Workflow, reporting, permissions | License, export, integration and lock-in | Evaluate if scale justifies |
+
 | Graph database | Rich impact traversal | Additional service and consistency burden | Defer until measured need |
 
 | Decision authority | Accountable | Responsible | Consulted | Independent acceptance |
+
 |---|---|---|---|---|
+
 | Local module | Domain lead | Engineer | Consumers | Peer reviewer |
+
 | Cross-context contract | Producer owner | Producer and consumers | Architecture | Consumer acceptance |
+
 | Financial authority | Financial control owner | Payments and DBA | Security, recovery | Independent financial control and risk |
+
 | Cloud placement | Platform owner | Cloud team | DBA, legal, FinOps | Security and recovery reviewers |
+
 | Exception | Delegated risk owner | Requesting team | Control owner | Independent risk authority |
+
 | Production promotion | Release authority | Operator | Product, SRE | Evidence-bound approval separate from author |
 
 Decentralize reversible local decisions within guardrails. Advice process: consult affected parties and experts, document dissent, then accountable owner decides within delegated scope. Escalate cross-tenant, irreversible financial, regulatory, recovery or assurance changes to appropriate review board. The board should resolve trade-offs, not become a queue for trivial choices.
@@ -118,11 +153,17 @@ ATAM examines quality scenarios, architectural approaches, risks, sensitivity an
 I: compare managed SQL candidate and SQL VM after compatibility, residency and fencing gates. Scores 1–5, higher better. Unknown hard constraints prevent selection for production regardless of score.
 
 | Criterion | Weight | MI | VM |
+
 |---|---:|---:|---:|
+
 | Operational simplicity | 40 | 5 | 2 |
+
 | Compatibility | 30 | 3 | 5 |
+
 | Recovery manageability | 20 | 4 | 3 |
+
 | Exit flexibility | 10 | 2 | 4 |
+
 | Weighted total | 100 | 3.90 | 3.30 |
 
 If compatibility weight increases to 60 and simplicity falls to 10, MI becomes 3.30 and VM 4.20. This illustrates sensitivity, not measured superiority. A failed mandatory SQL feature test rejects MI for that workload even at high score. Record score sources, uncertainty ranges, decision horizon and dissent. An experiment needs a hypothesis, representative fixture, measurement protocol, stop condition and reproducible evidence.
@@ -206,26 +247,47 @@ The verifier must authenticate signatures, trusted issuer, independent role, exa
 ### Integrated laboratories
 
 | ID | Exercise | Expected evidence / stop condition |
+
 |---|---|---|
+
 | L05-01 | Import source ADRs with SHA-256 | Source section and fingerprint; no invented approval |
+
 | L05-02 | Write Nygard and MADR views of same decision | Equivalent rationale and scope |
+
 | L05-03 | Change an assumption | Review ticket and affected decision traversal |
+
 | L05-04 | Add duplicate ID | Validator rejects |
+
 | L05-05 | Add unknown prerequisite | Validator rejects |
+
 | L05-06 | Introduce dependency cycle | Validator rejects |
+
 | L05-07 | Introduce supersession cycle | Validator rejects |
+
 | L05-08 | Attempt rejected-to-accepted transition | Validator rejects |
+
 | L05-09 | Bind approval to old version | Promotion denied |
+
 | L05-10 | Declare two incompatible writer policies | Conflict reported; no release |
+
 | L05-11 | Compare MI and VM with SQL compatibility fixture | Actual feature and restore evidence |
+
 | L05-12 | Compare ACA and AKS using same digest | Load, cost and operational evidence |
+
 | L05-13 | Simulate cache loss | Bounded SQL fallback, no stale grant authority |
+
 | L05-14 | Simulate broker outage and replay | Durable obligation and inbox receipts |
+
 | L05-15 | Exercise former writer exclusion | Independent exclusion proof; no dual writer |
+
 | L05-16 | Change provider contract | Consumer compatibility and ACL tests |
+
 | L05-17 | Expire emergency exception | Access removed and review recorded |
+
 | L05-18 | Alter evidence manifest | Signature/target verification fails |
+
 | L05-19 | Attempt self-approved deployment | Independent gate rejects |
+
 | L05-20 | Reconcile journal and external receipt | No unexplained financial effects |
 
 Only the companion's local synthetic negative fixtures were executed; the runtime laboratories remain planned.
@@ -235,14 +297,23 @@ Only the companion's local synthetic negative fixtures were executed; the runtim
 O: source reviews preserve SQL financial authority, current transaction-local grants, tenant isolation, distinct maker/checker, revision-bound single-use proof, immutable journals, durable request identity and hash, atomic ledger/audit/outbox, inbox deduplication with business effect, independent settlement reconciliation, exclusive regional writer fencing, private connectivity and protected evidence custody. Redis is derived only; Service Bus transports durable obligations, not ledger authority. ACA is the candidate; AKS conditional on measured need. MI compatibility against SQL Server baseline is unresolved; SQL VM fallback. Bicep primary, Terraform separately owned sandbox, never dual-manage resources. Entra identity and Key Vault scoped per workload; OpenTelemetry diagnostic, not financial assurance.
 
 | Decision family | Proposed rationale | Review trigger | Required evidence |
+
 |---|---|---|---|
+
 | ARCH-001/003 | Cohesive financial core, separate supporting workloads | Sustained change amplification or scaling asymmetry | Dependency and load evidence, invariant tests |
+
 | ARCH-004 | Context-specific semantics, versioned contracts | Provider schema change | Consumer tests and translation fixtures |
+
 | CLOUD-010 | MI candidate, VM fallback | Unsupported feature or restore miss | Compatibility and recovery drill |
+
 | CLOUD-006/009 | ACA default, AKS conditional | Required policy or workload unsupported | Same workload comparison |
+
 | SEC-003 | SQL current grants at commit | Revocation race or new policy | Concurrent denial and posting tests |
+
 | CLOUD-011 | Fenced active-passive authority | Regional partition or RPO miss | Former writer exclusion, independent reconciliation |
+
 | CLOUD-004/005 | Private paths and scoped identity | DNS or grant change | Positive and negative data-plane probes |
+
 | CLOUD-003/014 | Separate IaC ownership, reviewed promotion | Drift or changed artifact | Plan, scope, digest, approval and runtime probes |
 
 Worked supersession (hypothetical, no new canonical ID allocated): if MI fails a required feature, propose a successor to the relevant placement decision for the specific workload, retain the old rationale, test SQL VM compatibility and recovery, approve the successor independently, then mark the old scoped decision superseded. Do not supersede all cloud decisions. Rollback is a compatible migration, not restoring an old ledger to erase committed effects.
@@ -277,18 +348,31 @@ I: baseline S$27,807.46768/month, 36 months S$1,001,068.84 operating cost plus S
 ## 08 — Best practices and anti-patterns
 
 | Anti-pattern | Consequence | Better practice |
+
 |---|---|---|
+
 | ADR written after decision as justification | Hides alternatives and uncertainty | Record context and dissent before commitment |
+
 | Accepted means deployed | False assurance | Separate lifecycle axes |
+
 | Overwriting old ADR | Lost audit trail | Append amendments and supersession |
+
 | Architecture board approves everything | Bottleneck and shallow review | Risk-tiered delegation |
+
 | Weighted score overrides invariant | Unsafe financial architecture | Mandatory gate first |
+
 | Universal decision without scope | Contradictions across workloads | Explicit authority and target |
+
 | Duplicate IDs normalized silently | Broken traceability | Versioned correction request |
+
 | Evidence self-attestation | Fabricated confidence | Independent custody and verification |
+
 | Permanent emergency exception | Unbounded risk | Expiry, revoke and review |
+
 | Git merge equals release | Unverified artifact | Scope-bound approval and runtime checks |
+
 | All dependencies inferred from mentions | False impact graph | Typed reviewed edges |
+
 | No review trigger | Stale assumptions | Owner, threshold and review event |
 
 ## 09 — Testing and validation
@@ -322,14 +406,18 @@ Status: Proposed. Scope: architecture governance for synthetic banking portfolio
 ### Milestone M1 integration checkpoint
 
 | Guide | Authored output | Remaining acceptance |
-|---|---|---|
-| 01 | Quality scenarios and tactics | Measure and approve targets |
-| 02 | 90 proposed requirements and traceability | Semantic coverage and evidence |
-| 03 | 12 components and decomposition | Compiled and runtime boundaries |
-| 04 | 18 contexts, relationships and contracts | Domain expert and consumer validation |
-| 05 | Consolidated decision register | Complete mappings, independent approval |
 
-M1 authoring complete, engineering acceptance pending. D01–D16 and GAP-A01–A13 remain open. Phase 06 remains unverified. The next guide is 06 — Architecture Documentation & Views: create stakeholder-specific C4, logical, runtime, deployment, data, trust and recovery views; bind elements to stable IDs and ADRs; validate cross-view correspondence and distinguish proposed from observed deployment.
+|---|---|---|
+
+| 01 | Quality scenarios and tactics | Measure and approve targets |
+
+| 02 | 90 proposed requirements and traceability | Semantic coverage and evidence |
+
+| 03 | 12 components and decomposition | Compiled and runtime boundaries |
+
+| 04 | 18 contexts, relationships and contracts | Domain expert and consumer validation |
+
+| 05 | Consolidated decision register | Complete mappings, independent approval |
 
 ## 12 — Official references and further reading
 
@@ -352,92 +440,168 @@ Reference pointers (not newly retrieved):
 - OpenTelemetry — https://opentelemetry.io/docs/
 - NIST SSDF — https://csrc.nist.gov/pubs/sp/800/218/final
 
-
 ### Source inventory and consolidated decision index
 
 O: targeted inspection of 40 files, including original Section 11 records from all 15 security and 15 cloud guides. The register retains full source ADR text; the index below is not a replacement for that text.
 
 | ID | Source | Register status | Requirement links |
+
 |---|---|---|---:|
+
 | ADR-ARCH-001 | `architecture-fundamentals-quality-attributes-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-ARCH-002 | `requirements-architecture-traceability-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-ARCH-003 | `architecture-styles-system-decomposition-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-ARCH-004 | `domain-context-mapping-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-ARCH-005 | `architecture-decision-records-decision-guide.md` | PROPOSED | 2 |
+
 | ADR-CLOUD-001 | `cloud-architecture-fundamentals-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-CLOUD-002 | `cloud-landing-zones-governance-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-003 | `cloud-infrastructure-as-code-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-004 | `cloud-networking-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-005 | `cloud-identity-iam-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-006 | `cloud-compute-architecture-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-007 | `cloud-container-engineering-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-008 | `cloud-kubernetes-fundamentals-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-CLOUD-009 | `cloud-kubernetes-production-architecture-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-010 | `cloud-data-platforms-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-011 | `cloud-resilience-multi-region-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-012 | `cloud-observability-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-013 | `cloud-cost-capacity-engineering-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-014 | `cloud-infrastructure-cicd-change-control-decision-guide.md` | PROPOSED | 90 |
+
 | ADR-CLOUD-015 | `cloud-reference-architecture-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-001 | `review-inputs/security-architecture-threat-modeling-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-002 | `review-inputs/security-identity-authentication-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-003 | `review-inputs/security-authorization-access-control-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-004 | `review-inputs/security-oauth2-openid-connect-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-005 | `review-inputs/security-api-web-application-security-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-006 | `review-inputs/security-cryptography-key-management-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-007 | `review-inputs/security-secrets-workload-identity-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-008 | `review-inputs/security-database-data-security-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-009 | `review-inputs/security-zero-trust-network-security-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-010 | `review-inputs/security-secure-software-supply-chain-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-011 | `review-inputs/security-cloud-container-security-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-012 | `review-inputs/security-privacy-data-governance-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-013 | `review-inputs/security-monitoring-incident-response-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-014 | `review-inputs/security-testing-assurance-decision-guide.md` | PROPOSED | 0 |
+
 | ADR-SEC-015 | `review-inputs/security-governance-compliance-decision-guide.md` | PROPOSED | 0 |
 
 ### Source fingerprints
 
 | Source | SHA-256 |
+
 |---|---|
+
 | `architecture-fundamentals-quality-attributes-decision-guide.md` | `4e476f7a3796ddffc76bf6df5f692c041265e1182bc6ed99d929d1e97289bc58` |
+
 | `requirements-architecture-traceability-decision-guide.md` | `2cbfa8921ba4eec33f4b38c2851bda05a7fe2ee69275f3c5aed21c75c62cfdf7` |
+
 | `architecture-styles-system-decomposition-decision-guide.md` | `f881321b0cf7c13645ee6c3ad49313639bd3d8b235f2bf592a6a7516e23b16a0` |
+
 | `domain-context-mapping-decision-guide.md` | `f4195ba310c92c6f2e5fcb4c8b90c399977b1405ff26e65988526febe3857f9a` |
+
 | `phase-04-security-engineering-integration-review.md` | `82e94a5e1befa0dfa2fa3b07bbe5a5c2a36af9de0686b1004b42a782f4a9d9e7` |
+
 | `phase-05-cloud-infrastructure-engineering-integration-review.md` | `7b5dc82d122f53b674bf0fd520697b8c1a1951a996db826b32085e17ae10ec12` |
+
 | `requirements-traceability-catalog.json` | `855fc1f38cd0da16b18e62318e0c439010fb93b03b4380efc4db327793345fd3` |
+
 | `architecture-decomposition-model.json` | `f55f284f5e6958ec920adea8c5c8b825b1e1e2fa23117c6015d739b2910cb3a6` |
+
 | `domain-context-catalog.json` | `092bcedcbc3b7c1b45bfff9c961b296bfdf1a304a1139c6ad5456babfe0f3522` |
+
 | `review-inputs/enterprise-engineering-master-roadmap.md` | `973401a4ff2a67830156c498e188694ebd3b407095356cdcdf26442c841cc446` |
+
 | `review-inputs/security-api-web-application-security-decision-guide.md` | `a233af7a89f6a8924d2df2d18455a22a77f95a405805bd5268d6d830a5550ade` |
+
 | `review-inputs/security-architecture-threat-modeling-decision-guide.md` | `5b092c30b00338c4062929e013111f1e5ba584bb3d94986d9973a3db06119649` |
+
 | `review-inputs/security-authorization-access-control-decision-guide.md` | `31309ebb1224c826010d03d8cbe55295d4d54fc942bbaed67d97e3db9343ae8c` |
+
 | `review-inputs/security-cloud-container-security-decision-guide.md` | `463046cce0d5f0c8e56b26416627d7aa1ec48e42d193631fdb9d178b77b57ac7` |
+
 | `review-inputs/security-cryptography-key-management-decision-guide.md` | `d17d5c0967def01f52aa6d37913114b1d19ca34199865de80b2f9f39e9797006` |
+
 | `review-inputs/security-database-data-security-decision-guide.md` | `b6c011e496f281e7da572b93c7e1dbb0e2c4daad41b9e444b181171091eaf9fc` |
+
 | `review-inputs/security-governance-compliance-decision-guide.md` | `97b6b214e6990768c7d856ae7443f35caf2c4694fc8ed2f2213370967dea5014` |
+
 | `review-inputs/security-identity-authentication-decision-guide.md` | `0ea09996182f2e9a696b1e6c207405a36521b35bf6fa59e6e66e08a351d308ef` |
+
 | `review-inputs/security-monitoring-incident-response-decision-guide.md` | `b5c1891cfeb6217803a0dbeb2a68a272baef3ba61e2b6bb500240864a6bdc3bb` |
+
 | `review-inputs/security-oauth2-openid-connect-decision-guide.md` | `2800afbe4e003b785c1713046fa09d20ea9e582fc1d949348d9f0509539e5063` |
+
 | `review-inputs/security-privacy-data-governance-decision-guide.md` | `2541368fe24b75da926026fcfa1002365c967e6987deaabf95aa5fa70df19028` |
+
 | `review-inputs/security-secrets-workload-identity-decision-guide.md` | `61ffbcfdefd34e0589914ce1c17beb1a8b8788369f46ecda0546bae129a34f0f` |
+
 | `review-inputs/security-secure-software-supply-chain-decision-guide.md` | `94906f522f92f74b58d850b2124029eafb8c818c5d8489ad3849795538bcd463` |
+
 | `review-inputs/security-testing-assurance-decision-guide.md` | `aaadfa4a87c89755850d61d9fccaeec0366cb680a85cd4f1bd46d9aaf7f462f5` |
+
 | `review-inputs/security-zero-trust-network-security-decision-guide.md` | `e48bc6ba841e2dcd40b459a94584cb979347a005555e0b692d2df43eec7c99ff` |
+
 | `cloud-architecture-fundamentals-decision-guide.md` | `190ce5f9173bf02ac32d39893bd63e6028623e168a141cb1ff0c8c4617555d31` |
+
 | `cloud-compute-architecture-decision-guide.md` | `3d37c3ab84bcee2b6058e822e95eed53827731278dc1703ce04d1e99a6cc2dd7` |
+
 | `cloud-container-engineering-decision-guide.md` | `19bb96ca513c45d1eb7c1624de464461130b767b459ee78d783da31a0a386070` |
+
 | `cloud-cost-capacity-engineering-decision-guide.md` | `ec843a73057832dcb890e9a0420a449fb9f4b7ceb988c43f36f4d97ea87eae81` |
+
 | `cloud-data-platforms-decision-guide.md` | `ffee9f0c3840722a16d0af4369a59605b83a4764abdda8869f39e33b246c14fc` |
+
 | `cloud-identity-iam-decision-guide.md` | `bf1312bc2d7d5d798a06b65f545b2f059c3d2473f416a20e17135bd93f3d307b` |
+
 | `cloud-infrastructure-as-code-decision-guide.md` | `f7e335293abd6983985dc345fb6c4dbe7f70213473d2b19d14e65f62a6696c2d` |
+
 | `cloud-infrastructure-cicd-change-control-decision-guide.md` | `5495e9cc14a9883f454d06b6f8b48d05e76ddd117306cbc92afb9e6047ffba48` |
+
 | `cloud-kubernetes-fundamentals-decision-guide.md` | `f9408aa29f9def5383c23c0128cb65164937168013eb777e16d22b35d0c5f807` |
+
 | `cloud-kubernetes-production-architecture-decision-guide.md` | `441b6533869dc2cf8669cb59c4eed8daef79cebd6265cd50dfd38693b1139af6` |
+
 | `cloud-landing-zones-governance-decision-guide.md` | `2ef07af0395ae2667ba6357839947fffa3f93f42dfc81afbbae19e759d2049db` |
+
 | `cloud-networking-decision-guide.md` | `449462ce83bf82b3656a8dbc7f7c46edb021648210270c47b21185fd971753b2` |
+
 | `cloud-observability-decision-guide.md` | `e04ad458ca6491688a270cac777513733e99af8fd3f3a860f874728ec39d8bfc` |
+
 | `cloud-reference-architecture-decision-guide.md` | `5f8a9ffa5379ba503e9a0b12df3526bd3c961d656b10f3714eaf38db777154a6` |
+
 | `cloud-resilience-multi-region-decision-guide.md` | `c6ef9af96de61affa061ef98345e5637c54e899c22528bc08aaa91c95f986af4` |
 
 ### Preserved baseline identifiers

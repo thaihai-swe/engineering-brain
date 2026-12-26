@@ -1,6 +1,6 @@
 # Guide 03 — Infrastructure as Code Decision Guide
 
-**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.03 of 15 | ADR-CLOUD-003**  
+**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.03 of 15 | ADR-CLOUD-003**
 **Baseline:** 13 December 2026. **Status:** authored reference architecture and laboratory workbook; deployment and independent approval pending.
 
 ## 01 — Core principles and mental models
@@ -1402,15 +1402,3 @@ All gates are unchecked. A gate closes only when actual current evidence and acc
 ### 12.1 Cross-guide integration
 
 The roadmap's next guide is 05.04 Cloud Networking, whose practical objective is to verify private connectivity and denied routes. Guide 03 produces the proposed source/ownership and delivery model, not deployed infrastructure. Guide 04 should implement the network, DNS and route contracts; Guide 05 proves identity; Guides 06–10 implement compute, container and data service contracts; Guide 11 proves recovery; Guide 12 observability; Guide 13 cost/capacity; Guide 14 delivery governance; Guide 15 integrates the complete reproducible private banking environment. Relative file links assume a sibling Markdown layout. No prior assurance gate is closed by this document.
-
-### 12.2 Recommended next step — Guide 04: Cloud Networking
-
-**Proposed filename:** `cloud-networking-decision-guide.md` | **ADR:** ADR-CLOUD-004.
-
-> Create a comprehensive cloud-networking-decision-guide.md Markdown file as Guide 04 of Phase 05 — Cloud & Infrastructure Engineering Handbook, following our established 12-section engineering knowledge base standard and enterprise-engineering-master-roadmap.md. Include TCP/IP, OSI, Ethernet, IPv4/IPv6, CIDR and subnetting, Azure VNet and subnet design, IP address management, VNet peering, hub-spoke and Virtual WAN, routing tables, UDR, BGP, route propagation, system routes, asymmetric routing, SNAT/DNAT, Azure NAT Gateway, Azure Firewall, NSGs, ASGs, Azure Load Balancer, Application Gateway/WAF, Front Door, API Management, private endpoints, Private Link, service endpoints, private DNS zones, DNS Private Resolver, split-horizon DNS, hybrid DNS, VPN Gateway, ExpressRoute, network segmentation, network virtual appliances, network security, DDoS protection, AKS and ACA networking, container network interfaces, Kubernetes NetworkPolicy, SQL MI delegated subnet, Azure Managed Redis, Service Bus, Key Vault and ACR private connectivity, egress controls, workload identity and data-plane authorization, network observability, Azure Network Watcher, VNet flow logs, connection troubleshooting, TCP/TLS diagnostics, route and DNS testing, bandwidth, latency, MTU, SNAT port exhaustion, IP capacity, zone/region resilience, disaster recovery, cost calculations, Bicep primary and independent Terraform alternative, GitHub Actions/Azure DevOps federated delivery. Reuse ADR-CLOUD-001/002/003 and the Phase 04 enterprise banking capstone. Include C# 14/.NET 10, ASP.NET Core, EF Core, SQL Server, OpenTelemetry, Mermaid diagrams, comparison matrices, decision trees, practical implementation labs, enterprise banking scenarios, network performance/capacity calculations, security trade-offs, anti-patterns, testing, production readiness checklist, ADR-CLOUD-004, official references and recommended next step for Guide 05 — Cloud Identity & IAM. Demonstrate private connectivity and explicit denied routes using authorized isolated synthetic workloads. Distinguish verified facts, proposed designs, illustrative calculations and unexecuted examples. No knowledge assessment.
-
-### 12.3 Validation limitations
-
-The authoring environment did not have Azure CLI, Terraform, .NET SDK or Mermaid CLI available in PATH at inspection. No cloud resources were created, no command workflow executed, no Bicep/Terraform compile or provider validation performed, no diagrams rendered, no cloud costs quoted, no security control tested and no regulatory approval obtained. The example repository is a blueprint with selected file excerpts, not a delivered fully executable repository; module contracts require subsequent implementation. Structural and arithmetic checks are performed separately below. Selected official sources support limited claims; the remaining links are pointers. Actual infrastructure, evidence and production readiness remain pending.
-
-**Actual authoring checks:** numbered sections 01–12 in order; balanced fence delimiter count; sequential 28 lab, 48 verification, 48 gate and 60 reference identifiers; deployment-duration, cost-total and weighted-score arithmetic checked by script. These checks do not establish code correctness, rendered diagrams or runtime outcomes.

@@ -41,19 +41,31 @@ Arrows denote logical dependencies, not runtime grants. The inherited graph omit
 ### Original fitness functions (V-DOC, verbatim rows)
 
 | ID | Scenario | Check | Frequency/evidence |
+
 |---|---|---|---|
 
 | FF01 | QA-15 | Project dependency DAG and forbidden references | Every PR / graph |
+
 | FF02 | QA-16 | Backward contract compatibility | Every contract change / version matrix |
+
 | FF03 | QA-09–13 | SQL race, authorization and invariant tests | Every release / independent expected manifest |
+
 | FF04 | QA-14 | Former writer exclusion and stale epoch rejection | Recovery drill / external fence evidence |
+
 | FF05 | QA-03 | Pool envelope with surge and termination | Every sizing change / measured safe capacity |
+
 | FF06 | QA-04,06 | Cache loss and unique backlog drain | Dependency change / fault report |
+
 | FF07 | QA-18,30 | Digest, scope, expiry, independent approval and lock | Every promotion / signed receipt |
+
 | FF08 | QA-20,28 | Sensitive field and label policy | Every telemetry change / sink report |
+
 | FF09 | QA-22 | Exclusive cost buckets and invoice bridge | Monthly / finance review |
+
 | FF10 | QA-27 | Allowed and denied network and identity paths | Every network/grant change / probes |
+
 | FF11 | QA-07,08,24 | Timed recovery and privacy replay | Approved drill / independent reconciliation |
+
 | FF12 | QA-19,21 | Telemetry gap and evidence custody | Release and incident drill / receipt inventory |
 
 New FFC identifiers are child checks, not renamed FF identifiers. Version 1.1 proposals retain original intent and require owner review. The parent checks remain binding, including QA-19 detection, QA-28 cardinality, QA-18 supply chain and QA-07/08 recovery even where a child only tests a subset. No inherited threshold is silently changed.
@@ -61,53 +73,93 @@ New FFC identifiers are child checks, not renamed FF identifiers. Version 1.1 pr
 ## 03 — Capability comparison matrices
 
 | Mechanism | Strength | Limitation | Use |
+
 |---|---|---|---|
+
 | NetArchTest / ArchUnitNET | Assembly dependency rules | Not effective grants | PR |
+
 | Contract fixtures | Consumer behavior | Finite versions and semantics | Contract change |
+
 | SQL integration races | Real transaction semantics | Fixture coverage | Release |
+
 | OPA/Rego | Declarative plan guardrails | Unknown values, runtime drift | IaC review |
+
 | k6 | End-to-end open-loop workload | Environment dependent | Capacity gate |
+
 | BenchmarkDotNet | Isolated CPU/allocation cost | Not service p95 | Local optimization |
+
 | Independent drill | Recovery and evidence | Expensive, scoped | Scheduled or material change |
 
 | Pattern | Appropriate change | Stop condition |
+
 |---|---|---|
+
 | Strangler fig | Route selected capability to new adapter | Duplicate financial effect |
+
 | Branch by abstraction | Replace provider implementation behind port | Semantic mismatch |
+
 | Parallel change / expand-contract | Add compatible schema, migrate, retire | Old consumer still active |
+
 | Rolling deployment | Compatible versions overlap | Pool envelope exceeded |
+
 | Blue-green | Separate revisions, controlled traffic | Both writers active independently |
+
 | Canary | Small admitted cohort | Missing evidence or invariant failure |
+
 | Feature flag | Reversible routing | Flag bypasses authorization |
+
 | Shadow traffic | Read-only or synthetic replay | Real external side effects |
+
 | Parallel run | Compare outputs independently | Unexplained discrepancy |
 
 ### Fitness matrix (P)
 
 | Child | Parent | Characteristic | Metric / threshold | Trigger | Owner |
+
 |---|---|---|---|---|---|
 
 | FFC-01 | FF01 | Module direction | forbidden edges <= 0 count | PR | Engineering |
+
 | FFC-02 | FF01 | Context isolation | cross-context violations <= 0 count | PR | Engineering |
+
 | FFC-03 | FF01 | Dependency cycles | cycles <= 0 count | PR | Engineering |
+
 | FFC-04 | FF02 | Contract compatibility | incompatible changes <= 0 count | contract change | Integration |
+
 | FFC-05 | FF03 | Financial authority | unauthorized writers <= 0 count | release | Financial control |
+
 | FFC-06 | FF03 | Current authorization | unauthorized commits <= 0 count | release | Identity |
+
 | FFC-07 | FF03 | Maker checker | invalid approvals consumed <= 0 count | release | Financial control |
+
 | FFC-08 | FF03 | Journal atomicity | invariant violations <= 0 count | release | Financial control |
+
 | FFC-09 | FF03 | Idempotency | duplicate effects <= 0 count | release | Payments |
+
 | FFC-10 | FF12 | Independent reconciliation | unexplained effects <= 0 count | release/drill | Audit |
+
 | FFC-11 | FF04 | Writer fencing | old writer commits <= 0 count | recovery drill | Recovery |
+
 | FFC-12 | FF10 | Tenant isolation | cross tenant effects <= 0 count | grant change | Security |
+
 | FFC-13 | FF05 | SQL reserve | reserve >= 20 percent | sizing change | DBA |
+
 | FFC-14 | FF05 | Zone loss | surviving capacity >= 1200 rps | placement change | SRE |
+
 | FFC-15 | FF06 | Cache fallback | fallback reads <= 250 rps | dependency change | Payments |
+
 | FFC-16 | FF06 | Queue drain | drain time <= 600 seconds | dependency change | Integration |
+
 | FFC-17 | FF08 | Telemetry privacy | sensitive markers <= 0 count | telemetry change | Privacy |
+
 | FFC-18 | FF12 | Lineage quality | missing expected receipts <= 0 count | data change | Audit |
+
 | FFC-19 | FF11 | Privacy restore | missing lifecycle receipts <= 0 count | restore drill | Privacy |
+
 | FFC-20 | FF10 | Infrastructure isolation | forbidden paths <= 0 count | IaC change | Security |
+
 | FFC-21 | FF07 | Release integrity | invalid approvals <= 0 count | promotion | Risk |
+
 | FFC-22 | FF09 | Cost complexity | unexplained invoice variance <= 0 SGD | monthly | Finance |
 
 ## 04 — Decision trees and selection criteria
@@ -310,21 +362,37 @@ Compare typed edge sets with inventory timestamp, source completeness and enviro
 Inherited P13–P15 values are illustrative, not measured. 1200 peak rps, 2000 stress, 30m eligible requests/month, 3m independently reconciled payments/month; 240 offered writes/s at peak. CPU 4ms/request; .5 core at 65% gives 81.25 rps/replica. Peak steady ceil(1200/81.25)=15; balanced 24 survives one zone with 16 replicas; stress steady 25, balanced 39. Placement and warm readiness must be tested. 33/52 overlapping processes with 3 SQL connections each plus 140 other =239/296. Safe envelope for 20% reserve is ceil(296/.8)=370. Adding one per stress process yields 348 and envelope 435. Connection hold time and pool fragmentation require measurement.
 
 | Evolution model | Worked calculation | Interpretation |
+
 |---|---|---|
+
 | Change amplification | 50 touches/20 changes=2.5; candidate 1.5 | Measure coordinated units, not commits |
+
 | Dependency growth (new I) | 12 nodes max directed non-self edges 132; 9 to 12 edges +33.3% | Density alone not quality |
+
 | Migration overlap | 52×4+140=348 connections | 435 envelope at 20% reserve |
+
 | Deployment coordination | 6 changes/h, 20 min target lock =3/h per target | Backlog 3/h on one target |
+
 | Extraction economics | 30h×100−2340=660 SGD/month; 18000/660=27.27 months | No realized savings |
+
 | Compatibility window (new I) | max(14d rollout,30d replay,7d rollback)=30d minimum if concurrent | Verify actual retention and consumers |
+
 | Backfill (new I) | 3m rows/500 rows/s=6000s=100min | Lower bound, log/locks may dominate |
+
 | Replay | 66000/(350−240)=600s | Unique completions, not deliveries |
+
 | Cache loss | 960 reads/s−250=710 shed/degrade | Preserve 240 writes/s |
+
 | Debt cost (new I) | 12h/month×100=1200 SGD/month | Compare remediation and uncertainty |
+
 | Fitness execution (new I) | 40 PRs×5min×2 runners=400 runner-min/month | Add actual runner and reviewer costs |
+
 | Restore | 600GiB×1024/100MiB/s/60+55=157.4min | 30/60/120min objectives unresolved |
+
 | RPO | 10:02:00−10:00:42=78s | Fails candidate 60s; not actual lost count |
+
 | Telemetry | 36k label combinations×13=468k series | Reject tenant/payment labels |
+
 | Cost | 27807.46768 SGD/month /3m=0.00926916 SGD/reconciled payment | Exclusive cost buckets, not quote |
 
 Retry amplification: three nested layers with three attempts each can cause 27 downstream attempts; bound retry budget and avoid retrying ambiguous financial effects. Queue startup 60s at 240 arrivals adds 14400 obligations; total drain from initial outage backlog becomes 60+80400/110=790.9s. Observe oldest age and unique completion. Operational runbook: detect, stop unsafe promotion, preserve evidence, identify owner, mitigate, independently reconcile, resume only with authority. Security telemetry must not include sensitive payloads or high-cardinality identifiers. Missing signal is unknown. SLO and cost thresholds need approved denominators.
@@ -332,15 +400,25 @@ Retry amplification: three nested layers with three attempts each can cause 27 d
 ## 08 — Best practices and anti-patterns
 
 | Anti-pattern | Correction |
+
 |---|---|
+
 | Architecture tests only in PR | Add runtime grant, recovery and evidence checks |
+
 | One bounded context per service | Extract only when evidence supports benefit |
+
 | Green pipeline equals approval | Separate independent evidence-bound acceptance |
+
 | Dual-write migration | Single authority and compatible routing |
+
 | Contract type check equals compatibility | Consumer behavior and semantic fixtures |
+
 | Permanent exception | Owner, expiry, compensating control and review |
+
 | Drift automatically overwritten | Investigate provenance and approved changes |
+
 | Shared credentials for reconciliation | Independent read-only identity and custody |
+
 | Rollback by restoring financial database | Compatible forward/rollback routing, reconcile effects |
 
 ## 09 — Testing and validation
@@ -429,5 +507,3 @@ Reference pointers (not newly retrieved):
 - [OpenTelemetry](https://opentelemetry.io/docs/)
 - [GitHub Actions security](https://docs.github.com/actions/security-for-github-actions)
 - [JSON Schema](https://json-schema.org/)
-
-**Next:** Guide 10 — Enterprise Standards & Exceptions, ADR-ARCH-010. Establish a versioned standards register, mandatory guardrails, delegated authority, risk acceptance, compensating controls, expiry and exception review; integrate FF/FFC checks and evidence without allowing exceptions to weaken financial invariants. Complete M2 authoring checkpoint; engineering acceptance remains pending.

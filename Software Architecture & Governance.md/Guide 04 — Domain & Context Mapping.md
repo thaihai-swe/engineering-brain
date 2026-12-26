@@ -52,25 +52,43 @@ Entities have identity across changes; value objects compare by value and valida
 The context IDs below are new. Component allocations retain Guide 03 identifiers; notifications and reporting are candidate capabilities, not newly approved workloads. Context ownership names are proposed roles, not staffing assignments. The machine-readable catalog contains the complete primary requirement allocation overlay, inherited test IDs, evidence expectations and ADR links. Primary allocation is not exhaustive semantic coverage.
 
 | Context | Classification | Component | Owner | Language | Authority | Transaction | Invariant |
+
 |---|---|---|---|---|---|---|---|
 
 | BC-01 | generic | CMP-01 | Channel identity | Subject, ActorId, BusinessTenantId | Identity mapping only | Identity mapping transaction | Issuer and subject mapped explicitly; never infer tenant from token alone |
+
 | BC-02 | core | CMP-03 | Payments | Account, currency, available funds | Account master and authoritative funds in SQL | Shared financial SQL transaction | Tenant and currency keys; no overdraft |
+
 | BC-03 | core | CMP-02 | Payments | Intent, revision, request hash | Intent via SQL procedure | Shared financial SQL transaction | Same tenant/key/hash yields same intent; changed hash conflicts |
+
 | BC-04 | core | CMP-03 | Payments control | Checker, grant, proof, revision | Current grants and approval in SQL | Shared financial SQL transaction | Distinct maker/checker; proof single-use and revision bound |
+
 | BC-05 | core | CMP-03 | Payments | Journal, entry, reversal, posting | SQL journal and balances | Shared financial SQL transaction | Balanced per currency; append-only correction; atomic audit/outbox |
+
 | BC-06 | supporting | CMP-04 | Payments | View, generation, freshness | Derived only | Projection update only | Never authorize funds from cache |
+
 | BC-07 | supporting | CMP-05 | Integration | EventId, lease, publication | Outbox lease only | Lease transaction | Stable EventId; compare-and-set lease |
+
 | BC-08 | generic | CMP-06 | Integration | Envelope, delivery, lock | Transport only | Broker local | At least once; no financial authority |
+
 | BC-09 | core | CMP-07 | Settlement | Obligation, provider reference, outcome | Scoped SQL obligation and inbox | Inbox and local obligation effect | Ambiguity remains pending; no blind resend |
+
 | BC-10 | core | CMP-08 | Financial control | Expected receipt, discrepancy, match | Independent comparison; read-only ledger | Independent comparison run | No self-certified settlement or ledger mutation |
+
 | BC-11 | supporting | CMP-09 | Audit | Manifest, retention, receipt | Independent evidence | Protected append | Workload cannot delete or approve evidence |
+
 | BC-12 | supporting | CMP-02 | Risk | Risk assessment, policy revision | Risk policy input; SQL checks current policy | Shared financial SQL transaction for enforcement | No stale risk decision grants posting |
+
 | BC-13 | supporting | CMP-06 | Integration | Notice, delivery status | Derived notification only | Candidate consumer; new deployment requires change | No payment status authority |
+
 | BC-14 | supporting | CMP-04 | Payments reporting | As-of balance, reporting period | Derived reporting only | Candidate projection; new deployment requires change | Explicit watermark; never source of funds |
+
 | BC-15 | supporting | CMP-11 | Privacy control | Hold, deletion receipt, quarantine | Privacy receipts and restore gate | Recovery gate | Restore quarantined until applicable receipts reconcile |
+
 | BC-16 | generic | CMP-10 | Platform | Release, digest, target lease | Infrastructure and release metadata | Target lease, not financial fence | Independent approval bound to scope and digest |
+
 | BC-17 | supporting | CMP-11 | Recovery | Writer epoch, exclusion, promotion | External exclusive authority plus SQL epoch | External fence and local epoch transition | Former writer excluded before promotion |
+
 | BC-18 | generic | CMP-12 | SRE | SLI, signal, freshness | Derived telemetry | Telemetry ingestion | Missing signal unknown; no promotion from telemetry |
 
 ### Context modeling workbook
@@ -150,39 +168,67 @@ Proposed responsibility: Derived telemetry. Language: SLI, signal, freshness. Ac
 ## 03 — Capability comparison matrices
 
 | Pattern | Meaning | Appropriate use | Risk |
+
 |---|---|---|---|
+
 | Partnership | Coordinated evolution by peers | Approval and posting share invariant | Joint release burden |
+
 | Shared kernel | Explicitly co-owned small model | Currency and tenant-key semantics | Uncontrolled shared library |
+
 | Customer-supplier | Downstream needs negotiated with upstream | Journal receipt API | Unfunded consumer needs |
+
 | Conformist | Downstream accepts upstream model | Commodity integration with little leverage | Semantic leakage |
+
 | Anti-corruption layer | Translate foreign semantics | Provider outcome to obligation state | Translation defects |
+
 | Open host service | Stable public integration protocol | Broker-facing API | Compatibility burden |
+
 | Published language | Explicit shared wire vocabulary | Versioned settlement event | Universal domain model temptation |
+
 | Separate ways | No integration needed | Unrelated administrative capability | Duplicate effort |
+
 | Big ball of mud | Uncontrolled semantic boundaries | Diagnose legacy, not target | Unpredictable changes |
 
 Upstream/downstream describes model influence, not necessarily request direction. A query may travel downstream-to-upstream; events may flow the other way. Patterns can coexist. Partnership and shared kernel require coordinated ownership; published language does not imply shared persistence. The following proposed relationships describe information supply, not a runtime call graph.
 
 | Relationship | Upstream | Downstream | Pattern | Contract |
+
 |---|---|---|---|---|
 
 | REL-01 | BC-01 | BC-03 | customer-supplier | IC-01 |
+
 | REL-02 | BC-03 | BC-04 | partnership | IC-02 |
+
 | REL-03 | BC-04 | BC-05 | partnership | IC-03 |
+
 | REL-04 | BC-02 | BC-05 | shared kernel | IC-04 |
+
 | REL-05 | BC-05 | BC-06 | published language | IC-05 |
+
 | REL-06 | BC-05 | BC-07 | customer-supplier | IC-06 |
+
 | REL-07 | BC-07 | BC-08 | open host service | IC-07 |
+
 | REL-08 | BC-08 | BC-09 | published language | IC-08 |
+
 | REL-09 | BC-09 | BC-10 | anti-corruption layer | IC-09 |
+
 | REL-10 | BC-05 | BC-10 | customer-supplier | IC-10 |
+
 | REL-11 | BC-10 | BC-11 | published language | IC-11 |
+
 | REL-12 | BC-12 | BC-05 | customer-supplier | IC-12 |
+
 | REL-13 | BC-08 | BC-13 | published language | IC-13 |
+
 | REL-14 | BC-06 | BC-14 | published language | IC-14 |
+
 | REL-15 | BC-15 | BC-17 | customer-supplier | IC-15 |
+
 | REL-16 | BC-16 | BC-17 | customer-supplier | IC-16 |
+
 | REL-17 | BC-17 | BC-05 | customer-supplier | IC-17 |
+
 | REL-18 | BC-16 | BC-18 | open host service | IC-18 |
 
 ```mermaid
@@ -198,15 +244,25 @@ flowchart LR
 ```
 
 | Term | Financial core | Other context interpretation |
+
 |---|---|---|
+
 | Payment | Intent or posted instruction, explicitly qualified | Channel request; settlement obligation |
+
 | Transaction | Atomic SQL unit or journal, explicitly qualified | Provider reference or delivery attempt |
+
 | Account | Tenant-scoped accounting account | Customer login account |
+
 | Balance | Authoritative available funds | As-of projection with watermark |
+
 | Approval | Current distinct checker proof for revision | Release approval bound to artifact |
+
 | Settlement | External obligation outcome | Not synonymous with internal posting |
+
 | Reconciliation | Independent comparison of expected and observed effects | Not a worker success flag |
+
 | Customer | Business party mapped to tenant and actor | Identity provider subject |
+
 | Financial event | Committed business fact | Transport envelope is not proof of effect |
 
 ## 04 — Decision trees and selection criteria
@@ -231,25 +287,43 @@ Use a context boundary when vocabulary, rules, lifecycle or authority diverges. 
 Each contract is a candidate minimum vocabulary, not a complete API schema. The companion JSON carries version, fields, ownership, delivery, translation, authorization, idempotency, error semantics, compatibility, tests and evidence. Commands request actions; queries request observations; events state facts. A synchronous timeout can mean an effect committed. Return explicit pending/conflict outcomes and reconcile before retry. At-least-once delivery requires durable consumer deduplication with the effect in one transaction. Ordering is scoped to aggregate/partition and version; reject stale transitions or quarantine gaps. Replay must distinguish projection rebuilding from external side effects. Never republish a new EventId merely because delivery failed.
 
 | Contract | Name | Producer → consumer | Mode | Required vocabulary | Test |
+
 |---|---|---|---|---|---|
 
 | IC-01 | CreateIntent | BC-01 → BC-03 | sync | TenantId, ActorId, RequestKey, Hash | DCT-01 |
+
 | IC-02 | ApproveRevision | BC-03 → BC-04 | local | TenantId, IntentId, Revision, Hash | DCT-02 |
+
 | IC-03 | PostApproved | BC-04 → BC-05 | local | TenantId, IntentId, Revision, ProofId | DCT-03 |
+
 | IC-04 | FundsCheck | BC-02 → BC-05 | local | TenantId, AccountId, Currency, MinorUnits | DCT-04 |
+
 | IC-05 | BalanceChanged | BC-05 → BC-06 | async | EventId, TenantId, AccountId, Version | DCT-05 |
+
 | IC-06 | CommittedObligation | BC-05 → BC-07 | poll | EventId, TenantId, ObligationId | DCT-06 |
+
 | IC-07 | PublishObligation | BC-07 → BC-08 | async | EventId, TenantId, ObligationId | DCT-07 |
+
 | IC-08 | SettlementRequested | BC-08 → BC-09 | async | EventId, TenantId, ObligationId | DCT-08 |
+
 | IC-09 | ProviderOutcome | BC-09 → BC-10 | query | TenantId, ObligationId, ProviderReference | DCT-09 |
+
 | IC-10 | JournalReceipt | BC-05 → BC-10 | query | TenantId, JournalId, Hash | DCT-10 |
+
 | IC-11 | ReconciliationManifest | BC-10 → BC-11 | append | RunId, Digest, Scope | DCT-11 |
+
 | IC-12 | RiskPolicyRevision | BC-12 → BC-05 | local | TenantId, PolicyVersion | DCT-12 |
+
 | IC-13 | NotificationRequested | BC-08 → BC-13 | async | EventId, TenantId, NoticeId | DCT-13 |
+
 | IC-14 | ReportingSnapshot | BC-06 → BC-14 | query | TenantId, Watermark | DCT-14 |
+
 | IC-15 | PrivacyGate | BC-15 → BC-17 | query | Scope, ReceiptDigest | DCT-15 |
+
 | IC-16 | RecoveryApproval | BC-16 → BC-17 | query | Scope, Digest, Expiry | DCT-16 |
+
 | IC-17 | WriterEpoch | BC-17 → BC-05 | local | Scope, Epoch | DCT-17 |
+
 | IC-18 | ReleaseTelemetry | BC-16 → BC-18 | async | ReleaseId, Outcome | DCT-18 |
 
 ### C# 14 / .NET 10 excerpts (P, not compiled)
@@ -368,25 +442,43 @@ Avoid universal Customer/Payment classes, shared mutable tables across unrelated
 Use xUnit for value-object and state transition tests; Testcontainers with SQL Server for concurrent proof consumption, atomic rollback and tenant isolation; NetArchTest or ArchUnitNET for forbidden references; consumer-driven contract tests for schema and semantic compatibility; BenchmarkDotNet for isolated translation overhead; k6 for end-to-end load with independently reconciled effects. None of these runtime tests was executed. The Python companion checks only the logical overlay and selected negative fixtures; it does not establish actual dependencies, schema semantics, authorization or release acceptance.
 
 | Lab | Exercise | Expected evidence (pending) |
+
 |---|---|---|
 
 | LAB-01 | Model Customer identity; exercise Issuer and subject mapped explicitly; never infer tenant from token alone | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-02 | Model Accounts; exercise Tenant and currency keys; no overdraft | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-03 | Model Payment initiation; exercise Same tenant/key/hash yields same intent; changed hash conflicts | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-04 | Model Approval; exercise Distinct maker/checker; proof single-use and revision bound | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-05 | Model Posting and ledger; exercise Balanced per currency; append-only correction; atomic audit/outbox | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-06 | Model Balance projection; exercise Never authorize funds from cache | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-07 | Model Integration relay; exercise Stable EventId; compare-and-set lease | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-08 | Model Transport; exercise At least once; no financial authority | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-09 | Model Settlement; exercise Ambiguity remains pending; no blind resend | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-10 | Model Reconciliation; exercise No self-certified settlement or ledger mutation | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-11 | Model Audit custody; exercise Workload cannot delete or approve evidence | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-12 | Model Fraud and risk; exercise No stale risk decision grants posting | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-13 | Model Notifications; exercise No payment status authority | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-14 | Model Reporting; exercise Explicit watermark; never source of funds | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-15 | Model Privacy lifecycle; exercise Restore quarantined until applicable receipts reconcile | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-16 | Model Operational governance; exercise Independent approval bound to scope and digest | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-17 | Model Regional recovery; exercise Former writer excluded before promotion | Positive control, negative fixture, scoped receipt, independent review |
+
 | LAB-18 | Model Observability; exercise Missing signal unknown; no promotion from telemetry | Positive control, negative fixture, scoped receipt, independent review |
 
 ### Actual local execution (E)
@@ -449,7 +541,3 @@ Reference pointers (not newly retrieved or exhaustively verified):
 - xUnit: https://xunit.net/
 - k6: https://grafana.com/docs/k6/
 - BenchmarkDotNet: https://benchmarkdotnet.org/
-
-### Next guide — 07.05 Architecture Decision Records
-
-Create `architecture-decision-records-decision-guide.md` with ADR-ARCH-005. Cover decision lifecycle, context, alternatives, constraints, rationale, consequences, supersession, review triggers, decision ownership, MADR, decision logs, evidence binding, architecture governance and ADR-as-code. Inspect actual Guides 01–04, canonical requirements, decomposition and context catalogs and Phase 04/05 integration reviews. Preserve original IDs and open debt; build a machine-readable decision register and validate references, supersession cycles, stale approvals and evidence. No knowledge assessment.

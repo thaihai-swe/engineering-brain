@@ -9,13 +9,21 @@ Evidence labels: V-DOC source observation; P proposal; I illustrative; E execute
 Architecture governance is the allocation of decision rights and accountability for architectural outcomes. An architecture council owns cross-domain standards and investment direction; a technical design authority owns technical decisions within delegated scope; an architecture review board (ARB) adjudicates material designs and exceptions. A change advisory board coordinates operational changes, not financial correctness. A release manager coordinates evidence and deployment but cannot approve their own work. A risk owner accepts residual risk only within explicit delegation; legal obligations and mandatory financial invariants cannot be waived by ordinary exception.
 
 | Decision | Accountable authority | Does not imply |
+
 |---|---|---|
+
 | Architecture direction | ARB | Implementation correctness |
+
 | Detailed design | Domain design authority | Runtime control effectiveness |
+
 | Verification | Independent test reviewer | Risk acceptance |
+
 | Risk acceptance | Delegated risk owner | Deployment authorization |
+
 | Deployment authorization | Independent release authority | Writer activation |
+
 | Writer activation | Recovery authority plus financial control | Production acceptance |
+
 | Production acceptance | Independent operational and financial authority | Regulatory certification |
 
 Centralized governance gives consistency but creates queues; federated governance delegates routine scope and escalates cross-domain effects. Domain-oriented review keeps semantic ownership local. Lightweight review uses predefined low-risk criteria, not skipped evidence. Continuous architecture uses versioned models and fitness checks to detect drift. Architecture as code enables repeatability but cannot decide legal applicability or semantic correctness. Proposed operating model: federated reviews, centralized mandatory invariants, independent release authority and custody.
@@ -63,26 +71,45 @@ Bicep: bind compiled ARM template and parameters, target and fresh what-if under
 ## 03 — Capability comparison matrices
 
 | Review type | Trigger | Evidence |
+
 |---|---|---|
+
 | Conceptual | New capability | Business objectives, options, constraints |
+
 | Solution | Cross-system design | Context/container views, quality scenarios |
+
 | Detailed | Implementation change | Module boundaries, transaction semantics |
+
 | Security | Trust or identity change | Threat model, negative tests, grants |
+
 | Data | Schema or lineage change | Classification, retention, reconciliation |
+
 | Infrastructure | Resource or network change | IaC plans, private paths, capacity |
+
 | Technology adoption | New dependency | Exact version, support, compatibility, exit |
+
 | Exception | Standard deviation | Scope, compensating control, expiry |
+
 | Change impact | Changed baseline | Typed graph, owner-reviewed semantic impacts |
+
 | Operational readiness | New operating behavior | SLO, alerts, runbooks, recovery drill |
+
 | Production readiness | Release candidate | All applicable verified claims, independent acceptance |
 
 | Activity | Change owner | Domain authority | Risk owner | Release authority | Financial control | Custody |
+
 |---|---|---|---|---|---|---|
+
 | Design | R | A | C | I | C | I |
+
 | Residual risk | R | C | A | C | C | I |
+
 | Deploy authorization | R | C | C | A | C | C |
+
 | Reconciliation | C | C | I | I | A/R | C |
+
 | Evidence custody | I | I | I | C | C | A/R |
+
 | Production acceptance | R | C | C | C | A | C |
 
 RACI is proposed; named people and independent delegation remain unknown. Financial control acceptance also requires operational sign-off; no single role can waive mandatory controls.
@@ -155,26 +182,47 @@ The command exits successfully for a structurally valid BLOCKED catalog; never i
 V-DOC: Guide 13 records 47 reachable nodes including IC-01; its affected assurance/evidence arrays are empty. That is a graph coverage limitation, not evidence of no impact. The board explicitly requires semantic review and reacceptance; the new release request conservatively requires all 22 assurance packages pending scope refinement. CHG-002 monetary-unit semantic change is not an optional-field evolution.
 
 | Agenda | Mock board finding / required evidence |
+
 |---|---|
+
 | 1 Business | Candidate correlation reference; benefit and owner not confirmed; normal change |
+
 | 2 Baseline | IC-01 existing CreateIntent; one SQL financial authority |
+
 | 3 Impact | 47 modeled nodes; missing semantic edges and actual runtime inventory |
+
 | 4 Compatibility | Test strict old consumers, unknown field handling, replay and downgrade |
+
 | 5 Authorization | Bind revision and canonical hash; changed meaningful fields require new approval; old hashes remain verifiable |
+
 | 6 SQL | Add nullable bounded field; no implicit default altering historical meaning; rehearse stored procedure and schema changes |
+
 | 7 Integration | Version outbox envelope; retain EventId and inbox dedupe; test mixed versions and dead-letter replay |
+
 | 8 Settlement | Do not substitute client reference for stable provider idempotency key; independently reconcile |
+
 | 9 Privacy | Classify field, constrain format, prohibit sensitive free text, review retention and deletion |
+
 | 10 Capacity | 12 extra processes at pool 3 raise 296 to 332; envelope 415 for 20% reserve |
+
 | 11 Security | Threat model injection, spoofing, tenant leakage and replay |
+
 | 12 Fitness | Reexecute dependency, contract, authority, capacity and privacy checks |
+
 | 13 Assurance | Review all affected claims; risk owners and control owners confirm scope |
+
 | 14 Evidence | Invalidate prior receipts for changed artifact/scope/test; do not trust empty graph invalidation |
+
 | 15 Decision | DEFERRED: compatibility, evidence, capacity and ownership unresolved |
+
 | 16 Manifest | No artifact digest or approval available; deployment denied |
+
 | 17 Deployment | Only after independent authorization and target lease; canary with bounded traffic |
+
 | 18 Recovery | Rollback only while compatible; otherwise freeze and forward repair |
+
 | 19 Reconciliation | Compare independent expected journal IDs and provider outcomes; unknown remains pending |
+
 | 20 Acceptance | No production acceptance until independent operational and financial evidence verified |
 
 A reconciliation receipt binds release digest, target, time interval, expected population source and digest, journal IDs, provider references, unmatched and unknown counts, reviewer and custody receipt. Zero unmatched in an incomplete population is not success. Unknown commits must be resolved without blind duplicate payment. Never change monetary units in place; introduce explicit versioned semantics and independent migration proof.
@@ -186,16 +234,27 @@ Additional scenarios: SQL upgrade requires query plan and transaction regression
 I baseline: 1200 rps peak, 2000 stress, 30m eligible requests/month, 3m independently reconciled transactions/month, 24/39 zone-resilient replicas, 33/52 rollout processes, S$27807.46768 monthly expenditure. SQL allocation stress 52×3+140=296, 20% reserve envelope 370. Peak 33×3+140=239. Additional 12 processes require 332 connections, 415 envelope. Pool allocation is not measured engine capacity. Cache loss: 960 reads/s vs 250 admitted fallback, shed 710, preserve 240 writes/s. Queue backlog 66000/(350−240)=600 seconds ideal; startup and retry overhead increase time. Regional warm recovery candidate 53 minutes, cold 157.4 minutes; RTO/RPO unresolved. Telemetry cardinality 468000 series at 30s scrape gives 40.4352b samples/month; proposed 50m budget needs bounded labels. All illustrative, not measured.
 
 | Model | Assumptions and result |
+
 |---|---|
+
 | Review capacity | 10 reviews/week, 12 arrivals, backlog 18 → 26 after 4 weeks |
+
 | Approval lead time | Stable system 12 in-flight / 6 completed per week = 2 weeks mean (Little's law); unstable queue cannot use steady-state estimate |
+
 | Evidence cost | 22 packages × 0.5h × S$100/h = S$1100 per review cycle |
+
 | Target lock | 20 min/target → 3 changes/h; 6 arrivals/h → +3/h backlog with one target |
+
 | Pipeline | 100 min serial vs 94 min parallel candidate; do not parallelize conflicting writes |
+
 | Canary | 5% ×1200 ×600 =36000 requests; zero observed failures gives approximate 3/n upper bound 0.0083% under independent representative trials; not financial proof |
+
 | Change failure | 4/40=10%; rework 3/40=7.5%; deployments 40/30=1.33/day |
+
 | Recovery | Illustrative failed deployment recovery median 32.5 min; distinguish from regional RTO |
+
 | Cost of delay | S$200/day × 9 days = S$1800 hypothetical lost value |
+
 | Risk-adjusted cost | S$18000 migration + S$1200 overlap + 0.1×S$20000 loss = S$21200; not calibrated risk |
 
 Progressive delivery: blue-green duplicates capacity, rolling needs mixed-version compatibility, canary needs representative workload and abort criteria, feature flags need independent scope and expiry. Shadow traffic must not generate financial effects. Parallel run must not create dual writers. Monitor errors, saturation, backlog, latency and independent financial invariants. Stop on unexplained discrepancy, missing evidence or authority uncertainty. Release throughput optimization must not bypass mandatory controls.
@@ -216,22 +275,34 @@ E output: Structural diagnostics: []; Graph preserved exactly: 826 581; Gate ord
 
 Initial validation found ARISK-001–022 absent from graph nodes. Original risk records added as supplemental collection; original graph unchanged. The validator checks selected references, gate cycles, missing owners, evidence declarations, failed controls, unsupported exceptions, digest syntax, self-approval, expiry, scope, migration/lease flags and unsupported authorization/acceptance. It rejects every non-null approval because trusted verification is absent. Fixed clock 2026-12-25. SHA-256 known vector only. No actual evidence freshness verification, signature validation, delegated authority verification, real artifact or runtime checks. No C#/SQL/Rego execution, cloud deployment or Mermaid rendering. Source fingerprints cover 32 files; inspection targeted (headings, JSON structure, selected Guide 13 and assurance records), not exhaustive semantic review. Standards and fitness mappings remain empty in review records pending owners; risk references supplemental. All 12 requests conservatively require all gates and evidence; not a fully implemented proportional classifier. Original detailed ADR register remains 35 records; derived IDs do not establish complete decision content.
 
-
 ### Integrated laboratories (planned, not executed)
 
 | Lab | Exercise | Expected evidence |
+
 |---|---|---|
+
 | RGL-01 | Scope and classification: simulate missing and valid candidate inputs in isolated fixture | Scoped classification record; negative and positive transcripts, independent review |
+
 | RGL-02 | Architecture and impact review: simulate missing and valid candidate inputs in isolated fixture | AREV-014, AREV-022; negative and positive transcripts, independent review |
+
 | RGL-03 | Financial design and security: simulate missing and valid candidate inputs in isolated fixture | AREV-001, AREV-002, AREV-003, AREV-004, AREV-005, AREV-006, AREV-007, AREV-009, AREV-010, AREV-011; negative and positive transcripts, independent review |
+
 | RGL-04 | Data and integration: simulate missing and valid candidate inputs in isolated fixture | AREV-008, AREV-013, AREV-014; negative and positive transcripts, independent review |
+
 | RGL-05 | Capacity and recovery: simulate missing and valid candidate inputs in isolated fixture | AREV-015, AREV-016, AREV-017, AREV-018; negative and positive transcripts, independent review |
+
 | RGL-06 | Supply chain and lifecycle: simulate missing and valid candidate inputs in isolated fixture | AREV-019, AREV-021; negative and positive transcripts, independent review |
+
 | RGL-07 | Independent evidence and risk review: simulate missing and valid candidate inputs in isolated fixture | AREV-012, AREV-020, AREV-022; negative and positive transcripts, independent review |
+
 | RGL-08 | Deployment authorization: simulate missing and valid candidate inputs in isolated fixture | AREV-019, AREV-020; negative and positive transcripts, independent review |
+
 | RGL-09 | Target lease and migration preflight: simulate missing and valid candidate inputs in isolated fixture | AREV-015, AREV-020; negative and positive transcripts, independent review |
+
 | RGL-10 | Progressive deployment: simulate missing and valid candidate inputs in isolated fixture | AREV-015, AREV-016; negative and positive transcripts, independent review |
+
 | RGL-11 | Post-deployment reconciliation: simulate missing and valid candidate inputs in isolated fixture | AREV-005, AREV-008, AREV-009; negative and positive transcripts, independent review |
+
 | RGL-12 | Independent production acceptance: simulate missing and valid candidate inputs in isolated fixture | AREV-001, AREV-002, AREV-003, AREV-004, AREV-005, AREV-006, AREV-007, AREV-008, AREV-009, AREV-010, AREV-011, AREV-012, AREV-013, AREV-014, AREV-015, AREV-016, AREV-017, AREV-018, AREV-019, AREV-020, AREV-021, AREV-022; negative and positive transcripts, independent review |
 
 ## 10 — Production readiness checklist
@@ -271,5 +342,3 @@ Reference pointers, not freshly verified in this turn:
 - NIST control assessment: https://csrc.nist.gov/pubs/sp/800/53/a/r5/final
 - OpenTelemetry: https://opentelemetry.io/docs/
 - JSON Schema: https://json-schema.org/
-
-Next: Guide 15 — Enterprise Architecture Reference Guide. Consolidate business, application, data and technology views, reconcile missing detailed ADRs and mappings through versioned proposals, integrate the review and release model, and preserve all open acceptance blockers. No knowledge assessment.

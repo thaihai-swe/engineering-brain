@@ -44,41 +44,69 @@ Prioritize importance and difficulty independently (H/M/L). Proposed H/H: QA-03,
 ## 03 — Capability comparison matrices
 
 | Method | Input | Output | Limitation |
+
 |---|---|---|---|
+
 | QAW | Stakeholder concerns | Prioritized scenarios | Not a design proof |
+
 | ADD | ASRs and constraints | Iterative architecture | Needs evaluation |
+
 | ATAM | Architecture and scenarios | Risks and trade-offs | Workshop judgment |
+
 | SAAM | Change/use scenarios | Impact and interaction | Depends on scenario coverage |
+
 | ALMA | Change profile and goals | Modifiability estimate | Future changes uncertain |
+
 | CBAM | Strategies, utility, cost | Relative economic benefit | Utility estimates subjective |
+
 | Benchmark | Controlled workload | Measured distribution | Environment specific |
+
 | Conformance | Actual dependencies | Violations | Does not prove behavior |
 
 | Alternative | Gate disposition | Reason |
+
 |---|---|---|
+
 | A traditional layered monolith | Fail as specified | Independent duties absent; not a universal indictment of monoliths |
+
 | B cohesive modular monolith | Conditional | Independent control and custody must be demonstrated |
+
 | C modular financial core + supporting workloads | Conditional preferred | Preserves local authority and isolates duties in design |
+
 | D distributed intake/authorization/posting | Conditional | Remote decisions cannot replace transaction-local checks |
+
 | E independently writable financial services | Fail | Violates single financial authority for shared invariants |
 
 All candidates lack runtime acceptance. Conditional scores compare design potential only. Mandatory gate failure cannot be compensated by utility. Unknown mandatory evidence blocks release.
 
 | Criterion | Weight | B | C | D |
+
 |---|---:|---:|---:|---:|
 
 | Financial correctness | 15 | 5 | 5 | 4 |
+
 | Security | 12 | 3 | 5 | 3 |
+
 | Performance | 10 | 5 | 4 | 3 |
+
 | Availability | 8 | 3 | 4 | 3 |
+
 | Modifiability | 8 | 4 | 4 | 4 |
+
 | Deployment independence | 7 | 2 | 4 | 5 |
+
 | Scalability | 7 | 3 | 4 | 5 |
+
 | Operational simplicity | 8 | 5 | 4 | 2 |
+
 | Failure isolation | 6 | 2 | 4 | 4 |
+
 | Organizational ownership | 5 | 3 | 4 | 4 |
+
 | Infrastructure cost | 5 | 5 | 4 | 2 |
+
 | Migration risk | 5 | 4 | 4 | 2 |
+
 | Independent evidence | 4 | 2 | 5 | 4 |
 
 Normalize by total weight; scores are inherited judgments, not measurements. Sensitivity: increase performance weight to 60 while retaining other weights; normalize again. A rank reversal triggers investigation of assumptions, not automatic migration. Pareto dominance requires no worse in every objective and strictly better in at least one. Example minimizing illustrative latency and change effort: B=(100 ms,3 days), C=(120,1), D=(150,2); C dominates D; B and C are nondominated. Do not compare infeasible options on the frontier.
@@ -153,7 +181,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-01 — QA-01 — customer latency
 
- QA-01 — Product / customer latency — Client sends valid request — Peak 1200 rps / API — p95 <=250 ms; report p99, rejects and timeouts — Bounded work / cost — Open-loop k6 / raw histogram and outcome counts 
+ QA-01 — Product / customer latency — Client sends valid request — Peak 1200 rps / API — p95 <=250 ms; report p99, rejects and timeouts — Bounded work / cost — Open-loop k6 / raw histogram and outcome counts
 
 - Requirement: QR-01; component CMP-02; context BC-03; views VIEW-04, VIEW-05, VIEW-08, VIEW-09, VIEW-12, VIEW-13, VIEW-14, VIEW-17.
 - Acceptance: p95 <=250 ms; report p99, rejects and timeouts. Owner: Product.
@@ -162,7 +190,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-02 — QA-02 — growth
 
- QA-02 — SRE / growth — Load generator offers 2000 rps — Stress / API and SQL — No unbounded queue; explicit admission contract; zero false commits — Bulkhead / availability — Stress run / offered vs admitted and SQL waits 
+ QA-02 — SRE / growth — Load generator offers 2000 rps — Stress / API and SQL — No unbounded queue; explicit admission contract; zero false commits — Bulkhead / availability — Stress run / offered vs admitted and SQL waits
 
 - Requirement: QR-02; component CMP-02; context BC-03; views VIEW-04, VIEW-05, VIEW-08, VIEW-09, VIEW-12, VIEW-13, VIEW-14, VIEW-17.
 - Acceptance: No unbounded queue; explicit admission contract; zero false commits. Owner: SRE.
@@ -171,7 +199,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-03 — QA-03 — reserve
 
- QA-03 — DBA / reserve — Release controller adds replicas — Peak and stress rollout / SQL — At least 20% validated safe connection reserve; measure pool wait — Pool cap / latency — Connection inventory and load report 
+ QA-03 — DBA / reserve — Release controller adds replicas — Peak and stress rollout / SQL — At least 20% validated safe connection reserve; measure pool wait — Pool cap / latency — Connection inventory and load report
 
 - Requirement: QR-03; component CMP-03; context BC-02; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: At least 20% validated safe connection reserve; measure pool wait. Owner: DBA.
@@ -180,7 +208,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-04 — QA-04 — dependency loss
 
- QA-04 — Payments / dependency loss — Redis becomes unavailable — Peak / read path — Fallback <=250 reads/s; preserve writes; excess explicitly shed — Admission / read availability — Fault run / SQL and rejection counters 
+ QA-04 — Payments / dependency loss — Redis becomes unavailable — Peak / read path — Fallback <=250 reads/s; preserve writes; excess explicitly shed — Admission / read availability — Fault run / SQL and rejection counters
 
 - Requirement: QR-04; component CMP-04; context BC-06; views VIEW-04, VIEW-11, VIEW-13.
 - Acceptance: Fallback <=250 reads/s; preserve writes; excess explicitly shed. Owner: Payments.
@@ -189,7 +217,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-05 — QA-05 — zone resilience
 
- QA-05 — SRE / zone resilience — One zone lost — Peak and stress / compute — Surviving capacity meets admitted contract; 24/39 balanced candidate — Warm replicas / cost — Zone drill / placement and latency 
+ QA-05 — SRE / zone resilience — One zone lost — Peak and stress / compute — Surviving capacity meets admitted contract; 24/39 balanced candidate — Warm replicas / cost — Zone drill / placement and latency
 
 - Requirement: QR-05; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: Surviving capacity meets admitted contract; 24/39 balanced candidate. Owner: SRE.
@@ -198,7 +226,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-06 — QA-06 — timely obligations
 
- QA-06 — Integration / timely obligations — Broker backlog 66000 — Recovery / worker and provider — Drain within 600 s ideal target at 350 unique/s and 240 arrivals/s; measure startup — Parallelism / provider limits — Independent obligation manifest 
+ QA-06 — Integration / timely obligations — Broker backlog 66000 — Recovery / worker and provider — Drain within 600 s ideal target at 350 unique/s and 240 arrivals/s; measure startup — Parallelism / provider limits — Independent obligation manifest
 
 - Requirement: QR-06; component CMP-07; context BC-09; views VIEW-01, VIEW-03, VIEW-04, VIEW-10, VIEW-14.
 - Acceptance: Drain within 600 s ideal target at 350 unique/s and 240 arrivals/s; measure startup. Owner: Integration.
@@ -207,7 +235,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-07 — QA-07 — outage
 
- QA-07 — Business continuity / outage — Primary region unavailable — DR / full payment chain — Measure 30/60/120 min candidates; unresolved target blocks approval — Warm standby / cost — Timed recovery and reconciliation report 
+ QA-07 — Business continuity / outage — Primary region unavailable — DR / full payment chain — Measure 30/60/120 min candidates; unresolved target blocks approval — Warm standby / cost — Timed recovery and reconciliation report
 
 - Requirement: QR-07; component CMP-11; context BC-15; views VIEW-04, VIEW-15.
 - Acceptance: Measure 30/60/120 min candidates; unresolved target blocks approval. Owner: Business continuity.
@@ -216,7 +244,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-08 — QA-08 — loss
 
- QA-08 — Financial control / loss — Forced failover — DR / acknowledged outcomes — Measure business RPO against 60 s candidate; no unexplained effects — Replication and receipts / latency — Expected versus recovered ID manifest 
+ QA-08 — Financial control / loss — Forced failover — DR / acknowledged outcomes — Measure business RPO against 60 s candidate; no unexplained effects — Replication and receipts / latency — Expected versus recovered ID manifest
 
 - Requirement: QR-08; component CMP-11; context BC-15; views VIEW-04, VIEW-15.
 - Acceptance: Measure business RPO against 60 s candidate; no unexplained effects. Owner: Financial control.
@@ -225,7 +253,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-09 — QA-09 — revoked access
 
- QA-09 — Identity / revoked access — Administrator revokes grant — Concurrent approval / SQL — Zero unauthorized commits after revocation serialization point — Transactional grant check / contention — Race tests and journal assertions 
+ QA-09 — Identity / revoked access — Administrator revokes grant — Concurrent approval / SQL — Zero unauthorized commits after revocation serialization point — Transactional grant check / contention — Race tests and journal assertions
 
 - Requirement: QR-09; component CMP-03; context BC-02; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: Zero unauthorized commits after revocation serialization point. Owner: Identity.
@@ -234,7 +262,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-10 — QA-10 — tenant isolation
 
- QA-10 — Security / tenant isolation — Actor requests other tenant — Normal and stale cache / API SQL — Zero cross-tenant reads or effects — Composite keys and authorization / complexity — Positive and negative principal tests 
+ QA-10 — Security / tenant isolation — Actor requests other tenant — Normal and stale cache / API SQL — Zero cross-tenant reads or effects — Composite keys and authorization / complexity — Positive and negative principal tests
 
 - Requirement: QR-10; component CMP-03; context BC-02; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: Zero cross-tenant reads or effects. Owner: Security.
@@ -243,7 +271,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-11 — QA-11 — segregation
 
- QA-11 — Financial control / segregation — Maker attempts own approval — Normal and concurrent / posting — Zero self-approved journals; revision-bound proof — Current checker guard / latency — Race and replay tests 
+ QA-11 — Financial control / segregation — Maker attempts own approval — Normal and concurrent / posting — Zero self-approved journals; revision-bound proof — Current checker guard / latency — Race and replay tests
 
 - Requirement: QR-11; component CMP-03; context BC-04; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: Zero self-approved journals; revision-bound proof. Owner: Financial control.
@@ -252,7 +280,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-12 — QA-12 — duplicate prevention
 
- QA-12 — Payments / duplicate prevention — Client retries same ID or altered hash — Timeout and restart / SQL — One effect for same hash; changed hash rejected — Durable idempotency / storage — Concurrent replay and expected manifest 
+ QA-12 — Payments / duplicate prevention — Client retries same ID or altered hash — Timeout and restart / SQL — One effect for same hash; changed hash rejected — Durable idempotency / storage — Concurrent replay and expected manifest
 
 - Requirement: QR-12; component CMP-03; context BC-02; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: One effect for same hash; changed hash rejected. Owner: Payments.
@@ -261,7 +289,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-13 — QA-13 — accounting
 
- QA-13 — Financial control / accounting — Concurrent debits and crash — Posting transaction — Zero unbalanced journals, overdrafts, missing mandatory audit/outbox — Atomic SQL / contention — Independent queries and fault injection 
+ QA-13 — Financial control / accounting — Concurrent debits and crash — Posting transaction — Zero unbalanced journals, overdrafts, missing mandatory audit/outbox — Atomic SQL / contention — Independent queries and fault injection
 
 - Requirement: QR-13; component CMP-03; context BC-05; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: Zero unbalanced journals, overdrafts, missing mandatory audit/outbox. Owner: Financial control.
@@ -270,7 +298,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-14 — QA-14 — split brain
 
- QA-14 — Recovery / split brain — Old writer resumes — Failover / both regions — Zero old-writer commits; no new writer before exclusion proof — External fence and epoch / RTO — Independent former-writer exclusion test 
+ QA-14 — Recovery / split brain — Old writer resumes — Failover / both regions — Zero old-writer commits; no new writer before exclusion proof — External fence and epoch / RTO — Independent former-writer exclusion test
 
 - Requirement: QR-14; component CMP-11; context BC-17; views VIEW-04, VIEW-15.
 - Acceptance: Zero old-writer commits; no new writer before exclusion proof. Owner: Recovery.
@@ -279,7 +307,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-15 — QA-15 — change cost
 
- QA-15 — Engineering / change cost — Developer changes fee rule — Normal release / modules — Only fee and posting contract owners touched; <=2 production modules candidate — Information hiding / abstraction — Diff and dependency report 
+ QA-15 — Engineering / change cost — Developer changes fee rule — Normal release / modules — Only fee and posting contract owners touched; <=2 production modules candidate — Information hiding / abstraction — Diff and dependency report
 
 - Requirement: QR-15; component CMP-02; context BC-03; views VIEW-04, VIEW-05, VIEW-08, VIEW-09, VIEW-12, VIEW-13, VIEW-14, VIEW-17.
 - Acceptance: Only fee and posting contract owners touched; <=2 production modules candidate. Owner: Engineering.
@@ -288,7 +316,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-16 — QA-16 — compatibility
 
- QA-16 — Integration / compatibility — Provider adds optional field — Mixed versions / event contract — All supported consumers parse; no semantic change to existing fields — Expand-contract / maintenance — Version matrix contract tests 
+ QA-16 — Integration / compatibility — Provider adds optional field — Mixed versions / event contract — All supported consumers parse; no semantic change to existing fields — Expand-contract / maintenance — Version matrix contract tests
 
 - Requirement: QR-16; component CMP-06; context BC-08; views VIEW-04, VIEW-10, VIEW-13, VIEW-17.
 - Acceptance: All supported consumers parse; no semantic change to existing fields. Owner: Integration.
@@ -297,7 +325,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-17 — QA-17 — reproducibility
 
- QA-17 — QA / reproducibility — Test runner repeats fixture — Isolated SQL / test suite — Same seed yields same invariant outcomes in 10 runs — Deterministic clocks / realism — Seeded test logs 
+ QA-17 — QA / reproducibility — Test runner repeats fixture — Isolated SQL / test suite — Same seed yields same invariant outcomes in 10 runs — Deterministic clocks / realism — Seeded test logs
 
 - Requirement: QR-17; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: Same seed yields same invariant outcomes in 10 runs. Owner: QA.
@@ -306,7 +334,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-18 — QA-18 — trust
 
- QA-18 — Supply chain / trust — Modified image presented — Promotion / release gate — Zero unverified digest promotions — Signature and provenance / lead time — Independent verification manifest 
+ QA-18 — Supply chain / trust — Modified image presented — Promotion / release gate — Zero unverified digest promotions — Signature and provenance / lead time — Independent verification manifest
 
 - Requirement: QR-18; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: Zero unverified digest promotions. Owner: Supply chain.
@@ -315,7 +343,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-19 — QA-19 — diagnosis
 
- QA-19 — SRE / diagnosis — Injected SQL delay — Peak / telemetry — Identify affected dependency within 5 min candidate; missing signal unknown — Correlation / telemetry cost — Incident timeline and trace IDs 
+ QA-19 — SRE / diagnosis — Injected SQL delay — Peak / telemetry — Identify affected dependency within 5 min candidate; missing signal unknown — Correlation / telemetry cost — Incident timeline and trace IDs
 
 - Requirement: QR-19; component CMP-12; context BC-18; views VIEW-04, VIEW-17.
 - Acceptance: Identify affected dependency within 5 min candidate; missing signal unknown. Owner: SRE.
@@ -324,7 +352,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-20 — QA-20 — confidentiality
 
- QA-20 — Privacy / confidentiality — Sensitive synthetic marker emitted — All sinks / telemetry — Zero marker or token in exported logs/traces — Allowlist / diagnostic detail — Sink scan and source inventory 
+ QA-20 — Privacy / confidentiality — Sensitive synthetic marker emitted — All sinks / telemetry — Zero marker or token in exported logs/traces — Allowlist / diagnostic detail — Sink scan and source inventory
 
 - Requirement: QR-20; component CMP-12; context BC-18; views VIEW-04, VIEW-17.
 - Acceptance: Zero marker or token in exported logs/traces. Owner: Privacy.
@@ -333,7 +361,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-21 — QA-21 — accountability
 
- QA-21 — Audit / accountability — Evidence sink fails — Posting and release / audit — Mandatory atomic audit retained; promotion quarantined until complete receipts — Separate custody / availability — Failure drill and receipt manifest 
+ QA-21 — Audit / accountability — Evidence sink fails — Posting and release / audit — Mandatory atomic audit retained; promotion quarantined until complete receipts — Separate custody / availability — Failure drill and receipt manifest
 
 - Requirement: QR-21; component CMP-09; context BC-11; views VIEW-04, VIEW-11, VIEW-16.
 - Acceptance: Mandatory atomic audit retained; promotion quarantined until complete receipts. Owner: Audit.
@@ -342,7 +370,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-22 — QA-22 — affordability
 
- QA-22 — Finance / affordability — Monthly cost export arrives — Accounting / all 16 buckets — 100% invoice bridge or explicit unresolved variance; unit cost per reconciled ID — Allocation / operational effort — Actual and amortized ledger separately 
+ QA-22 — Finance / affordability — Monthly cost export arrives — Accounting / all 16 buckets — 100% invoice bridge or explicit unresolved variance; unit cost per reconciled ID — Allocation / operational effort — Actual and amortized ledger separately
 
 - Requirement: QR-22; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: 100% invoice bridge or explicit unresolved variance; unit cost per reconciled ID. Owner: Finance.
@@ -351,7 +379,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-23 — QA-23 — inclusion
 
- QA-23 — Accessibility / inclusion — Keyboard-only operator approves — BFF / workflow — All critical steps keyboard operable; no inaccessible blocker in agreed test set — Accessible interaction / UI effort — Manual and automated accessibility report 
+ QA-23 — Accessibility / inclusion — Keyboard-only operator approves — BFF / workflow — All critical steps keyboard operable; no inaccessible blocker in agreed test set — Accessible interaction / UI effort — Manual and automated accessibility report
 
 - Requirement: QR-23; component CMP-01; context BC-01; views VIEW-01, VIEW-03, VIEW-04, VIEW-08, VIEW-12.
 - Acceptance: All critical steps keyboard operable; no inaccessible blocker in agreed test set. Owner: Accessibility.
@@ -360,7 +388,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-24 — QA-24 — restore
 
- QA-24 — Privacy / restore — Old backup restored — Quarantine / data sinks — All applicable deletion/hold receipts reconciled before release — Privacy replay / RTO — Independent restore receipts 
+ QA-24 — Privacy / restore — Old backup restored — Quarantine / data sinks — All applicable deletion/hold receipts reconciled before release — Privacy replay / RTO — Independent restore receipts
 
 - Requirement: QR-24; component CMP-11; context BC-15; views VIEW-04, VIEW-15.
 - Acceptance: All applicable deletion/hold receipts reconciled before release. Owner: Privacy.
@@ -369,7 +397,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-25 — QA-25 — ambiguous settlement
 
- QA-25 — Integration / ambiguous settlement — Provider times out after effect — Worker / provider simulator — No blind duplicate payment; unresolved outcome stays pending — Stable reference / completion latency — Provider and SQL reconciliation 
+ QA-25 — Integration / ambiguous settlement — Provider times out after effect — Worker / provider simulator — No blind duplicate payment; unresolved outcome stays pending — Stable reference / completion latency — Provider and SQL reconciliation
 
 - Requirement: QR-25; component CMP-08; context BC-10; views VIEW-01, VIEW-03, VIEW-04, VIEW-12, VIEW-16.
 - Acceptance: No blind duplicate payment; unresolved outcome stays pending. Owner: Integration.
@@ -378,7 +406,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-26 — QA-26 — deployment
 
- QA-26 — Platform / deployment — New revision fails health — Canary / ACA — No unauthorized effect; compatible rollback or forward; measure recovery — Progressive delivery / cost — Release timeline and invariant tests 
+ QA-26 — Platform / deployment — New revision fails health — Canary / ACA — No unauthorized effect; compatible rollback or forward; measure recovery — Progressive delivery / cost — Release timeline and invariant tests
 
 - Requirement: QR-26; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: No unauthorized effect; compatible rollback or forward; measure recovery. Owner: Platform.
@@ -387,7 +415,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-27 — QA-27 — network isolation
 
- QA-27 — Security / network isolation — Nonprod identity attempts prod path — Separate hubs / private endpoint — Zero forbidden routes and target grants; healthy positive control — Segmentation / convenience — DNS TCP TLS and authorization reports 
+ QA-27 — Security / network isolation — Nonprod identity attempts prod path — Separate hubs / private endpoint — Zero forbidden routes and target grants; healthy positive control — Segmentation / convenience — DNS TCP TLS and authorization reports
 
 - Requirement: QR-27; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: Zero forbidden routes and target grants; healthy positive control. Owner: Security.
@@ -396,7 +424,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-28 — QA-28 — cardinality
 
- QA-28 — SRE / cardinality — New unbounded metric label — Telemetry pipeline — Reject tenant/payment IDs as labels; measure active series against approved budget — Bounded labels / detail — Series inventory and billing export 
+ QA-28 — SRE / cardinality — New unbounded metric label — Telemetry pipeline — Reject tenant/payment IDs as labels; measure active series against approved budget — Bounded labels / detail — Series inventory and billing export
 
 - Requirement: QR-28; component CMP-12; context BC-18; views VIEW-04, VIEW-17.
 - Acceptance: Reject tenant/payment IDs as labels; measure active series against approved budget. Owner: SRE.
@@ -405,7 +433,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-29 — QA-29 — portability
 
- QA-29 — Architecture / portability — DB target changes — SQL MI compatibility lab — All required SQL features and financial tests pass before migration — Compatibility adapter / complexity — Feature matrix and integration results 
+ QA-29 — Architecture / portability — DB target changes — SQL MI compatibility lab — All required SQL features and financial tests pass before migration — Compatibility adapter / complexity — Feature matrix and integration results
 
 - Requirement: QR-29; component CMP-03; context BC-02; views VIEW-04, VIEW-05, VIEW-06, VIEW-08, VIEW-09, VIEW-10, VIEW-11, VIEW-13, VIEW-15, VIEW-16, VIEW-17.
 - Acceptance: All required SQL features and financial tests pass before migration. Owner: Architecture.
@@ -414,7 +442,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-30 — QA-30 — governance
 
- QA-30 — Risk / governance — Expired approval reused — Deployment gate — Zero stale or mismatched manifest promotions — Digest scope expiry binding / speed — Independent negative tests 
+ QA-30 — Risk / governance — Expired approval reused — Deployment gate — Zero stale or mismatched manifest promotions — Digest scope expiry binding / speed — Independent negative tests
 
 - Requirement: QR-30; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: Zero stale or mismatched manifest promotions. Owner: Risk.
@@ -423,7 +451,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-31 — QA-31 — resource use
 
- QA-31 — Sustainability / resource use — Demand falls — Compute / idle period — Report energy estimate per reconciled transaction with method and uncertainty; target unresolved — Scale down / warm capacity — Meter and emissions-factor provenance 
+ QA-31 — Sustainability / resource use — Demand falls — Compute / idle period — Report energy estimate per reconciled transaction with method and uncertainty; target unresolved — Scale down / warm capacity — Meter and emissions-factor provenance
 
 - Requirement: QR-31; component CMP-10; context BC-16; views VIEW-04, VIEW-12, VIEW-13, VIEW-18, VIEW-20.
 - Acceptance: Report energy estimate per reconciled transaction with method and uncertainty; target unresolved. Owner: Sustainability.
@@ -432,7 +460,7 @@ The following catalog preserves Guide 01 scenario wording and Guide 02 acceptanc
 
 ### AE-32 — QA-32 — key recovery
 
- QA-32 — Operations / key recovery — Historical key needed — Restore / Key Vault and backup — Authorized decrypt succeeds; unauthorized use denied — Versioned custody / complexity — Rotation and restore transcript 
+ QA-32 — Operations / key recovery — Historical key needed — Restore / Key Vault and backup — Authorized decrypt succeeds; unauthorized use denied — Versioned custody / complexity — Rotation and restore transcript
 
 - Requirement: QR-32; component CMP-11; context BC-15; views VIEW-04, VIEW-15.
 - Acceptance: Authorized decrypt succeeds; unauthorized use denied. Owner: Operations.
@@ -487,12 +515,19 @@ Qualitative evaluation: measure afferent/efferent dependencies, change amplifica
 ### Consolidated risk themes (P)
 
 | Theme | Sensitivity | Trade-off | Proposed owner | Evidence |
+
 |---|---|---|---|---|
+
 | Financial authority | grant serialization, epoch | latency vs correctness | Financial control | race and former-writer drill |
+
 | Capacity | pool cap, zone placement | reserve vs cost | DBA/SRE | open-loop load and rollout |
+
 | Recovery | restore throughput, provider ambiguity | RTO vs custody | Continuity | timed independent reconciliation |
+
 | Integration | unique completion rate | lag vs coupling | Integration | replay and provider simulator |
+
 | Governance | digest binding, independent reviewer | speed vs assurance | Risk | negative promotion tests |
+
 | Observability | cardinality, sampling | detail vs cost | SRE/privacy | sink inventory and billing |
 
 ## 08 — Best practices and anti-patterns
@@ -517,21 +552,35 @@ The validator checks reference membership, selected mandatory gate, weights, all
 ### Source inventory (V-DOC)
 
 | Source | SHA-256 |
+
 |---|---|
 
 | architecture-fundamentals-quality-attributes-decision-guide.md | `4e476f7a3796ddffc76bf6df5f692c041265e1182bc6ed99d929d1e97289bc58` |
+
 | requirements-architecture-traceability-decision-guide.md | `2cbfa8921ba4eec33f4b38c2851bda05a7fe2ee69275f3c5aed21c75c62cfdf7` |
+
 | architecture-styles-system-decomposition-decision-guide.md | `f881321b0cf7c13645ee6c3ad49313639bd3d8b235f2bf592a6a7516e23b16a0` |
+
 | domain-context-mapping-decision-guide.md | `f4195ba310c92c6f2e5fcb4c8b90c399977b1405ff26e65988526febe3857f9a` |
+
 | architecture-decision-records-decision-guide.md | `3af793f36e495afee9fd3a22baca433981e2fb89ad0d318a925310a615f63d3d` |
+
 | architecture-documentation-views-decision-guide.md | `18b3e90304abd4985834dfe295e901a7fe8aac283267435cc0e3cb4e3e1c3e25` |
+
 | requirements-traceability-catalog.json | `855fc1f38cd0da16b18e62318e0c439010fb93b03b4380efc4db327793345fd3` |
+
 | architecture-decomposition-model.json | `f55f284f5e6958ec920adea8c5c8b825b1e1e2fa23117c6015d739b2910cb3a6` |
+
 | domain-context-catalog.json | `092bcedcbc3b7c1b45bfff9c961b296bfdf1a304a1139c6ad5456babfe0f3522` |
+
 | architecture-decision-register.json | `8c7e63d557e77658996f90cd71a46c4c544057dd6f0355df584812e5e9036339` |
+
 | architecture-description-model.json | `c6d8b5c2c85538b7f02f3ca0c5b1e5bb7787aaff1dde388ba77e2b2f8af98b25` |
+
 | review-inputs/enterprise-engineering-master-roadmap.md | `973401a4ff2a67830156c498e188694ebd3b407095356cdcdf26442c841cc446` |
+
 | phase-04-security-engineering-integration-review.md | `82e94a5e1befa0dfa2fa3b07bbe5a5c2a36af9de0686b1004b42a782f4a9d9e7` |
+
 | phase-05-cloud-infrastructure-engineering-integration-review.md | `7b5dc82d122f53b674bf0fd520697b8c1a1951a996db826b32085e17ae10ec12` |
 
 ### Inherited identifier inventory (unchanged)
@@ -601,5 +650,3 @@ Reference pointers, not newly verified documentation:
 - NetArchTest: https://github.com/BenMorris/NetArchTest
 - Bicep: https://learn.microsoft.com/azure/azure-resource-manager/bicep/
 - Terraform: https://developer.hashicorp.com/terraform/docs
-
-Next: Guide 08 — Integration & Data Governance. Trace a financial record from origin to report, define contract ownership, lineage, residency, stewardship, retention and independent reconciliation. Preserve all identifiers and unresolved evidence gaps. No knowledge assessment.

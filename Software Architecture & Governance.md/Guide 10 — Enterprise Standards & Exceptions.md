@@ -9,15 +9,25 @@ Phase 07 | 07.10 | Proposed architecture | ADR-ARCH-010
 A principle expresses a durable direction; a policy states management intent and obligations; a standard specifies testable requirements; a guideline recommends a default; a procedure prescribes steps. A reference architecture is a reusable arrangement, not proof of deployment. A pattern solves a recurring problem within stated forces. An ADR records a contextual choice and consequences; a fitness function evaluates a property; a control reduces a risk; a regulatory obligation derives from applicable law or supervisory requirements, not a repository. An implementation requirement describes behavior; acceptance criteria define evidence needed for a decision. Do not confuse these layers.
 
 | Artifact | Example | Authority |
+
 |---|---|---|
+
 | Principle | One financial fact has one authority | Architecture council |
+
 | Policy | Financial posting must preserve integrity | Accountable business/control owner |
+
 | Standard | STD-005 atomic journal | Delegated standards owner |
+
 | Guideline | Prefer generated views | Engineering community |
+
 | Procedure | Freeze, fence, reconcile, activate | Recovery operations |
+
 | ADR | ADR-ARCH-009 guided evolution | Decision authority |
+
 | Fitness function | FFC-08 fault injection | Test owner |
+
 | Control | Current grant verification | Control owner |
+
 | Acceptance | Independent digest-bound evidence | Release authority |
 
 Centralized governance is useful for hard constraints, shared identity and legal scope; federation delegates context-specific decisions to accountable domains; decentralization uses advice from affected teams and experts within explicit guardrails. Communities of practice develop patterns but cannot accept another owner's risk. An architecture review board adjudicates cross-domain conflicts, not every pull request. A council owns policy and delegation; independent assurance verifies evidence. Risk acceptance is not a waiver of law. Distinguish a deviation (observed departure), exception (authorized bounded departure), waiver/dispensation (permission for specified obligation), exemption (defined non-applicability). Terminology varies by institution; record the actual effect and authority rather than relying on labels.
@@ -67,47 +77,85 @@ The catalog uses a simplified subset of lifecycle states; the validator does not
 ## 03 — Capability comparison matrices
 
 | Activity | Team | Standards owner | Risk board | Assurance | Release authority |
+
 |---|---|---|---|---|---|
+
 | Draft standard | R | A | C | C | I |
+
 | Request deviation | R/A | C | I | C | I |
+
 | Assess risk | R | C | A | C | I |
+
 | Verify evidence | C | C | I | R/A | I |
+
 | Approve eligible exception | I | C | R/A | C | I |
+
 | Promote release | R | I | C | C | A |
+
 | Verify closure | R | A | C | R | I |
 
 R = responsible, A = accountable, C = consulted, I = informed. Roles are proposals, not verified appointments. Actual delegation must constrain risk tier, scope, duration and legal authority. No self-approval, including service identities controlled by the requester.
 
 | ID | Standard | Classification | Exception eligible | Fitness mapping | Requirements (candidate) |
+
 |---|---|---|---|---|---|
+
 | STD-001 | Financial authority | MANDATORY | No | FF03, FFC-05 | QR-13, BR-01 |
+
 | STD-002 | Current authorization | MANDATORY | No | FF03, FFC-06 | QR-09, BR-01 |
+
 | STD-003 | Maker-checker | MANDATORY | No | FF03, FFC-07 | QR-11, BR-01 |
+
 | STD-004 | Tenant isolation | MANDATORY | No | FF10, FFC-12 | QR-10, BR-01 |
+
 | STD-005 | Immutable journal | MANDATORY | No | FF03, FFC-08 | QR-13, BR-01 |
+
 | STD-006 | Durable idempotency | MANDATORY | No | FF03, FFC-09 | QR-12, BR-01 |
+
 | STD-007 | Outbox and inbox | MANDATORY | No | FF03, FFC-09 | QR-12, BR-01 |
+
 | STD-008 | Independent reconciliation | MANDATORY | No | FF12, FFC-10 | QR-21, BR-01 |
+
 | STD-009 | Writer fencing | MANDATORY | No | FF04, FFC-11 | QR-14, BR-01 |
+
 | STD-010 | Private connectivity | MANDATORY | No | FF10, FFC-20 | QR-27, BR-01 |
+
 | STD-011 | Identity isolation | MANDATORY | No | FF10, FFC-12 | QR-10, BR-01 |
+
 | STD-012 | Encryption | MANDATORY | No | FF10, FFC-12 | QR-10, BR-01 |
+
 | STD-013 | Evidence custody | MANDATORY | No | FF12, FFC-10 | QR-21, BR-01 |
+
 | STD-014 | Integration compatibility | MANDATORY | Yes | FF02, FFC-04 | QR-16, BR-01 |
+
 | STD-015 | Data lineage | MANDATORY | No | FF12, FFC-18 | QR-21, BR-01 |
+
 | STD-016 | Classification | MANDATORY | No | FF12, FFC-18 | QR-21, BR-01 |
+
 | STD-017 | Retention | MANDATORY | No | FF11, FFC-19 | QR-24, BR-01 |
+
 | STD-018 | Privacy restore | MANDATORY | No | FF11, FFC-19 | QR-24, BR-01 |
+
 | STD-019 | Telemetry privacy | MANDATORY | No | FF08, FFC-17 | QR-20, BR-01 |
+
 | STD-020 | Capacity | MANDATORY | Yes | FF05, FFC-13 | QR-03, BR-01 |
+
 | STD-021 | Cost governance | MANDATORY | Yes | FF09, FFC-22 | QR-22, BR-01 |
+
 | STD-022 | Infrastructure ownership | MANDATORY | No | FF10, FFC-20 | QR-27, BR-01 |
+
 | STD-023 | Release governance | MANDATORY | No | FF07, FFC-21 | QR-30, BR-01 |
+
 | STD-024 | Technology versions | MANDATORY | Yes | FF01, FFC-01 | QR-15, BR-01 |
+
 | STD-025 | Conditional AKS | MANDATORY | Yes | FF05, FFC-14 | QR-05, BR-01 |
+
 | STD-026 | Migration schedule | MANDATORY | Yes | FF02, FFC-04 | QR-16, BR-01 |
+
 | STD-027 | Network policy implementation | MANDATORY | Yes | FF10, FFC-20 | QR-27, BR-01 |
+
 | STD-028 | Provider capability | MANDATORY | Yes | FF12, FFC-10 | QR-21, BR-01 |
+
 | STD-029 | Documentation style | ADVISORY | No | FF12, FFC-18 | QR-21, BR-01 |
 
 Mappings are initial links copied from related fitness checks, not exhaustive semantic coverage. In particular encryption, retention, telemetry cardinality, capacity, and provider ambiguity require additional dedicated verification beyond the linked check. Advisory STD-029 does not need a waiver. A permitted exception to STD-027 never relaxes STD-010; STD-028 never relaxes STD-008. Capacity exception may reduce admitted service, never reserve by assertion or financial correctness.
@@ -133,11 +181,17 @@ flowchart TD
 Use inherent risk before controls and residual risk after demonstrated control effectiveness. Likelihood and impact ordinal scores are prioritization aids, not calibrated probabilities. Example: likelihood 4 × impact 5 = 20; after independently tested controls likelihood 2 × impact 5 = 10. The impact of a financial invariant breach remains unacceptable regardless of score. Low risk does not confer authority. Evaluate dependency blast radius, data classification, recovery, legal scope, control interaction and alternative design before acceptance. Repeated exceptions indicate standard misfit or technical debt; trigger review rather than blanket renewal.
 
 | Risk | Compensating control | Evidence | Stop condition |
+
 |---|---|---|---|
+
 | Legacy contract | Isolated adapter, versioned schema | Old/new consumer and replay tests | Semantic mismatch |
+
 | Reduced capacity | Admission control | Open-loop load and reserve measurements | Queue growth or unsafe writes |
+
 | Private routing deviation | Equivalent private path | DNS, route, TLS, identity probes | Public path or unauthorized principal |
+
 | Supported version deviation | Pin, scan, patch plan | SBOM and vulnerability disposition | Unsupported dependency or critical exposure |
+
 | Emergency change | Independent expedited review | Scope digest and incident evidence | Missing approval or failed invariant |
 
 ## 05 — Practical implementation examples and integrated laboratories
@@ -263,6 +317,7 @@ flowchart LR
  Provider --> Recon --> Evidence[Protected evidence]
  SQL --> Redis[Derived projection]
 ```
+
 ### EX-001 — Temporary supported SDK version
 
 Affected standard: STD-024. Proposed disposition: **REQUESTED**. Pin supported patch; vulnerability scan and rollback. Scope is synthetic nonproduction; no approval exists. Review dependency impact, verify positive and negative controls, bind the exact artifact and resources, and retain independent closure evidence. If controls fail or evidence expires, block promotion and follow the containment plan.
@@ -314,17 +369,29 @@ Cache fallback: 960 eligible reads/s, 90% hit gives 96 misses; loss gives 960 re
 Telemetry 36,000 label combinations ×13 histogram series =468,000 series; 30s scrape ≈40.4352bn samples/month. Cost baseline S$27,807.46768/month; unit S$0.00926915589/reconciled payment. Cost scope and invoice bridge remain unverified.
 
 | Governance model | Worked example (new I) | Interpretation |
+
 |---|---|---|
+
 | Exposure duration | 30 days × 40 affected operations/day = 1,200 operations | Not probability of harm |
+
 | Compensating cost | 2h/week × 4 weeks × S$120 = S$960 | Incremental labor only |
+
 | Remediation | 40h × S$100 + S$500 = S$4,500 | Compare alternatives |
+
 | Cost of delay | S$300/week × 6 = S$1,800 | Opportunity cost, not realized loss |
+
 | Aging | 5, 10, 30 days → median 10 | Report tail and expiry separately |
+
 | Backlog | 12 open + 8 new − 5 closed = 15 | Closure requires evidence |
+
 | Adoption | 90 of 100 applicable workloads = 90% | Unknown applicability excluded only with explicit reporting |
+
 | Conformance coverage | 70 tested of 90 applicable = 77.8% | 20 unknown, not pass |
+
 | Expired exceptions | 3 of 15 open = 20% | Investigate containment |
+
 | Repeat exceptions | 4 of 10 requests = 40% | Review standard fit |
+
 | Debt carrying cost | 12h/month × S$100 = S$1,200 | Separate from remediation |
 
 Risk-adjusted example: hypothetical 2% probability × S$100,000 loss = S$2,000 expected loss per stated period. Do not multiply arbitrary ordinal scores into money or extrapolate independent probabilities without calibration. Hard constraints precede all economics. Monitor expired requests, actual scope, compensating control health, evidence freshness, backlog arrival/service rates, and adoption denominator; never use number of waivers as a performance target alone.
@@ -411,11 +478,17 @@ Reference pointers, not newly retrieved or verified for current versions: [ISO a
 ### Milestone M2 — Architecture Implementation checkpoint
 
 | Guide | Artifact | Remaining acceptance work |
+
 |---|---|---|
+
 | 06 | Description model, views and correspondence | Semantic cross-view review and runtime inventory |
+
 | 07 | Evaluation catalog and ATAM-style analysis | Measured scenarios and approved objectives |
+
 | 08 | Data governance catalog | Consumer compatibility, lineage, legal retention and residency |
+
 | 09 | Fitness catalog | Runtime fixtures, trusted evidence, complete decision links |
+
 | 10 | Standards catalog and exception register | Delegation, adoption denominator, compensation tests and independent approval |
 
 M2 authoring checkpoint only; engineering acceptance blocked. 29 proposed standards, 10 synthetic exception cases, no active approved exception. Original FF01–12 and FFC01–22 retained by index; candidate mappings do not cover every concern. Review missing fitness coverage, open debt, risk owners, exception backlog and evidence before acceptance. M3 begins with Guide 11 — Technology Portfolio & Lifecycle: inventory technologies and versions, ownership, support windows, upgrade paths, dependency and supplier risk, exit strategies, lifecycle standards, cost and technical debt. Preserve hard constraints and independent acceptance; create a versioned portfolio and lifecycle register with evidence-gated migration plans. No knowledge assessment.

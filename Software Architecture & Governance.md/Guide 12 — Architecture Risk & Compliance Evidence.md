@@ -63,29 +63,51 @@ flowchart LR
 ## 03 — Capability comparison matrices
 
 | Activity | Question | Evidence | Does not establish |
+
 |---|---|---|---|
+
 | Architecture risk assessment | What threatens objectives? | Scenarios and treatment plan | Implemented controls |
+
 | Security risk assessment | What threatens confidentiality, integrity, availability? | Threat model and exposure | All business risks |
+
 | Conformance | Does implementation follow specified design? | Dependency and policy checks | Correctness of design |
+
 | Control effectiveness | Does control meet objective in scope? | Design and operating tests | Unrelated controls |
+
 | Regulatory applicability | Which obligations apply? | Legal entity, activity, jurisdiction analysis | Compliance |
+
 | Regulatory compliance | Are applicable obligations met? | Reviewed obligation evidence | Universal certification |
+
 | Audit readiness | Is evidence accessible and complete for audit? | Population and custody checks | Auditor opinion |
+
 | Certification | Has authorized body assessed specified scope? | Valid certificate and scope | Every workload |
+
 | Independent assurance | Is claim supported by independent evaluation? | Reviewed case and defeaters | Automatic release |
+
 | Production acceptance | Is exact release authorized? | Bound approval, operational readiness | Future changes |
 
 | Framework | Candidate use | Applicability boundary |
+
 |---|---|---|
+
 | ISO 31000 | Risk principles and process | Guidance, not certification claim |
+
 | ISO/IEC 27001 / 27002 | ISMS requirements / control guidance | Scope and statement of applicability needed |
+
 | NIST CSF 2.0 | Govern, identify, protect, detect, respond, recover | Outcome framework |
+
 | NIST RMF | Categorize, select, implement, assess, authorize, monitor with preparation | Tailor to organization |
+
 | SP 800-53 / 53A | Control catalog / assessment procedures | Select exact revision and tailoring |
+
 | COBIT | Governance and management objectives | Enterprise scope |
+
 | SOC 2 | Trust services criteria and attestation | Report scope and period |
+
 | PCI DSS | Cardholder data environment | Determine actual card data flows |
+
 | MAS TRM | Financial institution technology risk guidance | Legal/compliance owner determines applicable notices and obligations |
+
 | Singapore PDPA | Personal data obligations | Determine processing, exceptions, transfer and retention duties |
 
 V-REF: NIST SP 800-53A Rev.5 final January 2022, with August 2025 minor update, provides tailored assessment procedures aligned to SP 800-53. NIST announced release 5.2.0 of both publications on 27 August 2025. MAS official site identifies TRM guidelines dated 18 January 2021; the retrieved notice 1114 is marked cancelled, so do not treat it as a current binding notice. Other framework mappings are proposed, not legal conclusions.
@@ -358,37 +380,67 @@ Negative fixtures: duplicate ID, unknown requirement/control/component, missing 
 ### Original control traceability (V-DOC, unchanged source rows)
 
 | Threat | Scenario | Control | Guide | Test | Evidence | Owner |
+
 |---|---|---|---|---|---|---|
 
 | TH-001 | Unmodeled trust boundary | CT-001: DFD inventory and threat review | 01 | TS-001: All sensitive flows mapped | EV-001: Reviewed model (pending) | Architecture |
+
 | TH-002 | Credential takeover | CT-002: MFA, session policy and current actor mapping | 02 | TS-002: Revoked actor denied | EV-002: Issuer and API logs (pending) | Identity |
+
 | TH-003 | Cross-tenant access | CT-003: Composite keys and resource authorization | 03,08 | TS-003: No unauthorized records or effects | EV-003: SQL and API tests (pending) | Payments |
+
 | TH-004 | Self-approval | CT-004: Current transactional maker-checker | 03 | TS-004: Same actor denied | EV-004: Journal assertions (pending) | Payments |
+
 | TH-005 | Token substitution | CT-005: Issuer/audience/lifetime/profile validation | 04 | TS-005: Wrong profile rejected | EV-005: Issuer test report (pending) | Identity |
+
 | TH-006 | Unsafe browser action | CT-006: BFF anti-CSRF and secure session | 05 | TS-006: Cross-origin action denied | EV-006: Browser test report (pending) | AppSec |
+
 | TH-007 | Malformed input | CT-007: Strict DTO, parameterized SQL and validation | 05 | TS-007: Invalid input has no effect | EV-007: API test results (pending) | AppSec |
+
 | TH-008 | Untrusted outbound call | CT-008: Allowlisted destinations and egress | 05,09 | TS-008: Denied sandbox destinations | EV-008: Network evidence (pending) | Platform |
+
 | TH-009 | Data exposure | CT-009: AEAD and versioned key custody | 06 | TS-009: Wrong AAD and unauthorized key use denied | EV-009: Crypto test report (pending) | Crypto |
+
 | TH-010 | Key loss | CT-010: Rotation and recovery dual control | 06 | TS-010: Old backup decrypts with approved key | EV-010: Restore transcript (pending) | Crypto |
+
 | TH-011 | Static credentials | CT-011: Separate managed/workload identities | 07 | TS-011: Wrong identity denied by target | EV-011: Resource logs (pending) | Platform |
+
 | TH-012 | Privileged data mutation | CT-012: Procedure-only writes, scoped reads | 08 | TS-012: Direct DML denied | EV-012: SQL principal test (pending) | DBA |
+
 | TH-013 | Network lateral movement | CT-013: Private endpoints and segmentation | 09 | TS-013: Forbidden path denied | EV-013: Connectivity matrix (pending) | Network |
+
 | TH-014 | Artifact tampering | CT-014: Signed digest, SBOM, provenance | 10 | TS-014: Modified image rejected | EV-014: Signature verification (pending) | Supply chain |
+
 | TH-015 | Container escape exposure | CT-015: Restricted pod security and admission | 11 | TS-015: Privileged pod denied | EV-015: Admission logs (pending) | Platform |
+
 | TH-016 | Privacy over-retention | CT-016: Purpose and hold-aware lifecycle | 12 | TS-016: All required sink receipts or pending | EV-016: Lifecycle evidence (pending) | Privacy |
+
 | TH-017 | Audit deletion | CT-017: Atomic audit + immutable independent export | 08,13 | TS-017: Posting rollback on audit failure | EV-017: Audit manifest (pending) | Audit owner |
+
 | TH-018 | Detection blind spot | CT-018: Structured events and detection tests | 13 | TS-018: Synthetic event creates expected alert | EV-018: Alert timeline (pending) | SOC |
+
 | TH-019 | Unsafe containment | CT-019: Scoped response and dual approval | 13 | TS-019: Unauthorized freeze/reopen denied | EV-019: Action audit (pending) | SOC |
+
 | TH-020 | Undetected regression | CT-020: Risk-based CI and independent assurance | 14 | TS-020: Critical test set all passes | EV-020: Signed CI manifest (pending) | QA |
+
 | TH-021 | Unapproved risk | CT-021: Versioned control catalog and expiry | 15 | TS-021: Stale exception blocks promotion | EV-021: Release decision (pending) | Risk |
+
 | TH-022 | Duplicate posting | CT-022: Durable idempotency and hash binding | 03,05,08 | TS-022: One journal per approved intent | EV-022: SQL race results (pending) | Payments |
+
 | TH-023 | Lost message | CT-023: Transactional outbox and inbox | 08,13 | TS-023: Crash/redelivery preserves obligation | EV-023: Broker and SQL evidence (pending) | Integration |
+
 | TH-024 | Stale cache authorization | CT-024: Derived Redis only, SQL grants | 03,08 | TS-024: Revocation enforced with stale cache | EV-024: Cache fault test (pending) | Payments |
+
 | TH-025 | Split brain | CT-025: Independent exclusive writer fencing | 09,13,15 | TS-025: Old writer denied after failover | EV-025: Recovery evidence (pending) | Recovery |
+
 | TH-026 | Unbalanced ledger | CT-026: Atomic signed entries and procedure guards | 03,08 | TS-026: Zero sum by journal/currency | EV-026: Independent query (pending) | Financial control |
+
 | TH-027 | Ambiguous settlement | CT-027: Stable provider reference and independent reconciliation | 13,14 | TS-027: Uncertain outcome stays pending | EV-027: Provider simulator log (pending) | Financial control |
+
 | TH-028 | Sensitive telemetry | CT-028: Allowlisted fields and redaction | 12,13 | TS-028: No token or PII in captured telemetry | EV-028: Redaction report (pending) | SOC |
+
 | TH-029 | Supplier compromise | CT-029: Dependency policy and vendor controls | 10,15 | TS-029: Unapproved dependency blocks build | EV-029: SBOM and review (pending) | Procurement |
+
 | TH-030 | Unbounded resource exhaustion | CT-030: Quotas, concurrency limits and backpressure | 05,09,11 | TS-030: Overload bounded; no bypass | EV-030: Load report (pending) | SRE |
 
 ### Source reconciliation and open issues
@@ -396,33 +448,59 @@ Negative fixtures: duplicate ID, unknown requirement/control/component, missing 
 Targeted source inventory and fingerprints below; not exhaustive semantic inspection. Guide 05 detailed decision array contains 35 records, whereas later derived indices extend through ADR-ARCH-011. Preserve original records, do not fabricate missing details. Guide 06 correspondence checks are structural; Guide 09 fitness checks are not runtime results; Guide 10 mappings and exception authority checks are preliminary; Guide 11 observed versions and trusted approval remain unknown. CRQ-12-01 proposes reviewed versioned mapping and decision reconciliation; CRQ-12-02 proposes actual trusted evidence verification and independent case execution. All inherited CRQs, debt and gaps remain open. Catalog mappings are selected proposals, not full coverage; original controls retained verbatim.
 
 | Source | SHA-256 |
+
 |---|---|
 
 | technology-portfolio-lifecycle-decision-guide.md | `5dd459acf34754e4c5c5cbbca2b2920e1e3b7022076071b554d9dba233e69eaa` |
+
 | phase-04-security-engineering-integration-review.md | `82e94a5e1befa0dfa2fa3b07bbe5a5c2a36af9de0686b1004b42a782f4a9d9e7` |
+
 | phase-05-cloud-infrastructure-engineering-integration-review.md | `7b5dc82d122f53b674bf0fd520697b8c1a1951a996db826b32085e17ae10ec12` |
+
 | domain-context-mapping-decision-guide.md | `f4195ba310c92c6f2e5fcb4c8b90c399977b1405ff26e65988526febe3857f9a` |
+
 | evolutionary-architecture-decision-guide.md | `5c3d6009212606ed4872a9d0840d3b698935ea2202dde9a999a2622cba6c31b5` |
+
 | architecture-documentation-views-decision-guide.md | `18b3e90304abd4985834dfe295e901a7fe8aac283267435cc0e3cb4e3e1c3e25` |
+
 | enterprise-standards-exceptions-decision-guide.md | `43c624c6758f534ed5b272109d15d55ef74c8d7c933d57a76d5a046aa9bfd725` |
+
 | architecture-decision-records-decision-guide.md | `3af793f36e495afee9fd3a22baca433981e2fb89ad0d318a925310a615f63d3d` |
+
 | architecture-evaluation-tradeoff-analysis-decision-guide.md | `8495a149c430225335b25d9a537f3f5a3179ab8bc65de0b65797574897862388` |
+
 | integration-data-governance-decision-guide.md | `e05011dcea0512865c2fc05b7b02c279f6508395e67a4cc450a1879ef1c507df` |
+
 | architecture-styles-system-decomposition-decision-guide.md | `f881321b0cf7c13645ee6c3ad49313639bd3d8b235f2bf592a6a7516e23b16a0` |
+
 | architecture-fundamentals-quality-attributes-decision-guide.md | `4e476f7a3796ddffc76bf6df5f692c041265e1182bc6ed99d929d1e97289bc58` |
+
 | requirements-architecture-traceability-decision-guide.md | `2cbfa8921ba4eec33f4b38c2851bda05a7fe2ee69275f3c5aed21c75c62cfdf7` |
+
 | requirements-traceability-catalog.json | `855fc1f38cd0da16b18e62318e0c439010fb93b03b4380efc4db327793345fd3` |
+
 | architecture-fitness-catalog.json | `dba235927dee17ed9612273f70f42e1d1585fec6e4515a1e9f55c7c7b4b6df8e` |
+
 | technology-lifecycle-modernization-register.json | `421cc01e97051fa58801402ea32d0b48112ef644699bf78ae30f7783db92ee2e` |
+
 | architecture-exception-register.json | `99fb8c7129f1a60ffb690e84a92816dee7b95ca13b3fa67cfcb2b5971498a0bc` |
+
 | enterprise-architecture-standards-catalog.json | `5365dc924648e07c62727d9b7c2c86e454d905636f792f6570f8729a73a99f5a` |
+
 | architecture-decision-register.json | `8c7e63d557e77658996f90cd71a46c4c544057dd6f0355df584812e5e9036339` |
+
 | architecture-decomposition-model.json | `f55f284f5e6958ec920adea8c5c8b825b1e1e2fa23117c6015d739b2910cb3a6` |
+
 | technology-portfolio-catalog.json | `80213b67250754e3bd137b4fe48374d9dd437b53ca62602ad3e223c394fd6fab` |
+
 | architecture-description-model.json | `c6d8b5c2c85538b7f02f3ca0c5b1e5bb7787aaff1dde388ba77e2b2f8af98b25` |
+
 | architecture-evaluation-catalog.json | `b6a775c8de649fc29e558f34bb4d7a1b739f905d187d791a28f8e86a07df8f3b` |
+
 | domain-context-catalog.json | `092bcedcbc3b7c1b45bfff9c961b296bfdf1a304a1139c6ad5456babfe0f3522` |
+
 | integration-data-governance-catalog.json | `9c9659449ac923eb4a0d165ade7fd2abf7445994c2134df3c0df76681b7c5e9f` |
+
 | enterprise-engineering-master-roadmap.md | `973401a4ff2a67830156c498e188694ebd3b407095356cdcdf26442c841cc446` |
 
 ### Preserved identifier inventory
@@ -483,5 +561,3 @@ Checked 2026-12-25 (selected official search results):
 - MAS notice 1114 (cancelled; links to 2021 TRM guidelines): https://www.mas.gov.sg/regulation/notices/notice-1114
 
 Further official reference pointers (not independently checked this run): https://www.iso.org/ (ISO 31000, 27001, 27002); https://www.nist.gov/cyberframework ; https://csrc.nist.gov/projects/risk-management ; https://www.isaca.org/resources/cobit ; https://www.aicpa-cima.com/ ; https://www.pcisecuritystandards.org/ ; https://www.pdpc.gov.sg/ ; https://www.fairinstitute.org/ ; https://learn.microsoft.com/azure/ ; https://opentelemetry.io/docs/ ; https://www.openpolicyagent.org/docs/ ; https://docs.sigstore.dev/ . Verify exact edition and applicability before mapping obligations.
-
-**Next:** Guide 13 — Architecture Change Impact Analysis. Extend the risk and assurance graph with typed dependency edges, impact propagation, blast radius, compatibility windows, migration sequencing, evidence invalidation and a payment contract change case. Preserve all inherited IDs and unresolved issues. No knowledge assessment.

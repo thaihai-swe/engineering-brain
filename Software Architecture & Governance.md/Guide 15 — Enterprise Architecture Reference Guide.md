@@ -7,18 +7,31 @@ Phase 07 | M3 | ADR-ARCH-015 | 2026-12-25 | Proposed synthetic banking cell
 Enterprise architecture connects business outcomes to capabilities, information, technology and accountable decisions. A capability describes what the enterprise must be able to do; a value stream describes how value is delivered. Neither implies a microservice. A business capability may span several bounded contexts, and a bounded context may share a process with another context while retaining its own language and ownership. A solution building block realizes an architecture building block under concrete constraints. A repository preserves versioned models, decisions, standards and evidence, rather than merely storing diagrams.
 
 | Concept | Scope | Acceptance distinction |
+
 |---|---|---|
+
 | Enterprise architecture | Portfolio, capabilities, strategic constraints | Enterprise decision rights |
+
 | Solution architecture | One business solution | Scoped design review |
+
 | Software architecture | Code and runtime structures | Implementation verification |
+
 | Reference model | Abstract concepts and relationships | Semantic review |
+
 | Reference architecture | Reusable constrained design | Applicability review |
+
 | Reference implementation | Executable example | Test evidence, not production approval |
+
 | Baseline | Observed current state | Inventory evidence |
+
 | Target | Intended future state | Proposed until approved |
+
 | Transition | Intermediate safe state | Migration prerequisites |
+
 | Standard | Normative rule | Conformance evidence |
+
 | Pattern | Reusable solution shape | Context-dependent selection |
+
 | Production deployment | Actual resources and versions | Independent operational acceptance |
 
 Use a federated operating model: enterprise council owns principles and standards, domain teams own models and implementation, financial control owns independent reconciliation, platform owns landing zones, risk and audit own independent assurance within delegated authority. Architecture review is not deployment authorization. A target lock is not a financial writer fence. A signed artifact is not proof of correct financial behavior.
@@ -106,14 +119,23 @@ Production and nonproduction subscriptions, identities, private DNS and network 
 ## 03 — Capability comparison matrices
 
 | Capability | Candidate | Alternative | Decision condition |
+
 |---|---|---|---|
+
 | Financial core | Modular .NET 10 | Distributed posting orchestration | Preserve one SQL authority; measure extraction benefit |
+
 | Compute | ACA | AKS | AKS only with justified operational need and ownership |
+
 | Data | SQL MI | SQL on VM | Feature, latency, recovery and license evidence |
+
 | Cache | Managed Redis | No cache | Derived only; bounded SQL fallback |
+
 | Transport | Service Bus | Alternative broker | Durable obligations and consumer compatibility |
+
 | IaC | Bicep | Terraform | Exclusive resource ownership, reviewed state transfer |
+
 | CI/CD | GitHub Actions | Azure DevOps | OIDC, immutable artifacts, independent scoped gates |
+
 | Governance | Federated | Centralized | Delegation, segregation, escalation |
 
 TOGAF ADM provides an iterative architecture development and governance method: preliminary capability, vision, business, information systems, technology, opportunities and solutions, migration planning, implementation governance, change management, with requirements management throughout. ArchiMate provides modeling concepts for layers, motivation and implementation. ISO/IEC/IEEE 42010 concerns architecture descriptions and viewpoints, not certification of the system. C4 separates system context, containers, components and optional code views. CAF addresses cloud adoption and organizational foundations; WAF addresses workload tradeoffs. These methods complement rather than replace financial invariants and evidence.
@@ -177,21 +199,37 @@ The input receipt must come from a trusted verifier, not a self-asserted boolean
 ## 06 — Enterprise banking scenarios
 
 | Scenario | Required behavior | Evidence |
+
 |---|---|---|
+
 | Duplicate request | Same hash returns same receipt; different hash rejected | Concurrent key fixture |
+
 | Concurrent payments | No overdraft or lost update | SQL race histories |
+
 | Revoked authorization | Zero unauthorized commits after defined revocation boundary | Transaction-local grant race |
+
 | Insufficient funds | No journal or outbox for rejected posting | Balance and receipt assertions |
+
 | SQL failure | Resolve unknown commit from durable state | Crash/restart fixture |
+
 | Cache loss | Limit fallback, preserve writes | Load and shed metrics |
+
 | Message duplication | Inbox and obligation deduplication | Replay fixture |
+
 | Queue backlog | Bounded recovery without duplicate effects | Unique completion rate |
+
 | Zone loss | Surviving capacity meets admitted contract | Zone drill |
+
 | Regional failure | Former writer excluded before activation | Independent fence evidence |
+
 | Stale writer | Zero old-epoch commits | Partition test |
+
 | Privacy restore | Quarantine until required receipts | Restore drill |
+
 | Supplier failure | Pending ambiguous obligations; no blind retry | Provider reconciliation |
+
 | Deployment failure | Contain and compatible rollback/forward | Release drill |
+
 | Incompatible schema | Reject or version and migrate | Mixed-version tests |
 
 ### Data lineage and reconciliation
@@ -218,19 +256,33 @@ This is a conceptual projection, not a correction to LN-01–21. In particular t
 All numbers below are illustrative inherited models, not measurements. Peak 1,200 rps, stress 2,000 rps, 30 million eligible requests/month, 3 million independently reconciled payments/month. At 4 ms CPU/request, peak requires 4.8 cores. A 0.5-core replica at 65% target yields 81.25 rps. Fifteen steady replicas suffice arithmetically; 24 balanced across three zones leave 16 after loss. Stress requires 25 steady and 39 balanced. Rollout processes 33/52 include surge and terminating instances.
 
 | Model | Calculation | Result |
+
 |---|---|---|
+
 | Stress SQL allocation | 52×3+140 | 296 |
+
 | Safe envelope with 20% reserve | ceil(296/0.8) | 370 |
+
 | 12 extra migration processes | ceil((64×3+140)/0.8) | 415 |
+
 | Cache outage | 960 reads/s minus 250 fallback | 710 shed/s |
+
 | Queue drain | 66,000/(350−240) | 600 s |
+
 | Restore transfer | 600 GiB at 100 MiB/s | 102.4 min |
+
 | Full restore path | transfer + 55 min | 157.4 min |
+
 | Warm path | 5+10+max(23,12)+5+10 | 53 min |
+
 | RPO exposure | 240×78 s | 18,720 potential instructions |
+
 | Monthly cost | P13 exclusive buckets | S$27,807.46768 |
+
 | Annual cost | monthly×12 | S$333,689.61216 |
+
 | 36-month TCO | monthly×36+18,000 | S$1,019,068.83648 |
+
 | Unit cost | monthly/3 million | S$0.00926916 |
 
 Connection envelopes are allocation budgets, not proof of engine throughput. Pool cardinality depends on connection string and identity. Cache fallback must preserve 240 offered writes/s and limit read load. Queue service rate must count unique completed obligations, not deliveries. RTO 30/60/120 minutes and RPO 60 seconds remain unresolved candidates. Common-mode probability .0005+(1−.0005)×.001²=.0005009995 yields 99.94990005% availability, worse than 99.95% target. Redundancy is not independence.
@@ -250,32 +302,59 @@ The companion model embeds the original 19 catalogs and preserves their contents
 ### Integrated viewpoint register
 
 | Projection | View | Stakeholder concern / laboratory |
+
 |---|---|---|
+
 | PROJ-01 Business capability | VIEW-02 / VP-02 | Review business capability against source model, verify owner and collect independent evidence |
+
 | PROJ-02 Payment value stream | VIEW-02 / VP-02 | Review payment value stream against source model, verify owner and collect independent evidence |
+
 | PROJ-03 Bounded context | VIEW-07 / VP-07 | Review bounded context against source model, verify owner and collect independent evidence |
+
 | PROJ-04 Application portfolio | VIEW-01 / VP-01 | Review application portfolio against source model, verify owner and collect independent evidence |
+
 | PROJ-05 C4 context | VIEW-03 / VP-03 | Review c4 context against source model, verify owner and collect independent evidence |
+
 | PROJ-06 C4 container | VIEW-04 / VP-04 | Review c4 container against source model, verify owner and collect independent evidence |
+
 | PROJ-07 Core component | VIEW-05 / VP-05 | Review core component against source model, verify owner and collect independent evidence |
+
 | PROJ-08 Module dependency | VIEW-06 / VP-06 | Review module dependency against source model, verify owner and collect independent evidence |
+
 | PROJ-09 API integration | VIEW-10 / VP-10 | Review api integration against source model, verify owner and collect independent evidence |
+
 | PROJ-10 Event driven | VIEW-10 / VP-10 | Review event driven against source model, verify owner and collect independent evidence |
+
 | PROJ-11 Financial authority | VIEW-11 / VP-11 | Review financial authority against source model, verify owner and collect independent evidence |
+
 | PROJ-12 Data lineage | VIEW-21 / VP-21 | Review data lineage against source model, verify owner and collect independent evidence |
+
 | PROJ-13 IAM | VIEW-12 / VP-12 | Review iam against source model, verify owner and collect independent evidence |
+
 | PROJ-14 Trust boundary | VIEW-12 / VP-12 | Review trust boundary against source model, verify owner and collect independent evidence |
+
 | PROJ-15 Landing zone | VIEW-22 / VP-22 | Review landing zone against source model, verify owner and collect independent evidence |
+
 | PROJ-16 Private network | VIEW-13 / VP-13 | Review private network against source model, verify owner and collect independent evidence |
+
 | PROJ-17 Deployment | VIEW-14 / VP-14 | Review deployment against source model, verify owner and collect independent evidence |
+
 | PROJ-18 Managed data platform | VIEW-23 / VP-23 | Review managed data platform against source model, verify owner and collect independent evidence |
+
 | PROJ-19 Recovery | VIEW-15 / VP-15 | Review recovery against source model, verify owner and collect independent evidence |
+
 | PROJ-20 Operations | VIEW-17 / VP-17 | Review operations against source model, verify owner and collect independent evidence |
+
 | PROJ-21 Supply chain | VIEW-18 / VP-18 | Review supply chain against source model, verify owner and collect independent evidence |
+
 | PROJ-22 Fitness | VIEW-24 / VP-24 | Review fitness against source model, verify owner and collect independent evidence |
+
 | PROJ-23 Risk assurance | VIEW-25 / VP-25 | Review risk assurance against source model, verify owner and collect independent evidence |
+
 | PROJ-24 Release governance | VIEW-18 / VP-18 | Review release governance against source model, verify owner and collect independent evidence |
+
 | PROJ-25 Technology lifecycle | VIEW-26 / VP-26 | Review technology lifecycle against source model, verify owner and collect independent evidence |
+
 | PROJ-26 Transition | VIEW-20 / VP-20 | Review transition against source model, verify owner and collect independent evidence |
 
 Existing VIEW-01–20 remain unchanged; VIEW-21–26 are proposed extensions. Multiple projections reuse a view where concerns overlap. The table is a viewpoint plan, not 26 independently rendered architecture diagrams.
@@ -296,15 +375,25 @@ Negative fixtures cover duplicate graph node, unknown endpoint, unknown view, in
 ## 10 — Production readiness checklist
 
 | Gate | Required acceptance | Status |
+
 |---|---|---|
+
 | Inventory | Actual deployment and named owners | Unknown |
+
 | Financial correctness | SQL concurrency, crash and invariant evidence | Blocked |
+
 | Identity and isolation | Current grants and negative route tests | Blocked |
+
 | Integration | Mixed-version and ambiguous provider tests | Blocked |
+
 | Capacity | Measured SQL, zone and cache/queue envelopes | Blocked |
+
 | Recovery | Approved RTO/RPO, fence and privacy restore | Blocked |
+
 | Governance | Verified signatures, delegation and target lease | Blocked |
+
 | Reconciliation | Independent population and custody receipts | Blocked |
+
 | Legal | Qualified applicability and control review | Unknown |
 
 Transition work packages: WP-01 inventory; WP-02 financial laboratory; WP-03 landing zone and identity; WP-04 integration and reconciliation; WP-05 capacity and recovery; WP-06 evidence and release pipeline; WP-07 controlled migration; WP-08 independent acceptance. WP-02/03 depend on 01; 04/05 depend on 02/03; 06 depends on 03; 07 depends on 04/05/06; 08 depends on 07. No dates or funding assumed. Each package has a proposed accountable role and acceptance criterion in the roadmap. Rollback must preserve committed journals and provider obligations; irreversible changes require containment and forward repair.

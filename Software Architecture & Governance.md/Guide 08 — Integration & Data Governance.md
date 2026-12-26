@@ -8,15 +8,25 @@ Phase 07 · M2 · ADR-ARCH-008 · Proposed · 2026-12-25
 Integration architecture governs how independently owned capabilities exchange meaning and effects. Data architecture governs structures, persistence and movement; information architecture governs meaning and discoverability. Governance assigns decision rights, not just tools. A system of record owns a fact; engagement systems collect commands; insight systems derive interpretations. A data product is a maintained consumer-facing contract with owner, quality objectives, lineage and support, not merely a table.
 
 | Concept | Decision rule | Banking example |
+
 |---|---|---|
+
 | Master data | Govern stable identity and lifecycle | Tenant-scoped account master |
+
 | Reference data | Version controlled code sets | Currency and exponent |
+
 | Transactional data | Preserve atomic business facts | Journal and approval proof |
+
 | Derived data | Rebuildable, freshness explicit | Redis balance projection |
+
 | Golden record | Resolve duplicates with survivorship and provenance | Customer identity registry, not a universal customer object |
+
 | Data domain | Accountable business area | Payments |
+
 | Data owner | Accountable for meaning, permitted use and quality | Payments control |
+
 | Steward | Maintains glossary, rules, issue triage | Financial data steward |
+
 | Custodian | Operates storage and access under policy | Platform operations |
 
 Entity resolution must preserve issuer/subject and tenant mapping, record confidence and human adjudication for ambiguous matches; never merge accounts by name or infer tenant from an identity token. MDM survivorship rules cannot overwrite historical journals. Context-specific models distinguish intent, posted journal, settlement obligation and reconciled result. A canonical integration representation is a narrow published language, not a shared enterprise object graph.
@@ -111,90 +121,157 @@ stateDiagram-v2
 Central council owns classifications, contract rules, residency policy and exceptions. Domain teams own meaning and quality; platform supplies catalog, private connectivity and observability; independent financial control owns reconciliation acceptance. Data mesh principles (domain ownership, product thinking, self-service platform, federated computational governance) are useful without deploying a mesh platform. Steward triages issue, owner approves remediation, custodian implements, independent control verifies; unresolved issues remain visible. Purview can catalog supported sources and lineage, but custom SQL procedures, external providers and manual controls need explicit metadata and evidence; discovery is not proof of complete lineage.
 
 | Activity | Accountable | Responsible | Consulted | Independent verifier |
+
 |---|---|---|---|---|
+
 | Contract change | Producer owner | Producer team | Consumers | Architecture reviewer |
+
 | Financial data rule | Financial control | Payments steward | DBA | Independent reconciliation |
+
 | Retention | Privacy/legal owner | Custodian | Data owner | Audit |
+
 | Release | Delegated release authority | Platform | Risk and consumers | Separate approver |
 
 ## 03 — Capability comparison matrices
 
 | Pattern | Use when | Failure/constraint |
+
 |---|---|---|
+
 | Synchronous API / request-reply | Caller needs immediate answer | Timeout ambiguity, latency coupling |
+
 | Async publish-subscribe | Multiple independent consumers | Duplicates, lag, contract drift |
+
 | Competing consumers | Scale one logical subscription | Ordering and lock expiry |
+
 | Event notification | Minimal change signal | Consumer fetch amplifies traffic |
+
 | Event-carried state transfer | Local read projection | Stale copies and privacy expansion |
+
 | Batch/file | Provider statements, large windows | Partial files, manifest and checksum |
+
 | CDC | Replicate committed changes | Log retention, schema drift; not business event semantics |
+
 | ETL | Transform before destination | Staging custody and loss of raw provenance |
+
 | ELT | Transform in governed target | Raw sensitive data exposure |
+
 | Routing/transformation | Explicit protocol adaptation | Hidden semantic changes |
+
 | Orchestration | Visible obligation state | Coordinator availability |
+
 | Choreography | Loosely coupled independent reactions | Event spaghetti, unclear ownership |
+
 | Anti-corruption layer | External model differs | Mapping version and unknown values |
 
 | Contract technology | Purpose | Choice |
+
 |---|---|---|
+
 | OpenAPI | HTTP operations and schemas | API contract candidate |
+
 | AsyncAPI | Channels, messages, operations | Broker documentation candidate |
+
 | CloudEvents | Common event envelope | Optional interoperability, not delivery guarantee |
+
 | JSON Schema | JSON shape and constraints | Default candidate for fixtures |
+
 | Avro | Compact schema-driven records | Consider only for justified stream workloads |
+
 | Protocol Buffers | Tagged binary messages | Consider gRPC; reserve removed tags |
 
 Backward compatibility means new consumer reads old producer; forward means old consumer reads new producer. Optional additions can break strict deserializers; type changes, unit changes and enum expansions can break semantics. Registry records immutable schema digest, owner, consumers and sunset dates. Run both directions with actual consumer fixtures; dual publish only with explicit deduplication identity. Deprecation requires usage evidence, notice, migration and rollback window.
 
 ### Asset authority catalog (P)
+
 | ID | Asset | Context / component | Owner | Candidate storage | Meaning |
+
 |---|---|---|---|---|---|
 
 | DA-01 | Identity mapping | BC-01 / CMP-01 | Channel identity | SQL identity registry | Issuer, subject → ActorId and tenant |
+
 | DA-02 | Account master and funds | BC-02 / CMP-03 | Payments | SQL financial authority | Tenant/account/currency key |
+
 | DA-03 | Payment intent | BC-03 / CMP-02 | Payments | SQL financial authority | Canonical request hash and revision |
+
 | DA-04 | Approval proof and grants | BC-04 / CMP-03 | Payments control | SQL financial authority | Current grant and single-use revision proof |
+
 | DA-05 | Journal and balance | BC-05 / CMP-03 | Payments | SQL financial authority | Balanced append-only journal; atomic balance |
+
 | DA-06 | Balance projection | BC-06 / CMP-04 | Payments | Azure Managed Redis | Versioned projection; no posting authority |
+
 | DA-07 | Outbox | BC-07 / CMP-05 | Integration | SQL financial authority | Immutable payload, mutable lease metadata |
+
 | DA-08 | Broker envelope | BC-08 / CMP-06 | Integration | Azure Service Bus | Stable EventId; no financial authority |
+
 | DA-09 | Settlement obligation and inbox | BC-09 / CMP-07 | Settlement | Scoped SQL tables | Unique obligation and consumer EventId |
+
 | DA-10 | Provider receipt | BC-09 / CMP-07 | Settlement | Scoped SQL receipt store | Raw provider claim plus normalized status |
+
 | DA-11 | Reconciliation result | BC-10 / CMP-08 | Financial control | Independent SQL store | Compare journal and independently retrieved receipt |
+
 | DA-12 | Protected evidence | BC-11 / CMP-09 | Audit | Azure Blob Storage | Digest, scope, independent custody |
+
 | DA-13 | Risk policy | BC-12 / CMP-02 | Risk | SQL policy registry | Versioned policy; current check at posting |
+
 | DA-14 | Notification | BC-13 / CMP-06 | Integration | Scoped delivery store | Deduplicate NoticeId |
+
 | DA-15 | Reporting snapshot | BC-14 / CMP-04 | Payments reporting | Reporting SQL candidate | Watermark and reconciliation run |
+
 | DA-16 | Privacy receipt | BC-15 / CMP-11 | Privacy control | Protected receipt store | Deletion/hold scope and restore gate |
+
 | DA-17 | Release manifest | BC-16 / CMP-10 | Platform | Protected manifest store | Digest, target, expiry and independent approval |
+
 | DA-18 | Writer epoch | BC-17 / CMP-11 | Recovery | External fence plus SQL epoch | External exclusion before local epoch |
+
 | DA-19 | Operational telemetry | BC-18 / CMP-12 | SRE | Azure Monitor | Allowlisted bounded labels |
+
 | DA-20 | Currency reference | BC-02 / CMP-03 | Payments | SQL reference tables | Versioned ISO currency exponent; no rounding drift |
+
 | DA-21 | External provider source | BC-09 / CMP-07 | Provider contract owner (proposed) | External provider system (unverified) | Independent provider query; raw claim not bank ledger |
 
 All classifications are proposed Restricted or Confidential; no actual discovery scan. Public/internal classifications may be used for approved non-sensitive metadata. The JSON contains per-asset stewardship, custody, requirements, controls, lineage, retention and evidence fields. Authority refers to the fact represented, not permission to write the financial ledger. External provider source is unverified. Telemetry has many sources; DA-17 is only the modeled release telemetry source, not complete provenance.
 
 ### Contract baseline (V-DOC) and proposed extension
+
 | Contract | Producer → consumer | Required fields (unchanged) | Mode |
+
 |---|---|---|---|
 
 | IC-01 CreateIntent | BC-01 → BC-03 | TenantId, ActorId, RequestKey, Hash | sync |
+
 | IC-02 ApproveRevision | BC-03 → BC-04 | TenantId, IntentId, Revision, Hash | local |
+
 | IC-03 PostApproved | BC-04 → BC-05 | TenantId, IntentId, Revision, ProofId | local |
+
 | IC-04 FundsCheck | BC-02 → BC-05 | TenantId, AccountId, Currency, MinorUnits | local |
+
 | IC-05 BalanceChanged | BC-05 → BC-06 | EventId, TenantId, AccountId, Version | async |
+
 | IC-06 CommittedObligation | BC-05 → BC-07 | EventId, TenantId, ObligationId | poll |
+
 | IC-07 PublishObligation | BC-07 → BC-08 | EventId, TenantId, ObligationId | async |
+
 | IC-08 SettlementRequested | BC-08 → BC-09 | EventId, TenantId, ObligationId | async |
+
 | IC-09 ProviderOutcome | BC-09 → BC-10 | TenantId, ObligationId, ProviderReference | query |
+
 | IC-10 JournalReceipt | BC-05 → BC-10 | TenantId, JournalId, Hash | query |
+
 | IC-11 ReconciliationManifest | BC-10 → BC-11 | RunId, Digest, Scope | append |
+
 | IC-12 RiskPolicyRevision | BC-12 → BC-05 | TenantId, PolicyVersion | local |
+
 | IC-13 NotificationRequested | BC-08 → BC-13 | EventId, TenantId, NoticeId | async |
+
 | IC-14 ReportingSnapshot | BC-06 → BC-14 | TenantId, Watermark | query |
+
 | IC-15 PrivacyGate | BC-15 → BC-17 | Scope, ReceiptDigest | query |
+
 | IC-16 RecoveryApproval | BC-16 → BC-17 | Scope, Digest, Expiry | query |
+
 | IC-17 WriterEpoch | BC-17 → BC-05 | Scope, Epoch | local |
+
 | IC-18 ReleaseTelemetry | BC-16 → BC-18 | ReleaseId, Outcome | async |
 
 Each 1.0 contract is copied unchanged into JSON. Candidate 1.1 adds optional LineageRef; no acceptance or compatibility claim. Local commands may use internal metadata rather than serialized envelope. CRQ-08-01 proposes review of new lineage edges and contracts; CRQ-08-02 proposes legal schedules, classification and independent data-quality evidence. CRQ-06-01–04 and CRQ-07-01–02 remain open. D01–D16 and GAP-A01–A13 remain open.
@@ -306,13 +383,21 @@ Testcontainers SQL Server fixture must use production-compatible schema and veri
 Trace synthetic tenant T1, intent I1 revision 2, proof P2, journal J1, event E1, obligation O1, provider reference X1, reconciliation run R1, report snapshot S1. Source identity mapping records ActorId; intent canonical hash includes currency and amount. Maker and checker differ; proof is revision-bound and consumed in posting transaction. Journal J1 commits with balance and outbox E1. Relay retries E1 unchanged; inbox consumes once. Provider timeout leaves O1 unknown until independent query confirms X1. R1 compares expected J1/O1 against provider source, not just settlement worker's claim. S1 includes reconciled watermark and manifest digest; report remains provisional if any expected ID missing.
 
 | Column-level lineage | Transformation | Evidence |
+
 |---|---|---|
+
 | Identity issuer/subject → ActorId | Scoped registry lookup | Mapping version and audit receipt |
+
 | Intent amount → journal minor units | Exact currency exponent, no floating point | Canonical request hash and journal ID |
+
 | Intent revision → proof revision | Equality and current grant | Atomic transaction receipt |
+
 | Journal ID → obligation ID | Deterministic association | Outbox payload digest |
+
 | Provider reference → observed status | Versioned ACL mapping | Raw receipt digest and query scope |
+
 | Journal amount + provider amount → reconciliation variance | Exact same-currency subtraction | Expected/observed manifests |
+
 | Reconciliation run → report watermark | Approved cutoff and aggregation | Report digest and run ID |
 
 ```mermaid
@@ -328,29 +413,51 @@ flowchart LR
 Replay preserves original event identity and source version; projection rebuild uses new consumer generation, not a new financial effect. Failover requires independently established former writer exclusion before epoch increment, reconcile acknowledged IDs and provider obligations before canary. Restore into quarantine, replay privacy deletion/hold receipts across SQL, caches, broker, exports and evidence policy; independently verify sink completeness before traffic. Never delete legally held journal facts blindly; separate identifying attributes and lawful retention. Reversal creates linked journal, new event and reconciliation obligation, preserving original history.
 
 ### Lineage relationship register
+
 | ID | Source → target | Contract | Kind |
+
 |---|---|---|---|
 
 | LN-01 | DA-01 → DA-03 | IC-01 | data |
+
 | LN-02 | DA-03 → DA-04 | IC-02 | data |
+
 | LN-03 | DA-04 → DA-05 | IC-03 | data |
+
 | LN-04 | DA-02 → DA-05 | IC-04 | data |
+
 | LN-05 | DA-05 → DA-06 | IC-05 | data |
+
 | LN-06 | DA-05 → DA-07 | IC-06 | data |
+
 | LN-07 | DA-07 → DA-08 | IC-07 | data |
+
 | LN-08 | DA-08 → DA-09 | IC-08 | data |
+
 | LN-09 | DA-10 → DA-11 | IC-09 | data |
+
 | LN-10 | DA-05 → DA-11 | IC-10 | data |
+
 | LN-11 | DA-11 → DA-12 | IC-11 | data |
+
 | LN-12 | DA-13 → DA-05 | IC-12 | control |
+
 | LN-13 | DA-08 → DA-14 | IC-13 | data |
+
 | LN-14 | DA-06 → DA-15 | IC-14 | data |
+
 | LN-15 | DA-16 → DA-18 | IC-15 | control |
+
 | LN-16 | DA-17 → DA-18 | IC-16 | control |
+
 | LN-17 | DA-18 → DA-05 | IC-17 | control |
+
 | LN-18 | DA-17 → DA-19 | IC-18 | data |
+
 | LN-19 | DA-21 → DA-10 | CRQ-08-01 pending | data |
+
 | LN-20 | DA-11 → DA-15 | CRQ-08-01 pending | data |
+
 | LN-21 | DA-20 → DA-02 | CRQ-08-01 pending | data |
 
 ## 07 — Performance, security and operations
@@ -358,19 +465,33 @@ Replay preserves original event identity and source version; projection rebuild 
 Inherited I: 1,200 peak rps, 2,000 stress, 30m eligible requests/month, 3m independently reconciled payments/month, 20% peak offered writes = 240/s. These denominators differ; do not multiply peak by month and call it accounting volume. 4ms CPU/request, .5 CPU replica at 65% gives 81.25 rps; 15/25 steady, 24/39 balanced zone-resilient replicas; rollout 33/52 processes. SQL peak 33×3+140=239, stress 52×3+140=296; 300 envelope leaves 1.33% stress reserve, 370 required for 20%. Additional consumers must fit independently measured pool and downstream budgets.
 
 | Model | Calculation | Result |
+
 |---|---|---|
+
 | Broker ingress | 240×2 KiB/s | 480 KiB/s |
+
 | Two subscriptions | 2×480 | 960 KiB/s egress |
+
 | Combined traffic | 1440/1024 | 1.40625 MiB/s |
+
 | Monthly payload (new I: one event per reconciled payment) | 3m×2 KiB | 5.72 GiB ingress |
+
 | Monthly delivery payload | 2×5.72 | 11.44 GiB egress |
+
 | Lineage metadata (new I: 256 bytes/event) | 3m×256/2^30 | 0.715 GiB/month |
+
 | 12-month metadata (no compression) | 12×0.715 | 8.58 GiB |
+
 | Retention cost (new I: S$0.10/GiB-month) | 8.58×0.10 | S$0.86/month at full year, storage only |
+
 | Backlog recovery | 66000/(350−240) | 600 s |
+
 | 60s zero-completion startup | 60+(66000+14400)/110 | 790.9 s |
+
 | Cache outage | 960 reads/s − 250 safe fallback | 710 shed/degraded reads/s |
+
 | Journal growth | 3m×12 KiB | 34.33 GiB/month |
+
 | Evidence growth | 3m×2×1.5 KiB×1.2 | 10.30 GiB/month |
 
 Consumer concurrency 8 and mean 40ms implies ideal 200/s; hypothetical safe 120/s per worker ×4=480, downstream cap 350. At 200/s capacity backlog grows 40/s. Little's Law uses stable throughput and mean residence time, not p95. New I: reconciliation arrival 240/s, mean lag 30s gives 7200 in-flight obligations; candidate freshness 60s requires measurement of oldest unprocessed source watermark, not merely last successful job. A 99.9% freshness target over 3m eligible records permits 3000 late records, never 3000 unexplained financial effects. Quality denominator must be independent expected IDs. Missing signal is unknown. Separate validity, accuracy, completeness, consistency, uniqueness, timeliness and integrity; schema validity does not prove correct amount.
@@ -388,29 +509,51 @@ Use explicit contract ownership, versioned glossary, immutable source receipts, 
 ## 09 — Testing and validation
 
 The following laboratory plan is authored, not executed. Each test requires synthetic fixtures, source manifest, scope, version, actual output and independent review.
+
 | Lab | Fault / exercise | Acceptance evidence |
+
 |---|---|---|
 
 | LAB-08-01 | Duplicate delivery | One obligation per scoped EventId |
+
 | LAB-08-02 | Changed hash | Reject same identity with changed payload |
+
 | LAB-08-03 | Crash after publish | Duplicate safe, no lost outbox |
+
 | LAB-08-04 | Crash after inbox commit | Redelivery no new effect |
+
 | LAB-08-05 | Provider timeout | Unknown until independent query |
+
 | LAB-08-06 | Contract evolution | Old/new consumer fixtures both directions |
+
 | LAB-08-07 | Sequence gap | Quarantine or repair without silent skip |
+
 | LAB-08-08 | DLQ redrive | Audited scope and stable identity |
+
 | LAB-08-09 | Cross tenant | Zero forbidden reads/effects with positive control |
+
 | LAB-08-10 | Revoked grant | No commit after serialization |
+
 | LAB-08-11 | Reversal | Original immutable, new balanced journal |
+
 | LAB-08-12 | Cache loss | Bounded fallback and preserved writes |
+
 | LAB-08-13 | Backlog | Measure unique completion and oldest age |
+
 | LAB-08-14 | Restore | All privacy/hold receipts before release |
+
 | LAB-08-15 | Regional failover | Former writer exclusion and reconciliation |
+
 | LAB-08-16 | Report lineage | Trace every expected ID to source and report |
+
 | LAB-08-17 | File ingestion | Reject partial or duplicate manifest |
+
 | LAB-08-18 | CDC schema drift | Stop or compatible version mapping |
+
 | LAB-08-19 | Telemetry | No sensitive labels; missing signal unknown |
+
 | LAB-08-20 | Evidence custody | Independent digest/scope verification |
+
 | LAB-08-21 | Load | Offered/admitted/completed and SQL pool reserve |
 
 E: `python3 validate-integration-data-governance.py` executed locally. Initial run detected three inherited empty evidence arrays (risk, notification, reporting); added explicitly proposed evidence requirements to new catalog only. Rerun: structural diagnostics empty, 12 negative fixtures passed, three arithmetic assertions passed, 22 release blockers (21 unresolved residency/retention plus unavailable independent verifier). Checks cover selected endpoint consistency, required-field equality, ownership, storage authority, quality presence and unsupported release. They do not establish full lineage graph semantics, actual schema compatibility, cryptographic evidence, runtime authority or legal compliance. No C# compilation, SQL execution, cloud deployment, benchmark, rendering or external reference verification performed.

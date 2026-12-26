@@ -1,6 +1,6 @@
 # Guide 01 — Architecture Fundamentals & Quality Attributes
 
-**Phase 07 — Software Architecture & Governance Handbook | 07.01/15 | ADR-ARCH-001**  
+**Phase 07 — Software Architecture & Governance Handbook | 07.01/15 | ADR-ARCH-001**
 **Baseline:** 24 December 2026. **Status:** proposed architecture and laboratory workbook; no production acceptance.
 
 ## 01 — Core principles and mental models
@@ -10,13 +10,21 @@
 The master roadmap calls for measurable banking quality attribute scenarios, not a pattern catalog alone. This guide begins the Governed Enterprise Banking Architecture Portfolio. It inherits the Phase 04 defense-in-depth banking capstone and Phase 05 Reproducible Private-Networked Banking Environment. Phase 06 is not an established implementation dependency: platform capabilities must be verified independently before use.
 
 | Label | Meaning |
+
 |---|---|
+
 | V-DOC | Observed in the actual local source document |
+
 | V-REF | Selected public official documentation checked during authoring |
+
 | P | Proposed design, target or experiment |
+
 | S | Local static or arithmetic validation |
+
 | E | Executed test with attributable runtime evidence |
+
 | U | Unknown or missing evidence |
+
 | A | Accountable independent approval |
 
 The following source files were opened locally; their hashes identify the snapshots, not their correctness. The review is targeted to inherited architecture, controls, debt and numerical models, not a fresh exhaustive audit of every prior guide.
@@ -34,28 +42,47 @@ Architecture concerns the significant structures and relationships of an entity,
 Architecture is a hypothesis about how structure produces outcomes. A private endpoint does not prove authorization; a queue does not prove exactly-once business effects; a redundant region does not prove recoverability. Each hypothesis needs an observable response under a specified stimulus. Functional requirements specify behavior (approve an instruction); quality requirements constrain how well it behaves (latency, integrity, recovery); constraints restrict solution space (SQL authority, residency, independent approval). Assumptions are falsifiable propositions, risks are uncertain adverse outcomes, decisions select alternatives with rationale, and trade-offs exchange one desirable property for another. An architecturally significant requirement (ASR) changes decomposition, dependencies, data authority, deployment, trust, or major cost. A functional requirement such as atomic posting can be more significant than a nonfunctional one.
 
 | Driver | Banking example | Consequence if ignored |
+
 |---|---|---|
+
 | Business | Accurate settlement and customer trust | Loss despite healthy HTTP responses |
+
 | Technical | SQL log throughput and connection envelope | Saturation despite more API replicas |
+
 | Regulatory | Applicable retention and access obligations | Unlawful disclosure or deletion |
+
 | Organizational | Independent financial control and team ownership | Self-approval and coordination bottlenecks |
+
 | Economic | Reconciled transaction unit cost | Optimizing a proxy rather than value |
+
 | Evolution | Compatible payment contract changes | Coordinated release of unrelated modules |
 
 ### 1.3 Architecture disciplines and abstraction
 
 | Discipline | Primary concern | Banking deliverable |
+
 |---|---|---|
+
 | Software | Code and runtime structures | Payment module dependency rules |
+
 | System | Software, people, hardware, procedures | End-to-end settlement and incident workflow |
+
 | Application | One application lifecycle and boundaries | Payment API/BFF design |
+
 | Solution | Cross-system realization of a business outcome | Payment onboarding and settlement solution |
+
 | Enterprise | Portfolio, capabilities and strategy | Capability map, target states and governance |
+
 | Data | Meaning, ownership, lineage and retention | Ledger authority and reporting contracts |
+
 | Integration | Contracts and delivery semantics | Outbox, inbox and provider reconciliation |
+
 | Security | Trust, threat and assurance | Tenant and actor authorization model |
+
 | Cloud | Managed services, region and tenancy | Azure landing zone and regional stamps |
+
 | Infrastructure | Network, compute, storage and configuration | Bicep modules and private DNS |
+
 | Platform | Reusable delivery and operational capabilities | Approved golden path and evidence contract |
 
 Conceptual architecture names capabilities and relationships without choosing a runtime. Logical architecture allocates responsibilities and interfaces; physical architecture chooses resources and deployment. Runtime architecture shows interacting instances and failure paths; deployment architecture maps them onto zones, networks and identities. These are complementary, not sequential documents that become obsolete after implementation.
@@ -79,19 +106,33 @@ Lifecycle: discover stakeholders and drivers; establish current state; formulate
 ### 1.5 Inherited decisions and non-negotiable invariants (V-DOC)
 
 | ADR-CLOUD-001 | Managed-service-first Azure; ACA candidate; MI/VM compatibility | Proposed; execution pending |
+
 | ADR-CLOUD-002 | Governed subscriptions and separate routing domains | Proposed; execution pending |
+
 | ADR-CLOUD-003 | Bicep primary; independently owned Terraform | Proposed; execution pending |
+
 | ADR-CLOUD-004 | Private DNS/routes and explicit denial | Proposed; execution pending |
+
 | ADR-CLOUD-005 | Separate scoped identities and grants | Proposed; execution pending |
+
 | ADR-CLOUD-006 | Measured compute placement and dependency budgets | Proposed; execution pending |
+
 | ADR-CLOUD-007 | Digest-bound reproducible artifacts | Proposed; execution pending |
+
 | ADR-CLOUD-008 | Declarative Kubernetes laboratory, not cloud proof | Proposed; execution pending |
+
 | ADR-CLOUD-009 | Conditional private production AKS | Proposed; execution pending |
+
 | ADR-CLOUD-010 | SQL authority, Redis derived, Bus durable, evidence protected | Proposed; execution pending |
+
 | ADR-CLOUD-011 | Active-passive fenced recovery | Proposed; execution pending |
+
 | ADR-CLOUD-012 | Regional bounded observability and independent evidence | Proposed; execution pending |
+
 | ADR-CLOUD-013 | Exclusive P13 cost/capacity model | Proposed; execution pending |
+
 | ADR-CLOUD-014 | Reviewed change artifacts, locks and independent approval | Proposed; execution pending |
+
 | ADR-CLOUD-015 | Integrated reference architecture with explicit unresolved gates | Proposed; execution pending |
 
 The following Phase 04 invariants remain mandatory: exact signed minor-unit arithmetic and balanced journals per currency; immutable intent and distinct currently authorized maker/checker; durable idempotency with request hash binding; tenant-scoped foreign keys and access; no concurrent overdraft; atomic journal, mandatory audit and outbox; acknowledgment only after commit; inbox and local effect atomic; external settlement uncertainty explicit; independent exclusive regional writer ownership and reconciliation; reversals as new journals; retention and privacy recovery governed by record class. No score or error budget may compensate for violating these constraints. SQL Server 2022 compatibility 160 is the local baseline; Azure SQL MI compatibility remains conditional, SQL VM fallback. ACA is preferred; AKS only with measured justification. Redis is derived, Service Bus durable obligations, independent protected evidence distinct from sampled telemetry. Bicep owns Azure resources; Terraform labs own separate state and scope.
@@ -105,14 +146,23 @@ Module structures describe static code units and allowed dependencies. Component
 ISO/IEC/IEEE 42010:2022 (R01) concerns architecture descriptions, distinguishes architecture from its description and addresses viewpoints and model kinds; it does not prescribe a particular notation or development method. The following is an engineering interpretation, not a clause-by-clause conformance assessment. Stakeholders have concerns; viewpoints specify conventions for addressing concerns; views apply those conventions to the entity; models and model kinds specify representations and rules. Correspondence rules express consistency across description elements; rationale records why decisions were taken. A model may serve multiple concerns; a view is not simply a screenshot. C4 is a useful complementary notation, not proof of 42010 conformance.
 
 | Stakeholder | Concern | Viewpoint / model | Correspondence rule |
+
 |---|---|---|---|
+
 | Customer | Correct and timely payment | Context, journey | Every acknowledgment has defined semantics |
+
 | Financial control | No unauthorized or missing effect | Transaction sequence, data authority | Every posting path reaches same authority |
+
 | DBA | Locking, capacity, recovery | Data and deployment | Every writer maps to scoped principal |
+
 | Security | Trust and isolation | DFD, identity | Every sensitive edge has authorization and classification |
+
 | SRE | Failure and recovery | Runtime and deployment | Each dependency has timeout, owner and failure mode |
+
 | Engineering | Change localization | Module graph | No forbidden references or cycles |
+
 | Finance | Unit economics | Allocation model | Each meter allocated once |
+
 | Risk | Evidence and exceptions | Assurance case | Every mandatory requirement has test and evidence owner |
 
 ```mermaid
@@ -156,15 +206,25 @@ Deployment view: private ACA environment hosts API and continuous workers, separ
 ISO/IEC 25010:2023 (R02) defines nine product quality characteristics. The 2011 edition is withdrawn; do not mix its top-level usability and portability labels with the 2023 taxonomy. The following mapping is explanatory rather than a complete normative subcharacteristic list. Quality in use is addressed separately in ISO/IEC 25019; real user outcomes require context-of-use measurement.
 
 | 2023 characteristic | Engineering interpretation and example |
+
 |---|---|
+
 | Functional suitability | Correct, complete, appropriate payment behavior |
+
 | Performance efficiency | Time behavior, resource use, capacity |
+
 | Compatibility | Coexistence and interoperability with provider contracts |
+
 | Interaction capability | Inclusive, understandable, error-resistant customer and operator workflows |
+
 | Reliability | Availability, fault tolerance, recovery and faultlessness |
+
 | Security | Confidentiality, integrity, authenticity, accountability and resistance |
+
 | Maintainability | Modularity, analyzability, modifiability, testability and reuse |
+
 | Flexibility | Adaptability, scalability, installability and replaceability |
+
 | Safety | Operational constraints, hazard detection and fail-safe behavior |
 
 Accessibility and usability remain important engineering goals, not separate 2023 top-level labels. Portability is a practical concern under flexibility. Elasticity concerns dynamic resource adjustment, unlike scalability which concerns sustainable capacity under growth. Deployability, resilience, observability, operability, privacy, sustainability and cost efficiency are cross-cutting engineering attributes; do not claim they are all named ISO top-level characteristics. Data integrity spans correctness and security; safety in banking includes preventing harmful outcomes, but financial integrity is not a substitute for a formal safety assessment. Privacy requires purpose limitation and lifecycle controls, not merely encryption. Sustainability requires a defined measurement boundary, energy/carbon factors and useful work denominator; cost is not a carbon proxy.
@@ -204,6 +264,7 @@ flowchart TD
 All targets below are proposed or inherited illustrative targets; no accountable approval or runtime result. Each row contains source/stimulus, environment/artifact, response and measure, tactic, conflict, verification and evidence. Owner is accountable for refining the requirement; independent QA or financial control reviews evidence. IDs remain stable in Guide 02.
 
 | ID / owner / justification | Source and stimulus | Environment / artifact | Response and measurable criterion | Tactic / conflict | Verification / evidence |
+
 |---|---|---|---|---|---|
 
 | QA-01 — Product / customer latency | Client sends valid request | Peak 1200 rps / API | p95 <=250 ms; report p99, rejects and timeouts | Bounded work / cost | Open-loop k6 / raw histogram and outcome counts |
@@ -277,35 +338,61 @@ All targets below are proposed or inherited illustrative targets; no accountable
 Layered, clean and hexagonal architectures primarily organize dependencies; modular monolith and microservices describe deployment/decomposition; event-driven and CQRS describe interaction and read/write separation; serverless describes execution/operations. They can coexist. Distributed systems introduce partial failure, clocks, retries and consistency boundaries regardless of marketing label.
 
 | Style | Strength | Quality cost | Appropriate use / rejection criterion |
+
 |---|---|---|---|
+
 | Layered | Familiar separation | Horizontal change amplification | Simple CRUD; reject bypassed domain rules |
+
 | Clean | Policy independent of frameworks | Indirection and mapping | Complex domain; avoid interfaces for every trivial class |
+
 | Hexagonal | Explicit ports/adapters | Adapter contract maintenance | Provider integration and test substitution |
+
 | Modular monolith | Local calls, simpler atomicity | Shared deployment and failure domain | Cohesive financial core; enforce module boundaries |
+
 | Microservices | Independent release and scaling | Network latency, consistency, operations | Independently owned capability with proven need |
+
 | Event-driven | Temporal decoupling and buffering | Duplicates, lag, schema evolution | Durable settlement obligations, not synchronous authorization |
+
 | CQRS | Independent read optimization | Projection staleness and complexity | Derived reporting; no authoritative cached grants |
+
 | Serverless | Managed execution and elasticity | Cold starts, quotas, lifecycle limits | Bounded jobs with measured behavior |
+
 | Distributed systems | Isolation and independent capacity | Partial failure, coordination and fencing | Explicit failure and authority contracts |
 
 ### 3.2 Tactic catalog
 
 | Attribute | Tactic and mechanism | Sensitivity / trade-off | Scenario |
+
 |---|---|---|---|
+
 | Performance | Reduce demand through indexed queries, projection and batching | Batch size increases wait and lock duration | QA-01,03 |
+
 | Performance | Bound concurrency, allocate CPU, pool connections | Pool cap controls queueing and database saturation | QA-02,03 |
+
 | Performance | Cache derived views, asynchronous noncritical work | Staleness and backlog; never cache grants as authority | QA-04,06 |
+
 | Availability | Detect faults with probes, heartbeat and synthetic transaction | False positives may trigger disruption | QA-05,19 |
+
 | Availability | Prevent faults via isolation, quotas, compatible changes | Extra resources and coordination | QA-05,26 |
+
 | Availability | Recover through redundancy, replication, restore and fencing | Common-mode and data-loss exposure | QA-07,08,14 |
+
 | Availability | Circuit breaker, timeout, retry budget and bulkhead | Rejections and delayed recovery | QA-02,04 |
+
 | Security | Authenticate issuer/audience, authorize resource at commit | Token and grant checks add latency | QA-09,10,11 |
+
 | Security | Least privilege, private paths, encryption, threat model | Key recovery and operational overhead | QA-27,32 |
+
 | Security | Atomic audit, independent evidence and secure defaults | Storage and fail-safe availability | QA-21,30 |
+
 | Modifiability | Localize change with cohesive modules and stable ports | Abstraction can obscure simple behavior | QA-15 |
+
 | Modifiability | Interface segregation, compatible versioning, feature isolation | Multiple versions and migration debt | QA-16,29 |
+
 | Testability | Substitute dependencies, inject clocks, isolate fixtures | Fake behavior may diverge from real services | QA-17 |
+
 | Testability | Controllability, fault injection, contract/property tests | Test infrastructure cost | QA-12,13,25 |
+
 | Operability | Correlated traces, bounded labels and runbooks | Sampling hides rare events | QA-19,20,28 |
 
 ## 04 — Decision trees and selection criteria
@@ -330,15 +417,25 @@ flowchart TD
 Compare A: modular payment core with separate BFF, relay, settlement and independent reconciliation processes; B: distributed payment intake, authorization orchestration and posting services, still one SQL posting authority, separate identities, and no remote authorization result substituted for transactional current-grant validation. Both must preserve Phase 04 constraints. A is not a single privileged process for all duties. B cannot split the ledger transaction across independently writable databases. If a candidate requires eventual consistency for the financial invariant, reject it before scoring.
 
 | Criterion | Weight | A score 1–5 | B score 1–5 | Reason / evidence needed |
+
 |---|---:|---:|---:|---|
+
 | Latency | 15 | 4 | 3 | Remote hops and serialization; benchmark |
+
 | Security | 15 | 4 | 3 | More identities and trust edges; negative tests |
+
 | Financial correctness | 20 | 5 | 4 | Local transaction boundary easier to reason about; hard gate remains |
+
 | Availability | 15 | 3 | 4 | Isolation potential vs serial dependencies; fault drill |
+
 | Modifiability | 10 | 4 | 4 | Depends on actual change patterns |
+
 | Operational simplicity | 10 | 5 | 2 | More deployment and telemetry surfaces |
+
 | Deployment independence | 5 | 2 | 5 | Contract and team ownership required |
+
 | Cost | 5 | 4 | 2 | Incremental compute, network, staffing |
+
 | Organization fit | 5 | 4 | 3 | Current team autonomy unverified |
 
 Scores are illustrative judgments, not measurements. Weighted A=4.05, B=3.40 (recalculated below); changing weights may reverse preference. No score establishes compliance. Sensitivity: SQL pool size affects throughput and availability; batch size affects efficiency and latency; synchronous calls affect consistency and failure propagation. Trade-off: warm replicas improve immediate capacity but increase cost; independent evidence increases storage and release time but is mandatory. Risk: unimplemented fence and release lock. Conditional non-risk: adding an optional reporting field may be low risk if contract tests and independent read-only grants pass; currently unknown.
@@ -459,6 +556,7 @@ The read-only smoke test cannot establish the mixed 20% write workload. Add appr
 Each lab is pending; use isolated authorized synthetic environments, positive controls before negative tests, capture exact commands and versions, and remove resources after evidence retention approval.
 
 | Lab | Procedure | Expected evidence / stop condition |
+
 |---|---|---|
 
 | L01 | Product / customer latency: inject Client sends valid request in Peak 1200 rps / API; capture baseline then repeat with tactic | p95 <=250 ms; report p99, rejects and timeouts; Open-loop k6 / raw histogram and outcome counts; stop on invariant breach or unsafe scope |
@@ -566,36 +664,67 @@ A fee rule change should touch the fee policy and its explicit posting contract,
 The following original identifiers are retained from Phase 05 section 09, which carries Phase 04 controls. They are not newly verified. Scenario coverage supplements rather than replaces original tests.
 
 | Threat | Risk | Control | Guide | Test | Evidence | Owner |
+
 |---|---|---|---|---|---|---|
+
 | TH-001 | Unmodeled trust boundary | CT-001: DFD inventory and threat review | 01 | TS-001: All sensitive flows mapped | EV-001: Reviewed model (pending) | Architecture |
+
 | TH-002 | Credential takeover | CT-002: MFA, session policy and current actor mapping | 02 | TS-002: Revoked actor denied | EV-002: Issuer and API logs (pending) | Identity |
+
 | TH-003 | Cross-tenant access | CT-003: Composite keys and resource authorization | 03,08 | TS-003: No unauthorized records or effects | EV-003: SQL and API tests (pending) | Payments |
+
 | TH-004 | Self-approval | CT-004: Current transactional maker-checker | 03 | TS-004: Same actor denied | EV-004: Journal assertions (pending) | Payments |
+
 | TH-005 | Token substitution | CT-005: Issuer/audience/lifetime/profile validation | 04 | TS-005: Wrong profile rejected | EV-005: Issuer test report (pending) | Identity |
+
 | TH-006 | Unsafe browser action | CT-006: BFF anti-CSRF and secure session | 05 | TS-006: Cross-origin action denied | EV-006: Browser test report (pending) | AppSec |
+
 | TH-007 | Malformed input | CT-007: Strict DTO, parameterized SQL and validation | 05 | TS-007: Invalid input has no effect | EV-007: API test results (pending) | AppSec |
+
 | TH-008 | Untrusted outbound call | CT-008: Allowlisted destinations and egress | 05,09 | TS-008: Denied sandbox destinations | EV-008: Network evidence (pending) | Platform |
+
 | TH-009 | Data exposure | CT-009: AEAD and versioned key custody | 06 | TS-009: Wrong AAD and unauthorized key use denied | EV-009: Crypto test report (pending) | Crypto |
+
 | TH-010 | Key loss | CT-010: Rotation and recovery dual control | 06 | TS-010: Old backup decrypts with approved key | EV-010: Restore transcript (pending) | Crypto |
+
 | TH-011 | Static credentials | CT-011: Separate managed/workload identities | 07 | TS-011: Wrong identity denied by target | EV-011: Resource logs (pending) | Platform |
+
 | TH-012 | Privileged data mutation | CT-012: Procedure-only writes, scoped reads | 08 | TS-012: Direct DML denied | EV-012: SQL principal test (pending) | DBA |
+
 | TH-013 | Network lateral movement | CT-013: Private endpoints and segmentation | 09 | TS-013: Forbidden path denied | EV-013: Connectivity matrix (pending) | Network |
+
 | TH-014 | Artifact tampering | CT-014: Signed digest, SBOM, provenance | 10 | TS-014: Modified image rejected | EV-014: Signature verification (pending) | Supply chain |
+
 | TH-015 | Container escape exposure | CT-015: Restricted pod security and admission | 11 | TS-015: Privileged pod denied | EV-015: Admission logs (pending) | Platform |
+
 | TH-016 | Privacy over-retention | CT-016: Purpose and hold-aware lifecycle | 12 | TS-016: All required sink receipts or pending | EV-016: Lifecycle evidence (pending) | Privacy |
+
 | TH-017 | Audit deletion | CT-017: Atomic audit + immutable independent export | 08,13 | TS-017: Posting rollback on audit failure | EV-017: Audit manifest (pending) | Audit owner |
+
 | TH-018 | Detection blind spot | CT-018: Structured events and detection tests | 13 | TS-018: Synthetic event creates expected alert | EV-018: Alert timeline (pending) | SOC |
+
 | TH-019 | Unsafe containment | CT-019: Scoped response and dual approval | 13 | TS-019: Unauthorized freeze/reopen denied | EV-019: Action audit (pending) | SOC |
+
 | TH-020 | Undetected regression | CT-020: Risk-based CI and independent assurance | 14 | TS-020: Critical test set all passes | EV-020: Signed CI manifest (pending) | QA |
+
 | TH-021 | Unapproved risk | CT-021: Versioned control catalog and expiry | 15 | TS-021: Stale exception blocks promotion | EV-021: Release decision (pending) | Risk |
+
 | TH-022 | Duplicate posting | CT-022: Durable idempotency and hash binding | 03,05,08 | TS-022: One journal per approved intent | EV-022: SQL race results (pending) | Payments |
+
 | TH-023 | Lost message | CT-023: Transactional outbox and inbox | 08,13 | TS-023: Crash/redelivery preserves obligation | EV-023: Broker and SQL evidence (pending) | Integration |
+
 | TH-024 | Stale cache authorization | CT-024: Derived Redis only, SQL grants | 03,08 | TS-024: Revocation enforced with stale cache | EV-024: Cache fault test (pending) | Payments |
+
 | TH-025 | Split brain | CT-025: Independent exclusive writer fencing | 09,13,15 | TS-025: Old writer denied after failover | EV-025: Recovery evidence (pending) | Recovery |
+
 | TH-026 | Unbalanced ledger | CT-026: Atomic signed entries and procedure guards | 03,08 | TS-026: Zero sum by journal/currency | EV-026: Independent query (pending) | Financial control |
+
 | TH-027 | Ambiguous settlement | CT-027: Stable provider reference and independent reconciliation | 13,14 | TS-027: Uncertain outcome stays pending | EV-027: Provider simulator log (pending) | Financial control |
+
 | TH-028 | Sensitive telemetry | CT-028: Allowlisted fields and redaction | 12,13 | TS-028: No token or PII in captured telemetry | EV-028: Redaction report (pending) | SOC |
+
 | TH-029 | Supplier compromise | CT-029: Dependency policy and vendor controls | 10,15 | TS-029: Unapproved dependency blocks build | EV-029: SBOM and review (pending) | Procurement |
+
 | TH-030 | Unbounded resource exhaustion | CT-030: Quotas, concurrency limits and backpressure | 05,09,11 | TS-030: Overload bounded; no bypass | EV-030: Load report (pending) | SRE |
 
 All inherited evidence remains pending. QA-09–14 and QA-25 address core financial risks; QA-18/30 address release assurance; QA-20/24 address privacy; QA-27/32 address network and key controls. Original TS/EV identifiers remain canonical.
@@ -621,22 +750,39 @@ Restore 600 GiB at 100 MiB/s takes 102.4 min transfer lower bound; fixed stages 
 ### 7.3 Cost, telemetry and measurement
 
 | Bucket | Description | SGD/month |
+
 |---|---|---:|
+
 | C01 | Primary API/workers compute | 2,200.00000 |
+
 | C02 | SQL primary compute/license | 2,400.00000 |
+
 | C03 | SQL primary storage/backup | 650.00000 |
+
 | C04 | Redis primary | 480.00000 |
+
 | C05 | Service Bus primary | 720.00000 |
+
 | C06 | Primary/shared ingress and network | 1,800.00000 |
+
 | C07 | Registry and CI | 560.00000 |
+
 | C08 | Identity license | 2,120.00000 |
+
 | C09 | Operational telemetry platform | 1,997.46768 |
+
 | C10 | Protected evidence | 180.00000 |
+
 | C11 | Security tools | 400.00000 |
+
 | C12 | Primary/shared operations | 4,800.00000 |
+
 | C13 | Independent review | 1,200.00000 |
+
 | C14 | Nonprod incremental | 3,000.00000 |
+
 | C15 | Warm DR incremental | 4,800.00000 |
+
 | C16 | Supplier support | 500.00000 |
 
 Total 27,807.46768; annual 333,689.61216; per 30m eligible requests 0.000926916; per 3m independently reconciled transactions 0.009269156. Actual vs amortized cost must be separate; allocate shared meters once, reconcile to invoice, include incremental DR/nonprod and independently reviewed labor. No savings claim.
@@ -650,59 +796,103 @@ Telemetry cardinality 5 services×2 regions×3 environments×20 routes×6 outcom
 Fitness functions are automated or repeatable checks of architectural properties. They must bind to a specific artifact and environment; a passing namespace test cannot prove financial correctness. Hard gates fail closed; soft thresholds trigger review. Missing data is unknown, not pass. Operational runbooks define detection, owner, mitigation, abort, evidence and restoration; independent approval for writer activation and privileged changes.
 
 | Fitness ID | Scenario | Check | Frequency / evidence |
+
 |---|---|---|---|
+
 | FF01 | QA-15 | Project dependency DAG and forbidden references | Every PR / graph |
+
 | FF02 | QA-16 | Backward contract compatibility | Every contract change / version matrix |
+
 | FF03 | QA-09–13 | SQL race, authorization and invariant tests | Every release / independent expected manifest |
+
 | FF04 | QA-14 | Former writer exclusion and stale epoch rejection | Recovery drill / external fence evidence |
+
 | FF05 | QA-03 | Pool envelope with surge and termination | Every sizing change / measured safe capacity |
+
 | FF06 | QA-04,06 | Cache loss and unique backlog drain | Dependency change / fault report |
+
 | FF07 | QA-18,30 | Digest, scope, expiry, independent approval and lock | Every promotion / signed receipt |
+
 | FF08 | QA-20,28 | Sensitive field and label policy | Every telemetry change / sink report |
+
 | FF09 | QA-22 | Exclusive cost buckets and invoice bridge | Monthly / finance review |
+
 | FF10 | QA-27 | Allowed and denied network and identity paths | Every network/grant change / probes |
+
 | FF11 | QA-07,08,24 | Timed recovery and privacy replay | Approved drill / independent reconciliation |
+
 | FF12 | QA-19,21 | Telemetry gap and evidence custody | Release and incident drill / receipt inventory |
 
 ## 08 — Best practices and anti-patterns
 
 | Anti-pattern | Failure | Corrective action |
+
 |---|---|---|
+
 | Architecture by fashion | Pattern chosen before drivers | Scenario-first evaluation |
+
 | Diagram-only governance | Runtime drift invisible | Correspondence and fitness checks |
+
 | Distributed monolith | Coordinated release and remote calls | Cohesive ownership and contract tests |
+
 | Shared database as integration API | Hidden coupling and privilege bypass | Scoped authority and explicit contracts |
+
 | Cache as authorization | Stale grants | Transaction-local SQL check |
+
 | Exactly-once marketing | Duplicate external effect | Durable idempotency and reconciliation |
+
 | Availability at any cost | Split brain or missing audit | Fail-safe hard constraints |
+
 | Average-only benchmark | Tail and overload hidden | Offered/admitted/completed distributions |
+
 | Unlimited retry | Cascading failure | Deadline and retry budget |
+
 | Architecture test theater | Static pass mistaken for runtime proof | Independent positive/negative evidence |
+
 | Premature abstraction | Unnecessary complexity | Localize observed volatility |
+
 | Big-bang migration | Irreversible blast radius | Expand-contract and canary |
+
 | Cost per HTTP 200 | Wrong value denominator | Independently reconciled transaction |
+
 | Sampling mandatory audit | Missing evidence | Separate protected custody |
 
 ### 8.1 Inherited debt register (V-DOC)
 
 | ID | Source | Gap | Priority | Owner | Closure criterion |
+
 |---|---|---|---|---|---|
 
 | D01 | V-DOC roadmap vs Guide 15 title | Original reference architecture renamed; phase design must consolidate scope | P1 | Architect | Approve this integration baseline and roadmap change |
+
 | D02 | V-DOC guides 01,03,04 limitations | Fixture identity/tenant mappings, step-up not fully integrated | P0 | Identity | Real issuer and current-grant revocation tests |
+
 | D03 | V-DOC Guide 02 limitation | Identity lab not actual posting | P0 | Payments | Unified end-to-end approval and posting test |
+
 | D04 | V-DOC Guide 08 limitation | SQL Ledger example separate from financial transaction | P0 | DBA | Atomically required audit and journal; independent digest export |
+
 | D05 | V-DOC Guide 06 limitation | Key activation, recovery and actual HSM incomplete | P1 | Crypto | Rotation and historical restore drill |
+
 | D06 | V-DOC Guide 11 limitation | Diagnostic container and partial manifests not deployable banking system | P1 | Platform | Bicep deployment plus actual workload tests |
+
 | D07 | V-DOC Guide 12 limitation | Privacy sink receipts, restore replay and legal rules not integrated | P0 | Privacy | Quarantined restore and independent receipt tests |
+
 | D08 | V-DOC exact block reuse | Multiple copies of core API and SQL risk drift | P1 | Engineering | Single buildable repo and reviewed excerpts |
+
 | D09 | V-DOC guide validation notes | No compiled or executed evidence supplied; no empirical benchmarks | P0 | QA | CI evidence for same immutable artifact |
+
 | D10 | V-DOC link extraction | 14/15 lack explicit Markdown dependency links | P2 | Docs | Backlinks and anchor CI |
+
 | D11 | P integration concern | SQL Server local versus cloud database capabilities can diverge | P1 | DBA/platform | Feature matrix and actual target integration |
+
 | D12 | P integration concern | ACA + AKS increases cost, identity and network surface | P2 | Platform | Measured hosting decision; simplify if possible |
+
 | D13 | P integration concern | Central logging or policy outage could impair payments | P0 | SOC/payments | Fail-safe outage tests and mandatory audit path |
+
 | D14 | U | Legal scope, control ownership and current notices not signed off | P0 | Compliance | Entity-specific obligations register |
+
 | D15 | U | Provider compatibility, Mermaid rendering, source code correctness not proved | P1 | QA/docs | Pinned toolchain, render and compile report |
+
 | D16 | P integration concern | Cross-region fencing and external settlement ambiguity | P0 | Recovery | Exclusive ownership drill, independent expected manifest |
 
 All sixteen items remain open. Additional Phase 05 blockers: zone capacity, rollout overlap, SQL reserve, cache fallback, broker recovery, conflicting RTO, RPO, common-mode failure, telemetry scope/cardinality, and unimplemented approval/target-lock/cryptographic verification. P15 staging IPAM proposal 10.41.8.0/22 instead of 10.40.8.0/22 remains a proposed correction, not deployed. Guide 01 does not supersede these decisions. Prioritize financial integrity and release assurance before optional decomposition.
@@ -714,6 +904,7 @@ All sixteen items remain open. Additional Phase 05 blockers: zone capacity, roll
 Define scenario, fixture, immutable digest, environment, identity, workload seed, expected independent manifest, positive control, fault, stop condition and reviewer before running. Use Testcontainers for local SQL integration, xUnit for invariants, contract tests for version compatibility, BenchmarkDotNet for microbenchmarks, k6 for open-loop workload and controlled nonproduction Azure drills for actual service behavior. Record tool versions, commands, raw outcomes and confidence intervals. Run baseline, warmup, steady state, stress, dependency loss, recovery and repeated trials. Compare candidates with identical data distribution, workload, infrastructure budget, security controls and evidence. Never load-test production without separate authorization. Zero observed violations is not proof of impossibility; rule of three gives approximate upper 95% rate 3/n only for independent Bernoulli trials with zero failures, not a guarantee for correlated financial faults.
 
 | Test | Scenario | Acceptance evidence |
+
 |---|---|---|
 
 | T01 | QA-01 | p95 <=250 ms; report p99, rejects and timeouts; Open-loop k6 / raw histogram and outcome counts — NOT_EXECUTED |
@@ -902,46 +1093,78 @@ All gates below remain pending. A proposed threshold or static arithmetic pass i
 V-REF denotes limited public catalog verification on 24 December 2026, not full standards text or conformance. Other entries are official starting pointers, not individually retrieved or version-validated in this run.
 
 | ID | Reference | Status |
+
 |---|---|---|
+
 | R01 | [ISO/IEC/IEEE 42010:2022](https://www.iso.org/standard/74393.html) | V-REF: scope and edition |
+
 | R02 | [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) | V-REF: nine-characteristic model and edition |
+
 | R03 | [ISO standards catalog](https://www.iso.org/standards.html) — ISO/IEC 25019 quality in use | Pointer |
+
 | R04 | [SEI architecture research](https://www.sei.cmu.edu/) — QAW, ADD, ATAM, CBAM | Pointer |
+
 | R05 | [C4 model](https://c4model.com/) | Pointer |
+
 | R06 | [Microsoft Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/) | Pointer |
+
 | R07 | [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/) | Pointer |
+
 | R08 | [Azure Cloud Adoption Framework](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/) | Pointer |
+
 | R09 | [.NET architecture guides](https://learn.microsoft.com/en-us/dotnet/architecture/) | Pointer |
+
 | R10 | [C# documentation](https://learn.microsoft.com/en-us/dotnet/csharp/) | Pointer |
+
 | R11 | [ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/) | Pointer |
+
 | R12 | [EF Core](https://learn.microsoft.com/en-us/ef/core/) | Pointer |
+
 | R13 | [SQL Server](https://learn.microsoft.com/en-us/sql/) | Pointer |
+
 | R14 | [Azure SQL Managed Instance](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/) | Pointer |
+
 | R15 | [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/) | Pointer |
+
 | R16 | [AKS](https://learn.microsoft.com/en-us/azure/aks/) | Pointer |
+
 | R17 | [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/) | Pointer |
+
 | R18 | [Service Bus](https://learn.microsoft.com/en-us/azure/service-bus-messaging/) | Pointer |
+
 | R19 | [Microsoft Entra](https://learn.microsoft.com/en-us/entra/) | Pointer |
+
 | R20 | [Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/) | Pointer |
+
 | R21 | [Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/) | Pointer |
+
 | R22 | [Terraform](https://developer.hashicorp.com/terraform/docs) | Pointer |
+
 | R23 | [OpenTelemetry](https://opentelemetry.io/docs/) | Pointer |
+
 | R24 | [xUnit](https://xunit.net/) | Pointer |
+
 | R25 | [Testcontainers for .NET](https://dotnet.testcontainers.org/) | Pointer |
+
 | R26 | [NetArchTest](https://github.com/BenMorris/NetArchTest) | Pointer |
+
 | R27 | [ArchUnitNET](https://github.com/TNG/ArchUnitNET) | Pointer |
+
 | R28 | [BenchmarkDotNet](https://benchmarkdotnet.org/) | Pointer |
+
 | R29 | [k6](https://grafana.com/docs/k6/latest/) | Pointer |
+
 | R30 | [Google SRE books](https://sre.google/books/) | Pointer |
+
 | R31 | [Team Topologies](https://teamtopologies.com/) | Pointer |
+
 | R32 | [FinOps Foundation](https://www.finops.org/) | Pointer |
+
 | R33 | [MAS](https://www.mas.gov.sg/) | Pointer; entity-specific applicability unresolved |
+
 | R34 | [PDPC Singapore](https://www.pdpc.gov.sg/) | Pointer; legal review required |
+
 | R35 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Pointer |
-
-### Next guide
-
-Guide 02 — Requirements & Architecture Traceability (`requirements-architecture-traceability-decision-guide.md`): turn QA-01–QA-32 scenarios into a versioned requirements baseline, map business drivers and ASRs to architecture elements, ADRs, controls, tests and independently verifiable evidence; preserve original Phase 04/05 identifiers and unresolved targets. No knowledge assessment.
 
 ### Local validation record
 

@@ -11,6 +11,7 @@ Architecture style is a family of systems constrained by permitted elements, rel
 Targeted inspection of actual source files, including roadmap sequence, ADR sections, scenario/control/debt tables, capacity reconciliation and machine-readable requirements. Fingerprints identify exact bytes, not correctness. Phase 06 acceptance remains unknown.
 
 | Source | Bytes | SHA-256 |
+
 |---|---:|---|
 
 | architecture-fundamentals-quality-attributes-decision-guide.md | 90851 | `4e476f7a3796ddffc76bf6df5f692c041265e1182bc6ed99d929d1e97289bc58` |
@@ -28,18 +29,31 @@ Targeted inspection of actual source files, including roadmap sequence, ADR sect
 ADR-ARCH-001 prefers a cohesive modular payment core with independently scoped BFF, relay, settlement and reconciliation; ADR-ARCH-002 requires canonical versioned requirements and evidence-bound acceptance. This guide refines, not supersedes, them. The original 90 requirements remain unchanged. Source catalog contains repeated ADR references in some arrays (e.g. BR-01); treat graph edges as sets in generated views, propose normalization through change control rather than silently rewriting the baseline.
 
 ### Decomposition axes
+
 | Axis | Question | Boundary / evidence |
+
 |---|---|---|
+
 | Functional | What steps perform a use case? | Intake, approve, post; sequence tests |
+
 | Domain | Which language and invariants belong together? | Payment intent and journal; domain model |
+
 | Business capability | What outcome does the business own? | Payments vs reconciliation; capability owner |
+
 | Technical | What technical responsibility varies? | HTTP adapter, SQL adapter; dependency graph |
+
 | Data | Who may change authoritative facts? | SQL journal procedure; denied DML |
+
 | Deployment | What can be released independently? | Immutable image and release contract |
+
 | Runtime | What communicates or shares resources? | Process, thread, pool, queue; trace |
+
 | Organizational | Who changes and operates it? | Accountable team, on-call, budget |
+
 | Trust | Where is identity re-established? | Issuer, workload, tenant, SQL grant |
+
 | Consistency | Which effects must be atomic? | Journal, audit, idempotency, outbox |
+
 | Failure isolation | What can fail without harming others? | Bulkhead, quota, separate worker; fault drill |
 
 A component is a unit of responsibility; a module is an encapsulated code boundary; a service exposes a contract across a runtime boundary; a deployment unit is an independently promoted artifact. They need not map one-to-one. A bounded context is a semantic boundary, not necessarily a service. An aggregate protects invariants through its root; financial constraints spanning accounts may require a larger SQL transaction than one object aggregate. Do not use an aggregate rule to justify eventual debit/credit consistency. A transaction boundary defines atomic commit; a consistency boundary defines which facts must agree and when. A trust boundary requires explicit authorization even within a private network. Ownership includes operational and data stewardship, not merely repository access.
@@ -60,14 +74,23 @@ flowchart TD
 Cohesion means responsibilities change for related reasons. Coupling measures dependence, not simply number of calls. Information hiding exposes stable behavior while concealing representation. Encapsulation prevents unauthorized manipulation of state. Dependency inversion makes policy depend on abstractions owned by policy, not on SQL/HTTP implementation. Interface segregation avoids clients depending on irrelevant operations. A module may be cohesive yet have high incoming dependencies; stability is a consequence of who depends on it, not an instruction never to change it.
 
 | Coupling | Example | Mitigation / residual risk |
+
 |---|---|---|
+
 | Static | Project references infrastructure | Port and composition root; verify build graph |
+
 | Dynamic | HTTP dependency required at runtime | Deadline, fallback where safe; trace critical path |
+
 | Temporal | Both services must be online | Durable asynchronous obligation; eventual status |
+
 | Spatial | Hardcoded host address | Discovery and private DNS; shared DNS failure |
+
 | Semantic | Both interpret payment state differently | Versioned state machine and contract examples |
+
 | Shared data | Multiple services mutate same tables | Single procedure authority, read projections |
+
 | Change | One feature changes five repos | Co-locate invariant, measure co-change |
+
 | Connascence | Two parties must agree on a property | Explicit types, units, schema, tests |
 
 Connascence of name/type/meaning/position/algorithm is often static; execution order, timing, values and identity are dynamic. Prefer weaker forms across distant boundaries, but measure actual change and correctness. For example integer amount without currency and scale is connascence of meaning; a shared DTO cannot solve it. An implicit approval-before-post ordering is dangerous unless enforced by SQL state transition. Change amplification = affected independently owned units per business change; measure over a representative period, distinguish legitimate coordinated regulatory changes from accidental coupling.
@@ -80,30 +103,55 @@ Start with capability outcomes and domain language; identify invariant and autho
 ## 02 — Architecture and internal mechanisms
 
 ### Styles by abstraction level
+
 | Style | Mechanism | Benefits | Costs and selection criteria |
+
 |---|---|---|---|
+
 | Monolith | One deployable process/artifact (replicable) | Local calls and simple release | Shared failure and rollout; choose for cohesive invariants |
+
 | Layered | Presentation/application/domain/data responsibilities | Familiar dependency organization | Horizontal changes cross layers; enforce direction |
+
 | N-tier | Physical tiers separated by network | Independent infrastructure scaling | Network failure; layers need not be tiers |
+
 | Modular monolith | Encapsulated capability modules in one deployable | Local atomicity and clear ownership | Boundary erosion without enforcement |
+
 | Clean | Policy inside, details outside | Testable use cases | Excess ports if no real volatility |
+
 | Onion | Domain center, dependencies inward | Domain isolation | Mapping and composition overhead |
+
 | Hexagonal | Inbound/outbound ports and adapters | Replace transport/storage | Port contracts must express semantics |
+
 | Vertical slice | Group code by use case | Localized feature changes | Duplication or inconsistent shared invariants |
+
 | Microkernel | Stable core and extension interface | Controlled variability | Plugin trust, versioning and resource isolation |
+
 | Plugin | Dynamically or statically loaded extension | Optional features | In-process plugin is not a sandbox |
+
 | SOA | Contracted enterprise services | Integration across domains | Governance/broker complexity |
+
 | Microservices | Independently deployable capability services | Independent scaling and release | Distributed consistency, on-call and contract cost |
+
 | Event-driven | Producers publish facts, consumers react | Temporal decoupling | Duplicate, ordering, lag and schema evolution |
+
 | Event notification | Minimal event signals change | Small payload | Consumer callback creates dependency |
+
 | Event-carried state transfer | Event contains needed projection fields | Fewer callbacks | Staleness, privacy and versioning |
+
 | Event sourcing | Authoritative state reconstructed from event history | Temporal history | Replay, schema evolution, snapshots; not synonymous with audit |
+
 | CQRS | Separate command/query models | Read optimization | Projection lag; can use one DB |
+
 | Pipes and filters | Staged transformations | Composable processing | Backpressure and intermediate state |
+
 | Broker | Mediated message routing | Decoupled addressing | Broker availability and delivery semantics |
+
 | Space-based | Distributed in-memory processing/partitioning | High parallel throughput | Persistence/consistency risk; not ledger authority |
+
 | Serverless | Managed invocation and scaling | Less host operation | Cold starts, limits, idempotency, cost variability |
+
 | Cell-based | Independent bounded workload cells | Blast-radius containment | Routing, duplication, cross-cell invariants |
+
 | Distributed system | Networked components with partial failure | Geographic and workload separation | No global clock/atomicity by default |
 
 These are not one mutually exclusive taxonomy. Deployment choices (monolith/services/cells), internal dependency patterns (clean/onion/hexagonal), use-case organization (vertical slice), interaction (broker/event-driven), state model (event sourcing/CQRS) and hosting (serverless) can be composed. Event sourcing is not required for transactional outbox; SQL journal remains authoritative. A cell may host a modular monolith. A shared financial account cannot be assigned to two independently writable cells without a different approved consistency model.
@@ -164,6 +212,7 @@ A saga coordinates local transactions with compensations; compensation is a new 
 The following source rows are retained verbatim; original priorities and identifiers are not reinterpreted.
 
 | Threat | Concern | Control | Guide | Test | Evidence | Owner |
+
 |---|---|---|---|---|---|---|
 
 | TH-001 | Unmodeled trust boundary | CT-001: DFD inventory and threat review | 01 | TS-001: All sensitive flows mapped | EV-001: Reviewed model (pending) | Architecture |
@@ -227,6 +276,7 @@ The following source rows are retained verbatim; original priorities and identif
 | TH-030 | Unbounded resource exhaustion | CT-030: Quotas, concurrency limits and backpressure | 05,09,11 | TS-030: Overload bounded; no bypass | EV-030: Load report (pending) | SRE |
 
 | Debt | Source | Gap | Priority | Owner | Closure |
+
 |---|---|---|---|---|---|
 
 | D01 | V-DOC roadmap vs Guide 15 title | Original reference architecture renamed; phase design must consolidate scope | P1 | Architect | Approve this integration baseline and roadmap change |
@@ -262,6 +312,7 @@ The following source rows are retained verbatim; original priorities and identif
 | D16 | P integration concern | Cross-region fencing and external settlement ambiguity | P0 | Recovery | Exclusive ownership drill, independent expected manifest |
 
 | Priority | Cloud gap | Closure | Owner |
+
 |---|---|---|---|
 
 | P0 | GAP-A01: Writer fencing and settlement | partition drill excludes former writer; no unexplained effects | Recovery |
@@ -291,6 +342,7 @@ The following source rows are retained verbatim; original priorities and identif
 | P2 | GAP-A13: Documentation | anchor and semantic clone review | Docs |
 
 | ADR | Source decision | Status |
+
 |---|---|---|
 
 | ADR-CLOUD-001 | Managed-service-first Azure; ACA candidate; MI/VM compatibility | Proposed; execution pending |
@@ -324,6 +376,7 @@ The following source rows are retained verbatim; original priorities and identif
 | ADR-CLOUD-015 | Integrated reference architecture with explicit unresolved gates | Proposed; execution pending |
 
 | Fitness function | QA | Contract | Cadence/evidence |
+
 |---|---|---|---|
 
 | FF01 | QA-15 | Project dependency DAG and forbidden references | Every PR / graph |
@@ -353,17 +406,25 @@ The following source rows are retained verbatim; original priorities and identif
 ## 03 — Capability comparison matrices
 
 ### Candidate decompositions (P)
+
 | Candidate | Deployment and authority | Mandatory design screen | Main risk |
+
 |---|---|---|---|
+
 | A | Traditional layered monolith, all duties in one runtime | Reject as specified: independent reconciliation/custody collapse; could redesign | Broad privilege and change scope |
+
 | B | Cohesive modular monolith, clean/hexagonal core | Conditional: separate independent duties required; B alone not sufficient | Shared release and failure domain |
+
 | C | Modular core plus separate BFF, relay, settlement, reconciliation and custody | Eligible for design comparison; no executed gates | SQL common bottleneck, multiple workload contracts |
+
 | D | Distributed intake, authorization orchestration and posting; one SQL authority; separate support | Eligible only if posting rechecks current grants and all effects atomic | Synchronous latency and trust, extra pools |
+
 | E | Independently writable distributed financial services for same accounts | Reject: no single authority or exclusive writer guarantee | Split brain and non-atomic financial effects |
 
 B may be evaluated as a core design but cannot be selected as full system until independent duties are added (then effectively C). A/E not ranked. Scores below are illustrative engineering judgments, not evidence. Hard gates cannot be traded for a higher score.
 
 | Criterion | Weight | B (conditional) | C | D | Rationale |
+
 |---|---:|---:|---:|---:|---|
 
 | Financial correctness | 15 | 5 | 5 | 4 | Local transaction; D must recheck across network |
@@ -398,12 +459,19 @@ Weighted scores B=3.72, C=4.31, D=3.48. C preferred among eligible designs. Weig
 Vary deployment independence and scalability weights together while holding others constant and renormalizing. D gains one point per unit weight on each relative to C. Determine break-even from weighted difference, not a visual impression. Reassess scores with measured evidence; changing team shape may change both weights and scores. Even if D wins, mandatory gates still apply.
 
 | Boundary | C authority | D authority | Prohibited |
+
 |---|---|---|---|
+
 | Payment command | Core procedure | Posting procedure | Intake direct journal writes |
+
 | Authorization | Current SQL grants | Current SQL grants at commit | Remote allow response treated as permanent proof |
+
 | Read view | Derived Redis/SQL | Derived Redis/SQL | Cache grants or balances as authority |
+
 | Integration | SQL outbox, Bus transport | Same | Broker as journal |
+
 | Settlement | Provider receipt + SQL obligation | Same | Blind retry after uncertain outcome |
+
 | Evidence | Independent custodian | Same | Runtime approving/deleting own evidence |
 
 ## 04 — Decision trees and selection criteria
@@ -575,6 +643,7 @@ Verify actual library API/version before compiling. Assembly tests cannot see al
 Dependencies below are required logical access relationships, not a full runtime call graph. Platform provisioning edges are separate.
 
 | ID | Component | Capability | Owner | Interface | Data authority | Trust | Transaction | Dependencies | Deployment |
+
 |---|---|---|---|---|---|---|---|---|---|
 
 | CMP-01 | BFF | Customer interaction | Channel team | HTTPS API | No financial writes | Customer/workload boundary | None | CMP-02 | BFF |
@@ -605,6 +674,7 @@ Dependencies below are required logical access relationships, not a full runtime
 Every original requirement has a primary proposed accountable component below; secondary allocations remain necessary for end-to-end verification. D splits CMP-02 into intake, orchestration and posting; FR-01 moves to intake, FR-02 preflight to orchestration but authoritative approval remains SQL, FR-03/04 to posting/SQL; all other allocations retained until reviewed. No baseline mutation. Each row preserves source test ID, controls and ADR references (deduplicated display only); QA mapping for QR follows original scenario numbering. Evidence text comes from source catalog, not new execution. All status proposed/pending.
 
 | Requirement | Primary C allocation | D allocation | QA | Controls | ADRs | Test | Evidence requirement |
+
 |---|---|---|---|---|---|---|---|
 
 | BR-01 | CMP-08 | CMP-08 | See source graph | CT-026, CT-027 | ADR-ARCH-001, ADR-CLOUD-010, ADR-CLOUD-011, ADR-CLOUD-002, ADR-CLOUD-004, ADR-CLOUD-005, ADR-CLOUD-003, ADR-CLOUD-007, ADR-CLOUD-014, ADR-CLOUD-012, ADR-CLOUD-006, ADR-CLOUD-009, ADR-CLOUD-013, ADR-ARCH-003 | RT-BR-01 | Expected versus actual manifest |
@@ -809,24 +879,43 @@ Extract notification projection first (non-authoritative, asynchronous). Shadow 
 ## 07 — Performance, security and operations
 
 ### Inherited P13–P15 model (I; source Phase05 §07)
+
 | Model | Calculation / result | Interpretation |
+
 |---|---|---|
+
 | Demand | 30m eligible requests/month, 3m reconciled payments/month; 1200 peak, 2000 stress rps | Peak mix 20% offered writes, not monthly mix |
+
 | CPU | 4ms/request, .5 core × .65 = .325 core effective; 81.25 rps/replica | Not benchmark |
+
 | Steady | ceil(1200/81.25)=15; ceil(2000/81.25)=25 | No zone loss |
+
 | Zone | 3×ceil(steady/2)=24/39 | Balanced warm placement, one zone loss |
+
 | Rollout | 24+6+3=33; 39+10+3=52 | 25% surge rounded up + terminating |
+
 | SQL | 33×4+140=272; 33×3+140=239; 52×3+140=296 | 140=80 settlement+20 relay+40 ops |
+
 | Reserve | 296/.8=370 safe envelope | Not engine max; measure throughput and waits |
+
 | Cache | 960−250=710 shed; min hit 1−250/960=73.96% | Preserve writes |
+
 | Queue | 66000/(350−240)=600s | Unique completions, constant rates, no startup |
+
 | Restore | 600GiB×1024/100MiB/s/60 +55=157.4min | Misses 120; 30/60 earlier unresolved |
+
 | RPO | 78s vs 60s proposed | 18s gap |
+
 | Log | 240×32KiB=7.5MiB/s; 30% reserve 9.75 | Measure log rate governance |
+
 | IOPS | 960×6+240×4=6720 | G10 model; not write-only 2880 |
+
 | Network | 1200×6KiB×8×1.3=76.677 Mbit/s | Decimal Mbit, excludes other traffic |
+
 | Redis | (500k×780B×1.25+100MB)/.7=839.286MB | Decimal MB, skew/overhead unmeasured |
+
 | Telemetry | 468k series×86400/30×30=40.4352b samples/month | Conflicts with 50m budget; <=578.7 avg series |
+
 | Cost | S$27,807.46768/month /3m = .009269156 SGD/payment | Exclusive buckets; not bill |
 
 Phase05 common-mode model q=.001 independent regional unavailability, c=.0005 common-mode: c+(1−c)q²=.0005009995; 21.6432 min/30d before switching, exceeds 21.6min candidate 99.95% time budget. Shared identity, DNS, deployment, SQL and provider may dominate. Do not multiply dependent availability as independent. Request-based SLO distinct from time-based illustration.
@@ -846,36 +935,63 @@ Queueing M/M/1 illustration service100/s, arrival70/s => mean system time1/(100�
 P13 exclusive baseline is not a decomposition-specific bill. New D delta scenario: extra compute S$600, network S$180, telemetry S$120, operations 12h×100=S$1200, independent review 2h×120=S$240; total S$2340/month, revised S$30,147.46768, unit .010049156/payment. No overlap assumed; reconcile C01/C06/C09/C12/C13 and actual invoice before adoption. P14 separate release delta S$520 not automatically added. If extraction saves 30 engineering hours/month at S$100/h, gross S$3000, net S$660/month; one-time migration S$18000 yields 27.27 months simple payback. If only 15h saved, net negative S$840/month. Include opportunity cost, incident risk, decommissioning and discounting in real decision. Change amplification example 20 changes affecting 50 independently owned units =2.5 units/change; target reduction to1.5 requires 30 total unit touches. Count actual PR/release coordination, not LOC. Cost of delay S$5000/week ×4 weeks =S$20000 illustrative; not a justification to waive controls.
 
 ### Security and operational boundaries
+
 | Workload | Allowed | Explicit denial |
+
 |---|---|---|
+
 | BFF | Core API, session | SQL journal DML, Bus admin |
+
 | Core | Approved SQL procedures, derived cache | Direct DML, grant management |
+
 | Relay | Outbox lease and Bus send | Receive/admin, journal mutation |
+
 | Settlement | Bus receive, obligation procedure, approved provider | Arbitrary egress, ledger direct writes |
+
 | Reconciler | Read SQL/provider receipts, submit evidence | Posting, modifying receipts |
+
 | Custodian | Verify and retain evidence | Runtime self-approval |
+
 | Delivery | Scoped Bicep target | Financial writer activation |
+
 | Terraform lab | Own state/RG | Bicep-owned/prod resources |
 
 Private prod/nonprod/DR routing, staging IPAM correction pending. Verify DNS/TCP/TLS/authorization separately. A service mesh cannot prove business authorization. Bound telemetry labels (no tenant/payment ID metric labels); trace correlation with redaction; mandatory audit unsampled and independent. Source Phase05 telemetry stress 950.4m requests/month differs from 30m accounting model; sampled traces256.608 vs8.1GB, total ingestion433.632 vs129.9GB. Do not claim savings without measured coverage and invoice.
 
 ## 08 — Best practices and anti-patterns
+
 | Anti-pattern | Failure mechanism | Corrective action / evidence |
+
 |---|---|---|
+
 | Distributed monolith | Lockstep releases and synchronous dependency chain | Co-locate or version contracts; measure coordination |
+
 | Shared database coupling | Cross-service table writes | Procedure authority and owned schemas; denied DML |
+
 | Chatty services | Per-field remote calls | Coarse command; trace call count |
+
 | Cyclic service dependencies | Cascading timeout and release cycle | Break via ownership or durable event; DAG check |
+
 | Anemic services | CRUD wrappers around shared rules | Behavior and invariant ownership |
+
 | Premature microservices | Complexity before measured need | Modular core, extraction trigger |
+
 | Nanoservices | Tiny responsibility with disproportionate overhead | Merge cohesive capabilities |
+
 | Excessive abstraction | Indirection without variation | Simplify ports; measure change |
+
 | Inappropriate shared library | Shared domain model forces coordinated upgrades | Stable contracts; small technical utilities |
+
 | Event spaghetti | Hidden workflows and cyclic reactions | Explicit state machine, correlation, termination |
+
 | Shared ownership | Nobody accountable for failures | One owner per capability, independent review |
+
 | Accidental distributed transaction | Remote call inside SQL transaction | Durable obligation after commit |
+
 | Cache as authority | Stale authorization or balance | SQL current grants and bounded fallback |
+
 | Dual writer migration | Split brain | Exclusive external fence, independent reconciliation |
+
 | Evidence by assertion | Self-reported success | Expected manifest and independent custody |
 
 All D01–D16 and GAP-A01–13 remain open. Phase06 implementation unknown. Do not infer that this proposed decomposition resolves capacity, privacy, security or regulatory gaps.
@@ -974,7 +1090,9 @@ Ca/Ce here count declared logical access edges, not compiled package dependencie
 
 ### Integrated laboratories and acceptance tests (P, not executed)
 Each lab uses authorized synthetic sandbox, pinned artifacts, independent expected manifest and explicit cleanup. Record artifact digest, baseline hash, target, tool versions, start/end, actual observations, failures and independent reviewer. Never use production credentials or real customer data.
+
 | Lab / test | Procedure | Acceptance / evidence |
+
 |---|---|---|
 
 | L03-01 / T03-01 | Capability mapping: Map payment and reconciliation language to modules and owners | No unowned capability; reviewed context map |
@@ -1109,38 +1227,67 @@ Do not set PASS from an authored test. Actual Python fixture above does not exec
 Pointers only; not newly retrieved or version-verified. Consult actual applicable versions and licensing before implementation.
 
 | Topic | Reference |
-|---|---|
-| Architecture description | https://www.iso.org/standard/74393.html |
-| Product quality | https://www.iso.org/standard/78176.html |
-| Architecture styles | https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/ |
-| Architecture patterns | https://learn.microsoft.com/en-us/azure/architecture/patterns/ |
-| DDD and microservices | https://learn.microsoft.com/en-us/dotnet/architecture/microservices/ |
-| .NET architecture | https://learn.microsoft.com/en-us/dotnet/architecture/ |
-| C4 | https://c4model.com/ |
-| Team Topologies | https://teamtopologies.com/ |
-| SEI architecture | https://www.sei.cmu.edu/ |
-| CQRS | https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs |
-| Saga | https://learn.microsoft.com/en-us/azure/architecture/patterns/saga |
-| Strangler fig | https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig |
-| SQL transactions | https://learn.microsoft.com/en-us/sql/t-sql/language-elements/transactions-transact-sql |
-| SQL MI | https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/ |
-| SqlClient | https://learn.microsoft.com/en-us/sql/connect/ado-net/ |
-| EF Core | https://learn.microsoft.com/en-us/ef/core/ |
-| Service Bus | https://learn.microsoft.com/en-us/azure/service-bus-messaging/ |
-| Azure Managed Redis | https://learn.microsoft.com/en-us/azure/redis/ |
-| ACA | https://learn.microsoft.com/en-us/azure/container-apps/ |
-| AKS | https://learn.microsoft.com/en-us/azure/aks/ |
-| Entra | https://learn.microsoft.com/en-us/entra/ |
-| Key Vault | https://learn.microsoft.com/en-us/azure/key-vault/ |
-| Bicep | https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/ |
-| Terraform | https://developer.hashicorp.com/terraform/docs |
-| OpenTelemetry | https://opentelemetry.io/docs/ |
-| NetArchTest | https://github.com/BenMorris/NetArchTest |
-| xUnit | https://xunit.net/ |
-| Testcontainers | https://dotnet.testcontainers.org/ |
-| BenchmarkDotNet | https://benchmarkdotnet.org/ |
-| k6 | https://grafana.com/docs/k6/latest/ |
-| SRE | https://sre.google/books/ |
 
-### Next guide — 07.04 Domain & Context Mapping
-Roadmap practical objective: create a context map and integration contracts. Reuse this proposed component overlay and actual Guide02 catalog; distinguish bounded context, aggregate, module and deployment unit. Define upstream/downstream relationships, published language, anti-corruption layers, context ownership, payment/ledger/settlement/reconciliation semantics, contract evolution and independent evidence. Preserve all inherited IDs and open gaps. ADR-ARCH-004 proposed. No knowledge assessment.
+|---|---|
+
+| Architecture description | https://www.iso.org/standard/74393.html |
+
+| Product quality | https://www.iso.org/standard/78176.html |
+
+| Architecture styles | https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/ |
+
+| Architecture patterns | https://learn.microsoft.com/en-us/azure/architecture/patterns/ |
+
+| DDD and microservices | https://learn.microsoft.com/en-us/dotnet/architecture/microservices/ |
+
+| .NET architecture | https://learn.microsoft.com/en-us/dotnet/architecture/ |
+
+| C4 | https://c4model.com/ |
+
+| Team Topologies | https://teamtopologies.com/ |
+
+| SEI architecture | https://www.sei.cmu.edu/ |
+
+| CQRS | https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs |
+
+| Saga | https://learn.microsoft.com/en-us/azure/architecture/patterns/saga |
+
+| Strangler fig | https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig |
+
+| SQL transactions | https://learn.microsoft.com/en-us/sql/t-sql/language-elements/transactions-transact-sql |
+
+| SQL MI | https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/ |
+
+| SqlClient | https://learn.microsoft.com/en-us/sql/connect/ado-net/ |
+
+| EF Core | https://learn.microsoft.com/en-us/ef/core/ |
+
+| Service Bus | https://learn.microsoft.com/en-us/azure/service-bus-messaging/ |
+
+| Azure Managed Redis | https://learn.microsoft.com/en-us/azure/redis/ |
+
+| ACA | https://learn.microsoft.com/en-us/azure/container-apps/ |
+
+| AKS | https://learn.microsoft.com/en-us/azure/aks/ |
+
+| Entra | https://learn.microsoft.com/en-us/entra/ |
+
+| Key Vault | https://learn.microsoft.com/en-us/azure/key-vault/ |
+
+| Bicep | https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/ |
+
+| Terraform | https://developer.hashicorp.com/terraform/docs |
+
+| OpenTelemetry | https://opentelemetry.io/docs/ |
+
+| NetArchTest | https://github.com/BenMorris/NetArchTest |
+
+| xUnit | https://xunit.net/ |
+
+| Testcontainers | https://dotnet.testcontainers.org/ |
+
+| BenchmarkDotNet | https://benchmarkdotnet.org/ |
+
+| k6 | https://grafana.com/docs/k6/latest/ |
+
+| SRE | https://sre.google/books/ |

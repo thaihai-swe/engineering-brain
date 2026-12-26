@@ -1,6 +1,6 @@
 # Guide 06 — Compute Architecture Decision Guide
 
-**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.06 of 15 | ADR-CLOUD-006**  
+**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.06 of 15 | ADR-CLOUD-006**
 **Baseline:** 13 December 2026. **Status:** authored design and laboratory workbook; selected official reference checks; execution and approval pending.
 
 ## 01 — Core principles and mental models
@@ -1089,15 +1089,3 @@ V-REF identifies a limited claim checked against official search results during 
 ### 12.1 Cross-guide handoff
 
 Read [master roadmap](enterprise-engineering-master-roadmap.md), [Phase 04 integration](phase-04-security-engineering-integration-review.md), [Guide 01](cloud-architecture-fundamentals-decision-guide.md), [Guide 02](cloud-landing-zones-governance-decision-guide.md), [Guide 03](cloud-infrastructure-as-code-decision-guide.md), [Guide 04](cloud-networking-decision-guide.md), and [Guide 05](cloud-identity-iam-decision-guide.md). Relative links assume sibling files; repository layout not verified. Guide 06 establishes compute placement and benchmark contract; Guide 07 builds reproducible images, Guide 08 introduces Kubernetes, Guide 09 proves production orchestration, Guide 10 integrates managed data, Guide 11 proves recovery, Guide 12 observes runtime, Guide 13 validates costs, Guide 14 governs releases, Guide 15 integrates reproducible private cloud. Prior gates stay open.
-
-### 12.2 Recommended next step — Guide 07: Container Engineering
-
-**Proposed filename:** `cloud-container-engineering-decision-guide.md`. Roadmap evidence: build and scan a reproducible container. Carry forward the same banking API contract and ADR-CLOUD-001–006.
-
-> Create a comprehensive cloud-container-engineering-decision-guide.md Markdown file as Guide 07 of Phase 05 — Cloud & Infrastructure Engineering Handbook, following our established 12-section engineering knowledge base standard and enterprise-engineering-master-roadmap.md. Include OCI image/runtime specifications, namespaces, cgroups, Linux capabilities, seccomp, AppArmor, containerd, runc, Docker architecture, image layers, overlay filesystems, registries, Dockerfiles, multi-stage builds, BuildKit, build contexts, caching, reproducible builds, multi-architecture images, .NET 10 and C# 14 container publishing, ASP.NET Core, EF Core, chiseled/distroless images, non-root execution, read-only filesystems, PID 1, signals, graceful shutdown, health probes, CPU and memory limits, garbage collection, container networking, DNS, volumes, temporary storage, secrets, managed identity, Azure Container Registry, private connectivity, repository permissions, immutable digests, SBOM, SLSA provenance, signing and verification, vulnerability scanning, Trivy, Defender for Cloud, supply chain policy, Docker Compose for isolated local labs, Testcontainers, xUnit, ACA, AKS, Bicep, independently owned Terraform labs, GitHub Actions and Azure DevOps, OpenTelemetry, image pull and startup performance, build cache economics, image size calculations, security testing, runtime hardening, rollout and rollback, image lifecycle and retirement. Reuse the Phase 04 banking capstone and ADR-CLOUD-001–006. Include Mermaid diagrams, comparison matrices, decision trees, reusable implementation examples, integrated labs, enterprise banking scenarios, performance and cost calculations, anti-patterns, verification matrix, production readiness checklist, ADR-CLOUD-007, official technical references, and recommended next step for Guide 08 — Kubernetes Fundamentals. Demonstrate a reproducible build and scan using synthetic workloads, digest-bound evidence and negative security tests. Distinguish executed evidence from proposed examples. No knowledge assessment.
-
-### 12.3 Validation limitations
-
-Authored reference guide and selected official search-result checks only. Structural and arithmetic checks are recorded below. No cloud deployment, Bicep/Terraform validation, .NET compilation, actual benchmark, runtime fault injection, security testing, Mermaid rendering or independent approval was performed. Code fragments and module contracts require implementation and exact dependency/version verification. No live price quotation or legal determination was obtained. No previous handbook files were changed.
-
-**Structural validation:** 12 ordered headings, paired fence delimiters, sequential 36 lab, 54 test, 50 gate and 64 reference identifiers verified using Python. Selected CPU, memory, availability and cost arithmetic checked. This does not validate code or diagrams. Tool discovery: az: not found, terraform: not found, dotnet: not found, mmdc: not found.

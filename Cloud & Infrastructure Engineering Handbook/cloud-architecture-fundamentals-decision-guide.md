@@ -1,6 +1,6 @@
 # Guide 01 — Cloud Architecture Fundamentals Decision Guide
 
-**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.01 of 15**  
+**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.01 of 15**
 **Baseline:** 13 December 2026 | **ADR:** ADR-CLOUD-001 | **Status:** authored design, selected reference checks; execution pending.
 
 ## 01 — Core principles and mental models
@@ -899,7 +899,7 @@ Every box starts unchecked. Documentation completion does not close a gate. Assi
 
 **Title:** Select a managed-service-first Azure deployment model for the synthetic banking cell, with explicit compatibility and recovery exceptions.
 
-**Status:** Proposed; neither production approved nor deployed.  
+**Status:** Proposed; neither production approved nor deployed.
 **Decision owners:** Enterprise architecture, platform engineering, database owner, business service owner; independent review by security/risk, finance and legal where applicable.
 
 **Context:** The Phase 04 banking design requires transaction-local authorization, one financial authority, durable obligations, tenant separation, private connectivity and verifiable recovery. Phase 05 must provision a reproducible environment without duplicating the application. Candidate public-cloud infrastructure must meet approved residency, supplier, audit, cost and exit constraints.
@@ -979,15 +979,3 @@ Reference ledger: V-REF denotes relevant official search result retrieved during
 | [Master roadmap](enterprise-engineering-master-roadmap.md) | 15 Phase 05 guides; reproducible private cloud banking environment |
 
 Guide 01 delivers a provisional model selection and planning workbook. It does not create a new cloud environment, close Phase 04 debt or mark an operational control effective. The exact source path layout for the user's repository is unknown; relative links assume sibling Markdown files.
-
-### 12.2 Recommended next step — Guide 02: Cloud Landing Zones & Governance
-
-**Proposed filename:** `cloud-landing-zones-governance-decision-guide.md`. Roadmap evidence: design isolated dev/test/prod environments. Translate ADR-CLOUD-001 into a governed resource hierarchy, subscription vending, identity, connectivity, centralized logs, policy and cost ownership before deploying the banking cell.
-
-Ready-to-use creation prompt:
-
-> Create a comprehensive cloud-landing-zones-governance-decision-guide.md Markdown file as Guide 02 of Phase 05 — Cloud & Infrastructure Engineering Handbook, following our established 12-section engineering knowledge base standard and the enterprise-engineering-master-roadmap.md. Include Azure Cloud Adoption Framework, platform and application landing zones, management group hierarchy, subscriptions, resource groups, subscription vending, environment isolation, tenant strategy, Azure RBAC, PIM, workload identity, Azure Policy definitions, initiatives, assignments, exemptions and remediation, resource locks, naming and tagging, FinOps budgets, cost allocation, hub-spoke and Virtual WAN trade-offs, private DNS, private endpoints, centralized connectivity, logging, Defender for Cloud, Sentinel, security baselines, policy as code, Bicep and Terraform modules, GitHub Actions or Azure DevOps federated deployment, change approval, drift detection, disaster recovery governance, regional restrictions, MAS TRM and outsourcing considerations, risk registers, control-to-evidence traceability, enterprise banking scenarios, Mermaid diagrams, comparison matrices, decision trees, integrated implementation laboratories, cost and quota calculations, testing, production readiness checklist, ADR-CLOUD-002, official technical references and recommended next step for Guide 03 — Infrastructure as Code. Reuse ADR-CLOUD-001 and Phase 04 security capstone; demonstrate isolated dev/test/prod design with denied cross-environment access. Distinguish verified references, proposed design and actual executed evidence. No knowledge assessment.
-
-### 12.3 Validation limitations
-
-This is authored teaching and decision material. Structural checks (section order, paired code fences and sequential test/gate/lab identifiers) are performed separately after authoring. The container has no .NET SDK, Docker, Azure CLI, Terraform or Mermaid CLI in PATH at inspection. No compilation, IaC validation, policy evaluation, live region/SKU discovery, Mermaid rendering, cloud deployment, load/chaos test or legal applicability approval occurred. Numerical examples are hypothetical and checked arithmetically; no current provider price or actual performance is claimed. Code examples deliberately omit full application infrastructure, identity setup and secure production configuration; adapt and test in an authorized isolated environment. No original source document was modified. No knowledge assessment is included.

@@ -9,14 +9,23 @@ Evidence notation: V-DOC = observed source record; P = proposal; I = illustrativ
 Change impact analysis asks what must be reconsidered when a baseline changes. A change request records business driver, exact old/new versions, scope, owner, alternatives, migration and rollback constraints. Classify changes as documentation-only, compatible candidate, breaking, critical financial/security, or emergency; classification is provisional until evidence is reviewed. An emergency does not waive financial constraints. A change to rounding, issuer mapping or authorization may be one line yet invalidate many controls.
 
 | Discipline | Question | Output |
+
 |---|---|---|
+
 | Source impact | Which symbols and compiled callers change? | Build/test selection |
+
 | Dependency analysis | Which packages and services rely on a capability? | Graph and inventory |
+
 | Lineage | Where does data originate and transform? | Provenance paths |
+
 | Threat modeling | What new abuse paths appear? | Threat/control updates |
+
 | Risk assessment | What loss and uncertainty change? | Treatment and owner |
+
 | Architecture evaluation | Does design meet quality scenarios? | Trade-offs |
+
 | Regression testing | Does observed behavior remain correct? | Scoped test results |
+
 | Change approval | Is residual risk acceptable for exact scope? | Independent decision |
 
 Structural coupling is a reference; runtime coupling is a call or shared resource; temporal coupling requires simultaneous availability; semantic coupling shares meaning; deployment coupling requires coordinated rollout; organizational coupling requires coordination across owners. None implies all others. Change amplification measures touched units per business change; count independently owned deployables separately from files. Forward impact follows effects to consumers; backward analysis finds prerequisites and authority sources. Direct impacts are one hop; transitive impacts follow multiple hops; cascading failures require a separate failure propagation model. Cross-domain, cross-system, infrastructure, data, integration, security, compliance, operations and financial effects must each be reviewed.
@@ -58,15 +67,25 @@ BFS uses a queue and visited set, O(V+E); DFS uses stack or recursion, useful fo
 ## 03 — Capability comparison matrices
 
 | Change | Compatibility concern | Required owner review |
+
 |---|---|---|
+
 | API optional field | Strict parsers, hash, privacy | Channel and payments |
+
 | Event semantic change | Old replay and consumer meaning | Integration and settlement |
+
 | SQL schema | Old binaries, locks, data conversion | DBA and financial control |
+
 | Identity issuer | Stable tenant/actor mapping, current grants | Identity and security |
+
 | Network | DNS, routes, TLS, target grants | Platform and security |
+
 | Retention | Holds, restored copies, replay | Privacy and records |
+
 | Recovery | Exclusive writer and external receipts | Recovery and financial control |
+
 | Telemetry | Sensitive labels, cardinality | SRE and privacy |
+
 | Governance policy | Delegation, evidence scope | Risk and audit |
 
 Backward compatibility means new consumer reads old producer data; forward compatibility means old consumer reads new data (state the direction explicitly). Structural schema compatibility does not establish semantic compatibility. Rolling upgrade requires both versions coexist. Expand-contract adds compatible structures, backfills, switches, observes, then removes old structures. Branch by abstraction introduces an adapter seam; strangler fig replaces capabilities gradually. Shadow traffic must suppress financial effects; parallel run compares outputs without dual financial authority. Progressive delivery limits exposure but cannot excuse an invariant violation. Irreversible migrations require forward repair, not blind restore.
@@ -217,15 +236,25 @@ sequenceDiagram
 ### Additional change scenarios
 
 | Scenario | Key migration condition | Required evidence |
+
 |---|---|---|
+
 | SQL Server engine upgrade | Feature/compatibility and plan regression; downgrade may be impossible | Restore rehearsal, concurrency and query plans |
+
 | SQL MI migration | Private connectivity, feature parity, exclusive cutover | Reconciliation and former writer exclusion |
+
 | Redis replacement | Generation rebuild, no authority transfer | Cache loss and bounded fallback |
+
 | Conditional AKS | Justified independent workload, private identity, zone placement | Capacity, network and upgrade drills |
+
 | Identity issuer | Explicit issuer/subject mapping, no tenant alias | Revocation race and cross-tenant denial |
+
 | Writer fencing | External exclusion before higher epoch activation | Partition and stale-writer tests |
+
 | Bicep/Terraform transfer | Freeze changes, remove old ownership before new | State/import and target lease receipts |
+
 | Telemetry schema | Bounded labels, no sensitive fields | Cardinality and redaction tests |
+
 | Provider replacement | Stable references, outstanding obligations tracked | Parallel read-only reconciliation and exit drill |
 
 ## 07 — Performance, security and operations
@@ -233,15 +262,25 @@ sequenceDiagram
 Inherited I baseline: 1,200 rps peak, 2,000 stress, 30m eligible requests and 3m independently reconciled transactions/month; 24/39 zone-resilient replicas; 33/52 rollout processes. At 0.5 CPU and 65% utilization with 4ms demand, 81.25 rps per replica; 16 surviving peak replicas support 1,300 rps theoretically. Placement and latency unverified. SQL stress 52×3+140=296 connections; 20% reserve requires 370 safe envelope. Adding 12 old-version processes at 3 each gives 332, envelope 415; cannot assume SQL engine supports it. Peak 33×3+140=239. Cache outage: 960 read/s offered, cap 250, shed/degrade 710; preserve 240 writes. Queue backlog 66,000 / (350−240)=600 seconds ideal; with 60s zero-completion startup backlog becomes 80,400 and total recovery 790.9s. Regional warm recovery illustrative 53min; isolated restore 157.4min; RTO 30/60/120 unresolved, candidate RPO 60s not approved. Last recovered timestamp gap 78s fails candidate. Telemetry stress 36,000 label combinations ×13 histogram series =468,000 series; 30s scrape yields 40.4352 billion samples/30d. Avoid tenant/payment labels.
 
 | New I model | Calculation | Result |
+
 |---|---|---|
+
 | Change amplification | 50 touched units /20 changes | 2.5 |
+
 | Weighted blast radius | 3 critical×5 +4 major×3 +8 minor×1 | 35 points, not loss probability |
+
 | Critical path | expand 2d + max(backfill 3d, consumer 4d) + verify 2d + switch 1d | 9 days |
+
 | Compatibility overlap | S$600/month ×2 months | S$1,200 |
+
 | Regression selection | 24 selected /90 candidate requirement tests | 26.7%, not coverage |
+
 | Evidence backlog | 18 +4×(12−10) | 26 reviews |
+
 | Cost of delay | 3 weeks ×S$2,000/week | S$6,000 |
+
 | Rollback labor | 12h ×S$120/h | S$1,440 excluding harm |
+
 | Risk-adjusted migration | S$18k migration +0.1×S$20k loss +S$1.2k overlap | S$21,200 expected cost |
 
 Baseline expenditure S$27,807.46768/month; 36 months plus S$18k transition = S$1,019,068.84. Avoid double counting overlap and transition. Expected cost cannot authorize mandatory invariant violations. Fan-in/fan-out and reachability are computed on explicit edge profiles; high-degree control nodes may reflect mapping style rather than runtime centrality. For CHG-001, the union closure includes 47 nodes including seed; not a complete impact count. Approval invalidation is triggered by digest/scope/definition/assumption changes even if no graph path exists.
@@ -261,7 +300,6 @@ python validate-architecture-change-impact.py architecture-dependency-graph.json
 E: Structural diagnostics []; 12 negative fixtures; 4 arithmetic assertions; release BLOCKED. Fixtures cover duplicate node, missing endpoint, unknown type, wrong direction token, empty owner, forbidden authority marker, incomplete impact, invalid evidence declaration, migration cycle, unsupported compatibility, unsupported approval and unsupported release. The validator recomputes union reachability and topological order. It rejects all approvals rather than verifying signatures. It does not verify actual relationship semantics, complete ownership, all identifier families, runtime inventory, schema compatibility, SCC implementation, source hashes at runtime or evidence population. No cloud deployment, C# compilation, SQL execution, Rego execution, Mermaid rendering or external documentation verification.
 
 ### Integrated laboratories (plans, not executed)
-
 
 **Lab CHG-001 — Optional payment field.** Use synthetic data and isolated environment. Seed `IC-01`; modeled direct 4, additional transitive 42, evidence requirements 0. Reproduce closure, ask owners for missing dependencies, inject incompatible or failed migration, verify mandatory financial and security invariants, capture raw results and exact digest, independently review before switch. Expected outcome: no unexplained effects; unknown evidence blocks acceptance.
 

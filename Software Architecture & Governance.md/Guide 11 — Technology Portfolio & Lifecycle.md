@@ -8,13 +8,21 @@ V-DOC denotes source text, V-REF selected vendor findings, P proposal, I illustr
 A capability is what the bank needs (durable settlement delivery); a product is a possible implementation (Service Bus). Rationalization removes redundant products only after checking capability and isolation needs. Consolidation can reduce operational cognitive load but increase common-mode failure and supplier concentration. Technology strategy allocates investment to capabilities, not fashionable products.
 
 | Dimension | Meaning | Independent evidence |
+
 |---|---|---|
+
 | Lifecycle | Experiment, evaluate, adopt, maintain, modernize, deprecate, retire | Owner and transition record |
+
 | Vendor support | Version, patch, edition, entitlement and dates | Vendor policy and contract |
+
 | Enterprise approval | Proposed, conditional, approved, restricted, prohibited | Delegated decision and scope |
+
 | ADR | Contextual architectural choice | Versioned rationale |
+
 | Implementation | Observed deployed artifact | Inventory and runtime probe |
+
 | Assurance | Control effectiveness | Independent test evidence |
+
 | Readiness | Scope-specific permission to operate | Release authority |
 
 LTS is a servicing policy, not an assurance rating. End of mainstream support may differ from end of extended support; paid extended security updates are separate and require entitlement. Deprecation warns of future withdrawal; retirement removes a capability or service. Never infer a managed service deadline from an underlying engine's lifecycle. A supported package may still have a known vulnerability. Semantic versioning is a compatibility convention, not proof of semantic equivalence. Patch, minor and major upgrades all require risk-based testing.
@@ -61,6 +69,7 @@ Inventory graph distinguishes build dependencies (SDK, compiler, CI actions), ru
 All rows are candidates; no observed deployed versions. Standard-derived links are preliminary, not complete semantic mappings. Full per-technology records and lifecycle events are in companion JSON.
 
 | ID | Technology | Candidate | Radar | Capability | Standards |
+
 |---|---|---|---|---|---|
 
 | TECH-001 | C# 14 | 14 | Trial | Compiler and language compatibility | STD-024 |
@@ -130,33 +139,55 @@ All rows are candidates; no observed deployed versions. Standard-derived links a
 | TECH-033 | Azure Cache for Redis | Unresolved | Hold | Legacy migration scenario only | STD-024 |
 
 | Selection dimension | Weight (I) | Evidence |
+
 |---|---:|---|
+
 | Architectural fit and functional suitability | 25 | Required feature and invariant tests |
+
 | Security and reliability | 25 | Threat, fault and recovery tests |
+
 | Performance and scalability | 15 | Admitted workload measurements |
+
 | Interoperability and maintainability | 10 | Compatibility and change impact |
+
 | Skills, developer experience, operational complexity | 10 | On-call drill and delivery data |
+
 | Ecosystem, supplier viability, licensing, TCO and exit | 15 | Contract and cost model |
 
 Mandatory constraints precede scoring. A candidate failing one financial invariant is excluded, even with lower cost. Example I: MI ratings 4,4,4,4,4,3 yield 3.85/5; VM ratings 5,4,3,4,2,3 yield 3.75/5. Neither is accepted. If compatibility is a mandatory missing feature, MI is excluded rather than downweighted. Reweight fit to 35 and operations to 0: MI stays 3.85, VM rises to 4.05. Ratings are assumptions, not measurements.
 
 | Portfolio item | TIME candidate | Rationale |
+
 |---|---|---|
+
 | Modular core | Invest | Financial differentiation |
+
 | Compatible legacy provider adapter | Tolerate temporarily | Stable boundary pending migration |
+
 | Legacy Redis service if found | Migrate | Vendor retirement |
+
 | Duplicate telemetry exporters | Eliminate after proof | Avoid duplicate cost and signals |
+
 | AKS | Assess separately | Only if workload justifies complexity |
 
 | Compatibility pair | Required evidence |
+
 |---|---|
+
 | C# 14 / SDK / .NET 10 | Compiler target, runtime image, reproducible build |
+
 | ASP.NET Core / EF Core / SqlClient | Exact package matrix, SQL translation, token renewal |
+
 | SQL Server 2022 / MI / VM | Feature inventory, collation, compatibility level, plans, backup and recovery |
+
 | Redis client / Managed Redis | Cluster slots, TLS, identity, TTL, generation rebuild |
+
 | Service Bus SDK / contract | Lock renewal, duplicate handling, DLQ, replay |
+
 | AKS / Kubernetes / CNI / CSI | Supported version and region, API removals, node image, upgrade surge |
+
 | Bicep / Terraform | Resource ownership, provider API versions, state transfer |
+
 | OTel / Monitor | Export protocol, sampling, cardinality, private endpoints |
 
 ## 04 — Decision trees and selection criteria
@@ -349,22 +380,39 @@ IaC ownership transfer: freeze old writer, export/import state or adopt resource
 Inherited illustrative P13–P15 assumptions: 1,200 peak and 2,000 stress rps, 30m eligible requests and 3m independently reconciled transactions/month; 240 writes/s peak. CPU 4ms/request, .5 core replica at 65% =81.25 rps; 24/39 balanced replicas, 33/52 rollout processes. Stress allocation 52×3+140=296; 20% reserve requires 370 validated connections. Pool cap is not engine capacity. Extra 12 processes×3 adds36; required envelope 415. Cache 960 reads/s, 90% hit gives96 misses; outage fallback250, shed/degrade710, preserve writes. Queue 66,000/(350−240)=600s; 60s startup adds14,400 arrivals, total790.9s. Two subscriptions at 2KiB×240/s yield 480KiB/s ingress, 960KiB/s egress. Recovery warm path 53min modeled; isolated 600GiB restore at100MiB/s takes102.4min transfer alone, full157.4min; 30/60/120min objectives unresolved. RPO example78s exceeds candidate60s. Exclusive writer fencing is non-negotiable. Telemetry stress 36,000 label combinations×13 series=468,000 series; 30s scrape ~40.4352b samples/month. All modeled, not measured.
 
 | Model (I unless stated) | Formula and result |
+
 |---|---|
+
 | Baseline monthly | S$27,807.46768; no new quote |
+
 | Three-year TCO | 36×27,807.46768+18,000 transition = S$1,019,068.83648 |
+
 | Unit cost | 27,807.46768/3m = S$0.009269 per reconciled payment |
+
 | Upgrade labor | 80h×120 = S$9,600 |
+
 | Extended support scenario | 12×500 = S$6,000 hypothetical, not vendor pricing |
+
 | Migration overlap | 2 months×2,000 = S$4,000 incremental |
+
 | Modernization cost | 9,600+4,000+3,000 verification = S$16,600 |
+
 | Opportunity cost | 80h×100 = S$8,000 alternative value, avoid double count with labor |
+
 | Cost of delay | 3 months×1,200 foregone net benefit = S$3,600 |
+
 | Supplier exit | 120h×120+2,000 transfer+4,000 overlap = S$20,400 |
+
 | Dependency backlog | 40 pending + 12 arrivals − 10 completions =42 next month |
+
 | Obsolescence exposure | 4 workloads×30 days =120 workload-days, not loss |
+
 | Debt carrying cost | 12h/month×100 = S$1,200/month |
+
 | Risk-adjusted modernization | 0.1×50,000−0.04×50,000 = S$3,000 annual expected loss reduction, speculative |
+
 | Consolidation | 2,000 savings−800 added operations = S$1,200/month; 16,600/1,200=13.83 months simple payback |
+
 | Extraction economics inherited | 18,000/(3,000−2,340)=27.27 months |
 
 Do not sum overlapping scenarios. Compare discounted cash flows for investment decisions, include taxes, licensing, exit, uncertainty and residual risk. No economic gain permits financial integrity violation. Track support exposure by actual affected instance-days and criticality, not number of catalog entries. Unknown inventory is an explicit denominator gap.
@@ -378,12 +426,19 @@ Prefer capability-based inventory, exact versions, explicit ownership, independe
 Actual local command: `python validate-technology-portfolio.py technology-portfolio-catalog.json technology-lifecycle-modernization-register.json`. E: structural diagnostics empty, 14 negative fixtures and 5 arithmetic assertions passed. Initial graph failed due to a modeled compiler/runtime cycle; corrected new catalog only by removing language-to-runtime edge (runtime depends on language toolchain in this simplified graph). Graph edges are untyped candidate prerequisites, not complete SBOM. No external dependency inventory or actual deployed version observed. Validator checks date syntax and fixed review date, not vendor entitlement or cryptographic approvals; all approval claims rejected. Critical dependency resolution and semantic compatibility remain release blockers. No C# compilation, SQL, cloud, Rego, benchmark, rendering or runtime testing performed. Weighted scoring shown manually, not executed. Source files hashed; targeted inspection of Guide10, inherited indexes and prior limitations, not exhaustive review of all guides.
 
 | Evidence layer | Method | Status |
+
 |---|---|---|
+
 | Structural | Python identifiers, graph, dates | E limited |
+
 | Architecture | NetArchTest or ArchUnitNET dependency rules | Not executed |
+
 | Financial | xUnit/Testcontainers concurrency and unknown commit | Not executed |
+
 | Performance | BenchmarkDotNet microbenchmarks; k6 end-to-end | Not executed |
+
 | Cloud | Private path, identity, zone and recovery drills | Not executed |
+
 | Assurance | Independent evidence digest and approval | Unavailable |
 
 Preserved inherited identifiers by copied index, not full semantic traceability. Guide09/10 known omissions: detailed decision array 35 records despite expanded index; CRQ09 missing from older array, restored in Guide10 derived index. Preliminary standards mappings, incomplete exception lifecycle and absent trusted verifier remain. CRQ-11-01: reconcile detailed decision records and technology mappings with owners. CRQ-11-02: obtain actual inventory, vendor entitlement, compatibility and tested exit evidence. D01–D16 and GAP-A01–A13 remain open. All CRQ06–10 retained. No original files changed.
@@ -410,5 +465,3 @@ ADR-ARCH-011 — Versioned technology portfolio and evidence-gated lifecycle man
 V-REF checked 2026-12-25: [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy), source updated 2026-12-08: .NET 10 LTS ends 2028-11-14; exact package support and patch deployment unknown. [SQL Server 2022 lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2022): mainstream 2028-01-12, extended 2033-01-12, Pacific time; VM OS and CU separate. [Redis retirement FAQ](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq): Basic/Standard/Premium retirement 2028-09-30; other tiers not verified. No assumed deployment. Remaining products' exact support status unknown; review date 2027-01-25 is a proposed internal checkpoint, not vendor deadline.
 
 Reference pointers not newly verified: [EF Core](https://learn.microsoft.com/ef/core/), [AKS supported versions](https://learn.microsoft.com/azure/aks/supported-kubernetes-versions), [SQL MI](https://learn.microsoft.com/azure/azure-sql/managed-instance/), [Service Bus](https://learn.microsoft.com/azure/service-bus-messaging/), [ACA](https://learn.microsoft.com/azure/container-apps/), [CycloneDX](https://cyclonedx.org/), [SemVer](https://semver.org/), [Technology Radar](https://www.thoughtworks.com/radar), [OpenTelemetry](https://opentelemetry.io/docs/), [OPA](https://www.openpolicyagent.org/docs/), [Terraform](https://developer.hashicorp.com/terraform), [Bicep](https://learn.microsoft.com/azure/azure-resource-manager/bicep/), [GitHub Actions](https://docs.github.com/actions), [Azure DevOps](https://learn.microsoft.com/azure/devops/), [JSON Schema](https://json-schema.org/), [MAS TRM](https://www.mas.gov.sg/regulation/guidelines/technology-risk-management-guidelines). Legal applicability and compliance unverified.
-
-Next: Guide 12 — Architecture Risk & Compliance Evidence. Consolidate risk, control, test, evidence and accountable acceptance; distinguish design effectiveness, operating effectiveness, regulatory applicability and independent assurance. Preserve all open debt and lifecycle risks. No knowledge assessment.

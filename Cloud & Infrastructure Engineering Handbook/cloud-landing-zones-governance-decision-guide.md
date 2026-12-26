@@ -1,6 +1,6 @@
 # Guide 02 — Cloud Landing Zones & Governance Decision Guide
 
-**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.02 of 15 | ADR-CLOUD-002**  
+**Phase 05 — Cloud & Infrastructure Engineering Handbook | 05.02 of 15 | ADR-CLOUD-002**
 **Baseline:** 13 December 2026. **Status:** authored design and selected reference checks; deployment, execution and independent approval pending.
 
 ## 01 — Core principles and mental models
@@ -842,14 +842,14 @@ All gates begin unchecked. Attach actual scoped evidence, timestamp, artifact di
 
 ## 11 — Architecture Decision Record — ADR-CLOUD-002
 
-**Title:** Federated workload autonomy within centrally governed and isolated Azure landing zones.  
-**Status:** Proposed; design authored, not deployed or approved.  
-**Context:** ADR-CLOUD-001 selects managed-service-first Azure subject to compatibility, legal and operational evidence. Phase 04 demands financial authority, isolation, independent assurance and recovery. A flat shared subscription undermines environment boundaries; overcentralized operations delay safe delivery.  
-**Decision:** One workforce tenant by default with separate customer identity trust; shallow management hierarchy organized by policy archetype; dedicated environment subscriptions for the banking cell; distinct prod/nonprod connectivity, private data paths, scoped runtime/deployment/remediation identities; production-grade staging and DR with no live writer; centrally versioned policy, evidence and vending; delegated workload ownership. Bicep primary, Terraform separate comparison lab, GitHub Actions OIDC primary, Azure DevOps alternative. Select regions/SKUs and shared service placement only after current availability, cost, compatibility, legal and resilience evidence. No standing broad privilege or self-approved exceptions.  
-**Alternatives:** Flat subscription (low setup, high blast radius); fully separate tenants (stronger administrative boundary, greater lifecycle complexity); unrestricted team-owned subscriptions (autonomy, inconsistent controls); centralized all-change platform (consistency, throughput bottleneck); Virtual WAN first (potential transit scale, premature complexity).  
-**Consequences:** Additional subscriptions, identities, DNS/firewall ownership, evidence and shared cost allocation. Better scope and responsibility separation, but inherited privileges and common dependencies still require testing. Policy rollout and central service failures require controlled recovery. Preserve SQL financial invariants regardless of environment.  
-**Acceptance:** L01–L22, TS-001–040 and mandatory G-001–044 with actual evidence; institution-specific obligations approved; Phase 04 blocking debt not silently closed.  
-**Review triggers:** new geography/tenant, new regulated service, acquisition, quota constraints, policy/provider change, identity compromise, material supplier change, repeated drift, failed recovery or cost variance.  
+**Title:** Federated workload autonomy within centrally governed and isolated Azure landing zones.
+**Status:** Proposed; design authored, not deployed or approved.
+**Context:** ADR-CLOUD-001 selects managed-service-first Azure subject to compatibility, legal and operational evidence. Phase 04 demands financial authority, isolation, independent assurance and recovery. A flat shared subscription undermines environment boundaries; overcentralized operations delay safe delivery.
+**Decision:** One workforce tenant by default with separate customer identity trust; shallow management hierarchy organized by policy archetype; dedicated environment subscriptions for the banking cell; distinct prod/nonprod connectivity, private data paths, scoped runtime/deployment/remediation identities; production-grade staging and DR with no live writer; centrally versioned policy, evidence and vending; delegated workload ownership. Bicep primary, Terraform separate comparison lab, GitHub Actions OIDC primary, Azure DevOps alternative. Select regions/SKUs and shared service placement only after current availability, cost, compatibility, legal and resilience evidence. No standing broad privilege or self-approved exceptions.
+**Alternatives:** Flat subscription (low setup, high blast radius); fully separate tenants (stronger administrative boundary, greater lifecycle complexity); unrestricted team-owned subscriptions (autonomy, inconsistent controls); centralized all-change platform (consistency, throughput bottleneck); Virtual WAN first (potential transit scale, premature complexity).
+**Consequences:** Additional subscriptions, identities, DNS/firewall ownership, evidence and shared cost allocation. Better scope and responsibility separation, but inherited privileges and common dependencies still require testing. Policy rollout and central service failures require controlled recovery. Preserve SQL financial invariants regardless of environment.
+**Acceptance:** L01–L22, TS-001–040 and mandatory G-001–044 with actual evidence; institution-specific obligations approved; Phase 04 blocking debt not silently closed.
+**Review triggers:** new geography/tenant, new regulated service, acquisition, quota constraints, policy/provider change, identity compromise, material supplier change, repeated drift, failed recovery or cost variance.
 **Owners:** enterprise architecture, platform, network, identity, payments and security/risk; finance and legal/privacy consulted; independent assurance required. Actual signatures pending.
 
 ## 12 — Official references and further reading
@@ -912,15 +912,3 @@ Reference status: **V-REF** means the specific limited claim was checked against
 ### 12.1 Cross-guide handoff
 
 Read [Guide 01](cloud-architecture-fundamentals-decision-guide.md), [Phase 04 integration](phase-04-security-engineering-integration-review.md), [security testing](security-testing-assurance-decision-guide.md), [security governance](security-governance-compliance-decision-guide.md) and [master roadmap](enterprise-engineering-master-roadmap.md). Sibling-file paths are assumed; adjust repository layout. Guide 03 implements the approved topology as versioned modules; Guide 04 proves routing and DNS; Guide 05 proves identity; Guides 06–10 deploy workloads; Guide 11 proves recovery; Guide 12 measures observability; Guide 13 validates costs; Guide 14 governs infrastructure delivery; Guide 15 integrates the reproducible private banking environment. No prior gate is closed merely by moving forward.
-
-### 12.2 Recommended next step — Guide 03: Infrastructure as Code
-
-Filename: `cloud-infrastructure-as-code-decision-guide.md` (proposed). Roadmap evidence: plan, deploy and destroy a sandbox reproducibly. Carry forward ADR-CLOUD-001/002, one resource owner, policy boundaries, isolated subscriptions, evidence and financial invariants.
-
-Ready-to-use prompt:
-
-> Create a comprehensive cloud-infrastructure-as-code-decision-guide.md Markdown file as Guide 03 of Phase 05 — Cloud & Infrastructure Engineering Handbook, following our established 12-section engineering knowledge base standard and the enterprise-engineering-master-roadmap.md. Include declarative versus imperative IaC, desired state, idempotency, ARM, Bicep, Terraform, providers, modules, Azure Verified Modules, registries, parameterization, dependency graphs, deployment scopes, state, remote backends, locking, sensitive state, drift, imports, moved blocks, lifecycle, plan/apply, what-if, version pinning, policy as code, reusable landing zone modules, subscription vending, environment configuration, GitHub Actions and Azure DevOps OIDC federation, secure runners, approval gates, signed plans and artifacts, change and rollback strategies, deployment stacks, destructive change controls, secrets management, infrastructure unit/integration tests, negative policy tests, cost estimation, cleanup, disaster recovery, state recovery, governance evidence, C# 14 and .NET 10 banking integration, SQL Server, Azure Managed Redis, Service Bus, ACA, AKS, APIM, Key Vault and OpenTelemetry where appropriate. Reuse ADR-CLOUD-001/002 and Phase 04 banking capstone; implement a reproducible isolated dev/test/prod design with Bicep primary and Terraform alternative in separate ownership scopes. Include Mermaid diagrams, comparison matrices, decision trees, code examples, practical labs, enterprise banking scenarios, deployment and capacity calculations, anti-patterns, verification matrix, production readiness checklist, ADR-CLOUD-003, official references, and recommended next step for Guide 04 — Cloud Networking. Clearly separate verified technical findings, proposed architecture and unexecuted examples. No knowledge assessment.
-
-### 12.3 Validation limitations
-
-This authored guide has structural and arithmetic checks only, plus the selected official reference checks described above. No Azure CLI, Bicep, Terraform, .NET SDK or Mermaid CLI was available in PATH at inspection. No deployment, code compilation, IaC plan, policy evaluation, live identity or network test, billing quote, regulatory approval or Mermaid rendering was performed. Code fragments require compatible versions and environment-specific inputs; the repository tree is a design, not delivered executable source. All lab results and readiness gates remain open. No original handbook source was modified. No knowledge assessment.
