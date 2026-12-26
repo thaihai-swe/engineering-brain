@@ -19,7 +19,8 @@ The convex hull $	ext{CH}(\mathcal{S})$ is defined through three equivalent math
 1. **Minimal Enclosing Convex Set:** $	ext{CH}(\mathcal{S})$ is the unique smallest convex set that contains all points in $\mathcal{S}$:
    $$	ext{CH}(\mathcal{S}) = igcap \{ \mathcal{K} \subseteq \mathbb{R}^2 \mid \mathcal{S} \subseteq \mathcal{K} 	ext{ and } \mathcal{K} 	ext{ is convex} \}$$
 2. **Convex Combinations:** $	ext{CH}(\mathcal{S})$ is the set of all convex combinations of points in $\mathcal{S}$:
-   $$	ext{CH}(\mathcal{S}) = \left\{ \sum_{i=1}^N \lambda_i P_i \;\middle|\; \lambda_i \ge 0, \; \sum_{i=1}^N \lambda_i = 1 ight\}$$
+   $$	ext{CH}(\mathcal{S}) = \left\{ \sum_{i=1}^N \lambda_i P_i \;\middle|\; \lambda_i \ge 0, \; \sum_{i=1}^N \lambda_i = 1 
+ight\}$$
 3. **Half-Plane Intersection:** $	ext{CH}(\mathcal{S})$ is the intersection of all closed half-planes containing $\mathcal{S}$:
    $$	ext{CH}(\mathcal{S}) = igcap \{ \mathcal{H} \subset \mathbb{R}^2 \mid \mathcal{S} \subseteq \mathcal{H} 	ext{ and } \mathcal{H} 	ext{ is a closed half-plane} \}$$
 
@@ -282,10 +283,13 @@ In 1996, Timothy M. Chan published an algorithm that achieves the optimal $\math
 #### The Algorithmic Mechanics:
 1. **Hypothetical Known Hull Size $m$:**
    Suppose we knew an upper bound $m \ge H$.
-   * We partition the $N$ points arbitrarily into $r = \lceil N/m ceil$ disjoint subsets $\mathcal{G}_1, \mathcal{G}_2, \ldots, \mathcal{G}_r$, each containing at most $m$ points.
+   * We partition the $N$ points arbitrarily into $r = \lceil N/m 
+ceil$ disjoint subsets $\mathcal{G}_1, \mathcal{G}_2, \ldots, \mathcal{G}_r$, each containing at most $m$ points.
    * For each group $\mathcal{G}_i$, compute its convex hull $\mathcal{C}_i = 	ext{CH}(\mathcal{G}_i)$ using Andrew's Monotone Chain algorithm.
      $$	ext{Time per mini-hull} = \mathcal{O}(m \log m)$$
-     $$	ext{Total time for all } r 	ext{ mini-hulls} = r 	imes \mathcal{O}(m \log m) = \left\lceil rac{N}{m} ightceil \mathcal{O}(m \log m) = \mathcal{O}(N \log m)$$
+     $$	ext{Total time for all } r 	ext{ mini-hulls} = r 	imes \mathcal{O}(m \log m) = \left\lceil rac{N}{m} 
+ight
+ceil \mathcal{O}(m \log m) = \mathcal{O}(N \log m)$$
    * We execute Jarvis March starting from the global minimum point $P_0$.
    * To find the next hull vertex $P_{k+1}$ from current vertex $P_k$:
      In standard Jarvis March, we would inspect all $N$ individual points.
@@ -293,21 +297,27 @@ In 1996, Timothy M. Chan published an algorithm that achieves the optimal $\math
    * Across all $r$ mini-hulls, we compute $r$ candidate tangent points in $r 	imes \mathcal{O}(\log m) = rac{N}{m} \mathcal{O}(\log m)$ time.
    * We select the globally most counter-clockwise candidate among the $r$ tangents in $\mathcal{O}(r) = \mathcal{O}(N/m)$ time.
    * Total time per Jarvis step:
-     $$\mathcal{O}\left( rac{N}{m} \log m ight)$$
+     $$\mathcal{O}\left( rac{N}{m} \log m 
+ight)$$
    * We repeat this step for at most $m$ iterations.
    * If the march returns to $P_0$ within $m$ steps, the complete convex hull has been constructed in:
-     $$m 	imes \mathcal{O}\left( rac{N}{m} \log m ight) = \mathcal{O}(N \log m)$$
+     $$m 	imes \mathcal{O}\left( rac{N}{m} \log m 
+ight) = \mathcal{O}(N \log m)$$
      Total phase runtime: $\mathcal{O}(N \log m) + \mathcal{O}(N \log m) = \mathcal{O}(N \log m)$.
 
 #### The Doubly-Exponential Progression: Why $m_t = 2^{2^t}$?
 Since $H$ is unknown a priori, how do we choose $m$?
 * **The Failure of Standard Doubling ($m = 2^t$):**
   If we used standard exponential doubling $m = 2, 4, 8, 16, \ldots, 2^k$:
-  $$\sum_{t=1}^{\lceil \log_2 H ceil} \mathcal{O}(N \log m_t) = \mathcal{O}\left( N \sum_{t=1}^{\lceil \log_2 H ceil} t ight) = \mathcal{O}(N \log^2 H)$$
+  $$\sum_{t=1}^{\lceil \log_2 H 
+ceil} \mathcal{O}(N \log m_t) = \mathcal{O}\left( N \sum_{t=1}^{\lceil \log_2 H 
+ceil} t 
+ight) = \mathcal{O}(N \log^2 H)$$
   This introduces an undesirable $\log H$ penalty, yielding sub-optimal $\mathcal{O}(N \log^2 H)$.
 * **The Doubly-Exponential Genius:**
   Chan defines the parameter schedule as:
-  $$m_t = \min\left(N, \; 2^{2^t}ight) \quad 	ext{for } t = 1, 2, 3, \ldots$$
+  $$m_t = \min\left(N, \; 2^{2^t}
+ight) \quad 	ext{for } t = 1, 2, 3, \ldots$$
   The sequence of values grows with extreme speed:
   * $t = 1 \implies m_1 = 2^{2^1} = 2^2 = 4$
   * $t = 2 \implies m_2 = 2^{2^2} = 2^4 = 16$
@@ -315,7 +325,8 @@ Since $H$ is unknown a priori, how do we choose $m$?
   * $t = 4 \implies m_4 = 2^{2^4} = 2^{16} = 65{,}536$
   * $t = 5 \implies m_5 = 2^{2^5} = 2^{32} = 4{,}294{,}967{,}296 > N$ (covers all 32-bit and 64-bit coordinate spaces!)
   The algorithm terminates on step $t^*$ where $m_{t^*} \ge H$.
-  Since $m_t$ squares at every step, $t^* = \lceil \log_2 \log_2 H ceil$. At most **5 iterations** ever execute for any real-world dataset!
+  Since $m_t$ squares at every step, $t^* = \lceil \log_2 \log_2 H 
+ceil$. At most **5 iterations** ever execute for any real-world dataset!
 
 ---
 
@@ -354,7 +365,8 @@ Because $\mathcal{C}$ is convex, the signs of directed edge orientations $	ext{O
 The left tangent corresponds to the unique $(+ 	o -)$ transition vertex.
 
 Using binary search over index range $[	ext{low}, 	ext{high}]$:
-1. Let $	ext{mid} = \lfloor (	ext{low} + 	ext{high}) / 2 floor$.
+1. Let $	ext{mid} = \lfloor (	ext{low} + 	ext{high}) / 2 
+floor$.
 2. Check if $V_{	ext{mid}}$ satisfies the tangent invariant. If yes, return $V_{	ext{mid}}$.
 3. Otherwise, determine whether the tangent lies in $[	ext{low}, 	ext{mid}]$ or $[	ext{mid}, 	ext{high}]$ by testing:
    * `up_low = Orient2D(P, V_low, V_{low+1}) >= 0`
@@ -1322,14 +1334,18 @@ Understanding why Andrew's Monotone Chain and Chan's Algorithm dominate theoreti
 
 Chan's algorithm achieves the optimal output-sensitive bound without prior knowledge of $H$ by employing a doubly-exponential parameter schedule:
 
-$$m_t = \min\left(N, \; 2^{2^t}ight) \quad 	ext{for } t = 1, 2, 3, \ldots$$
+$$m_t = \min\left(N, \; 2^{2^t}
+ight) \quad 	ext{for } t = 1, 2, 3, \ldots$$
 
 #### Phase Runtime Analysis for a Fixed Parameter $m$
-Suppose a phase executes with parameter $m$. The point set of size $N$ is partitioned into $r = \lceil N/m ceil$ disjoint groups of size at most $m$.
+Suppose a phase executes with parameter $m$. The point set of size $N$ is partitioned into $r = \lceil N/m 
+ceil$ disjoint groups of size at most $m$.
 
 1. **Mini-Hull Construction:**
    Each group is processed via Andrew's Monotone Chain in $\mathcal{O}(m \log m)$ time. The cumulative time across all $r$ groups is:
-   $$T_{	ext{preprocess}}(N, m) = r \cdot \mathcal{O}(m \log m) = \left\lceil rac{N}{m} ightceil \mathcal{O}(m \log m) = \mathcal{O}(N \log m)$$
+   $$T_{	ext{preprocess}}(N, m) = r \cdot \mathcal{O}(m \log m) = \left\lceil rac{N}{m} 
+ight
+ceil \mathcal{O}(m \log m) = \mathcal{O}(N \log m)$$
 
 2. **Jarvis Tangent March:**
    The algorithm performs at most $m$ wrapping steps. In each step, from current hull vertex $P_k$:
@@ -1337,9 +1353,13 @@ Suppose a phase executes with parameter $m$. The point set of size $N$ is partit
    * Querying all $r$ mini-hulls takes $r \cdot \mathcal{O}(\log m) = rac{N}{m} \mathcal{O}(\log m)$ time.
    * The candidate maximizing the counter-clockwise turn across all $r$ mini-hull tangents is identified via linear reduction in $\mathcal{O}(r) = \mathcal{O}(N/m)$ time.
    * Total time per wrapping step:
-     $$T_{	ext{step}} = \mathcal{O}\left(rac{N}{m} \log might) + \mathcal{O}\left(rac{N}{m}ight) = \mathcal{O}\left(rac{N}{m} \log might)$$
+     $$T_{	ext{step}} = \mathcal{O}\left(rac{N}{m} \log m
+ight) + \mathcal{O}\left(rac{N}{m}
+ight) = \mathcal{O}\left(rac{N}{m} \log m
+ight)$$
    * For at most $m$ wrapping steps, the cumulative march runtime is:
-     $$T_{	ext{march}}(N, m) = m \cdot T_{	ext{step}} = m \cdot \mathcal{O}\left(rac{N}{m} \log might) = \mathcal{O}(N \log m)$$
+     $$T_{	ext{march}}(N, m) = m \cdot T_{	ext{step}} = m \cdot \mathcal{O}\left(rac{N}{m} \log m
+ight) = \mathcal{O}(N \log m)$$
 
 3. **Total Cost of Phase $t$:**
    $$T_t(N, m_t) = T_{	ext{preprocess}}(N, m_t) + T_{	ext{march}}(N, m_t) = \mathcal{O}(N \log m_t)$$
@@ -1347,7 +1367,8 @@ Suppose a phase executes with parameter $m$. The point set of size $N$ is partit
 #### Summation Over the Doubly-Exponential Progression
 Since $m_t = 2^{2^t}$, we evaluate $\log_2 m_t$:
 
-$$\log_2 m_t = \log_2\left(2^{2^t}ight) = 2^t$$
+$$\log_2 m_t = \log_2\left(2^{2^t}
+ight) = 2^t$$
 
 Therefore, the cost of phase $t$ is strictly bounded by:
 
@@ -1355,7 +1376,8 @@ $$T_t \le c \cdot N \cdot 2^t \quad 	ext{for some constant } c > 0$$
 
 The algorithm terminates on phase $t^*$ as soon as $m_{t^*} \ge H$. Solving for $t^*$:
 
-$$2^{2^{t^*}} \ge H \implies 2^{t^*} \ge \log_2 H \implies t^* = \lceil \log_2 \log_2 H ceil$$
+$$2^{2^{t^*}} \ge H \implies 2^{t^*} \ge \log_2 H \implies t^* = \lceil \log_2 \log_2 H 
+ceil$$
 
 Now, summing the total runtime across all executed phases $t = 1, 2, \ldots, t^*$:
 
@@ -1365,9 +1387,13 @@ Recall the closed-form summation formula for a finite geometric series:
 
 $$\sum_{t=1}^k 2^t = 2^{k+1} - 2 < 2 \cdot 2^k$$
 
-Substituting $k = t^* = \lceil \log_2 \log_2 H ceil$:
+Substituting $k = t^* = \lceil \log_2 \log_2 H 
+ceil$:
 
-$$\sum_{t=1}^{\lceil \log_2 \log_2 H ceil} 2^t < 2 \cdot 2^{\lceil \log_2 \log_2 H ceil} < 2 \cdot \left(2 \cdot 2^{\log_2 \log_2 H}ight) = 4 \log_2 H$$
+$$\sum_{t=1}^{\lceil \log_2 \log_2 H 
+ceil} 2^t < 2 \cdot 2^{\lceil \log_2 \log_2 H 
+ceil} < 2 \cdot \left(2 \cdot 2^{\log_2 \log_2 H}
+ight) = 4 \log_2 H$$
 
 Multiplying by $c \cdot N$:
 
@@ -1375,10 +1401,16 @@ $$T_{	ext{total}} \le 4c \cdot N \log_2 H = \mathcal{O}(N \log H) \quad lacksqu
 
 #### The Failure Proof of Standard Doubling ($m_t = 2^t$)
 To understand the necessity of the doubly-exponential schedule, consider what happens if one uses standard exponential doubling ($m_t = 2^t$ for $t = 1, 2, \ldots, k$):
-* In standard doubling, the number of steps required to reach $H$ is $k = \lceil \log_2 H ceil$.
+* In standard doubling, the number of steps required to reach $H$ is $k = \lceil \log_2 H 
+ceil$.
 * The cost of phase $t$ is $\mathcal{O}(N \log m_t) = \mathcal{O}(N \cdot t)$.
 * Summing across all phases:
-  $$\sum_{t=1}^{\lceil \log_2 H ceil} \mathcal{O}(N \cdot t) = \mathcal{O}\left(N \sum_{t=1}^{\lceil \log_2 H ceil} tight) = \mathcal{O}\left(N rac{\log_2 H (\log_2 H + 1)}{2}ight) = \mathcal{O}\left(N \log^2 Hight)$$
+  $$\sum_{t=1}^{\lceil \log_2 H 
+ceil} \mathcal{O}(N \cdot t) = \mathcal{O}\left(N \sum_{t=1}^{\lceil \log_2 H 
+ceil} t
+ight) = \mathcal{O}\left(N rac{\log_2 H (\log_2 H + 1)}{2}
+ight) = \mathcal{O}\left(N \log^2 H
+ight)$$
 Standard doubling introduces an extraneous $\log H$ factor, degrading the performance below the theoretical lower bound. The doubly-exponential schedule $m_t = 2^{2^t}$ is mathematically essential to ensure that the sum of the geometric progression is dominated by its final term.
 
 ---
@@ -1628,7 +1660,8 @@ We must locate the next global hull vertex $P_{k+1}$ by querying the left tangen
    $\mathcal{C}_3 = [H(5, 1), I(8, 0), J(9, 3)]$.
    $P_k = B(3, 1)$ is exterior to $\mathcal{C}_3$.
    * $B 	o H(5, 1)$ is collinear horizontally ($Y = 1$).
-   * $B 	o J(9, 3)$: Vector is $\langle 6, 2 angle$.
+   * $B 	o J(9, 3)$: Vector is $\langle 6, 2 
+angle$.
    * Evaluating all vertices from $B$:
      * Ray $B 	o H$: slope $0 / 2 = 0$.
      * Ray $B 	o I$: slope $-1 / 5 = -0.2$.
@@ -1639,12 +1672,16 @@ We must locate the next global hull vertex $P_{k+1}$ by querying the left tangen
 #### Winner Selection Across the 3 Mini-Hull Candidates:
 We now compare the 3 candidate tangents: $Q_1 = C(2, 4)$, $Q_2 = G(6, 8)$, and $Q_3 = J(9, 3)$:
 * Compare $Q_1 = C(2, 4)$ vs $Q_2 = G(6, 8)$ from anchor $B(3, 1)$:
-  $$ec{u} = C - B = \langle -1, 3 angle, \quad ec{v} = G - B = \langle 3, 7 angle$$
+  $$ec{u} = C - B = \langle -1, 3 
+angle, \quad ec{v} = G - B = \langle 3, 7 
+angle$$
   $$	ext{Orient2D}(B, C, G) = (-1)(7) - (3)(3) = -7 - 9 = -16 < 0$$
   Since $	ext{Orient2D} < 0$, ray $B 	o C$ is to the left of ray $B 	o G$.
   Thus, $Q_1 = C(2, 4)$ is more counter-clockwise than $Q_2 = G(6, 8)$! Champion remains $C(2, 4)$.
 * Compare Champion $C(2, 4)$ vs $Q_3 = J(9, 3)$ from anchor $B(3, 1)$:
-  $$ec{u} = C - B = \langle -1, 3 angle, \quad ec{w} = J - B = \langle 6, 2 angle$$
+  $$ec{u} = C - B = \langle -1, 3 
+angle, \quad ec{w} = J - B = \langle 6, 2 
+angle$$
   $$	ext{Orient2D}(B, C, J) = (-1)(2) - (3)(6) = -2 - 18 = -20 < 0$$
   Ray $B 	o C$ is strictly to the left of ray $B 	o J$.
 
@@ -2116,7 +2153,8 @@ flowchart TD
 >
 > *Production systems standardize on **Andrew's Monotone Chain Algorithm**. Andrew sorts points lexicographically by Cartesian $(X, Y)$ in $\mathcal{O}(N \log N)$ time, eliminating all trigonometric instructions. It constructs the Lower Hull and Upper Hull independently using a monotonic stack driven strictly by 2D cross-product orientation determinants: popping vertices whenever a right turn ($	ext{Orient2D} \le 0$) occurs. This guarantees optimal cache-line streaming, branch-predictable execution, and trivial toggle between strict hulls and collinear boundary retention.*
 >
-> *For massive datasets where the hull vertex count $H \ll N$, **Chan's Algorithm** achieves the optimal output-sensitive bound of $\mathcal{O}(N \log H)$ in the Real RAM model without knowing $H$ in advance. Chan partitions $N$ points into $r = N/m$ groups, constructs mini-hulls using Andrew's algorithm in $\mathcal{O}(N \log m)$, and wraps them via Jarvis March by querying left tangents across mini-hulls in $\mathcal{O}(\log m)$ via cyclic binary search. By advancing $m$ along a doubly-exponential schedule $m_t = 2^{2^t}$, the summation of runtimes forms a rapidly converging geometric series that terminates in $\lceil \log \log H ceil$ phases, strictly bounding cumulative time to $\mathcal{O}(N \log H)$."*
+> *For massive datasets where the hull vertex count $H \ll N$, **Chan's Algorithm** achieves the optimal output-sensitive bound of $\mathcal{O}(N \log H)$ in the Real RAM model without knowing $H$ in advance. Chan partitions $N$ points into $r = N/m$ groups, constructs mini-hulls using Andrew's algorithm in $\mathcal{O}(N \log m)$, and wraps them via Jarvis March by querying left tangents across mini-hulls in $\mathcal{O}(\log m)$ via cyclic binary search. By advancing $m$ along a doubly-exponential schedule $m_t = 2^{2^t}$, the summation of runtimes forms a rapidly converging geometric series that terminates in $\lceil \log \log H 
+ceil$ phases, strictly bounding cumulative time to $\mathcal{O}(N \log H)$."*
 
 ---
 
@@ -2220,7 +2258,8 @@ flowchart TD
 ### 7.3 Daily Verification Checklist
 
 - [x] **1. Boundary Orientation Invariants:** Verified that all counter-clockwise convex hull implementations maintain $	ext{Orient2D}(V_{i-1}, V_i, V_{i+1}) > 0$ for strictly extreme vertices.
-- [x] **2. Mathematical Summation Proof:** Verified the doubly-exponential geometric series convergence $\sum_{t=1}^{\lceil \log \log H ceil} 2^t < 4 \log_2 H$, proving Chan's $\mathcal{O}(N \log H)$ optimality.
+- [x] **2. Mathematical Summation Proof:** Verified the doubly-exponential geometric series convergence $\sum_{t=1}^{\lceil \log \log H 
+ceil} 2^t < 4 \log_2 H$, proving Chan's $\mathcal{O}(N \log H)$ optimality.
 - [x] **3. Transcendental Elimination:** Confirmed that Andrew's Monotone Chain relies 100% on Cartesian integer/double cross products, eliminating all `Math.Atan2` instruction stalls.
 - [x] **4. Production-Level Container:** Verified standalone compilable C# (.NET 8+) code for `ConvexHullEngine2D` featuring Andrew's Monotone Chain, Chan's Optimal Output-Sensitive Algorithm, and logarithmic tangent search.
 - [x] **5. Zero GC Heap Allocation:** Verified that all query and wrapping hot paths utilize `ReadOnlySpan<Point2D>`, stack allocations, or rented buffers from `ArrayPool<T>.Shared` returned via `finally` blocks.
@@ -2228,3 +2267,89 @@ flowchart TD
 - [x] **7. Algorithmic Equivalence Verification:** Program asserts that Andrew's Monotone Chain and Chan's Optimal Algorithm generate identical vertex hulls across stress datasets.
 - [x] **8. Practice Problem Solutions:** Complete C# implementations provided for LeetCode 587 (Erect the Fence), CSES 2195 (Convex Hull), and Online Point-in-Convex-Polygon Query Engine.
 
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 450 (Week 65)` |
+| **Title** | Week 65 — Day 450: 2D Convex Hulls: Graham Scan, Andrew's Monotone Chain & Chan's Optimal Algorithm |
+| **Phase / Week** | Phase 14 Dp Opt Probabilistic Systems — Week 65 Computational Geometry Foundations |
+| **Direct Prerequisite** | [day-449-geometric-primitives-predicates-exact-arithmetic](day-449-geometric-primitives-predicates-exact-arithmetic.md) |
+| **Primary Concrete Artifacts** | `Point2D`, `ConvexHullEngine2D`, `Problem1_ErectTheFence`, `Problem2_CSES_ConvexHull` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `Point2D`, `ConvexHullEngine2D`, `Problem1_ErectTheFence`, `Problem2_CSES_ConvexHull`.
+- **Prerequisite Math & Syntax Refresher:** 2D/3D vector cross & dot products, orientation determinant $\det \begin{pmatrix} x_b-x_a & y_b-y_a \\ x_c-x_a & y_c-y_a \end{pmatrix}$, Euler's polyhedron formula ($V - E + F = 2$), and exact integer vs floating-point $\epsilon$ predicates.
+- **In Scope:** Orientation predicates, convex hull (Graham/Andrew/Quickhull), sweep-line intersections, rotating calipers, triangulation, spatial trees (Quadtree/k-d/BVH/R-tree), and Voronoi/Delaunay.
+- **Out of Scope:** Arbitrary-precision adaptive geometric kernels (CGAL/Shewchuk exact arithmetic) and GPU raytracing pipelines.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** geometric point/segment/polygon set and spatial queries; **Interface:** `Orient`, `ConvexHull`, `Intersect`, `NearestNeighbor`; **Representation:** `readonly struct Point2D(long X, long Y)` and flat BVH/k-d node arrays; **Implementation:** exact integer cross-products (`Int128` for 64-bit coords) or guarded `double` epsilon tolerances.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: finite coordinates (no `NaN`/`Infinity`); specify whether collinear boundary points are included or excluded in convex hull. Edge inputs: $< 3$ points, all points collinear, duplicate points, vertical segments, co-circular points in Delaunay.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM assuming exact orientation predicates ($O(1)$ per determinant); flag **output-sensitive** bounds such as Bentley-Ottmann $O((n + k) \log n)$ where $k$ is intersection count and Jarvis March $O(nh)$ where $h$ is hull size.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 8-point 2D set traced through Andrew's monotone chain lower/upper hull stack pops. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Duplicate points, all-collinear points, vertical/overlapping segments, and zero-area degenerate triangles. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Nearly collinear floating-point coordinates causing inconsistent `Orient(a,b,c)` signs (infinite loop or corrupted hull) and all points on a circle causing worst-case $O(N)$ k-d tree / hull behavior. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Convexity invariant (every consecutive triple on the hull stack makes a strict counter-clockwise turn) and sweep-line status invariant (active segments remain ordered by $y$-coordinate at sweep position $x$).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Numerics.Vector2`, `System.Numerics.Vector3`, `System.Int128` (for exact integer determinants).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Numerics/Vector2.cs` (SIMD-accelerated 2D math)
+  - `src/libraries/System.Private.CoreLib/src/System/Int128.cs` (exact overflow-free cross products)
+- **Runtime Guarantees, Optimizations & Limitations:** Standard `double` arithmetic violates transitivity on near-collinear inputs; whenever input coordinates are integers up to $10^9$, compute 2D cross products in exact 64-bit `long` (or `Int128` for 3D/in-circle tests) to eliminate floating-point degeneracy bugs.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform square points, points on a circle perimeter (all points on hull), clustered Gaussians, and grid-aligned collinear points. |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^4, 10^5\}$ points/segments. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `Point2D`, `ConvexHullEngine2D`, `Problem1_ErectTheFence`, `Problem2_CSES_ConvexHull` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Store points/BVH nodes in flat struct arrays (`Span<Point2D>`), use Surface Area Heuristic (SAH) for BVH splits, and keep integer predicates branchless with `Int128`.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

@@ -1112,3 +1112,90 @@ Standard flow algorithms only support edge capacities. To enforce node capacitie
 
 5. **Question:** How can an algorithm designer handle vertices with throughput capacities (e.g., a router that can only forward 100 Gbps total) using edge-capacitated flow algorithms like Edmonds-Karp?
    - *Answer:* Use the **node splitting** technique: split vertex $v$ with capacity $C_v$ into an input node $v_{\text{in}}$ and an output node $v_{\text{out}}$. Place a directed edge $v_{\text{in}} \to v_{\text{out}}$ with capacity $C_v$. Redirect all original edges entering $v$ to enter $v_{\text{in}}$, and all edges leaving $v$ to depart from $v_{\text{out}}$.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 394 (Week 57)` |
+| **Title** | Week 57 — Day 394: Ford-Fulkerson Method & Edmonds-Karp Algorithm: O(V E²) BFS Augmentation & Monotonic Distances |
+| **Phase / Week** | Phase 13 Advanced Strings Trees Flows — Week 57 Maximum Flow Foundations Augmenting |
+| **Direct Prerequisite** | [day-393-network-flow-foundations-max-flow-min-cut-theorem](day-393-network-flow-foundations-max-flow-min-cut-theorem.md) |
+| **Primary Concrete Artifacts** | `FlowPath`, `CutEdge`, `EdmondsKarpMaxFlowEngine` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `FlowPath`, `CutEdge`, `EdmondsKarpMaxFlowEngine`.
+- **Prerequisite Math & Syntax Refresher:** Suffix array/LCP Kasai invariant, Suffix Automaton endpos equivalence classes ($\le 2n-1$ states), Sqrt decomposition ($B = \sqrt{N}$), Heavy-Light Decomposition ($\le \log_2 N$ light edges), Max-Flow Min-Cut theorem, and Tarjan SCC/2-SAT implication graphs.
+- **In Scope:** Suffix arrays/trees/automata, Aho-Corasick, Eertree/Lyndon, Mo's algorithm, HLD/Centroid/Link-Cut trees, Dinic/MCMF network flows, and SCC/2-SAT/Dominator trees.
+- **Out of Scope:** External-memory FM-index bioinformatics pipelines and continuous LP interior-point solvers.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** linear/near-linear string index, path/subtree query engine, or flow network $G = (V, E, c)$; **Interface:** `Build`, `Query`, `AddEdge(u, v, cap, cost)`, `MaxFlow(s, t)`; **Representation:** flat integer transition/LCP arrays, CSR residual graph (`to[]`, `cap[]`, `rev[]`); **Implementation:** Dinic level-graph + current-arc pointer, SA-IS / doubling, Mo's Hilbert ordering.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-negative capacities in max-flow; valid $0 \le u, v < V$; no negative-cost cycles in initial MCMF (or use Bellman-Ford/SPFA potentials). Edge inputs: $s = t$, zero-capacity edges, disconnected $s$-$t$, empty/single-char strings.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM; distinguish general Dinic $O(V^2 E)$ from unit-capacity $O(E \min(V^{2/3}, E^{1/2}))$ and bipartite $O(E \sqrt{V})$, and offline $O((N+Q)\sqrt{N})$ Mo's algorithm.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Small 6-node flow network (showing residual reverse edges) or 7-char string `"banana$"` (showing suffix array + LCP / SAM states). | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Zero flow ($s$ disconnected from $t$), parallel/antiparallel edges in flow network, single-character string, and palindrome of length 1. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Ford-Fulkerson with large capacities ($10^9$) alternating across a unit middle edge ($2 \times 10^9$ augmentations vs 2 in Dinic/Edmonds-Karp) and naive Mo's block ordering without zig-zag/Hilbert parity. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Flow conservation & skew-symmetry invariant ($\sum f(u,v) = 0$ for $u \notin \{s,t\}$, $0 \le f \le c$), Dinic shortest-augmenting-path length strictly increasing per phase, and SAM `endpos` suffix-link containment.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** No Suffix Automaton, HLD, or Max-Flow library exists in .NET BCL; compare with flat `int[]`/`long[]` struct-of-arrays designs and academic/production libraries (e.g., Google OR-Tools `MaxFlow`/`SimpleMinCostFlow`).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/MemoryExtensions.cs` (baseline string operations)
+  - `src/libraries/System.Collections/src/System/Collections/Generic/Queue.cs` (Dinic BFS level-graph queue)
+- **Runtime Guarantees, Optimizations & Limitations:** Pointer-heavy graph/automaton nodes (`Dictionary<char, Node>` per state) cause severe GC pressure; production C# implementations pack transitions/edges into contiguous `int[]` / `struct Edge[]` arrays.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Bipartite/layered flow networks, random/periodic/Fibonacci strings, and random tree topologies (balanced, caterpillar, star). |
+| **Scaling Sizes (`n`)** | $N \in \{10^4, 10^5, 5 \times 10^5\}$ (strings/trees) and $|V| \in \{500, 5000\}$ (flows). |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `FlowPath`, `CutEdge`, `EdmondsKarpMaxFlowEngine` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Store flow edges in flat CSR with `cur[]` current-arc pointers, use Hilbert-curve ordering for Mo's algorithm, and flatten SAM/Aho-Corasick transitions into fixed-stride `int[]` arrays.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

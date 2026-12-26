@@ -89,7 +89,9 @@ The following matrix establishes the operational, theoretical, and systems engin
 | :--- | :--- | :--- | :--- | :--- |
 | **2D Fenwick Point Update** (`Add(r, c, Δ)`) | Perturbs all dyadic rectangles $[i - 	ext{lsb}(i) + 1, i] 	imes [j - 	ext{lsb}(j) + 1, j]$ containing $(r, c)$. | $\mathcal{O}(\log M \log N)$ worst | $\mathcal{O}(1)$ auxiliary | Unit stride column traversal in inner loop; hits sequential 64-byte L1 cache lines. |
 | **2D Fenwick Prefix Query** (`QueryPrefix(r, c)`) | Aggregates disjoint dyadic sub-rectangles whose union exactly equals $[1 \dots r] 	imes [1 \dots c]$. | $\mathcal{O}(\log M \log N)$ worst | $\mathcal{O}(1)$ auxiliary | Register-resident accumulators; zero memory allocations; branchless bitwise loop decrement. |
-| **2D Fenwick Subgrid Query** (`QueryRange(r1, c1, r2, c2)`) | Evaluates 2D Inclusion-Exclusion: $S(r_2, c_2) - S(r_1-1, c_2) - S(r_2, c_1-1) + S(r_1-1, c_1-1)$. | $\mathcal{O}(\log M \log N)$ worst | $\mathcal{O}(1)$ auxiliary | Exactly 4 prefix calls; total inner steps $\le 4 \lceil \log_2 M ceil \lceil \log_2 N ceil$; zero heap pressure. |
+| **2D Fenwick Subgrid Query** (`QueryRange(r1, c1, r2, c2)`) | Evaluates 2D Inclusion-Exclusion: $S(r_2, c_2) - S(r_1-1, c_2) - S(r_2, c_1-1) + S(r_1-1, c_1-1)$. | $\mathcal{O}(\log M \log N)$ worst | $\mathcal{O}(1)$ auxiliary | Exactly 4 prefix calls; total inner steps $\le 4 \lceil \log_2 M 
+ceil \lceil \log_2 N 
+ceil$; zero heap pressure. |
 | **2D Segment Tree Build** (`Build(matrix)`) | Each outer node $u_x$ and inner node $u_y$ stores the canonical monoid reduction over $[R_L, R_R] 	imes [C_L, C_R]$. | $\mathcal{O}(M \cdot N)$ worst | $\mathcal{O}(16 \cdot M \cdot N)$ flat storage | Linear bottom-up population; sequential writes to contiguous flat buffer; high prefetcher efficiency. |
 | **2D Segment Tree Point Update** (`Update(r, c, v)`) | Preserves monoid consistency along the outer row tree path of length $\le \log_2 M$ and inner column tree path of length $\le \log_2 N$. | $\mathcal{O}(\log M \log N)$ worst | $\mathcal{O}(\log M)$ recursion stack | Flat 1D index calculation avoids pointer dereferencing; non-allocating call frames. |
 | **2D Segment Tree Range Query** (`Query(r1, c1, r2, c2)`) | Decomposes $[r_1 \dots r_2]$ into $\le 2 \log_2 M$ row segments; each queries $\le 2 \log_2 N$ column segments. | $\mathcal{O}(\log M \log N)$ worst | $\mathcal{O}(\log M + \log N)$ recursion stack | Zero heap allocations; passes value-type structs / spans on the stack; CPU L1/L2 prefetching friendly. |
@@ -100,7 +102,8 @@ The following matrix establishes the operational, theoretical, and systems engin
 
 #### Mathematical Foundations of 2D Dyadic Decomposition
 
-The 1D Fenwick Tree relies on the binary representation of integers to decompose any interval $[1 \dots x]$ into at most $\lfloor \log_2 x floor + 1$ disjoint intervals of length $2^k$, where $2^k = 	ext{lsb}(x) = x \ \& \ (-x)$ (the least significant set bit).
+The 1D Fenwick Tree relies on the binary representation of integers to decompose any interval $[1 \dots x]$ into at most $\lfloor \log_2 x 
+floor + 1$ disjoint intervals of length $2^k$, where $2^k = 	ext{lsb}(x) = x \ \& \ (-x)$ (the least significant set bit).
 
 In two dimensions, this dyadic principle extends across the Cartesian product of the row and column coordinate spaces. Let the grid be 1-indexed with dimensions $M 	imes N$. The 2D Fenwick array $T[i, j]$ is defined as:
 
@@ -264,7 +267,8 @@ The 2D Segment Tree organizes multi-dimensional space hierarchically:
 
 #### Memory Bound Derivation: The $16 \cdot M \cdot N$ Invariant
 
-A 1D segment tree over $K$ elements requires at most $4K$ nodes in standard binary heap indexing (or $2^{\lceil \log_2 K ceil + 1} - 1 \le 4K$).
+A 1D segment tree over $K$ elements requires at most $4K$ nodes in standard binary heap indexing (or $2^{\lceil \log_2 K 
+ceil + 1} - 1 \le 4K$).
 - The outer row tree over $M$ rows contains at most $4M$ nodes.
 - Each outer node contains an inner column tree over $N$ columns, containing at most $4N$ nodes.
 - Total nodes in the 2D structure:
@@ -288,9 +292,11 @@ When updating cell $(r, c)$ with value $v$:
 #### Subgrid Range Query Mechanics
 
 To compute the aggregate over $[r_1 \dots r_2] 	imes [c_1 \dots c_2]$:
-1. The outer row query decomposes $[r_1 \dots r_2]$ into at most $2 \lceil \log_2 M ceil$ canonical row intervals.
+1. The outer row query decomposes $[r_1 \dots r_2]$ into at most $2 \lceil \log_2 M 
+ceil$ canonical row intervals.
 2. For each canonical row node $u_x$ identified, its inner column tree is queried on $[c_1 \dots c_2]$.
-3. The inner query decomposes $[c_1 \dots c_2]$ into at most $2 \lceil \log_2 N ceil$ canonical column intervals and returns their reduction.
+3. The inner query decomposes $[c_1 \dots c_2]$ into at most $2 \lceil \log_2 N 
+ceil$ canonical column intervals and returns their reduction.
 4. The outer query reduces the partial results from all canonical row nodes.
 5. Total nodes queried across both dimensions:
    $$\le 2 \log_2 M 	imes 2 \log_2 N = 4 \log_2 M \log_2 N = \mathcal{O}(\log M \log N)$$
@@ -320,7 +326,9 @@ Engineers frequently debate whether to deploy a **2D Segment Tree** or a **Quadt
 | Architectural Attribute | 2D Segment Tree (Tree-of-Trees) | Point-Region (PR) Quadtree |
 | :--- | :--- | :--- |
 | **Partitioning Geometry** | Orthogonal tensor product: Cartesian product of dyadic row intervals and column intervals. | Isotropic 4-way spatial quadfurcation: recursively splits square bounding box into NW, NE, SW, SE. |
-| **Tree Balance & Depth** | Strictly balanced. Depth is exactly $\lceil \log_2 M ceil + 1$ (outer) and $\lceil \log_2 N ceil + 1$ (inner). | Highly sensitive to spatial point distribution. Degenerates to $\mathcal{O}(N)$ depth for tightly clustered points. |
+| **Tree Balance & Depth** | Strictly balanced. Depth is exactly $\lceil \log_2 M 
+ceil + 1$ (outer) and $\lceil \log_2 N 
+ceil + 1$ (inner). | Highly sensitive to spatial point distribution. Degenerates to $\mathcal{O}(N)$ depth for tightly clustered points. |
 | **Orthogonal Query Latency** | Guaranteed worst-case $\mathcal{O}(\log M \log N)$ for **any** rectangular bounding box. | Worst-case $\mathcal{O}(\sqrt{N} + K)$ or $\mathcal{O}(N)$ when query boundary intersects multiple quadrants. |
 | **Point Mutation Latency** | Strictly $\mathcal{O}(\log M \log N)$ deterministic worst-case. | $\mathcal{O}(	ext{depth})$, averaging $\mathcal{O}(\log_4 N)$, but unbounded in degenerate geometries. |
 | **Memory Footprint** | Static flat array of $16 \cdot M \cdot N$ nodes. Pre-allocated, zero GC overhead. | Dynamic node pointers (4 pointers per node). Memory scales with point count $K$ ($\mathcal{O}(K)$), but incurs pointer overhead. |
@@ -916,17 +924,22 @@ $$S(M, N) = (M + 1)(N + 1) 	imes 8 	ext{ bytes} = 8MN + 8M + 8N + 8 	ext{ bytes}
 No dynamic nodes or child pointers are created. Space complexity is $\Theta(M \cdot N)$ with an optimal memory overhead factor of $pprox 1.0	imes$ the raw data grid.
 
 **Proof of Point Update Time:**  
-In `Add(row, col, delta)`, the outer loop initializes $i = 	ext{row} + 1$ and sets $i \leftarrow i + 	ext{lsb}(i)$ while $i \le M$. The number of additions before exceeding $M$ is bounded by the number of trailing zeroes that can be flipped to ones up to $\lfloor \log_2 M floor + 1$. Thus, the outer loop executes at most:
-$$K_r \le \lfloor \log_2 M floor + 1$$
+In `Add(row, col, delta)`, the outer loop initializes $i = 	ext{row} + 1$ and sets $i \leftarrow i + 	ext{lsb}(i)$ while $i \le M$. The number of additions before exceeding $M$ is bounded by the number of trailing zeroes that can be flipped to ones up to $\lfloor \log_2 M 
+floor + 1$. Thus, the outer loop executes at most:
+$$K_r \le \lfloor \log_2 M 
+floor + 1$$
 iterations. For each iteration of the outer loop, the inner loop initializes $j = 	ext{col} + 1$ and sets $j \leftarrow j + 	ext{lsb}(j)$ while $j \le N$, executing at most:
-$$K_c \le \lfloor \log_2 N floor + 1$$
+$$K_c \le \lfloor \log_2 N 
+floor + 1$$
 iterations. Because the inner loop does not depend on $i$, the total number of arithmetic operations is:
 $$T_{	ext{update}}(M, N) \le K_r \cdot K_c \le (\log_2 M + 1)(\log_2 N + 1) = \mathcal{O}(\log M \log N) \quad lacksquare$$
 
 **Proof of Range Query Time:**  
 The subgrid query `QueryRange(r1, c1, r2, c2)` invokes `QueryPrefix` exactly four times. In `QueryPrefix(r, c)`, the outer loop repeatedly clears the least significant bit ($i \leftarrow i - 	ext{lsb}(i)$). The number of iterations is the Hamming weight (number of set bits) of the 1-based index $r$, strictly bounded by:
-$$W(r) \le \lfloor \log_2 M floor + 1$$
-Similarly, the inner loop executes at most $W(c) \le \lfloor \log_2 N floor + 1$ iterations. The total operations across the four prefix calls are:
+$$W(r) \le \lfloor \log_2 M 
+floor + 1$$
+Similarly, the inner loop executes at most $W(c) \le \lfloor \log_2 N 
+floor + 1$ iterations. The total operations across the four prefix calls are:
 $$T_{	ext{query}}(M, N) = 4 \cdot \mathcal{O}(\log M \log N) = \mathcal{O}(\log M \log N) \quad lacksquare$$
 
 ---
@@ -935,22 +948,33 @@ $$T_{	ext{query}}(M, N) = 4 \cdot \mathcal{O}(\log M \log N) = \mathcal{O}(\log 
 > **Claim:** A 2D Segment Tree over an $M 	imes N$ matrix requires $\mathcal{O}(M \cdot N)$ space with constant factor at most 16, and executes point mutations and arbitrary monoid subgrid range queries in $\mathcal{O}(\log M \cdot \log N)$ worst-case time.
 
 **Proof of Space Bound ($16 \cdot M \cdot N$):**  
-Let $M$ be the number of rows. The outer row segment tree has height $H_r = \lceil \log_2 M ceil + 1$. The maximum number of nodes in a 1D segment tree over $M$ elements is bounded by:
-$$N_{	ext{outer}} < 2^{\lceil \log_2 M ceil + 1} \le 4M$$
+Let $M$ be the number of rows. The outer row segment tree has height $H_r = \lceil \log_2 M 
+ceil + 1$. The maximum number of nodes in a 1D segment tree over $M$ elements is bounded by:
+$$N_{	ext{outer}} < 2^{\lceil \log_2 M 
+ceil + 1} \le 4M$$
 For every node in the outer tree, an inner column segment tree is instantiated over $N$ columns. The number of nodes in each inner tree is similarly bounded by:
-$$N_{	ext{inner}} < 2^{\lceil \log_2 N ceil + 1} \le 4N$$
+$$N_{	ext{inner}} < 2^{\lceil \log_2 N 
+ceil + 1} \le 4N$$
 The total number of nodes in the flattened 1D array is:
 $$N_{	ext{total}} = N_{	ext{outer}} 	imes N_{	ext{inner}} \le 4M 	imes 4N = 16 \cdot M \cdot N$$
 For an $M 	imes N$ matrix, the flat storage size is bounded by $16 \cdot M \cdot N$ elements of type `T`. This confirms the asymptotic space complexity $\Theta(M \cdot N)$ with an exact constant upper bound of 16. $lacksquare$
 
 **Proof of Range Query Time:**  
-Let the row query range be $[r_1 \dots r_2]$. In the outer segment tree, a 1D segment tree query splits an arbitrary interval into at most $2 \lceil \log_2 M ceil$ canonical disjoint nodes.
-For each canonical row node visited, its inner column tree is queried on $[c_1 \dots c_2]$. In each inner tree, the 1D query similarly splits $[c_1 \dots c_2]$ into at most $2 \lceil \log_2 N ceil$ canonical column nodes.
+Let the row query range be $[r_1 \dots r_2]$. In the outer segment tree, a 1D segment tree query splits an arbitrary interval into at most $2 \lceil \log_2 M 
+ceil$ canonical disjoint nodes.
+For each canonical row node visited, its inner column tree is queried on $[c_1 \dots c_2]$. In each inner tree, the 1D query similarly splits $[c_1 \dots c_2]$ into at most $2 \lceil \log_2 N 
+ceil$ canonical column nodes.
 Total canonical nodes evaluated:
-$$T_{	ext{query}}(M, N) \le (2 \lceil \log_2 M ceil) \cdot (2 \lceil \log_2 N ceil) = 4 \lceil \log_2 M ceil \lceil \log_2 N ceil = \mathcal{O}(\log M \log N) \quad lacksquare$$
+$$T_{	ext{query}}(M, N) \le (2 \lceil \log_2 M 
+ceil) \cdot (2 \lceil \log_2 N 
+ceil) = 4 \lceil \log_2 M 
+ceil \lceil \log_2 N 
+ceil = \mathcal{O}(\log M \log N) \quad lacksquare$$
 
 **Proof of Point Update Time:**  
-When updating cell $(r, c)$, exactly one path of length $\le \lceil \log_2 M ceil + 1$ is traversed in the outer row tree. At each node $u_x$ along this outer path, the inner column tree is traversed along the single path to column $c$, of length $\le \lceil \log_2 N ceil + 1$. Because each inner node along that path is updated in $\mathcal{O}(1)$ time by combining its children (or the row children), the total time is:
+When updating cell $(r, c)$, exactly one path of length $\le \lceil \log_2 M 
+ceil + 1$ is traversed in the outer row tree. At each node $u_x$ along this outer path, the inner column tree is traversed along the single path to column $c$, of length $\le \lceil \log_2 N 
+ceil + 1$. Because each inner node along that path is updated in $\mathcal{O}(1)$ time by combining its children (or the row children), the total time is:
 $$T_{	ext{update}}(M, N) \le (\log_2 M + 2) \cdot (\log_2 N + 2) = \mathcal{O}(\log M \log N) \quad lacksquare$$
 
 ---
@@ -1579,7 +1603,9 @@ Multi-dimensional range aggregation is an indispensable architectural component 
 
 #### Card 8: Time Complexity of Point Addition in 2D Fenwick
 - **Question:** What is the exact maximum number of cells updated when adding a delta to $(r, c)$ in an $M 	imes N$ 2D Fenwick Tree?
-- **Answer:** At most $(\lfloor \log_2 M floor + 1) 	imes (\lfloor \log_2 N floor + 1)$ cells.
+- **Answer:** At most $(\lfloor \log_2 M 
+floor + 1) 	imes (\lfloor \log_2 N 
+floor + 1)$ cells.
 
 #### Card 9: 2D Fenwick Zero-Based Indexing Translation
 - **Question:** Why must 0-based user coordinates $(r, c)$ be incremented to $(r + 1, c + 1)$ before entering Fenwick lowbit loops?
@@ -1587,7 +1613,9 @@ Multi-dimensional range aggregation is an indispensable architectural component 
 
 #### Card 10: Canonical Decomposition Count in 2D Segment Tree
 - **Question:** In the worst case, how many canonical inner segment tree nodes are evaluated when answering an arbitrary subgrid query $[r_1 \dots r_2] 	imes [c_1 \dots c_2]$?
-- **Answer:** At most $4 \lceil \log_2 M ceil \lceil \log_2 N ceil$ nodes. The outer row query identifies $\le 2 \log_2 M$ canonical row nodes, each evaluating $\le 2 \log_2 N$ canonical column nodes.
+- **Answer:** At most $4 \lceil \log_2 M 
+ceil \lceil \log_2 N 
+ceil$ nodes. The outer row query identifies $\le 2 \log_2 M$ canonical row nodes, each evaluating $\le 2 \log_2 N$ canonical column nodes.
 
 ---
 
@@ -1609,3 +1637,90 @@ Multi-dimensional range aggregation is an indispensable architectural component 
   - [x] Can solve LeetCode 308 (Range Sum Query 2D - Mutable) using 2D Fenwick Trees.
   - [x] Can solve LeetCode 218 (The Skyline Problem) by modeling building projections as orthogonal range maxima.
   - [x] Can solve CSES Forest Queries II with optimal point toggle and subgrid tree counts.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 382 (Week 55)` |
+| **Title** | Week 55 — Day 382: 2D Range Queries: 2D Fenwick Tree & 2D Segment Tree |
+| **Phase / Week** | Phase 13 Advanced Strings Trees Flows — Week 55 Advanced Range Queries Sqrt |
+| **Direct Prerequisite** | [day-381-mos-algorithm-sqrt-decomposition](day-381-mos-algorithm-sqrt-decomposition.md) |
+| **Primary Concrete Artifacts** | `LongFenwickTree2D`, `SegmentTree2D<T>`, `NumMatrix`, `SkylineEngine` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `LongFenwickTree2D`, `SegmentTree2D<T>`, `NumMatrix`, `SkylineEngine`.
+- **Prerequisite Math & Syntax Refresher:** Suffix array/LCP Kasai invariant, Suffix Automaton endpos equivalence classes ($\le 2n-1$ states), Sqrt decomposition ($B = \sqrt{N}$), Heavy-Light Decomposition ($\le \log_2 N$ light edges), Max-Flow Min-Cut theorem, and Tarjan SCC/2-SAT implication graphs.
+- **In Scope:** Suffix arrays/trees/automata, Aho-Corasick, Eertree/Lyndon, Mo's algorithm, HLD/Centroid/Link-Cut trees, Dinic/MCMF network flows, and SCC/2-SAT/Dominator trees.
+- **Out of Scope:** External-memory FM-index bioinformatics pipelines and continuous LP interior-point solvers.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** linear/near-linear string index, path/subtree query engine, or flow network $G = (V, E, c)$; **Interface:** `Build`, `Query`, `AddEdge(u, v, cap, cost)`, `MaxFlow(s, t)`; **Representation:** flat integer transition/LCP arrays, CSR residual graph (`to[]`, `cap[]`, `rev[]`); **Implementation:** Dinic level-graph + current-arc pointer, SA-IS / doubling, Mo's Hilbert ordering.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-negative capacities in max-flow; valid $0 \le u, v < V$; no negative-cost cycles in initial MCMF (or use Bellman-Ford/SPFA potentials). Edge inputs: $s = t$, zero-capacity edges, disconnected $s$-$t$, empty/single-char strings.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM; distinguish general Dinic $O(V^2 E)$ from unit-capacity $O(E \min(V^{2/3}, E^{1/2}))$ and bipartite $O(E \sqrt{V})$, and offline $O((N+Q)\sqrt{N})$ Mo's algorithm.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Small 6-node flow network (showing residual reverse edges) or 7-char string `"banana$"` (showing suffix array + LCP / SAM states). | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Zero flow ($s$ disconnected from $t$), parallel/antiparallel edges in flow network, single-character string, and palindrome of length 1. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Ford-Fulkerson with large capacities ($10^9$) alternating across a unit middle edge ($2 \times 10^9$ augmentations vs 2 in Dinic/Edmonds-Karp) and naive Mo's block ordering without zig-zag/Hilbert parity. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Flow conservation & skew-symmetry invariant ($\sum f(u,v) = 0$ for $u \notin \{s,t\}$, $0 \le f \le c$), Dinic shortest-augmenting-path length strictly increasing per phase, and SAM `endpos` suffix-link containment.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** No Suffix Automaton, HLD, or Max-Flow library exists in .NET BCL; compare with flat `int[]`/`long[]` struct-of-arrays designs and academic/production libraries (e.g., Google OR-Tools `MaxFlow`/`SimpleMinCostFlow`).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/MemoryExtensions.cs` (baseline string operations)
+  - `src/libraries/System.Collections/src/System/Collections/Generic/Queue.cs` (Dinic BFS level-graph queue)
+- **Runtime Guarantees, Optimizations & Limitations:** Pointer-heavy graph/automaton nodes (`Dictionary<char, Node>` per state) cause severe GC pressure; production C# implementations pack transitions/edges into contiguous `int[]` / `struct Edge[]` arrays.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Bipartite/layered flow networks, random/periodic/Fibonacci strings, and random tree topologies (balanced, caterpillar, star). |
+| **Scaling Sizes (`n`)** | $N \in \{10^4, 10^5, 5 \times 10^5\}$ (strings/trees) and $|V| \in \{500, 5000\}$ (flows). |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `LongFenwickTree2D`, `SegmentTree2D<T>`, `NumMatrix`, `SkylineEngine` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Store flow edges in flat CSR with `cur[]` current-arc pointers, use Hilbert-curve ordering for Mo's algorithm, and flatten SAM/Aho-Corasick transitions into fixed-stride `int[]` arrays.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

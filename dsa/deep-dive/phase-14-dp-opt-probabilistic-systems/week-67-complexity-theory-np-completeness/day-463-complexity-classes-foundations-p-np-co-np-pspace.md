@@ -1383,3 +1383,89 @@ When encountering an arbitrary computational problem in technical interviews or 
 - [x] 3 Guided practice problems provided with verification criteria.
 - [x] Pattern Decision Bridge mapping complexity classes to real-world EDA, ZK-Rollups, and compilers.
 - [x] Diagnostic interview audit questions complete with Grade A/B/C rubrics.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 463 (Week 67)` |
+| **Title** | Week 67 — Day 463: Complexity Classes & Foundations: P, NP, co-NP, PSPACE, EXP, BPP & Polynomial-Time Verifiers |
+| **Phase / Week** | Phase 14 Dp Opt Probabilistic Systems — Week 67 Complexity Theory Np Completeness |
+| **Direct Prerequisite** | [day-462-computational-geometry-spatial-data-structures](../week-66-spatial-partitioning-proximity/day-462-computational-geometry-spatial-data-structures.md) |
+| **Primary Concrete Artifacts** | `struct`, `AdjacencyMatrixGraph`, `PolynomialVerifierEngine` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `struct`, `AdjacencyMatrixGraph`, `PolynomialVerifierEngine`.
+- **Prerequisite Math & Syntax Refresher:** Decision problems & languages, polynomial-time many-one reductions ($A \le_p B$), complexity classes ($\text{P}, \text{NP}, \text{co-NP}, \text{PSPACE}$), approximation ratio $\rho(n)$, PTAS/FPTAS, LP duality, and FPT $f(k) \cdot n^{O(1)}$.
+- **In Scope:** NP-completeness reductions, greedy/DP/LP approximation algorithms, local search, parameterized complexity (FPT/kernelization), and DPLL/CDCL SAT solvers.
+- **Out of Scope:** Circuit lower bounds, PCP theorem full proof, and quantum complexity classes (BQP).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** decision/optimization problem or polynomial-time reduction $f$; **Interface:** `Reduce(instance)`, `Approximate(instance, eps)`, `SolveSat(cnf)`; **Representation:** CNF clause lists with two-watched-literals or LP relaxation matrices; **Implementation:** deterministic rounding, FPT branching/kernel, or CDCL conflict-driven clause learning.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: metric triangle inequality holds for Metric-TSP 2-approx/Christofides; $\epsilon > 0$ for PTAS/FPTAS. Edge inputs: empty clause (UNSAT) vs empty formula (SAT), $k = 0$ parameter, isolated vertices.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Distinguish **strongly polynomial**, **weakly/pseudopolynomial** (e.g., FPTAS $O(n^3 / \epsilon)$), and **parameterized** $O(f(k) \cdot n^c)$ complexity; state bit-length encoding size $|x|$ explicitly for NP-completeness.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Small 3-SAT formula (3 variables, 4 clauses) reduced to Independent Set / Vertex Cover, or 4-city Metric TSP 2-approximation. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Trivially satisfiable/unsatisfiable CNF, disconnected graph, and $\epsilon \to 0$ scaling in FPTAS. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Tight approximation-ratio example: star graph or bipartite matching where greedy Vertex Cover hits exactly $2 \times OPT$, and non-metric TSP where no constant-factor polynomial approximation exists unless $\text{P} = \text{NP}$. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Reduction soundness & completeness ($x \in A \iff f(x) \in B$ with $f$ computable in polynomial time) and approximation guarantee ($ALG(I) \le \rho \cdot OPT(I)$ proved via lower bound on $OPT$).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** Theory-dominant domain with no direct .NET BCL solver; compare with production solvers (Z3 SMT, Google OR-Tools CP-SAT/Glop, MiniSat/CaDiCaL) and standard academic references (Sipser, Vazirani, Williamson & Shmoys).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/List.cs` (clause / watched-literal storage)
+- **Runtime Guarantees, Optimizations & Limitations:** For theory-only proofs (P vs NP, Cook-Levin, reductions), focus on formal state/computation diagrams rather than physical CLR memory; for practical solvers (CDCL/local search), cache-friendly flat watched-literal arrays dominate runtime.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Random 3-SAT near phase-transition clause ratio ($m/n \approx 4.26$), TSPLIB-style metric instances, and varying parameter $k$. |
+| **Scaling Sizes (`n`)** | $n \in \{20, 50, 200, 1000\}$ comparing exact exponential solver vs $\rho$-approximation / FPT / CDCL. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `struct`, `AdjacencyMatrixGraph`, `PolynomialVerifierEngine` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Add two-watched-literals, VSIDS branching heuristics, and Luby restarts for CDCL SAT; apply kernelization preprocessing before FPT branching.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

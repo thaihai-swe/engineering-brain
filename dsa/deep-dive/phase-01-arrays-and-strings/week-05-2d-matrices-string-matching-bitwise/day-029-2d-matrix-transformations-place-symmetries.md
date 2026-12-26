@@ -746,3 +746,90 @@ Verify your mastery of 2D memory layouts and geometric invariants:
 4. **Counter-Clockwise Formula:** Express a 90° counter-clockwise rotation as a combination of Transpose and row/column reflection. What are the two valid combinations?
 5. **CSR Structure:** What are the three 1D arrays that compose Compressed Sparse Row (CSR) format, and why does CSR matrix-vector multiplication achieve $O(\text{nnz})$ time instead of $O(M \times N)$?
 6. **Cyclic Placement Invariant:** In LeetCode 41 (First Missing Positive), why is the total number of swaps across all iterations of the outer loop bounded by $N$, despite the inner `while` loop?
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 029 (Week 05)` |
+| **Title** | Week 5 — Day 29: 2D Matrix Transformations & In-Place Symmetries |
+| **Phase / Week** | Phase 01 Arrays And Strings — Week 05 2d Matrices String Matching Bitwise |
+| **Direct Prerequisite** | [day-028-integration](../week-04-advanced-binary-search-intervals/day-028-integration.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** Row-major index flattening (`idx = r * cols + c`), transpose/reflection symmetries, two's complement representation, and XOR abelian group identities ($x \oplus x = 0$, $x \oplus 0 = x$).
+- **In Scope:** 2D matrix traversal/in-place symmetry transforms, saddleback search, and fundamental bitwise/XOR array patterns.
+- **Out of Scope:** Dense BLAS/Strassen linear algebra (Phase 9) and SIMD hardware intrinsics/SWAR (Phase 11).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** $R \times C$ grid $M[r, c]$ or bit-vector word; **Interface:** `Get(r, c)`, `Rotate90()`, `Search(target)`, bitwise masks; **Representation:** jagged `T[][]` vs rectangular `T[,]` vs flat 1D `T[R * C]`; **Implementation:** cache-friendly row-major traversal and in-place 4-way cycle swaps.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-null rectangular matrix ($R \ge 0, C \ge 0$), square ($R = C$) for in-place 90-degree rotation. Edge inputs: $0 \times 0$, $1 \times 1$, $1 \times N$ row vector, $N \times 1$ column vector, `int.MinValue` sign-bit negation.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost Word-RAM ($w = 64$); explicitly account for spatial locality (row-major $O(RC/B)$ cache transfers vs column-major cache misses).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | $4 \times 4$ matrix traced across 4-way layer rotation or staircase search from top-right corner. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | $1 \times 1$ matrix, rectangular $2 \times 5$ matrix, and `int.MinValue` (`-2147483648`) under bitwise negation. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Column-major traversal of a $4096 \times 4096$ matrix causing power-of-2 cache-set conflict thrashing compared to row-major or tiled traversal. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Layer/boundary shrinking invariant (`top <= bottom`, `left <= right`) and staircase elimination invariant (each step strictly eliminates one full row or column).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Span<T>` over flat `T[]`, `System.Numerics.BitOperations`, `System.Buffers.ArrayPool<T>`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Numerics/BitOperations.cs` (`PopCount`, `TrailingZeroCount`, `LeadingZeroCount`)
+  - `src/libraries/System.Private.CoreLib/src/System/Array.cs` (rectangular vs SZArray layout)
+- **Runtime Guarantees, Optimizations & Limitations:** In .NET, multi-dimensional `T[,]` arrays incur extra bounds/stride math compared to jagged `T[][]` or flattened 1D `T[r * cols + c]` via `Span<T>`. `BitOperations` maps directly to hardware instructions (`POPCNT`, `TZCNT`, `LZCNT`) on x64/ARM64.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Square and skewed rectangular matrices ($R \gg C$ and $C \gg R$). |
+| **Scaling Sizes (`n`)** | $N \times N$ with $N \in \{64, 512, 2048, 4096\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Flatten `T[,]` to 1D `T[]` with `r * cols + c` indexing and apply cache blocking (32x32 or 64x64 tiles) for in-place/out-of-place transposes.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

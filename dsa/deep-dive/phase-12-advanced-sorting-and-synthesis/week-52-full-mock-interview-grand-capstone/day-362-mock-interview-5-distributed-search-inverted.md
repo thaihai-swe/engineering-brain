@@ -916,3 +916,90 @@ distributed media search engine with a sub-15ms latency SLA?"
 - [x] **Simulation Integrity:** Complete 45-minute Apple / Netflix Staff verbatim interview transcript following the 2-3-30-5 framework.
 - [x] **Production C# Container:** `PartitionedInvertedIndex` and `IndexPartition` with BM25 scoring, parallel scatter-gather, and self-validating test harness in `Program.Main()`.
 - [x] **Mathematical Rigor:** Proof of the Tail at Scale Compounding Law ($P(\text{Tail}) = 1 - (1 - p)^S$) and coordinator Top-$K$ heap bounds.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 362 (Week 52)` |
+| **Title** | Week 52 — Day 362: Mock Interview Simulation 5 — Distributed Search & Inverted Partition Indexing |
+| **Phase / Week** | Phase 12 Advanced Sorting And Synthesis — Week 52 Full Mock Interview Grand Capstone |
+| **Direct Prerequisite** | [day-361-mock-interview-4-offline-queries-dsu-geometric](day-361-mock-interview-4-offline-queries-dsu-geometric.md) |
+| **Primary Concrete Artifacts** | `MediaDocument`, `for`, `Posting`, `SearchResultItem` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, synthesize cross-pattern selection rules, verify invariants under combined constraints, and profile end-to-end tradeoffs.
+- **Prerequisite Math & Syntax Refresher:** Information-theoretic comparison lower bound ($\log_2(n!) = \Omega(n \log n)$), radix/counting sort $O(d(n + k))$, external I/O model ($O(\frac{N}{B} \log_{M/B} \frac{N}{B})$ block transfers), and cache-oblivious tall-cache bounds.
+- **In Scope:** Non-comparison sorts (Counting, Radix, Bucket), external/cache-oblivious/parallel sorting, and cross-pattern production synthesis.
+- **Out of Scope:** Distributed petabyte Terasort cluster orchestration.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** total-order permutation of sequence; **Interface:** `Sort(Span<T>)`, `ExternalSort(stream)`; **Representation:** contiguous buffer + histogram/prefix-count array or $k$-way merge runs; **Implementation:** LSD/MSD radix passes (base 256/65536) or parallel merge/sample sort.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: bounded key width $w$ for radix/counting sort; signed integers/floats require sign-bit flip (`key ^ int.MinValue`) for unsigned radix order. Clarify stability requirement.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Separate comparison count from RAM bandwidth and external I/O block transfers ($N/B$); note $O(n + k)$ auxiliary space for LSD radix sort.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 8 unsigned/signed 32-bit integers traced through base-16 or base-256 LSD radix counting passes. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty array, negative integers and IEEE-754 `-0.0`/`NaN` in radix sort, and all-equal keys. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Skewed bucket distribution (all keys falling into 1 bucket in Bucket Sort, degrading to $O(N^2)$) and cache-unfriendly random scatter in high-radix passes. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** LSD Radix Sort induction: after pass $d$, the array is stably sorted by its least-significant $d$ digits.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Array.Sort`, `System.MemoryExtensions.Sort`, `System.Linq.Enumerable.OrderBy`, `System.Threading.Tasks.Parallel`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/ArraySortHelper.cs`
+  - `src/libraries/System.Linq/src/System/Linq/OrderedEnumerable.cs` (stable merge/quicksort)
+- **Runtime Guarantees, Optimizations & Limitations:** BCL `Array.Sort` is comparison-based IntroSort ($O(N \log N)$ worst-case, unstable, in-place). For large arrays of 32/64-bit integers, a 4-pass base-256 LSD Radix Sort often beats `Array.Sort` by 2–4x by eliminating branch mispredictions.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform random 32/64-bit keys, Zipfian skewed keys, nearly-sorted, and all-equal keys. |
+| **Scaling Sizes (`n`)** | $n \in \{10^4, 10^5, 10^6, 10^7\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `MediaDocument`, `for`, `Posting`, `SearchResultItem` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Use 8-bit or 11-bit radix passes with `stackalloc int[256]` histograms, ping-pong two buffers to avoid extra copies, and parallelize run generation across CPU cores.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

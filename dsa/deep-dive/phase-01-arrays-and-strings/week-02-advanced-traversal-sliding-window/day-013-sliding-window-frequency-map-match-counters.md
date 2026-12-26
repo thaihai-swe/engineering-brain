@@ -539,3 +539,90 @@ Test your deep understanding of frequency counters:
 1. **Match Counter Transition:** In LeetCode 567, if `s1Count['a'] = 2` and `s2Count['a']` increases from 2 to 3 upon element entry, why does `matches` *decrement* (`matches--`)?
 2. **Negative Deficit Semantics:** In LeetCode 76, what does it mean when `need['D'] = -2`? Why is it safe to shrink past `'D'` without incrementing `missing`?
 3. **Substring Allocation Optimization:** Why do we track `startIdx` and `minLen` as integers during the loop and call `s.Substring(startIdx, minLen)` only *once* at return, rather than calling `s.Substring(...)` inside the loop?
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 013 (Week 02)` |
+| **Title** | Week 2 — Day 13: Sliding Window with Frequency Map & Match Counters |
+| **Phase / Week** | Phase 01 Arrays And Strings — Week 02 Advanced Traversal Sliding Window |
+| **Direct Prerequisite** | [day-012-variable-size-sliding-window](day-012-variable-size-sliding-window.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** Telescoping sums ($\sum_{i=l}^{r} a_i = P[r+1] - P[l]$), 2D inclusion-exclusion, monotonicity conditions for two-pointer window contraction, and 64-bit overflow prevention (`long` accumulators).
+- **In Scope:** Static range-sum preprocessing, fixed/variable sliding windows, frequency-map match counters, and prefix-hash subarray counting.
+- **Out of Scope:** Mutable range updates (deferred to Fenwick/Segment Trees in Phase 4) and streaming approximate quantiles (Phase 14).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** contiguous subarray/submatrix query over $[l, r]$; **Interface:** `Build(arr)`, `RangeQuery(l, r)`, `WindowStep(r)`; **Representation:** 1D/2D prefix table or `[left, right]` window + frequency array/map; **Implementation:** 1-indexed prefix sentinel (`P[0] = 0`) and monotonic `left`/`right` cursors.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: $0 \le l \le r < n$; for variable-window contraction, target predicate must be monotonic under window expansion/shrinking. Invalid inputs (e.g., negative weights in positive-only sliding window) break monotonicity and require prefix-sum + hash map instead.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM with 64-bit `long` accumulators to avoid 32-bit signed overflow when $|a_i| \le 10^9$ and $n \le 10^5$ (sum up to $10^{14}$). Distinguish $O(N)$ auxiliary prefix/frequency space from $O(1)$ scalar outputs.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Length $n = 8$ array with target sum $k$ or window size $w = 3$, tracing every `right` expansion and `left` contraction. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Window size $w > n$, $w = 1$, empty subarray/target $k = 0$, and negative numbers causing non-monotonic prefix sums. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Input with negative elements fed to a naive positive-only variable sliding window (counterexample demonstrating missed optimal subarray) and `int.MaxValue` elements triggering 32-bit accumulator wraparound. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Window validity invariant (`window [left..right]` is minimal/maximal valid window ending at `right`) and prefix invariant (`P[k] = sum(arr[0..k-1])`).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Span<T>`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Numerics.TensorPrimitives` (.NET 8+).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/Dictionary.cs` (bucket lookup for prefix-sum maps)
+  - `src/libraries/System.Numerics.Tensors/src/System/Numerics/Tensors/TensorPrimitives.cs` (SIMD prefix/sum primitives)
+- **Runtime Guarantees, Optimizations & Limitations:** Dictionary-backed prefix sums provide expected $O(1)$ lookup but incur hash/bucket overhead and heap allocations; fixed-alphabet ASCII windows should use stack-allocated `Span<int>` (`stackalloc int[128]`) for zero GC pressure.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform random (positive-only and signed), sparse matches, and all-zero arrays (worst-case match frequency). |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^5, 10^6\}$ with window widths $w \in \{8, 256, n/2\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Pre-size `Dictionary` capacity to $n + 1$, replace `Dictionary<char, int>` with `stackalloc int[128]` for ASCII, and use `CollectionsMarshal.GetValueRefOrAddDefault` to avoid double hashing.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

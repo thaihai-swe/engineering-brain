@@ -550,3 +550,89 @@ Why does Bellman-Ford require exactly $V-1$ iterations to guarantee shortest pat
    Since no simple shortest path can contain more than $V - 1$ edges, running $V - 1$ rounds of edge relaxations guarantees that the optimal shortest distance to every reachable vertex has been computed.
 4. **The $V$-th Pass Invariant:**
    If a relaxation is still possible on round $V$, it implies a path with $V$ edges is shorter than any path with $\le V - 1$ edges. Because a path with $V$ edges must repeat a vertex, the repeated loop must have a negative weight sum, proving the existence of a negative cycle.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 171 (Week 25)` |
+| **Title** | Week 25 — Day 171: Negative Edge Weights & The Bellman-Ford Algorithm (O(V * E)) |
+| **Phase / Week** | Phase 06 Graphs — Week 25 Shortest Paths Dijkstra Bellman Ford |
+| **Direct Prerequisite** | [day-170-dijkstra-2d-grids-state-spaces-multi-dimensional](day-170-dijkstra-2d-grids-state-spaces-multi-dimensional.md) |
+| **Primary Concrete Artifacts** | `Edge`, `BellmanFordResult`, `BellmanFordSolver`, `CheapestFlightsKStopsSolution` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `Edge`, `BellmanFordResult`, `BellmanFordSolver`, `CheapestFlightsKStopsSolution`.
+- **Prerequisite Math & Syntax Refresher:** Ackermann inverse $\alpha(n)$ for DSU (union by rank + path compression), cut/cycle properties for MST, triangle inequality $d[v] \le d[u] + w(u, v)$ for relaxation, and admissible/consistent heuristics ($h(u) \le w(u,v) + h(v)$) for A*.
+- **In Scope:** Disjoint Set Union, Kruskal/Prim MST, Dijkstra, Bellman-Ford, Floyd-Warshall, Tarjan bridges/articulation points, and A* heuristic search.
+- **Out of Scope:** Max-flow/min-cut and min-cost flow (covered in Phase 13).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** weighted graph shortest-path / spanning-tree / dynamic connectivity solver; **Interface:** `Find`/`Union`, `ShortestPath(s, t)`, `BuildMst()`; **Representation:** edge list / weighted CSR + `PriorityQueue<int, long>` or `parent[]`/`rank[]`; **Implementation:** lazy-deletion Dijkstra, $V-1$ Bellman-Ford passes, path-compressed DSU.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-negative edge weights for Dijkstra; admissible heuristic for A* optimality. Postconditions: unreachable nodes retain `INF` sentinel without `INF + w` overflow; negative cycles explicitly detected in Bellman-Ford.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM with 64-bit `long` distance accumulators (`long.MaxValue / 4` as `INF` sentinel); distinguish $O((V + E) \log V)$ binary/4-ary heap Dijkstra from $O(VE)$ Bellman-Ford and $O(V^3)$ Floyd-Warshall.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 5-vertex weighted graph traced through relaxation steps, priority-queue pops, and stale-entry skips. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Disconnected target vertex, zero-weight edges, parallel edges between `(u, v)`, and negative-weight edge/cycle. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Graph with a negative edge fed to Dijkstra (counterexample showing permanent wrong settled distance) and dense graph triggering $O(E)$ stale entries in lazy-deletion Dijkstra. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Dijkstra settled-set invariant (every popped non-stale vertex $u$ has $d[u] = \delta(s, u)$) and DSU forest invariant (`parent[root] == root`, rank strictly increases along every non-root edge).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Collections.Generic.PriorityQueue<TElement, TPriority>` (4-ary heap for Dijkstra/Prim/A*), `Array.Sort` (Kruskal edge sorting).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Collections/src/System/Collections/Generic/PriorityQueue.cs` (used for lazy-deletion Dijkstra/Prim)
+- **Runtime Guarantees, Optimizations & Limitations:** Because .NET `PriorityQueue<TElement, TPriority>` does not expose `DecreaseKey`, production C# Dijkstra/Prim uses **lazy deletion** (re-enqueuing improved distances and skipping stale pops where `d > dist[u]`), which is often faster in practice than indexed heaps due to cache locality.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Sparse road-network grids, random weighted graphs, and dense complete graphs. |
+| **Scaling Sizes (`n`)** | $|V| \in \{10^3, 10^4, 10^5\}$, $|E| \in \{4|V|, 20|V|\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `Edge`, `BellmanFordResult`, `BellmanFordSolver`, `CheapestFlightsKStopsSolution` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Store weighted edges in flat CSR structs (`struct Edge { int To; int Weight; }`), use 4-ary `PriorityQueue` with lazy deletion, and add bidirectional search or A* when target `t` is single-destination.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

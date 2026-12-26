@@ -931,3 +931,89 @@ This achieves the exact same logarithmic guarantees as an Order-Statistic Tree w
 - [x] Engineered a production-grade generic `OrderStatisticTree<T>` with multiset support.
 - [x] Solved [LeetCode 315] Count of Smaller Numbers After Self in $\Theta(N \log N)$ time.
 - [x] Solved [LeetCode 493] Reverse Pairs with 64-bit overflow protection.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 103 (Week 15)` |
+| **Title** | Week 15 — Day 103: Order-Statistic Tree (Rank Tree) & Advanced Invariants |
+| **Phase / Week** | Phase 04 Bst And Advanced Trees — Week 15 Range Aggregation Trees Segment Tree |
+| **Direct Prerequisite** | [day-102-interval-trees-augmented-bsts-interval-overlap](day-102-interval-trees-augmented-bsts-interval-overlap.md) |
+| **Primary Concrete Artifacts** | `OrderStatisticTree<T>`, `Node`, `OstNode` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `OrderStatisticTree<T>`, `Node`, `OstNode`.
+- **Prerequisite Math & Syntax Refresher:** Associative monoids $(S, \oplus, e)$ for Segment Trees, invertible Abelian groups for Fenwick/BIT (`i & -i` lowest set bit), and lazy-tag composition laws.
+- **In Scope:** Point/range updates and range queries via Segment Trees (recursive/iterative), Lazy Propagation, and Fenwick Trees (BIT).
+- **Out of Scope:** Persistent/dynamic-connectivity trees and Heavy-Light Decomposition (covered in Phase 13).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** mutable array supporting $O(\log N)$ range aggregation; **Interface:** `Build`, `Update(i, v)` / `RangeUpdate(l, r, tag)`, `Query(l, r)`; **Representation:** $4N$ (or $2N$ iterative) flat array for Segment Tree, $N+1$ 1-indexed array for BIT; **Implementation:** associative `Combine` + push-down `Apply`/`Push`.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: $0 \le l \le r < n$; operator $\oplus$ must be associative (and invertible for standard BIT range queries). Edge inputs: $n = 1$, $l = r$, full-range $[0, n-1]$, non-power-of-2 $n$, and 64-bit sum overflow.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM with $O(N)$ build time, $O(\log N)$ per query/update, and $O(N)$ auxiliary tree storage ($4N$ recursive vs $2N$ bottom-up vs $N+1$ Fenwick).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Array of size $n = 8$ with 2 range updates and 2 overlapping range queries traced down and back up the tree. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | $n = 1$, single-element range $[i, i]$, update with identity element, and non-power-of-2 length $n = 5$. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Alternating overlapping range-assign and range-add updates testing non-commutative lazy-tag composition order (applying add before assign corrupts state). | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Node coverage invariant (`tree[v]` equals the exact monoid fold over `[tl..tr]` once all ancestor lazy tags are pushed down) and `Push` idempotence.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** No Segment Tree or Fenwick Tree exists in .NET BCL; compare with flat `T[]` / `Span<T>` linear scans and `ImmutableList<T>` (AVL-backed).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Collections.Immutable/src/System/Collections/Immutable/ImmutableList_1.Node.cs` (augmented balanced tree with subtree counts)
+- **Runtime Guarantees, Optimizations & Limitations:** Because no BCL range-query tree exists, custom flat-array Segment Trees ($2N$ bottom-up) and Fenwick Trees avoid all per-node heap allocations and outperform pointer-based trees by 3–5x in cache locality.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Random point updates + wide/narrow range queries ($50\%/50\%$ mix and $90\%$ read-heavy). |
+| **Scaling Sizes (`n`)** | $n \in \{10^4, 10^5, 10^6\}$ with $10^5$ mixed operations. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `OrderStatisticTree<T>`, `Node`, `OstNode` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Switch from recursive $4N$ Segment Tree to iterative $2N$ bottom-up Segment Tree (or Fenwick Tree when invertible) to halve memory and remove recursion overhead.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

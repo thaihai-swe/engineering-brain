@@ -593,3 +593,89 @@ In distributed databases (e.g. Apache Cassandra, Git, Ethereum):
 
 ---
 *Next Module: **Week 10 — Day 69: Maximum Depth, Minimum Depth & Balanced Binary Tree Invariant (LeetCode 104, 111, 110)***
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 068 (Week 10)` |
+| **Title** | Week 10 — Day 68: Tree Symmetry, Isomorphism, Inversion & Structural Equivalence |
+| **Phase / Week** | Phase 03 Binary Trees — Week 10 Binary Tree Properties Traversal |
+| **Direct Prerequisite** | [day-067-level-order-traversals-zigzag-multi-level-bfs](day-067-level-order-traversals-zigzag-multi-level-bfs.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** Structural induction on trees, handshaking / edge count ($|E| = |V| - 1$), height bounds ($\lfloor \log_2 n \rfloor \le h \le n - 1$), and Euler tour / DFS timestamp intervals.
+- **In Scope:** Binary tree representation, recursive/iterative DFS (pre/in/post-order), Morris traversal, path contributions, LCA, and serialization/reconstruction.
+- **Out of Scope:** Self-balancing rotations (Phase 4) and general $k$-ary/dynamic link-cut trees (Phase 13).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** rooted hierarchical tree where each node has $\le 2$ ordered children; **Interface:** `Traverse`, `Height`, `LCA`, `Serialize`/`Deserialize`; **Representation:** pointer-linked `TreeNode(Val, Left, Right)` or implicit array for complete trees; **Implementation:** recursive DFS, explicit `Stack<T>`, or threaded Morris pointers.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: acyclic rooted binary tree (no shared subtrees or cycles). Postconditions: Morris traversal restores all temporary right threads before returning. Edge inputs: `root == null`, single node, skewed chain of length $N$, negative node values in max-path-sum.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM; explicitly separate **auxiliary recursion stack space** $O(h)$ ($O(\log N)$ balanced vs $O(N)$ skewed) from **output space** $O(N)$ for traversal lists.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 7-node binary tree with negative and positive values traced through post-order return values and global optimum updates. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty tree (`null`), single node with negative value (`-5`), and 2-node skewed tree. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Completely right-skewed chain of $N = 10^5$ nodes causing `StackOverflowException` in naive recursive DFS (forcing iterative stack or Morris traversal). | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Structural induction invariant: post-order call on `u` returns the exact subtree summary for `Subtree(u)` assuming recursive calls on `u.Left` and `u.Right` are correct.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** No general `BinaryTree<T>` exists in .NET BCL; compare with `System.Linq.Expressions.Expression` trees and `System.Xml.Linq.XElement`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Linq.Expressions/src/System/Linq/Expressions/ExpressionVisitor.cs` (production tree visitor pattern)
+- **Runtime Guarantees, Optimizations & Limitations:** Because .NET does not guarantee tail-call elimination in JIT across all architectures/debug builds and default thread stack size is 1MB (Windows) / 512KB–8MB (macOS/Linux), production traversals on untrusted tree depths must use an explicit heap `Stack<TreeNode>`.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Complete balanced trees, random BST shapes, and degenerate skewed chains. |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^5, 5 \times 10^5\}$ nodes comparing recursive DFS, iterative stack, and Morris traversal. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Store static trees in contiguous array/Euler-tour layout to eliminate per-node pointer chasing and improve L1/L2 prefetching.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

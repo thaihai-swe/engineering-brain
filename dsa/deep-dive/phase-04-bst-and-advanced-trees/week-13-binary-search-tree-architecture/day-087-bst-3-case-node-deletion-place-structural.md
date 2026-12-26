@@ -789,3 +789,90 @@ Every single descendant in the left subtree is strictly less than $low$. None of
 - [x] Solved Subtree Range Trimming ([LeetCode 669]) in $O(N)$ time and $O(H)$ space.
 - [x] Analyzed the Knuth-Hibbard Asymmetry Theorem and understood why plain BSTs degenerate to $\Theta(\sqrt{N})$.
 - [x] Connected BST deletion to database B+ Tree underflow page merges.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 087 (Week 13)` |
+| **Title** | Week 13 — Day 87: BST 3-Case Node Deletion & In-Place Structural Rewiring |
+| **Phase / Week** | Phase 04 Bst And Advanced Trees — Week 13 Binary Search Tree Architecture |
+| **Direct Prerequisite** | [day-086-bst-search-insertion-successor-predecessor](day-086-bst-search-insertion-successor-predecessor.md) |
+| **Primary Concrete Artifacts** | `BinarySearchTreeDeletionExtensions<T>`, `TreeNode`, `BstDeletionSolution`, `BstTrimmingSolution` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `BinarySearchTreeDeletionExtensions<T>`, `TreeNode`, `BstDeletionSolution`, `BstTrimmingSolution`.
+- **Prerequisite Math & Syntax Refresher:** Strict/weak total order axioms, binary search tree ordering invariant, AVL height recurrence ($N_h = N_{h-1} + N_{h-2} + 1 \ge F_{h+3}-1 \implies h < 1.44 \log_2 n$), and Red-Black black-height bound ($h \le 2 \log_2(n+1)$).
+- **In Scope:** BST search/insert/delete, AVL & Red-Black rotations, Trie prefix trees, and ordered-set operations.
+- **Out of Scope:** Disk-paged B+/LSM-trees (Phase 14) and persistent functional trees.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** dynamic ordered set/map or prefix dictionary; **Interface:** `Search`, `Insert`, `Delete`, `Successor`/`Predecessor`, `StartsWith`; **Representation:** pointer-based BST/RB/AVL nodes or Trie child array/map; **Implementation:** rotation-preserving rebalance routines and explicit duplicate policy.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: transitive, antisymmetric `IComparer<T>`. Clarify duplicate key policy (reject, overwrite, or store multiplicity count). Edge inputs: deleting root with 0/1/2 children, deleting min/max, empty prefix in Trie.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM for integer keys; for string/Trie keys of length $L$, account for character-comparison cost $O(L)$ per node comparison ($O(L \log N)$ in BST vs $O(L)$ in Trie).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 7-key insertion sequence triggering LL, RR, LR, and RL rotations (or RB color-flip + single rotation). | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty tree, deleting the sole root node, duplicate key insertion, and prefix that is itself a complete word in a Trie. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Sorted ascending insertion `1, 2, ..., N` into an unbalanced BST (degrading height to $N$ and operations to $\Theta(N)$) vs self-balancing AVL/RB maintaining $O(\log N)$. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** BST ordering invariant (`max(left) < node.Key < min(right)`) preserved by every rotation, plus balance invariant (`|bf| <= 1` for AVL; equal black-height & no consecutive red nodes for RB).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Collections.Generic.SortedSet<T>`, `System.Collections.Generic.SortedDictionary<TKey, TValue>`, `System.Collections.Generic.SortedList<TKey, TValue>`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Collections/src/System/Collections/Generic/SortedSet.cs` (left-leaning/standard Red-Black tree implementation)
+  - `src/libraries/System.Collections/src/System/Collections/Generic/SortedList.cs` (compact sorted-array alternative)
+- **Runtime Guarantees, Optimizations & Limitations:** `SortedSet<T>` and `SortedDictionary<TKey, TValue>` are backed by a **Red-Black tree** with guaranteed $O(\log N)$ lookup/insert/delete and $O(1)$ amortized in-order iteration. `SortedList<TKey, TValue>` uses two sorted arrays ($O(\log N)$ lookup, $O(N)$ insert/delete, much lower memory).
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform random keys, strictly ascending keys, and zipfian hot-key lookups. |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^4, 10^5\}$ comparing unbalanced BST, AVL/RB, `SortedSet<T>`, and `HashSet<T>`. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `BinarySearchTreeDeletionExtensions<T>`, `TreeNode`, `BstDeletionSolution`, `BstTrimmingSolution` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Use B-tree / flat node-block fanout (e.g., 16–64 keys per cache-aligned node) or compressed Radix/Patricia Trie to reduce pointer chasing and memory footprint.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

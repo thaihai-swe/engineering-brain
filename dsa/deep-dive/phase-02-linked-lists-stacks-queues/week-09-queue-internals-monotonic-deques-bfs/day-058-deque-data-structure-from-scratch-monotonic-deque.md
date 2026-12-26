@@ -1318,3 +1318,90 @@ Total: 40 Bytes per node!           Scattered randomly across GC Heap.
 
 ---
 *Next Module: **Week 9 — Day 59: Constrained Subsequence Optimization & Shortest Subarrays (LeetCode 862, 1425)***
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 058 (Week 09)` |
+| **Title** | Week 9 — Day 58: Deque Data Structure From Scratch, Monotonic Deque & The Sliding Window Maximum |
+| **Phase / Week** | Phase 02 Linked Lists Stacks Queues — Week 09 Queue Internals Monotonic Deques Bfs |
+| **Direct Prerequisite** | [day-057-queue-internals-circular-buffers-from-scratch](day-057-queue-internals-circular-buffers-from-scratch.md) |
+| **Primary Concrete Artifacts** | `CircularArrayDeque<T>`, `LinkedDeque<T>`, `DequeNode`, `DequeVerificationSuite` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `CircularArrayDeque<T>`, `LinkedDeque<T>`, `DequeNode`, `DequeVerificationSuite`.
+- **Prerequisite Math & Syntax Refresher:** LIFO/FIFO order axioms, modular ring-buffer wraparound (`(head + 1) & (cap - 1)` for power-of-2 capacity), and amortized potential proofs for monotonic stacks/deques (each element pushed/popped at most once).
+- **In Scope:** Array vs linked stacks/queues, circular ring buffers, monotonic stacks/deques, expression parsing, and BFS frontier queues.
+- **Out of Scope:** Concurrent lock-free work-stealing deques (`ConcurrentQueue<T>` internals covered in Phase 14) and OS thread-stack unwinding.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** LIFO stack or FIFO queue / double-ended deque; **Interface:** `Push`/`Pop`/`Peek` or `Enqueue`/`Dequeue`; **Representation:** circular array (`_head`, `_tail`, `_size`) or linked nodes; **Implementation:** amortized $O(1)$ growth + reference clearing on pop/dequeue.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-empty container on `Pop`/`Dequeue`/`Peek` (otherwise throws `InvalidOperationException`). Postconditions: popped slot cleared to `default(T)` to prevent GC loitering; monotonic invariant strictly/weakly maintained.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM; amortized $O(1)$ per push/pop via aggregate/potential method ($\Phi$ = number of elements currently on the monotonic stack/deque, bounded by $N$ total pops across $N$ pushes).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 6-element sequence `[2, 1, 5, 6, 2, 3]` traced through monotonic stack/deque push/pop events. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty container `Pop`/`Peek`, single element, full ring-buffer wraparound (`_tail < _head`) during resize, and strictly sorted vs reverse-sorted input. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Ascending sequence followed by a global minimum (forcing $N-1$ pops in a single step — illustrating worst-case $O(N)$ single step vs $O(1)$ amortized) and deep recursion overflowing the 1MB thread stack. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Ring-buffer index invariant (`_tail == (_head + _size) % _capacity`) and monotonic invariant (stored indices maintain strictly increasing/decreasing values).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Collections.Generic.Stack<T>`, `System.Collections.Generic.Queue<T>`, `System.Collections.Concurrent.ConcurrentQueue<T>`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Collections/src/System/Collections/Generic/Stack.cs`
+  - `src/libraries/System.Collections/src/System/Collections/Generic/Queue.cs` (`MoveNext`, `SetCapacity` circular copy)
+- **Runtime Guarantees, Optimizations & Limitations:** .NET `Stack<T>` and `Queue<T>` are both array-backed (circular buffer for `Queue<T>`), grow by $2\times$, clear reference slots on removal, and expose `TryPop`/`TryDequeue`. .NET BCL does **not** ship a built-in `Deque<T>` (unlike C++ `std::deque` or Python `collections.deque`).
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Steady-state producer/consumer (constant size), bursty growth, and strictly monotonic inputs. |
+| **Scaling Sizes (`n`)** | $n \in \{10^4, 10^6\}$ operations comparing array-backed circular buffer vs `LinkedList<T>`. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `CircularArrayDeque<T>`, `LinkedDeque<T>`, `DequeNode`, `DequeVerificationSuite` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Enforce power-of-2 ring-buffer capacity to replace modulo `%` with bitmask `& (cap - 1)` and pre-allocate known upper-bound capacity.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

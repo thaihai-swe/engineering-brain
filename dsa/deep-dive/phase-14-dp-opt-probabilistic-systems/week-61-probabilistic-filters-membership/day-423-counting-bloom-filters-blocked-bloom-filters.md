@@ -134,7 +134,8 @@ The **Counting Bloom Filter (CBF)** resolves this by replacing each 1-bit slot w
 
 To pack two counters into each physical byte of memory:
 1. For counter index $i \in \{0, \dots, m-1\}$:
-   $$	ext{ByteIndex} = i \gg 1 = \lfloor i / 2 floor$$
+   $$	ext{ByteIndex} = i \gg 1 = \lfloor i / 2 
+floor$$
    $$	ext{IsHighNibble} = i \ \& \ 1$$
 2. **Extraction (`GetCounter`):**
    ```csharp
@@ -174,9 +175,11 @@ $$k = rac{m}{n} \ln 2$$
 The total number of hash insertions across all keys is $n \cdot k$. Assuming uniform and independent hash functions, the probability that any single hash insertion lands on a specific counter $j$ is $p = rac{1}{m}$.
 
 The total count $X$ accumulated by counter $j$ after inserting $n$ elements is a binomial random variable:
-$$X \sim 	ext{Binomial}\left(n k, rac{1}{m}ight)$$
+$$X \sim 	ext{Binomial}\left(n k, rac{1}{m}
+ight)$$
 For large $m$ and $n$, $X$ converges to a Poisson distribution with expectation parameter:
-$$\mu = \mathbb{E}[X] = n k \cdot rac{1}{m} = rac{n \cdot \left(rac{m}{n} \ln 2ight)}{m} = \ln 2 pprox 0.693147$$
+$$\mu = \mathbb{E}[X] = n k \cdot rac{1}{m} = rac{n \cdot \left(rac{m}{n} \ln 2
+ight)}{m} = \ln 2 pprox 0.693147$$
 
 #### Chernoff Bound Derivation
 We seek an upper bound on the tail probability $\mathbb{P}(X \ge c)$ where $c = 16$.
@@ -190,12 +193,19 @@ Substituting the MGF back into Markov's inequality:
 $$\mathbb{P}(X \ge c) \le \exp(\mu(e^t - 1) - tc)$$
 
 To obtain the tightest possible upper bound, we minimize the convex exponent $g(t) = \mu(e^t - 1) - tc$ with respect to $t$:
-$$g'(t) = \mu e^t - c = 0 \implies e^t = rac{c}{\mu} \implies t^* = \ln\left(rac{c}{\mu}ight)$$
+$$g'(t) = \mu e^t - c = 0 \implies e^t = rac{c}{\mu} \implies t^* = \ln\left(rac{c}{\mu}
+ight)$$
 
 Substituting $t^*$ into the bound:
-$$\mathbb{P}(X \ge c) \le \exp\left(\mu\left(rac{c}{\mu} - 1ight) - c \ln\left(rac{c}{\mu}ight)ight) = \exp\left(c - \mu - c \ln\left(rac{c}{\mu}ight)ight)$$
+$$\mathbb{P}(X \ge c) \le \exp\left(\mu\left(rac{c}{\mu} - 1
+ight) - c \ln\left(rac{c}{\mu}
+ight)
+ight) = \exp\left(c - \mu - c \ln\left(rac{c}{\mu}
+ight)
+ight)$$
 Factoring terms:
-$$\mathbb{P}(X \ge c) \le e^{-\mu} \left(rac{e \mu}{c}ight)^c$$
+$$\mathbb{P}(X \ge c) \le e^{-\mu} \left(rac{e \mu}{c}
+ight)^c$$
 
 #### Exact Numerical Evaluation for 4-Bit Counters ($c = 16$)
 Substituting $\mu = \ln 2$ and $c = 16$:
@@ -342,9 +352,13 @@ For example, if the filter is sized at $10$ bits per item, $\lambda = rac{512}{
 
 #### Jensen's Inequality and False Positive Degradation
 For a block with 512 bits and $X$ inserted items, its conditional false positive rate is:
-$$f(X) pprox \left( 1 - \left(1 - rac{1}{512}ight)^{k X} ight)^k pprox \left( 1 - e^{-k X / 512} ight)^k$$
+$$f(X) pprox \left( 1 - \left(1 - rac{1}{512}
+ight)^{k X} 
+ight)^k pprox \left( 1 - e^{-k X / 512} 
+ight)^k$$
 The overall false positive rate of the Blocked Bloom filter is the expected value of $f(X)$ over the Poisson distribution of $X$:
-$$	ext{FPR}_{	ext{Blocked}} = \mathbb{E}[f(X)] = \sum_{x=0}^{\infty} rac{\lambda^x e^{-\lambda}}{x!} \left( 1 - e^{-k x / 512} ight)^k$$
+$$	ext{FPR}_{	ext{Blocked}} = \mathbb{E}[f(X)] = \sum_{x=0}^{\infty} rac{\lambda^x e^{-\lambda}}{x!} \left( 1 - e^{-k x / 512} 
+ight)^k$$
 
 Because the function $g(u) = (1 - e^{-u})^k$ is **strictly convex** over the relevant operating region, **Jensen's Inequality** dictates:
 $$\mathbb{E}[f(X)] > f(\mathbb{E}[X]) = f(\lambda) pprox 	ext{FPR}_{	ext{Standard}}$$
@@ -1190,27 +1204,38 @@ $$\mathbb{P}(C_j \ge 16) \le 1.371 	imes 10^{-15}$$
 1. **Distributional Setup:**
    The total number of hash insertions across all $n$ items is $N_{	ext{ops}} = n \cdot k$. For any specific counter index $j \in \{0, \dots, m-1\}$, the probability of a hash operation selecting index $j$ is $p = rac{1}{m}$.
    The random variable $X$, representing the total number of items hashed to counter $j$, follows a Binomial distribution:
-   $$X \sim 	ext{Binomial}\left(n k, rac{1}{m}ight)$$
+   $$X \sim 	ext{Binomial}\left(n k, rac{1}{m}
+ight)$$
    Under optimal sizing $k = rac{m}{n} \ln 2$, the expected value of $X$ is:
-   $$\mu = \mathbb{E}[X] = n k \cdot p = n \left(rac{m}{n} \ln 2ight) rac{1}{m} = \ln 2 pprox 0.69314718$$
+   $$\mu = \mathbb{E}[X] = n k \cdot p = n \left(rac{m}{n} \ln 2
+ight) rac{1}{m} = \ln 2 pprox 0.69314718$$
    For large $m$ and $n$, by the Law of Rare Events, $X$ converges in distribution to a Poisson distribution $X \sim 	ext{Poisson}(\mu)$ with parameter $\mu = \ln 2$.
 
 2. **Moment Generating Function (MGF):**
    The moment generating function of $X$ is defined for all $t \in \mathbb{R}$ as:
-   $$M_X(t) = \mathbb{E}[e^{tX}] = \sum_{x=0}^{\infty} e^{tx} rac{e^{-\mu} \mu^x}{x!} = e^{-\mu} \sum_{x=0}^{\infty} rac{(\mu e^t)^x}{x!} = e^{-\mu} e^{\mu e^t} = \exp\left(\mu(e^t - 1)ight)$$
+   $$M_X(t) = \mathbb{E}[e^{tX}] = \sum_{x=0}^{\infty} e^{tx} rac{e^{-\mu} \mu^x}{x!} = e^{-\mu} \sum_{x=0}^{\infty} rac{(\mu e^t)^x}{x!} = e^{-\mu} e^{\mu e^t} = \exp\left(\mu(e^t - 1)
+ight)$$
 
 3. **Chernoff Bound Application:**
    Applying Markov's inequality to the monotonically increasing function $e^{tX}$ for any real parameter $t > 0$:
-   $$\mathbb{P}(X \ge c) = \mathbb{P}(e^{tX} \ge e^{tc}) \le rac{\mathbb{E}[e^{tX}]}{e^{tc}} = e^{-tc} M_X(t) = \exp\left(\mu(e^t - 1) - tcight)$$
+   $$\mathbb{P}(X \ge c) = \mathbb{P}(e^{tX} \ge e^{tc}) \le rac{\mathbb{E}[e^{tX}]}{e^{tc}} = e^{-tc} M_X(t) = \exp\left(\mu(e^t - 1) - tc
+ight)$$
 
 4. **Saddle-Point Minimization:**
    To establish the sharpest upper bound, define $g(t) = \mu(e^t - 1) - tc$ and compute its first derivative:
-   $$rac{d}{dt} g(t) = \mu e^t - c = 0 \implies e^t = rac{c}{\mu} \implies t^* = \ln\left(rac{c}{\mu}ight)$$
+   $$rac{d}{dt} g(t) = \mu e^t - c = 0 \implies e^t = rac{c}{\mu} \implies t^* = \ln\left(rac{c}{\mu}
+ight)$$
    Because $g''(t) = \mu e^t > 0$, $t^*$ is the unique global minimum.
    Substituting $t^*$ into $g(t)$:
-   $$g(t^*) = \mu\left(rac{c}{\mu} - 1ight) - c \ln\left(rac{c}{\mu}ight) = c - \mu - c \ln\left(rac{c}{\mu}ight)$$
+   $$g(t^*) = \mu\left(rac{c}{\mu} - 1
+ight) - c \ln\left(rac{c}{\mu}
+ight) = c - \mu - c \ln\left(rac{c}{\mu}
+ight)$$
    Exponentiating:
-   $$\mathbb{P}(X \ge c) \le \exp\left(c - \mu - c \ln(c/\mu)ight) = e^{-\mu} \cdot e^c \cdot \left(rac{\mu}{c}ight)^c = e^{-\mu} \left(rac{e \mu}{c}ight)^c$$
+   $$\mathbb{P}(X \ge c) \le \exp\left(c - \mu - c \ln(c/\mu)
+ight) = e^{-\mu} \cdot e^c \cdot \left(rac{\mu}{c}
+ight)^c = e^{-\mu} \left(rac{e \mu}{c}
+ight)^c$$
 
 5. **Numerical Bound Computation for $c = 16$:**
    Substitute $\mu = \ln 2$ and $c = 16$:
@@ -1226,7 +1251,8 @@ $$\mathbb{P}(C_j \ge 16) \le 1.371 	imes 10^{-15}$$
 
 6. **Union Bound over Entire Filter:**
    Let $E_{	ext{overflow}}$ be the event that *at least one* counter in the entire filter overflows:
-   $$\mathbb{P}(E_{	ext{overflow}}) = \mathbb{P}\left(igcup_{j=0}^{m-1} \{C_j \ge 16\}ight) \le \sum_{j=0}^{m-1} \mathbb{P}(C_j \ge 16) \le m 	imes 1.371 	imes 10^{-15}$$
+   $$\mathbb{P}(E_{	ext{overflow}}) = \mathbb{P}\left(igcup_{j=0}^{m-1} \{C_j \ge 16\}
+ight) \le \sum_{j=0}^{m-1} \mathbb{P}(C_j \ge 16) \le m 	imes 1.371 	imes 10^{-15}$$
    For a large-scale filter containing $m = 100,000,000$ counters ($50	ext{ MB}$ of RAM):
    $$\mathbb{P}(E_{	ext{overflow}}) \le 10^8 	imes 1.371 	imes 10^{-15} = 1.371 	imes 10^{-7}$$
    The filter will experience an overflow in less than 1 out of every 7.2 million complete filter lifecycles.
@@ -1239,29 +1265,38 @@ $$\mathbb{P}(C_j \ge 16) \le 1.371 	imes 10^{-15}$$
 
 *Proof:*
 1. **Standard Bloom Filter FPR:**
-   In an unblocked filter, all $m$ bits receive insertions uniformly. With $n$ items and $k$ hashes, the fraction of bits remaining zero is $p_0 = \left(1 - rac{1}{m}ight)^{nk} pprox e^{-nk/m}$.
+   In an unblocked filter, all $m$ bits receive insertions uniformly. With $n$ items and $k$ hashes, the fraction of bits remaining zero is $p_0 = \left(1 - rac{1}{m}
+ight)^{nk} pprox e^{-nk/m}$.
    The false positive rate is:
-   $$	ext{FPR}_{	ext{std}} = (1 - p_0)^k pprox \left(1 - e^{-nk/m}ight)^k$$
+   $$	ext{FPR}_{	ext{std}} = (1 - p_0)^k pprox \left(1 - e^{-nk/m}
+ight)^k$$
 2. **Blocked Bloom Filter FPR:**
    In a Blocked Bloom filter, items are hashed into $N_b$ independent blocks. The number of items $X$ assigned to a given block is a Poisson random variable $X \sim 	ext{Poisson}(\lambda)$, where:
    $$\lambda = \mathbb{E}[X] = rac{n}{N_b} = rac{n B}{m}$$
    Conditioned on a block having received exactly $x$ items, its false positive rate is:
-   $$f(x) = \left(1 - \left(1 - rac{1}{B}ight)^{k x}ight)^k pprox \left(1 - e^{-k x / B}ight)^k$$
+   $$f(x) = \left(1 - \left(1 - rac{1}{B}
+ight)^{k x}
+ight)^k pprox \left(1 - e^{-k x / B}
+ight)^k$$
    The unconditional expected false positive rate across the entire filter is:
    $$	ext{FPR}_{	ext{blocked}} = \mathbb{E}[f(X)]$$
 3. **Convexity Analysis:**
    Let $g(u) = (1 - e^{-u})^k$ where $u = rac{k x}{B}$.
    Compute the second derivative of $g(u)$ with respect to $u$:
    $$g'(u) = k (1 - e^{-u})^{k-1} e^{-u}$$
-   $$g''(u) = k(k-1)(1 - e^{-u})^{k-2} e^{-2u} - k(1 - e^{-u})^{k-1} e^{-u} = k e^{-u} (1 - e^{-u})^{k-2} \left[ (k-1)e^{-u} - (1 - e^{-u}) ight]$$
-   $$g''(u) = k e^{-u} (1 - e^{-u})^{k-2} \left[ k e^{-u} - 1 ight]$$
+   $$g''(u) = k(k-1)(1 - e^{-u})^{k-2} e^{-2u} - k(1 - e^{-u})^{k-1} e^{-u} = k e^{-u} (1 - e^{-u})^{k-2} \left[ (k-1)e^{-u} - (1 - e^{-u}) 
+ight]$$
+   $$g''(u) = k e^{-u} (1 - e^{-u})^{k-2} \left[ k e^{-u} - 1 
+ight]$$
    For typical Bloom filter parameters ($p_0 = e^{-u} pprox 0.5$ under optimal sizing $k = rac{B}{\lambda} \ln 2$), we have:
    $$k e^{-u} - 1 pprox k(0.5) - 1$$
    Since $k \ge 3$ for any reasonable false positive target ($k=7$ for 1%), we have $7(0.5) - 1 = 2.5 > 0$.
    Therefore, $g''(u) > 0$, establishing that $f(x)$ is **strictly convex** over the entire practical operating domain.
 4. **Application of Jensen's Inequality:**
    By Jensen's Inequality for strictly convex functions:
-   $$\mathbb{E}[f(X)] > f(\mathbb{E}[X]) = f(\lambda) = \left(1 - e^{-k \lambda / B}ight)^k = \left(1 - e^{-k n / m}ight)^k pprox 	ext{FPR}_{	ext{std}}$$
+   $$\mathbb{E}[f(X)] > f(\mathbb{E}[X]) = f(\lambda) = \left(1 - e^{-k \lambda / B}
+ight)^k = \left(1 - e^{-k n / m}
+ight)^k pprox 	ext{FPR}_{	ext{std}}$$
    $lacksquare$
 
 5. **Second-Order Taylor Approximation of the Variance Penalty:**
@@ -2116,3 +2151,90 @@ High-speed networking middleboxes (100 Gbps to 400 Gbps) must track millions of 
 |        Confidently select between Standard Bloom, Counting Bloom, Blocked Bloom, and Cuckoo.    |
 +==================================================================================================+
 ```
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 423 (Week 61)` |
+| **Title** | Week 61 — Day 423: Counting Bloom Filters, Blocked Bloom Filters & Cache-Sector Locality (64-Byte Lines) |
+| **Phase / Week** | Phase 14 Dp Opt Probabilistic Systems — Week 61 Probabilistic Filters Membership |
+| **Direct Prerequisite** | [day-422-standard-bloom-filters-optimal-parameter-sizing](day-422-standard-bloom-filters-optimal-parameter-sizing.md) |
+| **Primary Concrete Artifacts** | `FastHash`, `CountingBloomFilter`, `sized`, `matching` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `FastHash`, `CountingBloomFilter`, `sized`, `matching`.
+- **Prerequisite Math & Syntax Refresher:** Quadrangle inequality / Monge monotonicity, convex hull / Li Chao envelopes, Lagrangian relaxation (Aliens/WQS), Bloom filter false-positive rate $(1 - e^{-kn/m})^k$, Count-Min error bounds, HyperLogLog harmonic mean, CAS/memory-ordering fences, and Raft/Paxos quorum intersection.
+- **In Scope:** DP optimizations (CHT, Li Chao, D&C, Knuth, Aliens, SOS), probabilistic sketches (Bloom, Cuckoo, CMS, HLL, t-digest), LSM/B+-tree storage & lock-free concurrency, and distributed consensus/partitioning.
+- **Out of Scope:** Full multi-node network fault-injection harnesses (Jepsen) and formal TLA+ model checking.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** sub-quadratic DP envelope, $(\epsilon, \delta)$-approximate sketch, or crash-tolerant storage/consensus state machine; **Interface:** `AddLine`/`Query`, `Add`/`Estimate`, `Put`/`Get`/`Compact`; **Representation:** bit-arrays, 2D counter tables, memtable+SSTable levels, or atomic CAS pointers; **Implementation:** integer/exact intersection checks, double hashing, `Interlocked.CompareExchange`.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: monotonicity/convexity verified for DP optimizations (verify quadrangle inequality before applying D&C/Knuth!); independent hash seeds for sketches; quorum $Q > N/2$ for consensus. Edge inputs: collinear/parallel lines in CHT, empty sketch, ABA problem in lock-free CAS.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Explicitly distinguish **deterministic worst-case** (DP optimizations: $O(N \log N)$ / $O(N)$), **probabilistic space/accuracy** ($O(\frac{1}{\epsilon} \log \frac{1}{\delta})$ bits for sketches), and **I/O / network round-trip amplification** (write/read/space amplification for LSM/B+ trees).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Small 5-line CHT envelope, 16-bit Bloom filter with $k=2$ hashes, or 3-node Raft log-replication step. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Parallel lines with identical slope in CHT, saturated Bloom filter (100% false positives), and split-vote election timeout in consensus. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Applying Knuth/D&C DP optimization to a non-Monge cost function (silently produces wrong optimal answer) and high-contention CAS retry storm on a single cache line. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Convex-hull lower-envelope invariant, probabilistic $(\epsilon, \delta)$ guarantee (e.g., Bloom filter zero false negatives; CMS never underestimates), and Raft Election Safety / Log Matching invariants.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Threading.Interlocked`, `System.Threading.Volatile`, `System.Collections.Concurrent.ConcurrentQueue<T>`, `System.IO.Hashing.XxHash64`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Threading/Interlocked.cs` (hardware CAS / atomic intrinsics)
+  - `src/libraries/System.Collections.Concurrent/src/System/Collections/Concurrent/ConcurrentQueue.cs` (segmented lock-free ring buffer)
+- **Runtime Guarantees, Optimizations & Limitations:** In .NET, `Interlocked` operations emit full memory barriers (`LOCK CMPXCHG` on x64, `LDXR/STXR` or `CASAL` on ARM64). Pad hot atomic counters to 64-byte cache-line boundaries (`[StructLayout(LayoutKind.Explicit, Size = 64)]`) to prevent false sharing.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Zipfian heavy-hitter streams (for sketches/caches), uniform random streams, and 1/2/4/8-thread contention workloads (for lock-free structures). |
+| **Scaling Sizes (`n`)** | Streams of $10^6\text{–}10^7$ events; DP $N \in \{10^3, 10^5\}$; concurrency threads $T \in \{1, 2, 4, 8\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `FastHash`, `CountingBloomFilter`, `sized`, `matching` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Use Kirsch-Mitzenmacher double hashing ($h_1 + i \cdot h_2$) for Bloom filters, cache-line padding for atomic counters, and cross-multiplication (`Int128`) instead of floating-point division in CHT.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

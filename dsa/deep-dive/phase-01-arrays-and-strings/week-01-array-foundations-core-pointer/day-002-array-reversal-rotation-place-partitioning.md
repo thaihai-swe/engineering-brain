@@ -521,3 +521,90 @@ public class Solution {
   - Now `mid > high` ($2 > 1$), so the loop ends!
   - **Resulting array:** `[1, 0, 2]` — **INCORRECT!** The `0` was never inspected or swapped to `low`.
   - With the correct logic (keeping `mid = 1`), the next iteration inspects `nums[mid] == 0`, swaps it with `nums[low]`, yielding the correct `[0, 1, 2]`.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 002 (Week 01)` |
+| **Title** | Week 1 — Day 2: Array Reversal, Rotation & In-Place Partitioning |
+| **Phase / Week** | Phase 01 Arrays And Strings — Week 01 Array Foundations Core Pointer |
+| **Direct Prerequisite** | [day-001-array-memory-model-place-traversal](day-001-array-memory-model-place-traversal.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** Contiguous address arithmetic ($\text{addr}[i] = \text{base} + i \cdot \text{sizeof}(T)$), geometric series sums ($\sum_{k=0}^{m} 2^k = 2^{m+1}-1$), and C# `Span<T>`, `Index`, and checked arithmetic.
+- **In Scope:** Contiguous indexable sequences, in-place pointer invariants, capacity growth/shrink policies, and cache-line locality.
+- **Out of Scope:** Lock-free concurrent resizing, persistent/immutable array trees, and disk-backed external arrays.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** indexed sequence $[a_0, \dots, a_{n-1}]$; **Interface:** `Get(i)`, `Set(i, v)`, `Add(v)`, `RemoveAt(i)`; **Representation:** contiguous heap buffer + `Count`/`Capacity`; **Implementation:** bounds-checked array backing with geometric growth and `default(T)` clearing.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-null array, $0 \le i < n$ for access/removal, $0 \le i \le n$ for insertion. Postconditions: relative order preserved unless explicitly unordered. Edge/invalid inputs: empty (`n = 0`), single element (`n = 1`), all-duplicate arrays, out-of-range indices throw `ArgumentOutOfRangeException`.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost Word-RAM ($w = 64$-bit words) for element comparisons and index math; explicit accounting of auxiliary space ($O(1)$ in-place vs $O(N)$ copy buffer) separate from output space.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Mixed positive/negative array of length $n = 8$ exercising pointer advancement and swaps. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty array (`[]`), single-element array (`[x]`), and already-partitioned/all-equal arrays (`[k, k, k, k]`). | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Strict worst-case shift/reallocation sequence: repeated insertions at index `0` ($\Theta(N^2)$ total shifts) or alternating `Add`/`RemoveAt` right across a naive 50% shrink boundary (thrashing). | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Loop/index partition invariants (e.g., processed prefix `[0..write)`, unprocessed `[read..n)`, capacity $0 \le \text{Count} \le \text{Capacity}$) proved via Initialization, Maintenance, and Termination.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Collections.Generic.List<T>`, `System.Span<T>`, `System.MemoryExtensions`, `System.Array`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/List.cs` (`Grow`, `AddWithResize`, `RemoveAt`)
+  - `src/libraries/System.Private.CoreLib/src/System/MemoryExtensions.cs` (vectorized `IndexOf`, `Reverse`, `SequenceEqual`)
+- **Runtime Guarantees, Optimizations & Limitations:** `List<T>` doubles capacity from default 4 up to `Array.MaxLength` (`0x7FFFFFC7`), clears trailing slots on removal when `RuntimeHelpers.IsReferenceOrContainsReferences<T>()`, and uses `_version` for fail-fast enumeration. It does **not** auto-shrink on removal (requires explicit `TrimExcess()`).
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform random, already-sorted, reverse-sorted, and all-equal arrays. |
+| **Scaling Sizes (`n`)** | $n \in \{10^2, 10^4, 10^5, 10^6\}$ (crossing L1 32KB, L2 256KB, L3 MB, and LOH $\ge 85{,}000$ B thresholds). |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Replace indexed `T[]` loops with `Span<T>` / `MemoryMarshal.GetArrayDataReference` for JIT bounds-check elision, and use `ArrayPool<T>.Shared` for temporary buffers.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

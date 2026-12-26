@@ -562,3 +562,90 @@ Verify your mastery of interval invariants with these 4 questions:
 2. **Touching Boundaries:** In LeetCode 56, if two intervals touch at a single point (e.g. $[1, 4]$ and $[4, 5]$), do they merge? What about in LeetCode 435? How does the problem statement change the condition from `<=` to `<`?
 3. **The Proof of Earliest End Time:** In LeetCode 435, why does sorting by `start` time fail for greedy scheduling? Give a simple 3-interval counter-example where sorting by start time produces a sub-optimal removal count.
 4. **Phase 2 Invariant in Insert:** In LeetCode 57 (Insert Interval), why is the while loop condition for merging `intervals[i][0] <= newInterval[1]`? Show why this guarantees intersection.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 026 (Week 04)` |
+| **Title** | Week 4 — Day 26: Interval Algebra — Sorting, Merging & Insertion |
+| **Phase / Week** | Phase 01 Arrays And Strings — Week 04 Advanced Binary Search Intervals |
+| **Direct Prerequisite** | [day-025-multi-pointer-reductions-water-trapping](day-025-multi-pointer-reductions-water-trapping.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** Discrete monotonicity ($P(x) \implies P(x+1)$), halving recurrence $T(n) = T(\lceil n/2 \rceil) + O(1) = \Theta(\log n)$, overflow-safe midpoint `lo + ((hi - lo) >> 1)`, and interval order algebra.
+- **In Scope:** Boundary-formulation binary search, rotated/bitonic search, binary search on answer space, interval merging, and sweep-line event sorting.
+- **Out of Scope:** Fractional cascading, dynamic interval trees (Phase 4), and continuous root-finding numerical analysis.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** first/last index satisfying monotone predicate $P$ or merged disjoint interval set; **Interface:** `LowerBound`, `UpperBound`, `MergeIntervals`, `SweepEvents`; **Representation:** sorted array or `(coord, delta)` event array; **Implementation:** half-open `[lo, hi)` or closed `[lo, hi]` invariant loop.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: input sorted (or predicate $P$ monotone on `[lo, hi]`); intervals satisfy `start <= end`. Edge inputs: empty range, target smaller than min / larger than max, all-duplicate targets, touching intervals `[1,2]` & `[2,3]`, `int.MaxValue` bounds.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM; for binary search on answer space $[L, R]$, total time is $O(F(n) \cdot \log(R - L))$ where $F(n)$ is the feasibility check cost — clearly distinguish $\log(R - L)$ bit-length factor from $n$.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Sorted array of $n = 9$ with duplicates searching lower/upper bound, or 5 overlapping intervals sorted by start time. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty input, single element, target absent, `lo + hi` exceeding `int.MaxValue`, and coincident sweep-line start/end events at identical timestamps. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | All-duplicate rotated array (`[2, 2, 2, 0, 2, 2]`) degrading rotated search to $O(N)$, and wrong tie-breaking order in sweep-line events (processing start before end vs end before start). | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Search-space invariant (`P(lo - 1) == false` and `P(hi) == true` throughout `[lo, hi)`) and strict progress (`hi - lo` strictly decreases every iteration to prevent infinite loops).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Array.BinarySearch`, `System.MemoryExtensions.BinarySearch`, `List<T>.BinarySearch`, `Array.Sort`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Array.cs` (`BinarySearch`)
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/ArraySortHelper.cs` (`InternalBinarySearch`)
+- **Runtime Guarantees, Optimizations & Limitations:** BCL `Array.BinarySearch` returns the bitwise complement (`~index`) of the insertion point when absent, and does **not** guarantee returning the first occurrence when duplicates exist (unlike C++ `std::lower_bound`).
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform sorted keys, heavy duplicate clusters, and miss-heavy queries (absent keys). |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^5, 10^7\}$ with $10^5$ queries per benchmark iteration. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Evaluate branchless binary search (`lo += (arr[mid] < target) ? step : 0`) to eliminate CPU branch mispredictions on random queries, and use Eytzinger layout for cache-friendly static search.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

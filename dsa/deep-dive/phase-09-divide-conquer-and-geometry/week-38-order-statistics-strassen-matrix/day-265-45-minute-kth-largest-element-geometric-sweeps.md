@@ -883,3 +883,90 @@ Test your staff-level mastery of Order Statistics, 3-way partitioning, and geome
 #### Solution 5:
 - In a recursive Quickselect implementation, each partition call places an activation frame on the thread call stack (saving registers, return address, local variables). In the worst case, recursion depth can reach $\mathcal{O}(N)$. For $N = 10^5$, this requires $100,000$ activation frames, exceeding the default 1MB thread stack limit in the .NET CLR and triggering an uncatchable fatal `StackOverflowException`.
 - Converting Quickselect to an **iterative while-loop** maintains the active subarray boundaries in two scalar registers (`left` and `right`). Space complexity is reduced to strict **$\mathcal{O}(1)$ auxiliary memory** with exactly 1 call stack frame, providing total immunity against stack overflow crashes regardless of input size or pivot quality.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 265 (Week 38)` |
+| **Title** | Week 38 — Day 265: Week 38 Synthesis & 45-Minute Timed Drill: Kth Largest Element & Geometric Sweeps |
+| **Phase / Week** | Phase 09 Divide Conquer And Geometry — Week 38 Order Statistics Strassen Matrix |
+| **Direct Prerequisite** | [day-264-computational-geometry-orientation-2d-cross](day-264-computational-geometry-orientation-2d-cross.md) |
+| **Primary Concrete Artifacts** | `struct`, `Week38SynthesisDrill` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `struct`, `Week38SynthesisDrill`.
+- **Prerequisite Math & Syntax Refresher:** Master Theorem ($T(n) = aT(n/b) + f(n)$), Akra-Bazzi generalization, roots of unity ($\omega_n^k = e^{2\pi i k / n}$), bit-reversal permutation, and median-of-medians linear selection recurrence.
+- **In Scope:** Divide-and-conquer recurrences, Merge/QuickSort, QuickSelect/BFPRT, Strassen matrix multiplication, closest pair of points, and Cooley-Tukey FFT/NTT.
+- **Out of Scope:** Distributed MapReduce frameworks and GPU cuFFT implementations.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** recursive decomposition into independent subproblems + linear/polynomial combine step; **Interface:** `Sort`, `Select(k)`, `Multiply`, `FFT(poly)`; **Representation:** contiguous slices (`Span<T>`) + single reusable scratch buffer; **Implementation:** iterative/recursive divide with base-case insertion-sort cutoff.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: power-of-2 length padding for radix-2 FFT; $0 \le k < n$ for $k$-th order statistic. Note floating-point rounding error in complex FFT vs exact modular arithmetic in NTT.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM for comparisons/arithmetic; note $O(\log N)$ recursion stack space vs $O(N)$ auxiliary merge/FFT scratch buffer; check precision limits (`double` 53-bit mantissa caps exact integer convolution around $N \cdot M_{\max}^2 < 2^{53}$).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 8-element array traced through split/merge levels or 4-point DFT/FFT butterfly stages. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | $n = 0, 1$, non-power-of-2 polynomial degree, all-duplicate elements in QuickSort/QuickSelect. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Already-sorted or organ-pipe input fed to naive first-element-pivot QuickSort ($\Theta(N^2)$ degradation) vs randomized / median-of-three / IntroSort pivot selection. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Divide-and-conquer induction: assuming recursive calls correctly solve strictly smaller subproblems of size $< n$, the `Combine` step establishes the full postcondition on size $n$.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Array.Sort`, `System.MemoryExtensions.Sort`, `System.Numerics.Complex`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/ArraySortHelper.cs` (IntroSort: QuickSort + HeapSort fallback at $2\lfloor\log_2 n\rfloor$ + InsertionSort for $n \le 16$)
+  - `src/libraries/System.Runtime.Numerics/src/System/Numerics/Complex.cs`
+- **Runtime Guarantees, Optimizations & Limitations:** .NET's `Array.Sort` uses **IntroSort** (worst-case $O(N \log N)$, unstable, $O(\log N)$ stack) with a 16-element insertion-sort cutoff; `Enumerable.OrderBy` uses a stable merge/quicksort hybrid with $O(N)$ auxiliary space.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform random, already-sorted, reverse-sorted, organ-pipe, and few-unique-values inputs. |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^5, 10^6\}$ (or $2^{10}$ to $2^{20}$ for FFT). |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `struct`, `Week38SynthesisDrill` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Pre-allocate a single reusable merge/FFT scratch buffer outside recursion, switch to InsertionSort below $n \le 16\text{–}32$, and use iterative bit-reversed in-place Cooley-Tukey for FFT.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

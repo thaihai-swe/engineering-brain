@@ -621,3 +621,90 @@ Why does the modulus $M$ in a polynomial rolling hash need to be a large prime, 
    - If we use $M = 10^9 + 7$, a 50% collision probability occurs when:
      $$N \approx 1.177 \sqrt{M} \approx 1.177 \sqrt{10^9} \approx 37,200 \text{ substrings}$$
    - This proves that in strings longer than $\approx 40,000$ characters, a single rolling hash will likely encounter a false-positive collision. To achieve collision safety up to $N = 10^7$ strings, production implementations deploy **Double Hashing** (e.g. $M_1 = 10^9 + 7$ and $M_2 = 10^9 + 9$), expanding the state space to $M_1 \times M_2 \approx 10^{18}$, where collisions only occur after $\approx 1.177 \sqrt{10^{18}} \approx 1.17 \text{ billion}$ substrings!
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 120 (Week 18)` |
+| **Title** | Week 18 — Day 120: Hash Function Theory, Uniform Distribution, Avalanche Effect & Polynomial Rolling Hashing |
+| **Phase / Week** | Phase 05 Heaps And Hashing — Week 18 Hash Table Foundations Collision |
+| **Direct Prerequisite** | [day-119-phase-5-part-1-milestone-big-tech-mock-interview](../week-17-advanced-priority-queues-streaming/day-119-phase-5-part-1-milestone-big-tech-mock-interview.md) |
+| **Primary Concrete Artifacts** | `PolynomialRollingHash`, `KnuthMultiplicativeHash`, `HashTheoryProgram`, `RepeatedDnaSequencesBitmaskSolution` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `PolynomialRollingHash`, `KnuthMultiplicativeHash`, `HashTheoryProgram`, `RepeatedDnaSequencesBitmaskSolution`.
+- **Prerequisite Math & Syntax Refresher:** Simple Uniform Hashing Assumption (SUHA), load factor $\alpha = n/m$, expected probe length ($1 + \alpha$ chaining; $\frac{1}{1-\alpha}$ linear/open addressing), birthday paradox collision bound, and consistent hashing ring partitions.
+- **In Scope:** Hash functions, separate chaining vs open addressing (linear/quadratic/Robin Hood), tombstones, amortized resizing, and consistent hashing.
+- **Out of Scope:** Cryptographic hash security proofs (SHA-256/BLAKE3) and distributed consensus (Phase 14).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** associative key-value map / set; **Interface:** `Get`, `Set`, `Remove`, `ContainsKey`; **Representation:** bucket array + entry chains or flat probe table; **Implementation:** prime/power-of-2 bucket masking, resize at load threshold, tombstone cleanup.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-null key (in standard `Dictionary`), immutable hash code while stored in table (`a.Equals(b) => a.GetHashCode() == b.GetHashCode()`). Edge inputs: hash collisions, repeated delete+insert cycles (tombstone saturation), mutating a key after insertion.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Expected $O(1)$ under SUHA / randomized hashing vs worst-case $\Theta(N)$ under adversarial collisions; separate auxiliary bucket/entry array overhead from stored key-value payload.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Table capacity $m = 8$, inserting 6 keys with 2 deliberate hash collisions traced step-by-step. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Removing a non-existent key, deleting a key in the middle of a linear-probing cluster (demonstrating why tombstones are mandatory), and resizing at load factor threshold. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Hash-flooding attack: $N$ distinct keys crafted to map to bucket `0` (degrading deterministic modulo hashing to $\Theta(N^2)$ total build time, mitigated by randomized per-process string hashing). | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Probe-chain reachability invariant (every present key is reachable from its home bucket without crossing an `Empty` slot) and load-factor invariant ($\alpha < \alpha_{\max}$).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.HashSet<T>`, `System.Collections.Frozen.FrozenDictionary<TKey, TValue>` (.NET 8+).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Collections/Generic/Dictionary.cs` (struct `Entry[]` + prime-sized `buckets[]` + `FastMod`)
+  - `src/libraries/System.Collections.Immutable/src/System/Collections/Frozen/FrozenDictionary.cs` (read-only optimized hash tables)
+- **Runtime Guarantees, Optimizations & Limitations:** .NET `Dictionary<K,V>` uses **separate chaining stored inside a contiguous `Entry[]` struct array** (avoiding per-node heap objects) with prime bucket sizes and Lemire's `FastMod` to avoid integer division. For string keys, .NET uses randomized Marvin32 hashing per process to defeat hash-flooding DoS.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Uniform random keys, high-collision synthetic keys, and heavy delete/re-insert churn. |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^5, 10^6\}$ at load factors $\alpha \in \{0.5, 0.75, 0.9\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `PolynomialRollingHash`, `KnuthMultiplicativeHash`, `HashTheoryProgram`, `RepeatedDnaSequencesBitmaskSolution` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Pre-size capacity (`new Dictionary<K,V>(expectedCount)`), use `CollectionsMarshal.GetValueRefOrAddDefault` for single-lookup updates, and switch read-only lookup tables to `FrozenDictionary<K,V>`.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

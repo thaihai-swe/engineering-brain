@@ -556,3 +556,89 @@ In [LC 464] (Can I Win), why can we memoize states using a single 32-bit integer
      1. The exact same remaining pool of numbers available to be chosen.
      2. The exact same accumulated total, and therefore the exact same remaining distance to `desiredTotal`.
    - Hence, `usedNumbers` is a necessary and sufficient coordinate to uniquely identify the game state. Memoizing on `usedNumbers` alone reduces the state space to at most $2^{M+1}$ entries ($2^{21}$ bytes $\approx 2\text{ MB}$), which fits into a contiguous flat array with $\mathcal{O}(1)$ cache-line lookup times.
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 202 (Week 29)` |
+| **Title** | Week 29 — Day 202: Dynamic Game Theory & Game Decision Problems |
+| **Phase / Week** | Phase 07 Recursion Backtracking Games — Week 29 Game Theory Minimax Alpha Beta |
+| **Direct Prerequisite** | [day-201-sprague-grundy-theorem-minimum-excludant-mex](day-201-sprague-grundy-theorem-minimum-excludant-mex.md) |
+| **Primary Concrete Artifacts** | `DynamicGameTheorySuite`, `StoneGame`, `StoneGameII`, `CanIWin` |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for `DynamicGameTheorySuite`, `StoneGame`, `StoneGameII`, `CanIWin`.
+- **Prerequisite Math & Syntax Refresher:** State-space search trees ($O(b^d)$), binomial/factorial combinatorics ($\binom{n}{k}, n!$), minimax zero-sum game values, alpha-beta pruning bounds ($O(b^{d/2})$ optimal ordering), and Sprague-Grundy nim-sum ($\oplus$).
+- **In Scope:** Call-stack mechanics, combinatorial generation, CSP backtracking with constraint propagation/pruning, minimax/alpha-beta, and Dancing Links (DLX) / IDDFS.
+- **Out of Scope:** Neural MCTS / reinforcement learning and full SMT solvers (CDCL SAT is covered in Phase 14).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** exhaustive or pruned search over implicit decision/game tree; **Interface:** `Search(state, depth, alpha, beta)` / `Solve(constraints)`; **Representation:** mutable in-place state with undo trail (choose/explore/unchoose) or bitmask state; **Implementation:** depth-first recursion with pruning and transposition tables.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: finite acyclic search depth (or explicit visited/depth cutoff). Postconditions: mutable state is restored identically after backtracking (`unchoose` mirrors `choose`). Edge inputs: unsatisfiable CSP, already-solved initial state, duplicate candidates requiring symmetry breaking.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Worst-case exponential $O(b^d)$ in branching factor $b$ and depth $d$; clearly separate **search-tree node count** from **per-node work** and **auxiliary recursion stack $O(d)$** vs **output solution list size**.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Small combinatorial instance ($n = 4$ permutations/queens or depth-3 game tree) showing exact pruned branches. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty candidate set, no valid solution (unsatisfiable), and duplicate elements requiring sort + skip-adjacent pruning. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Worst-case move ordering in Alpha-Beta pruning (causes zero cutoffs, degrading from $O(b^{d/2})$ back to full Minimax $O(b^d)$) and missing symmetry breaking in $N$-Queens/Subset Sum. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** State-restoration invariant (upon returning from `Backtrack(depth)`, all shared mutable structures equal their exact pre-call state) and alpha-beta window invariant (`alpha <= true_value <= beta` when not pruned).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** No general CSP/game-search library in .NET BCL; relies on `Span<T>`, `BitOperations`, and `Dictionary<ulong, Entry>` (Zobrist transposition tables).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/Numerics/BitOperations.cs` (bitboard/MRV constraint masks)
+- **Runtime Guarantees, Optimizations & Limitations:** Avoid allocating new collections (`new List<T>(current)`) at every search node; mutate a single pre-allocated buffer/bitmask in place and copy only at leaf solutions. Watch thread-stack limits for deep recursion.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Easy/hard Sudoku/CSP instances, increasing board sizes $N$, and random vs sorted move orders. |
+| **Scaling Sizes (`n`)** | $N \in \{8, 10, 12, 14\}$ (or search depths $d \in \{4, 6, 8\}$), recording **nodes visited** alongside wall-clock time. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom `DynamicGameTheorySuite`, `StoneGame`, `StoneGameII`, `CanIWin` side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Encode constraints as 64-bit bitmasks (`ulong`), apply Minimum Remaining Values (MRV) variable ordering, and add killer-move / transposition-table move ordering for Alpha-Beta.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

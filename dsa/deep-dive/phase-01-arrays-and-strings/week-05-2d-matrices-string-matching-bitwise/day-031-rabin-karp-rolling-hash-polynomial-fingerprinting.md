@@ -620,3 +620,90 @@ Verify your depth in rolling hashes with these 4 questions:
 2. **Bit-Packing Efficiency:** In LeetCode 187, why is a 20-bit bitwise rolling hash strictly faster and more reliable than a polynomial rolling hash? Name two distinct advantages.
 3. **Double Hashing Probability:** If modulus $M_1 = 10^9 + 7$ and $M_2 = 10^9 + 9$, what is the theoretical probability of a spurious hash collision when using Double Hashing?
 4. **Answer Space Connection:** In LeetCode 1062, why is the condition "string contains a repeating substring of length $L$" monotonic? Why does a repeating substring of length $L$ guarantee the existence of one of length $L - 1$?
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 031 (Week 05)` |
+| **Title** | Week 5 — Day 31: Rabin-Karp Rolling Hash & Polynomial Fingerprinting |
+| **Phase / Week** | Phase 01 Arrays And Strings — Week 05 2d Matrices String Matching Bitwise |
+| **Direct Prerequisite** | [day-030-2d-matrix-search-patterns](day-030-2d-matrix-search-patterns.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** UTF-16 code units vs Unicode scalar values (`Rune`), polynomial rolling hashes modulo large primes, prefix-function border lengths ($\pi[i]$), and lexicographical order relations.
+- **In Scope:** String memory layout, immutability vs mutable buffers, two-pointer/anagram techniques, rolling hash (Rabin-Karp), and linear-time pattern matching (KMP).
+- **Out of Scope:** Locale-sensitive Unicode collation (ICU), regex NFA/DFA engine compilation, and suffix automata/trees (covered in Phase 13).
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** finite sequence of characters over alphabet $\Sigma$; **Interface:** indexing, slicing, equality, substring search; **Representation:** immutable UTF-16 `System.String` or mutable `char[]`/`Span<char>`; **Implementation:** zero-copy `ReadOnlySpan<char>` slicing and integer-indexed $\pi$/hash tables.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-null text/pattern; clarify empty pattern (`""`) match semantics (matches at index `0`) and case/culture sensitivity (`StringComparison.Ordinal`). Edge inputs: surrogate pairs, empty strings, pattern longer than text.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM over UTF-16 code units (`char`, 2 bytes each); note alphabet-size dependence $O(|\Sigma|)$ where frequency tables are used, and modular arithmetic bit-width (64-bit `ulong` / `UInt128` for collision-resistant rolling hashes).
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | Text length $n = 12$, pattern length $m = 4$ with partial prefix overlap (e.g., `"ababcababd"` vs `"ababd"`). | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty pattern, pattern longer than text ($m > n$), single-character alphabet (`"aaaaaa"`), and non-ASCII UTF-16 surrogate pairs. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Naive $O(NM)$ matcher on `text = "a"*10000 + "b"`, `pattern = "a"*500 + "b"` (demonstrating why KMP's $\pi$-array or Rabin-Karp is required), plus single-hash birthday collision strings for Rabin-Karp. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** KMP border invariant ($\pi[i]$ is the longest proper prefix of `P[0..i]` that is also a suffix) and rolling-hash congruence invariant.
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.String`, `System.ReadOnlySpan<char>`, `System.Text.StringBuilder`, `System.Buffers.SearchValues<char>` (.NET 8+).
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Private.CoreLib/src/System/String.cs` & `String.Searching.cs`
+  - `src/libraries/System.Private.CoreLib/src/System/SpanHelpers.Char.cs` (SIMD vectorized `IndexOf`)
+- **Runtime Guarantees, Optimizations & Limitations:** .NET `string.IndexOf(..., StringComparison.Ordinal)` uses SIMD-accelerated two-way/vectorized search in `SpanHelpers`, outperforming textbook scalar KMP on typical inputs while maintaining bounded worst-case behavior. Always prefer `ReadOnlySpan<char>.Slice` over `string.Substring` to avoid heap allocations.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Natural English text, DNA 4-char alphabet (`ACGT`), and periodic adversarial strings (`"aaaa...ab"`). |
+| **Scaling Sizes (`n`)** | Text $n \in \{10^4, 10^6\}$, pattern $m \in \{4, 64, 1024\}$. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Replace `string.Substring` allocations with `ReadOnlySpan<char>`, use `SearchValues<char>` for character-class scans, and apply double-modulo hashing for adversarial Rabin-Karp.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.

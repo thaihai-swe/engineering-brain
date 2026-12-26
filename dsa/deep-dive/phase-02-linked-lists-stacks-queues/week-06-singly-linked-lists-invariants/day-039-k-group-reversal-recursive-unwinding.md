@@ -542,3 +542,89 @@ Verify your mastery of $K$-group structural rewiring:
 2. **Initial `prev = groupNext` Trick:** In the production implementation of `ReverseKGroup` above, why do we initialize `prev = groupNext` before reversing `curr`? What link does this automatically establish for the new group tail?
 3. **Space Complexity of Recursion:** If LeetCode 25 is solved recursively where each recursive call processes $K$ nodes, what is the maximum call stack memory consumed if $N = 10^5$ and $K = 2$?
 4. **Boundary Advancing:** After reversing a $K$-group, why is `groupPrev = newGroupTail` assigned to `oldGroupPrev.next` instead of `kth`?
+
+---
+
+## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+
+> [!NOTE]
+> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
+
+### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+
+| Field | Specification |
+| :--- | :--- |
+| **Canonical ID** | `Day 039 (Week 06)` |
+| **Title** | Week 6 — Day 39: K-Group Reversal & Recursive Unwinding |
+| **Phase / Week** | Phase 02 Linked Lists Stacks Queues — Week 06 Singly Linked Lists Invariants |
+| **Direct Prerequisite** | [day-038-place-reversals-palindrome-lists](day-038-place-reversals-palindrome-lists.md) |
+| **Primary Concrete Artifacts** | the core algorithm/container structures implemented above |
+
+- **Concrete Engineering Objective:** Beyond the intuition and C# walkthrough above, derive the formal ADT contract, prove correctness invariants, inspect `.NET` runtime equivalents, and design a reproducible benchmark harness for the core algorithm/container structures implemented above.
+- **Prerequisite Math & Syntax Refresher:** Pointer indirection graphs, Floyd's tortoise-and-hare modular congruence ($2d - d \equiv 0 \pmod{L}$), and sentinel/dummy node algebra eliminating head special cases.
+- **In Scope:** Singly/doubly linked lists, sentinel invariants, in-place reversal, cycle detection, and composite pointer structures (LRU/LFU).
+- **Out of Scope:** Lock-free Michael-Scott queues / hazard pointers (Phase 14) and intrusive C/C++ kernel linked lists.
+
+### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+
+- **Layered Separation:** **Logical behavior:** ordered linear sequence supporting $O(1)$ splice given node handle; **Interface:** `AddFirst`, `AddLast`, `Remove(node)`, `Reverse`; **Representation:** heap-allocated `Node(Value, Next[, Prev])` objects; **Implementation:** sentinel head/tail pointers with explicit unlink nulling for GC.
+- **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: node handle belongs to this list (for $O(1)$ removal). Postconditions: acyclic pointer chain (unless cycle-detection input) and exact `Count` consistency. Edge inputs: `head == null`, single node, 2-node list, self-loop cycle.
+
+### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+
+- **Machine & Arithmetic Model:** Unit-cost RAM for pointer dereferences, plus explicit **per-node heap overhead** (24–40 bytes per node on 64-bit CLR: 16B object header + reference fields + payload) and pointer-chasing cache-miss penalty.
+- **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
+
+---
+
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+
+### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
+
+Before trusting an implementation on large inputs, hand-trace three deterministic cases and count exact primitive operations (comparisons, swaps, pointer hops, or relaxations):
+
+| Case Class | Concrete Input & Trace Target | Hand-Derived Work Check |
+| :--- | :--- | :--- |
+| **Deterministic Typical Case** | 5-node list `1 -> 2 -> 3 -> 4 -> 5` showing exact `prev`/`curr`/`next` pointer rewiring at each step. | Verify exact step count matches theoretical leading constant. |
+| **Boundary / Edge Case** | Empty list (`null`), single-node list, removing head/tail, and $k > n$ in $k$-group reversal. | Verify zero out-of-bounds accesses, null safety, and exact base-case return. |
+| **Adversarial / Counterexample** | Memory-fragmented linked list of $10^6$ randomly allocated nodes causing near-100% L3 cache misses per traversal hop, and cyclic list fed to a naive `while (curr != null)` loop. | Verify worst-case guard or explain why naive variant fails. |
+
+### 9.2 Three-Part Invariant Proof & Verification Boundary
+
+- **Core Invariant:** Acyclicity & reachability invariant (`head` reaches `tail` in `Count` hops; in doubly linked lists, `node.Next.Prev == node` before and after every mutation).
+- **Proof Structure:**
+  1. **Initialization:** Confirm the invariant holds immediately before the first loop iteration or recursive call.
+  2. **Maintenance:** Assuming the invariant holds at step $k$, prove each branch/transition preserves it at step $k + 1$.
+  3. **Termination:** Identify the strictly decreasing variant (e.g., remaining unprocessed elements, search-interval width, or recursion depth) that guarantees termination and show that `Invariant ∧ Exit Condition` implies the postcondition.
+- **Proof vs. Empirical Test:** A **formal proof** establishes correctness for all valid inputs of arbitrary size; a **proof sketch** outlines the key invariant/exchange step; **unit and randomized differential tests** provide empirical confidence on finite samples and catch implementation bugs (off-by-one, overflow, null dereference) that proofs omit.
+
+---
+
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+
+- **Comparable .NET BCL APIs:** `System.Collections.Generic.LinkedList<T>`, `System.Collections.Generic.LinkedListNode<T>`.
+- **`dotnet/runtime` Source Paths to Inspect:**
+  - `src/libraries/System.Collections/src/System/Collections/Generic/LinkedList.cs` (circular doubly-linked internal layout, `InternalInsertNodeBefore`, `InternalRemoveNode`)
+- **Runtime Guarantees, Optimizations & Limitations:** .NET `LinkedList<T>` is internally a **circular doubly-linked list** with a single `head` pointer (`head.prev` is tail) and validates `node.list == this` before removal. Every node is a separate GC heap object, making sequential scans significantly slower than `List<T>`.
+
+---
+
+## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+
+Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
+
+### 11.1 Reproducible Benchmark Protocol (`BenchmarkDotNet`)
+
+| Dimension | Required Specification |
+| :--- | :--- |
+| **Build & Environment** | Release build (`dotnet run -c Release`), record .NET SDK/runtime version, CPU model, OS, and GC mode (Workstation vs Server). |
+| **Input Distributions** | Freshly allocated contiguous nodes vs shuffled/fragmented heap allocations. |
+| **Scaling Sizes (`n`)** | $n \in \{10^3, 10^5, 10^6\}$ nodes comparing traversal vs head/middle splice. |
+| **Determinism & Timing Scope** | Fixed PRNG seed (`new Random(42)`), isolate data generation in `[GlobalSetup]` outside `[Benchmark]`, include warmup + repeated steady-state iterations. |
+| **Reported Metrics** | Report **Median**, **P95/P99**, **Mean/StdDev**, **`Allocated` bytes**, and **Gen 0/1/2 GC counts** via `[MemoryDiagnoser]`. |
+| **Baseline Comparison** | Benchmark custom the core algorithm/container structures implemented above side-by-side against the equivalent BCL API (or brute-force baseline) under identical workload semantics. |
+
+### 11.2 Next Optimization & Regression Baseline
+
+- **Primary Next Optimization:** Use arena/array-backed index pools (`struct Node { T Val; int Next; int Prev; }` in a `Node[]`) to eliminate per-node GC headers and restore spatial locality.
+- **Regression Guard:** Pin the Release benchmark baseline (median ns/op and bytes allocated) before applying micro-optimizations so any cache or allocation regression is immediately visible.
