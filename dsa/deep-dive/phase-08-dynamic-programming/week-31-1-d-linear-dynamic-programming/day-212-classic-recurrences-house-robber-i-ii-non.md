@@ -665,12 +665,9 @@ Mathematical Model: Exactly House Robber I!
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -685,19 +682,19 @@ Mathematical Model: Exactly House Robber I!
 - **In Scope:** 1D/2D/string/knapsack/interval/bitmask/tree/digit/probability DP, top-down memoization vs bottom-up tabulation, and solution reconstruction.
 - **Out of Scope:** Convex-hull / Knuth / Aliens DP optimizations (covered in Phase 14).
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** optimal value (or count/probability) over a finite state DAG; **Interface:** `Solve(input)`, `ReconstructPath()`; **Representation:** memo table (`dp[]` / `dp[,]`) or rolling rows (`prev[]`, `curr[]`) + parent pointers; **Implementation:** topological nested loops with explicit base cases.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: subproblem dependency graph must be acyclic (DAG). Distinguish `UNVISITED` sentinel from valid `0` or negative optimal values; specify `INF`/`-INF` sentinels that cannot overflow when incremented.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Time = $(\#\text{states}) \times (\text{avg transitions per state})$. Explicitly flag **pseudopolynomial** complexity (e.g., $O(nW)$ in 0/1 Knapsack is exponential in the bit-length $\log_2 W$ of capacity $W$) and separate table space from rolling-array auxiliary space.
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -720,7 +717,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** No DP framework in .NET BCL; relies on flat `T[]` arrays, `Span<T>`, and `ArrayPool<T>` for rolling-buffer allocation.
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -729,7 +726,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

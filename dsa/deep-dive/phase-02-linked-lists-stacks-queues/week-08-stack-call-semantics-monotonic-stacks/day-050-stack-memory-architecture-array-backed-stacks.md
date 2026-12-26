@@ -1198,12 +1198,9 @@ In **Day 51**, we unlock one of the most powerful algorithmic paradigms in compu
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -1218,19 +1215,19 @@ In **Day 51**, we unlock one of the most powerful algorithmic paradigms in compu
 - **In Scope:** Array vs linked stacks/queues, circular ring buffers, monotonic stacks/deques, expression parsing, and BFS frontier queues.
 - **Out of Scope:** Concurrent lock-free work-stealing deques (`ConcurrentQueue<T>` internals covered in Phase 14) and OS thread-stack unwinding.
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** LIFO stack or FIFO queue / double-ended deque; **Interface:** `Push`/`Pop`/`Peek` or `Enqueue`/`Dequeue`; **Representation:** circular array (`_head`, `_tail`, `_size`) or linked nodes; **Implementation:** amortized $O(1)$ growth + reference clearing on pop/dequeue.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-empty container on `Pop`/`Dequeue`/`Peek` (otherwise throws `InvalidOperationException`). Postconditions: popped slot cleared to `default(T)` to prevent GC loitering; monotonic invariant strictly/weakly maintained.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Unit-cost RAM; amortized $O(1)$ per push/pop via aggregate/potential method ($\Phi$ = number of elements currently on the monotonic stack/deque, bounded by $N$ total pops across $N$ pushes).
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -1253,7 +1250,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** `System.Collections.Generic.Stack<T>`, `System.Collections.Generic.Queue<T>`, `System.Collections.Concurrent.ConcurrentQueue<T>`.
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -1263,7 +1260,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

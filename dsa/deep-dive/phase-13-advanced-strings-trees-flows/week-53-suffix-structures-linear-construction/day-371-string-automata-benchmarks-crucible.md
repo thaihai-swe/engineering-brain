@@ -1900,12 +1900,9 @@ flowchart TD
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -1920,19 +1917,19 @@ flowchart TD
 - **In Scope:** Suffix arrays/trees/automata, Aho-Corasick, Eertree/Lyndon, Mo's algorithm, HLD/Centroid/Link-Cut trees, Dinic/MCMF network flows, and SCC/2-SAT/Dominator trees.
 - **Out of Scope:** External-memory FM-index bioinformatics pipelines and continuous LP interior-point solvers.
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** linear/near-linear string index, path/subtree query engine, or flow network $G = (V, E, c)$; **Interface:** `Build`, `Query`, `AddEdge(u, v, cap, cost)`, `MaxFlow(s, t)`; **Representation:** flat integer transition/LCP arrays, CSR residual graph (`to[]`, `cap[]`, `rev[]`); **Implementation:** Dinic level-graph + current-arc pointer, SA-IS / doubling, Mo's Hilbert ordering.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-negative capacities in max-flow; valid $0 \le u, v < V$; no negative-cost cycles in initial MCMF (or use Bellman-Ford/SPFA potentials). Edge inputs: $s = t$, zero-capacity edges, disconnected $s$-$t$, empty/single-char strings.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Unit-cost RAM; distinguish general Dinic $O(V^2 E)$ from unit-capacity $O(E \min(V^{2/3}, E^{1/2}))$ and bipartite $O(E \sqrt{V})$, and offline $O((N+Q)\sqrt{N})$ Mo's algorithm.
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -1955,7 +1952,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** No Suffix Automaton, HLD, or Max-Flow library exists in .NET BCL; compare with flat `int[]`/`long[]` struct-of-arrays designs and academic/production libraries (e.g., Google OR-Tools `MaxFlow`/`SimpleMinCostFlow`).
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -1965,7 +1962,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

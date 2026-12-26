@@ -1692,12 +1692,9 @@ The following decision matrix contrasts the Monotonic Deque against alternative 
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -1712,19 +1709,19 @@ The following decision matrix contrasts the Monotonic Deque against alternative 
 - **In Scope:** DP optimizations (CHT, Li Chao, D&C, Knuth, Aliens, SOS), probabilistic sketches (Bloom, Cuckoo, CMS, HLL, t-digest), LSM/B+-tree storage & lock-free concurrency, and distributed consensus/partitioning.
 - **Out of Scope:** Full multi-node network fault-injection harnesses (Jepsen) and formal TLA+ model checking.
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** sub-quadratic DP envelope, $(\epsilon, \delta)$-approximate sketch, or crash-tolerant storage/consensus state machine; **Interface:** `AddLine`/`Query`, `Add`/`Estimate`, `Put`/`Get`/`Compact`; **Representation:** bit-arrays, 2D counter tables, memtable+SSTable levels, or atomic CAS pointers; **Implementation:** integer/exact intersection checks, double hashing, `Interlocked.CompareExchange`.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: monotonicity/convexity verified for DP optimizations (verify quadrangle inequality before applying D&C/Knuth!); independent hash seeds for sketches; quorum $Q > N/2$ for consensus. Edge inputs: collinear/parallel lines in CHT, empty sketch, ABA problem in lock-free CAS.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Explicitly distinguish **deterministic worst-case** (DP optimizations: $O(N \log N)$ / $O(N)$), **probabilistic space/accuracy** ($O(\frac{1}{\epsilon} \log \frac{1}{\delta})$ bits for sketches), and **I/O / network round-trip amplification** (write/read/space amplification for LSM/B+ trees).
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -1747,7 +1744,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** `System.Threading.Interlocked`, `System.Threading.Volatile`, `System.Collections.Concurrent.ConcurrentQueue<T>`, `System.IO.Hashing.XxHash64`.
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -1757,7 +1754,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

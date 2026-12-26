@@ -935,12 +935,9 @@ Notice that at no point in this algebraic expansion did we assume that $\mathbb{
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -955,19 +952,19 @@ Notice that at no point in this algebraic expansion did we assume that $\mathbb{
 - **In Scope:** Orientation predicates, convex hull (Graham/Andrew/Quickhull), sweep-line intersections, rotating calipers, triangulation, spatial trees (Quadtree/k-d/BVH/R-tree), and Voronoi/Delaunay.
 - **Out of Scope:** Arbitrary-precision adaptive geometric kernels (CGAL/Shewchuk exact arithmetic) and GPU raytracing pipelines.
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** geometric point/segment/polygon set and spatial queries; **Interface:** `Orient`, `ConvexHull`, `Intersect`, `NearestNeighbor`; **Representation:** `readonly struct Point2D(long X, long Y)` and flat BVH/k-d node arrays; **Implementation:** exact integer cross-products (`Int128` for 64-bit coords) or guarded `double` epsilon tolerances.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: finite coordinates (no `NaN`/`Infinity`); specify whether collinear boundary points are included or excluded in convex hull. Edge inputs: $< 3$ points, all points collinear, duplicate points, vertical segments, co-circular points in Delaunay.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Unit-cost RAM assuming exact orientation predicates ($O(1)$ per determinant); flag **output-sensitive** bounds such as Bentley-Ottmann $O((n + k) \log n)$ where $k$ is intersection count and Jarvis March $O(nh)$ where $h$ is hull size.
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -990,7 +987,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** `System.Numerics.Vector2`, `System.Numerics.Vector3`, `System.Int128` (for exact integer determinants).
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -1000,7 +997,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

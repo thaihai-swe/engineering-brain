@@ -1596,12 +1596,9 @@ Use this 5-question oral defense rubric to test your interview readiness. Every 
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -1616,19 +1613,19 @@ Use this 5-question oral defense rubric to test your interview readiness. Every 
 - **In Scope:** NP-completeness reductions, greedy/DP/LP approximation algorithms, local search, parameterized complexity (FPT/kernelization), and DPLL/CDCL SAT solvers.
 - **Out of Scope:** Circuit lower bounds, PCP theorem full proof, and quantum complexity classes (BQP).
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** decision/optimization problem or polynomial-time reduction $f$; **Interface:** `Reduce(instance)`, `Approximate(instance, eps)`, `SolveSat(cnf)`; **Representation:** CNF clause lists with two-watched-literals or LP relaxation matrices; **Implementation:** deterministic rounding, FPT branching/kernel, or CDCL conflict-driven clause learning.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: metric triangle inequality holds for Metric-TSP 2-approx/Christofides; $\epsilon > 0$ for PTAS/FPTAS. Edge inputs: empty clause (UNSAT) vs empty formula (SAT), $k = 0$ parameter, isolated vertices.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Distinguish **strongly polynomial**, **weakly/pseudopolynomial** (e.g., FPTAS $O(n^3 / \epsilon)$), and **parameterized** $O(f(k) \cdot n^c)$ complexity; state bit-length encoding size $|x|$ explicitly for NP-completeness.
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -1651,7 +1648,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** Theory-dominant domain with no direct .NET BCL solver; compare with production solvers (Z3 SMT, Google OR-Tools CP-SAT/Glop, MiniSat/CaDiCaL) and standard academic references (Sipser, Vazirani, Williamson & Shmoys).
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -1660,7 +1657,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

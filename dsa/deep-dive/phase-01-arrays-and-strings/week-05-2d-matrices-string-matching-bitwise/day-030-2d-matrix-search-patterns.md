@@ -640,12 +640,9 @@ Solidify your 2D search invariants with these 4 questions:
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -660,19 +657,19 @@ Solidify your 2D search invariants with these 4 questions:
 - **In Scope:** 2D matrix traversal/in-place symmetry transforms, saddleback search, and fundamental bitwise/XOR array patterns.
 - **Out of Scope:** Dense BLAS/Strassen linear algebra (Phase 9) and SIMD hardware intrinsics/SWAR (Phase 11).
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** $R \times C$ grid $M[r, c]$ or bit-vector word; **Interface:** `Get(r, c)`, `Rotate90()`, `Search(target)`, bitwise masks; **Representation:** jagged `T[][]` vs rectangular `T[,]` vs flat 1D `T[R * C]`; **Implementation:** cache-friendly row-major traversal and in-place 4-way cycle swaps.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: non-null rectangular matrix ($R \ge 0, C \ge 0$), square ($R = C$) for in-place 90-degree rotation. Edge inputs: $0 \times 0$, $1 \times 1$, $1 \times N$ row vector, $N \times 1$ column vector, `int.MinValue` sign-bit negation.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Unit-cost Word-RAM ($w = 64$); explicitly account for spatial locality (row-major $O(RC/B)$ cache transfers vs column-major cache misses).
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -695,7 +692,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** `System.Span<T>` over flat `T[]`, `System.Numerics.BitOperations`, `System.Buffers.ArrayPool<T>`.
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -705,7 +702,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

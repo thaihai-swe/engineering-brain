@@ -1036,12 +1036,9 @@ The divide-and-conquer formulation reduces an $\mathcal{O}(N^2)$ brute-force che
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -1056,19 +1053,19 @@ The divide-and-conquer formulation reduces an $\mathcal{O}(N^2)$ brute-force che
 - **In Scope:** Divide-and-conquer recurrences, Merge/QuickSort, QuickSelect/BFPRT, Strassen matrix multiplication, closest pair of points, and Cooley-Tukey FFT/NTT.
 - **Out of Scope:** Distributed MapReduce frameworks and GPU cuFFT implementations.
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** recursive decomposition into independent subproblems + linear/polynomial combine step; **Interface:** `Sort`, `Select(k)`, `Multiply`, `FFT(poly)`; **Representation:** contiguous slices (`Span<T>`) + single reusable scratch buffer; **Implementation:** iterative/recursive divide with base-case insertion-sort cutoff.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: power-of-2 length padding for radix-2 FFT; $0 \le k < n$ for $k$-th order statistic. Note floating-point rounding error in complex FFT vs exact modular arithmetic in NTT.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Unit-cost RAM for comparisons/arithmetic; note $O(\log N)$ recursion stack space vs $O(N)$ auxiliary merge/FFT scratch buffer; check precision limits (`double` 53-bit mantissa caps exact integer convolution around $N \cdot M_{\max}^2 < 2^{53}$).
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -1091,7 +1088,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** `System.Array.Sort`, `System.MemoryExtensions.Sort`, `System.Numerics.Complex`.
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -1101,7 +1098,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 

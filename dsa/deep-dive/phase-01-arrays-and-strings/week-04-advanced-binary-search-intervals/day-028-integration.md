@@ -412,12 +412,9 @@ Before stepping into Week 5, answer these 4 synthesis questions:
 
 ---
 
-## 8. 📋 Standard Addendum — Scope, ADT Contract & Cost Model
+## 8. 📋 Scope, ADT Contract & Cost Model
 
-> [!NOTE]
-> The sections below complement the lesson above with the additional engineering specifications defined in `dsa-lesson-standard.md` (Sections 01–03, 06–07, 11, and 12).
-
-### 8.1 Canonical Metadata, Prerequisites & Scope (Standard 01)
+### 8.1 Canonical Metadata, Prerequisites & Scope
 
 | Field | Specification |
 | :--- | :--- |
@@ -432,19 +429,19 @@ Before stepping into Week 5, answer these 4 synthesis questions:
 - **In Scope:** Boundary-formulation binary search, rotated/bitonic search, binary search on answer space, interval merging, and sweep-line event sorting.
 - **Out of Scope:** Fractional cascading, dynamic interval trees (Phase 4), and continuous root-finding numerical analysis.
 
-### 8.2 Formal ADT Contract & Representation Separation (Standard 02)
+### 8.2 Formal ADT Contract & Representation Separation
 
 - **Layered Separation:** **Logical behavior:** first/last index satisfying monotone predicate $P$ or merged disjoint interval set; **Interface:** `LowerBound`, `UpperBound`, `MergeIntervals`, `SweepEvents`; **Representation:** sorted array or `(coord, delta)` event array; **Implementation:** half-open `[lo, hi)` or closed `[lo, hi]` invariant loop.
 - **Preconditions, Postconditions & Invalid-Input Policy:** Preconditions: input sorted (or predicate $P$ monotone on `[lo, hi]`); intervals satisfy `start <= end`. Edge inputs: empty range, target smaller than min / larger than max, all-duplicate targets, touching intervals `[1,2]` & `[2,3]`, `int.MaxValue` bounds.
 
-### 8.3 Cost Model & Space Accounting (Standard 03 & 08)
+### 8.3 Cost Model & Space Accounting
 
 - **Machine & Arithmetic Model:** Unit-cost RAM; for binary search on answer space $[L, R]$, total time is $O(F(n) \cdot \log(R - L))$ where $F(n)$ is the feasibility check cost — clearly distinguish $\log(R - L)$ bit-length factor from $n$.
 - **Space Distinction:** Always report **input space** (read-only vs mutated in place), **auxiliary working space** (stack frames, scratch buffers, index tables), and **output space** separately.
 
 ---
 
-## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol (Standard 06–07)
+## 9. 🧪 Adversarial Worked Cases & Formal Invariant Protocol
 
 ### 9.1 Hand-Trace Verification Matrix (Typical, Edge & Adversarial)
 
@@ -467,7 +464,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation (Standard 11)
+## 10. 🔍 Standard Library & `.NET Runtime` Source-Code Investigation
 
 - **Comparable .NET BCL APIs:** `System.Array.BinarySearch`, `System.MemoryExtensions.BinarySearch`, `List<T>.BinarySearch`, `Array.Sort`.
 - **`dotnet/runtime` Source Paths to Inspect:**
@@ -477,7 +474,7 @@ Before trusting an implementation on large inputs, hand-trace three deterministi
 
 ---
 
-## 11. 📊 Performance Benchmarking & Optimization Methodology (Standard 12)
+## 11. 📊 Performance Benchmarking & Optimization Methodology
 
 Operation-count proofs (Big-O) do **not** predict wall-clock latency or GC pressure on modern CPUs because cache misses, branch mispredictions, and heap allocations dominate constant factors.
 
