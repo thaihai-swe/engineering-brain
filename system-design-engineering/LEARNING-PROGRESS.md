@@ -1,0 +1,332 @@
+# Progress
+
+- [ ] 001 — Systems and system design
+- [ ] 002 — Systems thinking, components, interfaces and boundaries
+- [ ] 003 — Functional and business requirements
+- [ ] 004 — Non-functional requirements and quality attributes
+- [ ] 005 — Client-server and request-response
+- [ ] 006 — State, sessions and persistence
+- [ ] 007 — Correctness, invariants and contracts
+- [ ] 008 — Abstraction, encapsulation, coupling and cohesion
+- [ ] 009 — HLD, LLD and architecture diagrams
+- [ ] 010 — Engineering trade-offs and design methodology
+- [ ] 011 — Time, units and engineering calculations
+- [ ] 012 — Latency, response, service and waiting time
+- [ ] 013 — Throughput, goodput, bandwidth, RPS, QPS, TPS and IOPS
+- [ ] 014 — Concurrency, parallelism and in-flight requests
+- [ ] 015 — Utilization, saturation, capacity and bottlenecks
+- [ ] 016 — Mean, median, variance, standard deviation and probability
+- [ ] 017 — Percentiles, quantiles, histograms and distributions
+- [ ] 018 — Tail latency, fan-out, jitter and amplification
+- [ ] 019 — Queueing fundamentals and Little's Law
+- [ ] 020 — Benchmarking, sampling, bias and coordinated omission
+- [ ] 021 — CPU, instructions, cores and hardware threads
+- [ ] 022 — Memory hierarchy, caches, NUMA and locality
+- [ ] 023 — RAM, virtual memory, paging and allocation
+- [ ] 024 — SSDs, file systems and I/O
+- [ ] 025 — Processes, operating systems and system calls
+- [ ] 026 — Threads, scheduling, context switching and pools
+- [ ] 027 — Locks, semaphores, atomics, races and deadlocks
+- [ ] 028 — Async I/O, event loops and completion models
+- [ ] 029 — .NET GC, JIT and managed runtimes
+- [ ] 030 — Resource limits, multiplexing and hardware bottlenecks
+- [ ] 031 — OSI and TCP/IP
+- [ ] 032 — Ethernet, IP, subnets, routing and NAT
+- [ ] 033 — TCP connections, flow and congestion control
+- [ ] 034 — UDP, QUIC and transport trade-offs
+- [ ] 035 — DNS resolution, caching and routing
+- [ ] 036 — RTT, loss, jitter and bandwidth-delay product
+- [ ] 037 — HTTP versions, keep-alive and multiplexing
+- [ ] 038 — TLS, HTTPS and connection pooling
+- [ ] 039 — Proxies, VPN and network boundaries
+- [ ] 040 — Network diagnostics and end-to-end communication
+- [ ] 041 — Workload modeling, user journeys and access patterns
+- [ ] 042 — Business invariants and data ownership
+- [ ] 043 — Performance, availability and reliability requirements
+- [ ] 044 — Maintainability, modifiability, testability and operability
+- [ ] 045 — Quality attribute scenarios and tactics
+- [ ] 046 — Capacity estimation
+- [ ] 047 — Latency, error and resource budgets
+- [ ] 048 — C4, UML and sequence diagrams
+- [ ] 049 — ADRs, ATAM and trade-off matrices
+- [ ] 050 — Complete architecture design process
+- [ ] 051 — Resource modeling and HTTP semantics
+- [ ] 052 — REST, status codes and error contracts
+- [ ] 053 — Pagination, filtering and sorting
+- [ ] 054 — Schema evolution, versioning and compatibility
+- [ ] 055 — Idempotency, deduplication and conditional requests
+- [ ] 056 — RPC, gRPC, Protobuf and serialization
+- [ ] 057 — GraphQL, composition and BFF
+- [ ] 058 — WebSockets, SSE, long polling and webhooks
+- [ ] 059 — Gateways, discovery and routing
+- [ ] 060 — Rate limiting, quotas and contract testing
+- [ ] 061 — Storage models and database selection
+- [ ] 062 — Relational modeling, constraints and normalization
+- [ ] 063 — ACID, isolation and concurrency control
+- [ ] 064 — Indexes, query execution and access amplification
+- [ ] 065 — B-trees, LSM, SSTables and compaction
+- [ ] 066 — WAL, checkpoints, recovery and durability
+- [ ] 067 — Document, key-value and wide-column databases
+- [ ] 068 — Graph, time-series, search and vector databases
+- [ ] 069 — Object, block and distributed file storage
+- [ ] 070 — OLTP, OLAP, HTAP and polyglot persistence
+- [ ] 071 — Vertical and horizontal scaling
+- [ ] 072 — M/M/1, M/M/c and G/G/1 models
+- [ ] 073 — Arrival rates, service rates and scheduling
+- [ ] 074 — Load balancing and health checks
+- [ ] 075 — Stateless scaling and sticky sessions
+- [ ] 076 — Amdahl, Gustafson and Universal Scalability Law
+- [ ] 077 — CPU, memory, storage and network capacity
+- [ ] 078 — Skew, hotspots, contention and noisy neighbors
+- [ ] 079 — Admission control, backpressure, shedding and fairness
+- [ ] 080 — Autoscaling, forecasting and cost-performance
+- [ ] 081 — Cache hierarchy and locality
+- [ ] 082 — Cache-aside, read-through and write-through
+- [ ] 083 — Write-behind, TTL and invalidation
+- [ ] 084 — LRU, LFU, FIFO, CLOCK and admission
+- [ ] 085 — Redis and distributed caches
+- [ ] 086 — Stampedes, hot keys and penetration
+- [ ] 087 — Bloom and cuckoo filters
+- [ ] 088 — HyperLogLog and Count-Min Sketch
+- [ ] 089 — CDN, edge and HTTP caching
+- [ ] 090 — Multi-level caching and hit-ratio modeling
+- [ ] 091 — Distributed models, partial failures and partitions
+- [ ] 092 — Synchronous, asynchronous and partially synchronous systems
+- [ ] 093 — Physical clocks, NTP and monotonic time
+- [ ] 094 — Lamport and vector clocks
+- [ ] 095 — Happens-before and causality
+- [ ] 096 — Linearizability, sequential and causal consistency
+- [ ] 097 — Eventual consistency, sessions and staleness
+- [ ] 098 — CAP and PACELC
+- [ ] 099 — Safety, liveness and formal verification
+- [ ] 100 — Failure detection and Jepsen-style testing
+- [ ] 101 — Synchronous and asynchronous replication
+- [ ] 102 — Single-leader, multi-leader and leaderless replication
+- [ ] 103 — Quorums, read repair, anti-entropy and Merkle trees
+- [ ] 104 — Sharding, consistent hashing and rebalancing
+- [ ] 105 — Consensus, FLP, Paxos and Multi-Paxos
+- [ ] 106 — Raft elections, replication and safety
+- [ ] 107 — Locks, leases and fencing tokens
+- [ ] 108 — Distributed transactions, 2PC and 3PC
+- [ ] 109 — Conflict resolution, CRDTs and Byzantine faults
+- [ ] 110 — Dynamo, Bigtable and Spanner
+- [ ] 111 — Synchronous and asynchronous communication
+- [ ] 112 — Queues, pub-sub and brokers
+- [ ] 113 — Channels, routing, filtering and transformation
+- [ ] 114 — Competing consumers and consumer groups
+- [ ] 115 — Acknowledgements, ordering and delivery semantics
+- [ ] 116 — Correlation, request-reply and aggregation
+- [ ] 117 — RabbitMQ and Azure Service Bus
+- [ ] 118 — Kafka logs, partitions and offsets
+- [ ] 119 — Retries, DLQs, poison messages and lag
+- [ ] 120 — Transactional outbox, inbox and CDC
+- [ ] 121 — Batch, streaming and dataflows
+- [ ] 122 — Event, processing and ingestion time
+- [ ] 123 — Tumbling, sliding and session windows
+- [ ] 124 — Watermarks and late events
+- [ ] 125 — State stores and checkpoints
+- [ ] 126 — Stream joins and aggregations
+- [ ] 127 — Exactly-once effects and replay
+- [ ] 128 — MapReduce and Spark
+- [ ] 129 — Lambda, Kappa and lakehouse architectures
+- [ ] 130 — Streaming scalability, backpressure and recovery
+- [ ] 131 — Layered, N-tier and monolithic architecture
+- [ ] 132 — Modular monolith, microkernel and plugins
+- [ ] 133 — Clean, hexagonal and onion architecture
+- [ ] 134 — DDD, subdomains and bounded contexts
+- [ ] 135 — Microservices decomposition and ownership
+- [ ] 136 — Event-driven architecture, event sourcing and CQRS
+- [ ] 137 — Sagas, compensation and workflows
+- [ ] 138 — Service mesh, sidecar and configuration
+- [ ] 139 — Strangler fig and anti-corruption layer
+- [ ] 140 — Architecture evaluation and evolution
+- [ ] 141 — Reliability, availability, durability and failures
+- [ ] 142 — SLI, SLO, SLA, budgets and burn rates
+- [ ] 143 — MTBF, MTTR and reliability mathematics
+- [ ] 144 — Timeouts, deadlines and cancellation
+- [ ] 145 — Retries, backoff, jitter and amplification
+- [ ] 146 — Circuit breaker, bulkhead and degradation
+- [ ] 147 — Redundancy, failover and failure domains
+- [ ] 148 — Hedged requests and overload protection
+- [ ] 149 — Disaster recovery, RPO, RTO and multi-region failover
+- [ ] 150 — Chaos engineering and cascading failures
+- [ ] 151 — Threat modeling and trust boundaries
+- [ ] 152 — Authentication, authorization and identity
+- [ ] 153 — OAuth, OIDC, JWT, SAML and federation
+- [ ] 154 — TLS, mTLS, encryption and signatures
+- [ ] 155 — Keys, secrets and rotation
+- [ ] 156 — Zero trust and workload identity
+- [ ] 157 — API security, abuse and DDoS
+- [ ] 158 — Multi-tenancy, isolation and privacy
+- [ ] 159 — Audit, governance and banking controls
+- [ ] 160 — Secure SDLC and supply chain security
+- [ ] 161 — Metrics, logs, traces and events
+- [ ] 162 — Golden signals, RED and USE
+- [ ] 163 — Histograms, metric cardinality and aggregation
+- [ ] 164 — OpenTelemetry and critical paths
+- [ ] 165 — CPU, memory, I/O and lock profiling
+- [ ] 166 — Load, stress, spike and soak tests
+- [ ] 167 — Open and closed workloads and benchmark validity
+- [ ] 168 — Contract, property and concurrency tests
+- [ ] 169 — Regression detection and statistical comparison
+- [ ] 170 — Incident response and root cause analysis
+- [ ] 171 — Cloud models and shared responsibility
+- [ ] 172 — VMs, containers, namespaces and isolation
+- [ ] 173 — Kubernetes control plane and controllers
+- [ ] 174 — Scheduling, quotas and placement
+- [ ] 175 — Kubernetes networking and storage
+- [ ] 176 — Serverless and cold starts
+- [ ] 177 — Regions, zones and global routing
+- [ ] 178 — Terraform, Bicep and configuration
+- [ ] 179 — CI/CD, GitOps, canary and blue-green
+- [ ] 180 — Azure Well-Architected, FinOps and capacity
+- [ ] 181 — URL shortener and distributed IDs
+- [ ] 182 — Distributed rate limiter and gateway
+- [ ] 183 — Notification and job scheduling
+- [ ] 184 — Chat and messaging
+- [ ] 185 — Social media and news feed
+- [ ] 186 — Search engine and crawler
+- [ ] 187 — Video streaming and CDN
+- [ ] 188 — File storage and synchronization
+- [ ] 189 — Ride-hailing and location services
+- [ ] 190 — E-commerce, reservation and inventory
+- [ ] 191 — Core banking domain architecture
+- [ ] 192 — Distributed double-entry ledger
+- [ ] 193 — Real-time payments
+- [ ] 194 — High-concurrency accounts and transactions
+- [ ] 195 — Fraud and risk
+- [ ] 196 — Reconciliation and settlement
+- [ ] 197 — Banking data and analytics
+- [ ] 198 — Multi-region banking
+- [ ] 199 — Modernization, migration and review
+- [ ] 200 — Integrated core banking capstone
+- [ ] 201 — Solution Architect roles, responsibilities and scope
+- [ ] 202 — Business architecture, capability mapping and value streams
+- [ ] 203 — Enterprise requirements engineering and stakeholder analysis
+- [ ] 204 — Architecture governance, standards and principles
+- [ ] 205 — TOGAF, ADM and ArchiMate
+- [ ] 206 — Solution options, build vs. buy and vendor evaluation
+- [ ] 207 — TCO, ROI, business cases and cost modeling
+- [ ] 208 — Architecture risk, compliance and decision governance
+- [ ] 209 — Solution architecture documents and executive presentations
+- [ ] 210 — Enterprise solution architecture capstone
+- [ ] 211 — Azure, AWS and GCP architecture comparison
+- [ ] 212 — Enterprise cloud landing zones
+- [ ] 213 — Hybrid networking, VPN and private connectivity
+- [ ] 214 — Hub-and-spoke, transit networks and segmentation
+- [ ] 215 — Enterprise identity, federation and governance
+- [ ] 216 — Resource organization, policies and guardrails
+- [ ] 217 — Platform engineering and internal developer platforms
+- [ ] 218 — Multi-cloud, portability and vendor lock-in
+- [ ] 219 — Cloud migration and application portfolio assessment
+- [ ] 220 — Azure Well-Architected enterprise capstone
+- [ ] 221 — AI and ML system architecture fundamentals
+- [ ] 222 — Data collection, feature engineering and feature stores
+- [ ] 223 — Training, model registries and MLOps
+- [ ] 224 — Online and offline inference
+- [ ] 225 — GPU infrastructure, model serving, batching and scheduling
+- [ ] 226 — Embeddings, vector databases and similarity search
+- [ ] 227 — Retrieval-augmented generation architecture
+- [ ] 228 — LLM serving, tokens, KV cache, TTFT and throughput
+- [ ] 229 — AI agents, evaluation, observability, security and cost
+- [ ] 230 — Enterprise AI platform and RAG capstone
+- [ ] 231 — Senior, Tech Lead, Staff and Principal roles
+- [ ] 232 — Technical vision, strategy and roadmap ownership
+- [ ] 233 — Project scoping, estimation, decomposition and delivery
+- [ ] 234 — Architecture reviews, RFCs and decision facilitation
+- [ ] 235 — Technical debt, quality and refactoring strategy
+- [ ] 236 — Team Topologies, Conway’s Law and organizational architecture
+- [ ] 237 — Mentoring, delegation, code review and standards
+- [ ] 238 — Stakeholder communication, negotiation and conflict resolution
+- [ ] 239 — Cross-team programs, influence and risk management
+- [ ] 240 — Technical leadership and architecture strategy capstone
+- [ ] 241 — Distributed ID generation, Snowflake and global uniqueness
+- [ ] 242 — Distributed scheduling, task execution and workflows
+- [ ] 243 — Real-time collaboration, OT and CRDTs
+- [ ] 244 — Geospatial indexing, geohash, quadtrees and location systems
+- [ ] 245 — Search, inverted indexes, ranking and autocomplete
+- [ ] 246 — Recommendation, personalization and advertising
+- [ ] 247 — Reservation, inventory, flash sales and contention
+- [ ] 248 — Distributed file systems, object storage and synchronization
+- [ ] 249 — Distributed observability and telemetry platforms
+- [ ] 250 — Multi-tenant SaaS and platform architecture
+- [ ] 251 — Interview expectations by engineering level
+- [ ] 252 — Structured 45-minute system design methodology
+- [ ] 253 — Rapid capacity estimation and engineering numbers
+- [ ] 254 — Requirement clarification and ambiguous problem framing
+- [ ] 255 — Rapid API, data model and architecture design
+- [ ] 256 — Deep dives, bottlenecks and trade-off communication
+- [ ] 257 — High-level vs. low-level design interviews
+- [ ] 258 — Object-oriented design and design pattern interviews
+- [ ] 259 — Senior and Staff architecture interview scenarios
+- [ ] 260 — Complete Big Tech interview preparation portfolio
+- [ ] 261 — Wire formats, framing and compression: JSON, Protobuf, Avro, MessagePack; framing, compression ratios and CPU cost
+- [ ] 262 — HTTP caching and conditional operations: ETag, Vary, Cache-Control, conditional writes and lost-update prevention
+- [ ] 263 — Bulk and partial API operations: PATCH, batch limits, partial failure and per-item idempotency
+- [ ] 264 — Long-running operations: 202 Accepted, operation resources, polling, cancellation and expiry
+- [ ] 265 — Asynchronous API contracts: AsyncAPI, event contracts, callbacks and webhook delivery
+- [ ] 266 — OpenAPI and contract-first development: Schema validation, generated clients and compatibility checks
+- [ ] 267 — SDK engineering: Client retries, connection reuse, pagination iterators and error handling
+- [ ] 268 — API lifecycle governance: Deprecation, version migration, documentation and consumer inventories
+- [ ] 269 — Protocol selection and debugging: Packet captures, TLS termination, pool exhaustion and serialization benchmarks
+- [ ] 270 — API engineering capstone: Implement a versioned bulk payment API with generated SDK and contract tests
+- [ ] 271 — Identity and key design: Natural, surrogate and composite keys; uniqueness scope and key migration
+- [ ] 272 — Logical and physical modeling: Denormalization, access paths, foreign keys and constraints
+- [ ] 273 — Temporal data modeling: Event time, effective time, system time and bitemporal records
+- [ ] 274 — Deletion and retention: Soft deletion, tombstones, legal holds and privacy erasure
+- [ ] 275 — Tenant data models: Shared tables, separate schemas and databases; tenant isolation
+- [ ] 276 — Read models and materialized views: Refresh, freshness, incremental maintenance and reconciliation
+- [ ] 277 — Online schema evolution: Expand-contract, compatibility, backfills and validation
+- [ ] 278 — Database application boundaries: Connection pools, triggers, stored procedures and transaction ownership
+- [ ] 279 — Data quality and lineage: Validation, provenance, catalogs, ownership and quality contracts
+- [ ] 280 — Data lifecycle capstone: Migrate a temporal multi-tenant ledger schema with reconciliation tests
+- [ ] 281 — Text analysis and indexing: Tokenization, normalization, stemming and language handling
+- [ ] 282 — Lexical ranking: TF-IDF, BM25 and relevance scoring
+- [ ] 283 — Search query features: Facets, filters, sorting, highlighting and stable pagination
+- [ ] 284 — Autocomplete and spelling: Prefix indexes, tries, edit distance and suggestions
+- [ ] 285 — Distributed search topology: Shard routing, replicas, scatter-gather and merge
+- [ ] 286 — Index lifecycle: Refresh, segment merges, reindexing and freshness guarantees
+- [ ] 287 — Vector retrieval: Similarity metrics, HNSW, IVF and recall-latency trade-offs
+- [ ] 288 — Hybrid retrieval and ranking: Candidate generation, fusion, reranking and learning-to-rank
+- [ ] 289 — Search evaluation and operations: Precision, recall, MRR, NDCG, tail latency and failure handling
+- [ ] 290 — Search engineering capstone: Build a searchable transaction archive and benchmark relevance and latency
+- [ ] 291 — Persistent connection architecture: Connection ownership, heartbeats, reconnects and resumption
+- [ ] 292 — Presence and ephemeral state: Leases, expiry, membership and privacy
+- [ ] 293 — Real-time fan-out: Subscription routing, per-client queues and slow consumers
+- [ ] 294 — Live counters: Approximate counters, aggregation and convergence
+- [ ] 295 — Activity feeds: Push versus pull, hybrid fan-out and celebrity hotspots
+- [ ] 296 — Notification delivery: Preferences, deduplication, scheduling and provider failure
+- [ ] 297 — Collaborative editing: Operational transformation, CRDTs and convergence
+- [ ] 298 — Real-time alerting: Windowed alerts, suppression, escalation and replay
+- [ ] 299 — Real-time capacity and diagnostics: Connection memory, reconnect storms and end-to-end freshness
+- [ ] 300 — Real-time capstone: Build a live banking operations dashboard with reconnect and overload tests
+- [ ] 301 — ETL and ELT architecture: Batch boundaries, staging, transformation and validation
+- [ ] 302 — Warehouse and lakehouse modeling: Facts, dimensions, SCD types and aggregate tables
+- [ ] 303 — File formats and compression: Parquet, ORC, Avro, CSV pitfalls and predicate pushdown
+- [ ] 304 — Table layout and metadata: Partition pruning, compaction, catalogs and metadata stores
+- [ ] 305 — Workflow orchestration: DAGs, dependencies, scheduling and retry policies
+- [ ] 306 — Incremental processing: Watermarks, CDC, checkpoints and idempotent merges
+- [ ] 307 — Backfill and replay engineering: Versioned inputs, isolation, throttling and reconciliation
+- [ ] 308 — Data quality and observability: Freshness, completeness, lineage and anomaly detection
+- [ ] 309 — Batch cost and recovery: Compute sizing, skew, shuffle, recovery and cost per job
+- [ ] 310 — Batch architecture capstone: Implement a repeatable daily settlement pipeline with late-data backfill
+- [ ] 311 — Production readiness reviews: Dependencies, ownership, launch criteria and risk registers
+- [ ] 312 — Configuration and environment isolation: Configuration drift, secret injection and rollback
+- [ ] 313 — Progressive delivery controls: Feature flags, shadow traffic, kill switches and safe rollout
+- [ ] 314 — Database release coordination: Compatibility windows, migration ordering and rollback limits
+- [ ] 315 — Operational handoff: Runbooks, escalation paths, on-call ownership and incident drills
+- [ ] 316 — Recovery verification: Restore drills, corruption detection and recovery evidence
+- [ ] 317 — Telemetry pipeline architecture: Structured events, sampling, cardinality budgets and retention
+- [ ] 318 — User and business observability: Synthetic checks, real-user monitoring and business indicators
+- [ ] 319 — Alert engineering: Actionable alerts, deduplication, fatigue and burn-rate alerts
+- [ ] 320 — Operational readiness capstone: Run a controlled launch and recovery drill; retain evidence and postmortem
+- [ ] 321 — Unit economics: Cost per request, transaction, tenant and business outcome
+- [ ] 322 — Compute economics: Utilization, autoscaling, reservations and interruptible capacity
+- [ ] 323 — Storage economics: Tiering, retention, replication, operations and retrieval costs
+- [ ] 324 — Network economics: Egress, cross-zone and cross-region transfer
+- [ ] 325 — Managed service economics: Database, cache, queue and search cost drivers
+- [ ] 326 — Observability economics: Ingestion, cardinality, sampling and retention costs
+- [ ] 327 — Cost allocation: Tagging, shared costs, tenant attribution and chargeback
+- [ ] 328 — Capacity forecasting: Growth, seasonality, headroom and sensitivity analysis
+- [ ] 329 — Cost regression engineering: Benchmark cost per successful operation and compare alternatives
+- [ ] 330 — FinOps capstone: Create a banking workload cost model with scaling and cost-reduction options
