@@ -1,4 +1,4 @@
-# **Lesson 07 — Introduction to Databricks & the Data Intelligence Platform**
+# **Lesson 08 — Databricks Internal Architecture: Control Plane, Compute Plane & Storage**
 
 **Databricks Data Engineering Master Roadmap v2.0**
 
@@ -6,192 +6,1731 @@
 
 M01 completed
 
-Phase 02 · Lesson 07/80
+Lesson 08 / 80
 
-# **From data engineering fundamentals to the Databricks platform**
+# **Understand the infrastructure behind a Databricks operation**
+
+Primary cloud platform
+
+**Microsoft Azure**
 
 Engineering depth
 
 **Fundamental to advanced**
 
-Primary cloud
+Certification objective
 
-**Microsoft Azure**
+**D1 / D1.a**
 
-Practical environment
+Suggested learning time
 
-**Databricks Free Edition**
+**5–7 hours**
+
+Laboratory environments
+
+**Free Edition / Enterprise Azure**
 
 Capstone
 
 **Enterprise Banking Lakehouse**
 
-Suggested learning time
+In Lesson 07, we learned the major components of Databricks.
 
-**4–6 hours**
+Today, we investigate what happens beneath those components.
 
-Prerequisites
+Consider a seemingly simple command:
 
-**Lessons 01–06**
+```sql
+SELECT SUM(amount)
+FROM banking.banking_dev.transactions;
+```
 
-In Phase 01, we learned data engineering independently of any particular commercial platform.
+Behind this operation are several distinct systems:
 
-We studied:
+- User authentication.
+- Workspace services.
+- Compute allocation.
+- Query planning.
+- Catalog authorization.
+- Cloud storage authorization.
+- Network connectivity.
+- Transactional snapshot resolution.
+- Distributed execution.
+- Result delivery.
 
-- OLTP and OLAP workloads.
-- Batch and streaming processing.
-- Databases, warehouses, data lakes and lakehouses.
-- Cloud object storage.
-- Parquet, Avro, ORC and other data formats.
-- ETL, ELT, CDC and incremental processing.
-- Idempotency, checkpointing, recovery and reconciliation.
+Understanding these boundaries is essential for diagnosing real enterprise failures.
 
-We also completed **Milestone M01**, preparing the six canonical banking source datasets and executing 18 successful regression tests against our local incremental ingestion pipeline.
-
-We are now ready to understand how Databricks brings these engineering concepts together.
+A query failure might have nothing to do with SQL syntax. It could arise from Azure networking, an expired credential, an inaccessible storage endpoint, a missing Unity Catalog privilege, unavailable compute capacity or a transaction conflict.
 
 ## **1. Learning objectives, prerequisites and certification relevance**
 
 ### **1.1 Learning objectives**
 
-After completing this lesson, you should understand:
+By the end of this lesson, you should understand the architecture of the following systems.
 
-**Platform architecture**
+**Platform infrastructure**
 
-- What Databricks is and what infrastructure it manages.
-- The relationship between Databricks, Apache Spark and cloud providers.
-- The difference between the control plane, classic compute plane and serverless compute plane.
-- Account, workspace, metastore, catalog and storage boundaries.
+- Databricks accounts and workspaces.
+- Control plane responsibilities.
+- Classic and serverless compute planes.
+- Workspace storage and analytical data storage.
+- Resource ownership and infrastructure lifecycle.
 
-**Execution architecture**
+**Cloud networking**
 
-- How Spark executes distributed workloads.
-- How Photon accelerates supported analytical operations.
-- How Databricks Runtime differs from open-source Spark.
-- How SQL warehouses, notebook compute and scheduled jobs differ.
+- Azure Virtual Networks.
+- VNet injection.
+- Host and container subnets.
+- Network Security Groups.
+- User-defined routes.
+- NAT and outbound connectivity.
+- Secure Cluster Connectivity.
+- Azure Private Link.
+- Private endpoints and DNS.
+- Serverless network connectivity configurations.
 
-**Storage and governance**
+**Identity and authorization**
 
-- How ADLS, Parquet and Delta Lake work together.
-- How Unity Catalog manages data governance.
-- Managed versus external tables.
-- Data discovery, lineage, privileges and auditability.
+- Microsoft Entra ID.
+- Users, groups and service principals.
+- System-assigned and user-assigned managed identities.
+- Azure RBAC.
+- Unity Catalog privileges.
+- Storage credentials.
+- External locations.
+- Governed ADLS access.
 
-**Data engineering**
+**Distributed systems and reliability**
 
-- Lakeflow Connect.
-- Lakeflow Spark Declarative Pipelines.
-- Lakeflow Jobs.
-- Auto Loader.
-- Medallion architecture.
-- Enterprise data ingestion and transformation.
+- Compute provisioning and termination.
+- Driver and worker failure domains.
+- Regional dependencies.
+- Storage and compute independence.
+- Shared responsibility.
+- Data residency.
+- End-to-end request tracing.
 
 ### **1.2 Prerequisites**
 
-| Previous lesson | Knowledge carried into Lesson 07                   |
-| --------------- | -------------------------------------------------- |
-| 01              | Data engineering ecosystem                         |
-| 02              | OLTP, OLAP, distributed workloads                  |
-| 03              | Warehouse and lakehouse design                     |
-| 04              | Object storage and storage-compute separation      |
-| 05              | Physical data file formats                         |
-| 06              | Incremental ingestion and fault-tolerant pipelines |
+| Previous lesson | Required understanding                           |
+| --------------- | ------------------------------------------------ |
+| 03              | Storage-compute separation and lakehouses        |
+| 04              | ADLS, S3, GCS, durability and replication        |
+| 05              | Parquet and physical file structures             |
+| 06              | CDC, checkpoints and replay                      |
+| 07              | Spark, Photon, Delta, Unity Catalog and Lakeflow |
 
-### **1.3 Certification relevance**
+We will continue using those concepts rather than introducing unrelated data models.
 
-This lesson establishes platform-level knowledge that will later support the Databricks Certified Data Engineer Associate examination.
+### **1.3 Roadmap and certification mapping**
 
-The direct emphasis is on platform architecture and the foundational capabilities used throughout data ingestion, transformation, orchestration and governance.
+Our master roadmap defines Lesson 08's central objective as:
 
-We will not focus on memorizing certification questions. Instead, we will understand why each component exists and how it works.
+**Trace a request from a notebook through storage access, computation and result delivery.**
 
-### **1.4 The continuing banking capstone**
+| Mapping                                          | Coverage                            |
+| ------------------------------------------------ | ----------------------------------- |
+| D1 — Databricks Intelligence Platform            | Direct                              |
+| D1.a — Platform architecture, Delta and catalog  | Direct                              |
+| FND — Cloud and distributed systems engineering  | Extensive                           |
+| Networking and identity engineering              | Beyond associate-level fundamentals |
+| Enterprise reliability and security architecture | Advanced supporting knowledge       |
 
-Our M01 source contract remains unchanged.
+The depth of this lesson goes considerably beyond the requirements of an associate certification.
 
-| Dataset        | Golden source rows |
-| -------------- | ------------------ |
-| Customers      | 1,001              |
-| Accounts       | 2,000              |
-| Transactions   | 100                |
-| Branches       | 20                 |
-| Products       | 12                 |
-| Exchange rates | 1,825              |
+That is intentional.
 
-Additional artifacts include:
+### **1.4 Continuing M01 artifacts**
 
-- 20,000 normal synthetic transactions.
-- Four incremental delivery batches.
-- Source manifests and checksums.
-- Data dictionary.
-- Deterministic financial control totals.
-- Regression and recovery tests.
+We retain our previously completed banking fixtures:
 
-During Phase 02, we will gradually move these datasets from our local implementation into Databricks.
+| Dataset        | Baseline rows |
+| -------------- | ------------- |
+| Customers      | 1,001         |
+| Accounts       | 2,000         |
+| Transactions   | 100           |
+| Branches       | 20            |
+| Products       | 12            |
+| Exchange rates | 1,825         |
+
+Our previous local implementation also includes 20,000 synthetic transactions, four CDC delivery batches and 18 passing regression tests.
+
+The architecture we design today must eventually support these workloads without changing their data contracts or reconciliation controls.
+
+### **1.5 Evidence standard**
+
+Throughout this lesson, distinguish three categories of information.
+
+| Evidence category       | Meaning                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Documented architecture | Publicly documented platform behavior                                               |
+| Conceptual architecture | Educational model explaining architectural responsibilities                         |
+| Observable execution    | Information obtained from an actual workspace, query profile, API or cloud resource |
+
+We will not invent proprietary internal microservices, undocumented deployment mechanisms, physical worker locations or measured execution results.
 
 ## **2. Fundamental concepts and terminology**
 
-### **2.1 What is Databricks?**
+### **2.1 What is a plane?**
 
-Databricks is a managed cloud platform for data engineering, analytics, machine learning, artificial intelligence and data governance.
+In distributed systems architecture, a plane is a logical grouping of responsibilities.
 
-Its foundational architectural idea is the **lakehouse**.
-
-It combines the scalability and flexibility of cloud data lakes with table management, transactional reliability, query engines and governance capabilities associated with data warehouses.
-
-**Warehouse**
-
-SQL and analytics
-
-**Data lake**
-
-Scalable storage
-
-**Processing**
-
-Distributed compute
-
-## **Databricks Lakehouse**
-
-Unified data engineering, SQL analytics, governance and AI
-
-Traditional systems often require different products for different workloads:
+Consider a traditional enterprise database system:
 
 ```plaintext
-OLTP database
-    |
-    v
-ETL server
-    |
-    v
-Data warehouse
-    |
-    +--> BI system
+Administrative operations
+    Create database
+    Configure security
+    Schedule backup
+    Configure resources
 
-Separate data lake
-    |
-    +--> Machine learning system
+Data-processing operations
+    Read pages
+    Join records
+    Sort
+    Aggregate
+    Write records
 ```
 
-Databricks aims to support these analytical workflows within a unified platform, while still integrating with external operational systems.
+Administrative coordination and data execution are different responsibilities.
 
-It is not intended to replace every operational database. For example, a SQL Server banking ledger and a Databricks analytical lakehouse can and usually should serve different responsibilities.
+A **control plane** controls or coordinates a system.
 
-### **2.2 What is the Data Intelligence Platform?**
+A **data plane** performs operations involving the data itself.
 
-The Data Intelligence Platform extends the lakehouse concept beyond storing and processing data.
+A **compute plane** is the execution environment where computational workloads process data.
 
-It integrates:
+### **2.2 Four architectural layers for this lesson**
 
-1. Distributed data processing.
-2. Transactional analytical storage.
-3. Metadata and data governance.
-4. Automated pipeline management.
-5. SQL analytics.
-6. Machine learning.
-7. AI-assisted discovery, development and optimization.
+Control plane
 
-Official documentation also uses the name **Databricks Data + AI Platform**. Product names evolve, but the underlying architectural responsibilities remain substantially the same.&#x20;
+Coordinates workloads and manages platform services.
+
+Compute plane
+
+Executes Spark, SQL, Photon and other workloads.
+
+Governance and identity
+
+Determines who can access what and under which conditions.
+
+**Storage layer**
+
+Persists data files, transactional metadata and other durable state.
+
+Governance and storage are shown as separate teaching layers, not additional official Databricks deployment planes.
+
+Azure Databricks publicly identifies a control plane and compute planes. We distinguish storage and governance separately because they are essential engineering boundaries.
+
+### **2.3 Platform and cloud objects**
+
+| Object                  | Responsibility                                             |
+| ----------------------- | ---------------------------------------------------------- |
+| Azure tenant            | Organizational identity boundary                           |
+| Azure subscription      | Azure resource ownership and consumption                   |
+| Resource group          | Azure resource lifecycle grouping                          |
+| Databricks account      | Platform-wide administration                               |
+| Databricks workspace    | Collaborative execution environment                        |
+| Unity Catalog metastore | Governance container                                       |
+| Catalog                 | Data namespace and governance grouping                     |
+| Schema                  | Group of tables, views and other objects                   |
+| Compute resource        | Executes workloads                                         |
+| Storage account         | Durable Azure storage service                              |
+| Access connector        | Integrates managed identities with Azure Databricks        |
+| External location       | Governed association between a storage path and credential |
+
+These objects form related but independent administrative hierarchies.
+
+For example:
+
+- A Databricks account is not an Azure subscription.
+- A workspace is not a database.
+- A catalog is not a physical storage account.
+- A storage credential is not a network connection.
+- A network connection is not permission to read a table.
+
+### **2.4 Management plane versus resource data plane**
+
+Azure itself also distinguishes management operations from resource data operations.
+
+| Operation                    | Azure plane        |
+| ---------------------------- | ------------------ |
+| Create a storage account     | Management plane   |
+| Configure storage networking | Management plane   |
+| Assign an Azure role         | Management plane   |
+| Read a blob or file          | Storage data plane |
+| Write a Parquet file         | Storage data plane |
+
+This distinction matters for Azure RBAC.
+
+Being permitted to configure a storage resource does not necessarily grant permission to read its stored data.
+
+Similarly, a Databricks user may have permission to execute a query without having direct access to the underlying ADLS container.
+
+## **3. Problem statement and architectural motivation**
+
+### **3.1 Enterprise banking scenario**
+
+Our bank has the following platform requirements.
+
+&#x20;**Core banking**Private SQL Server environment
+
+&#x20;**Data storage**ADLS with restricted access
+
+&#x20;**Finance analysts**Access only approved reports
+
+&#x20;**Ingestion service**Process CDC continuously
+
+The bank must answer several questions:
+
+- Where will computation run?
+- Which identity will read the source?
+- Which identity will write to the lake?
+- Can financial information leave the approved network?
+- Can developers see production data?
+- Can the pipeline recover after compute failure?
+- Can an unauthorized user access raw files?
+- Which party is responsible for each infrastructure component?
+
+A simple deployment that provides unrestricted networking and shared storage credentials may be easy to configure but difficult to govern.
+
+### **3.2 Why separate control, computation and storage?**
+
+Imagine a monolithic platform where all responsibilities share one host.
+
+```plaintext
+Single server
+├── Authentication
+├── Scheduling
+├── Metadata
+├── Query execution
+└── Persistent storage
+```
+
+If query processing consumes all CPU and memory, administrative services may become unavailable.
+
+If the server fails, multiple responsibilities fail together.
+
+Separating these responsibilities creates opportunities for:
+
+- Independent scaling.
+- Better fault isolation.
+- Independent software lifecycles.
+- Resource specialization.
+- Centralized administration.
+- Durable shared data.
+
+However, separation also introduces distributed dependencies:
+
+- Networks.
+- Remote service calls.
+- Authentication protocols.
+- Multi-component failure scenarios.
+- More complex diagnostics.
+
+Separation improves architectural flexibility; it does not eliminate distributed systems problems.
+
+### **3.3 Worked calculation — independent compute scaling**
+
+Suppose our bank processes a 600 GB workload every night.
+
+Assume an idealized worker can scan 150 MB/s.
+
+With eight workers:
+
+\\[ 8\times150=1200\text{ MB/s} \\]
+
+Assuming decimal storage units:
+
+\\[ T=\frac{600{,}000}{1200} =500\text{ seconds} \\]
+
+Approximately 8.33 minutes.
+
+Doubling the worker count:
+
+\\[ 16\times150=2400\text{ MB/s} \\]
+
+\\[ T=\frac{600{,}000}{2400} =250\text{ seconds} \\]
+
+Approximately 4.17 minutes.
+
+The persisted dataset has not doubled in size.
+
+Only compute capacity has changed.
+
+This is a theoretical throughput model. Object storage throughput, network constraints, task distribution, query operators and data skew can prevent linear scaling.
+
+### **3.4 The architectural security equation**
+
+A successful governed storage operation requires several conditions to be satisfied together.
+
+Conceptually:
+
+\\[ \text{Access} = I\land W\land U\land C\land N\land S \\]
+
+Where:
+
+- \\(I\\): Valid identity.
+- \\(W\\): Workspace and compute access.
+- \\(U\\): Applicable Unity Catalog authorization.
+- \\(C\\): Valid cloud storage credential.
+- \\(N\\): Network reachability and policy.
+- \\(S\\): Cloud storage authorization.
+
+If any required condition fails, the operation can fail.
+
+This is why granting one additional permission does not necessarily fix a Databricks access error.
+
+## **4. Architecture and internal mechanisms**
+
+### **4.1 Complete Azure Databricks reference architecture**
+
+**Users and applications**
+
+Browser · SQL client · API
+
+**Microsoft Entra ID**
+
+Authentication and identity
+
+Databricks-managed control plane
+
+Workspace services
+
+Account administration
+
+Job scheduling
+
+Compute coordination
+
+REST APIs
+
+Governance services
+
+Classic compute plane
+
+Customer Azure subscription
+
+Workspace VNet
+
+Driver + workers
+
+Spark / Photon
+
+Serverless compute plane
+
+Databricks-managed environment
+
+Managed network
+
+Managed execution resources
+
+Spark / Photon
+
+Customer data resources
+
+**SQL Server**
+
+**ADLS Gen2**
+
+Unity Catalog governance · Authorized storage identities · Network policy
+
+Conceptual architecture based on documented Azure Databricks deployment boundaries. Not a proprietary service topology or packet-level trace.
+
+The key documented difference is that classic compute executes within the customer's Azure subscription, whereas serverless compute executes in a Databricks-managed environment. The control plane is managed by Azure Databricks.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **4.2 Account architecture**
+
+A Databricks account is the organizational administration boundary.
+
+Its responsibilities include:
+
+- Managing workspace assignments.
+- Administering users and groups.
+- Managing service identities.
+- Coordinating Unity Catalog metastores.
+- Managing applicable security configuration.
+- Usage monitoring and billing.
+- Account-level network configuration.
+
+Conceptually:
+
+```plaintext
+Databricks account
+├── Identity administration
+├── Workspace administration
+├── Metastore administration
+├── Regional network configurations
+└── Usage and policy administration
+```
+
+An organization may have multiple workspaces and multiple regional deployments.
+
+A workspace's Azure subscription and its Databricks account membership must be understood separately.
+
+### **4.3 Workspace architecture**
+
+A workspace is a collaboration and workload execution environment.
+
+It contains or exposes resources such as:
+
+```plaintext
+Workspace
+├── Notebooks
+├── Source-code files
+├── SQL queries
+├── Dashboards
+├── Jobs
+├── Pipelines
+├── Compute configurations
+└── Access-control configuration
+```
+
+A workspace is not where every analytical data row must physically reside.
+
+For example, the workspace may contain a notebook:
+
+```plaintext
+/Workspace/Shared/banking/transactions_ingestion
+```
+
+That notebook may process a table whose physical files reside in ADLS:
+
+```plaintext
+abfss://lakehouse@bankstorage.dfs.core.windows.net/
+```
+
+The code asset and the data asset have different storage and security lifecycles.
+
+### **4.4 Workspace versus metastore boundaries**
+
+**Development workspace**
+
+Developer workloads
+
+**Production workspace**
+
+Approved scheduled workloads
+
+Regional Unity Catalog metastore
+
+Governance, catalog metadata and access policy
+
+Development catalog
+
+Production catalog
+
+Multiple workspaces can share a regional metastore.
+
+This creates a powerful shared governance model, but it also means that separate workspaces are not automatically independent data-security boundaries.
+
+For stronger isolation, consider:
+
+- Catalog permissions.
+- Catalog workspace bindings.
+- External location and storage credential bindings.
+- Independent storage identities.
+- Separate network policy.
+- Separate production service principals.
+
+### **4.5 Internal control plane responsibilities**
+
+Databricks does not publicly document every proprietary internal service implementation.
+
+Nevertheless, we can model the control plane through the responsibilities it must provide.
+
+| Logical service responsibility | Purpose                                 |
+| ------------------------------ | --------------------------------------- |
+| Authentication integration     | Establish user or application identity  |
+| Workspace management           | Provide access to development assets    |
+| Command coordination           | Dispatch execution requests             |
+| Compute management             | Coordinate compute lifecycle            |
+| Workflow scheduling            | Start and monitor jobs                  |
+| Pipeline management            | Coordinate pipeline updates             |
+| Metadata interfaces            | Resolve governed objects                |
+| API services                   | Expose supported remote operations      |
+| Observability                  | Surface workload status and diagnostics |
+
+This table describes functional responsibilities, not a verified list of independently deployed microservices.
+
+### **4.6 Control plane state versus compute state**
+
+Consider a notebook that creates a DataFrame:
+
+```python
+transactions = spark.table(
+    "workspace.banking_dev.transactions_m01_baseline"
+)
+```
+
+There are several distinct categories of state.
+
+| State                   | Example                   | Lifecycle                                |
+| ----------------------- | ------------------------- | ---------------------------------------- |
+| Workspace artifact      | Notebook source code      | Persists as a workspace asset            |
+| Execution configuration | Compute settings          | Persists according to resource lifecycle |
+| Session state           | Python variable           | Associated with current session          |
+| Execution state         | Intermediate shuffle data | Usually temporary                        |
+| Persistent table state  | Delta transaction data    | Durable storage                          |
+| Job progress            | Job run metadata          | Platform-managed retention               |
+| Streaming progress      | Checkpoint files          | Durable if correctly configured          |
+
+If notebook compute is terminated, the notebook source and persisted table can remain.
+
+The Python variables and transient intermediate execution state generally cannot be assumed to remain.
+
+### **4.7 Classic compute provisioning internals**
+
+Classic compute provisionally follows a lifecycle like this.
+
+**Compute creation request**User, Jobs service or supported API
+
+**Authorization and policy validation**Entitlements, compute policies, resource configuration
+
+**Infrastructure allocation**Azure VM capacity and workspace networking
+
+**Runtime initialization**Driver, workers, execution software and permitted libraries
+
+**Control-plane connectivity**Establish required management communications
+
+**Ready for execution**Accept notebook or job workloads
+
+Conceptual provisioning sequence. Some steps execute concurrently, and proprietary implementation details are not public.
+
+Several infrastructure problems can prevent a compute resource from reaching its ready state:
+
+- Insufficient Azure vCPU quota.
+- Unavailable VM capacity.
+- Insufficient subnet IP addresses.
+- Compute policy restrictions.
+- Network configuration failures.
+- Runtime initialization failures.
+- Library installation failures.
+
+These failures can occur before any business data transformation begins.
+
+### **4.8 Driver and worker placement**
+
+For a classic distributed Spark application:
+
+```plaintext
+Workspace virtual network
+├── Driver node
+│   ├── Application coordination
+│   ├── Query planning
+│   └── Task scheduling
+│
+├── Worker node 1
+│   └── Executor processes
+├── Worker node 2
+│   └── Executor processes
+└── Worker node 3
+    └── Executor processes
+```
+
+A worker node is a machine or compute resource.
+
+An executor is an execution process or corresponding logical execution unit.
+
+They are not universally interchangeable terms.
+
+Worker counts, executor configurations and task-concurrency behavior depend on the runtime and execution mode.
+
+### **4.9 Compute lifecycle**
+
+| Lifecycle phase | Meaning                                      |
+| --------------- | -------------------------------------------- |
+| Requested       | Compute creation initiated                   |
+| Provisioning    | Infrastructure is allocated and initialized  |
+| Ready           | Workloads can execute                        |
+| Scaling         | Capacity changes                             |
+| Terminating     | Execution resources are being released       |
+| Terminated      | Compute is no longer available               |
+| Failed          | Provisioning or execution could not continue |
+
+These are conceptual lifecycle states. The exact UI, API state names and transitions depend on the compute resource type.
+
+### **4.10 Autoscaling and instance pools**
+
+A classic compute configuration might specify:
+
+```plaintext
+Minimum workers: 2
+Maximum workers: 12
+```
+
+The platform can adjust worker capacity within the configured limits and supported scaling behavior.
+
+However, think about all the dependencies required to add workers:
+
+- Additional VM capacity.
+- Available CPU quota.
+- Available subnet addresses.
+- Runtime initialization.
+- Worker registration.
+- Scheduling capacity.
+
+An autoscaling configuration does not guarantee that the requested capacity can always be provisioned.
+
+Instance pools can retain ready infrastructure to reduce compute startup delays, with associated infrastructure consumption. Compute policies help organizations control permitted configurations.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **4.11 Serverless compute architecture**
+
+Serverless compute changes the ownership and management of infrastructure.
+
+Notebook, SQL query or scheduled job
+
+Databricks control plane
+
+Coordinates the execution request
+
+Managed serverless compute plane
+
+Execution environment
+
+Managed capacity
+
+Infrastructure allocation, execution and scaling abstracted from the user
+
+**Authorized external resources**
+
+Governed data storage, databases and supported services
+
+With serverless:
+
+- You do not select particular worker VM sizes in the same way as classic compute.
+- Infrastructure allocation is abstracted.
+- Low-level networking is managed differently.
+- Runtime settings and diagnostics have feature-specific restrictions.
+- Workloads still require identity, authorization and storage connectivity.
+
+Serverless does not imply unlimited compute, zero startup delay or complete isolation from every possible platform outage.
+
+### **4.12 Serverless isolation boundaries**
+
+The public architecture describes managed network boundaries and security isolation between workspace workloads.
+
+It does not expose all underlying implementation details.
+
+Therefore, do not assume that:
+
+- Every notebook receives its own physical machine.
+- Every serverless query runs in one specific VM.
+- Serverless compute uses exactly the same driver-worker topology as a visible classic cluster.
+- Different workspaces automatically have completely independent platform failure domains.
+
+Instead, rely on documented security guarantees, supported configurations and observable service behavior.
+
+### **4.13 Platform storage architecture**
+
+There are multiple categories of storage in Databricks.
+
+**Workspace artifacts**Notebooks, Python files, YAML files and development assets
+
+**Workspace system data**Platform-generated results, logs, revisions and execution metadata
+
+**Managed table and volume storage**Governed user data with managed storage lifecycle
+
+**External customer storage**ADLS, S3 or GCS resources integrated using approved credentials
+
+**Ephemeral execution storage**Intermediate processing, caches, spill and temporary files
+
+Classic workspaces have associated customer-cloud workspace storage. Serverless workspace deployments use a different default-storage arrangement. Both can integrate with separately governed external data storage.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+Be careful with the term *workspace storage*.
+
+It does not refer only to your analytical tables.
+
+### **4.14 Databricks File System — legacy DBFS versus modern storage**
+
+Older Databricks tutorials frequently use:
+
+```plaintext
+dbfs:/FileStore/
+dbfs:/mnt/
+dbfs:/user/hive/warehouse/
+```
+
+The modern recommended design uses:
+
+```plaintext
+/Workspace/...
+/Volumes/<catalog>/<schema>/<volume>/...
+```
+
+And governed tables:
+
+```plaintext
+catalog.schema.table
+```
+
+| Location                    | Appropriate purpose                      |
+| --------------------------- | ---------------------------------------- |
+| Workspace files             | Source code and development assets       |
+| Unity Catalog volumes       | Governed files and landing data          |
+| Managed tables              | Structured transactional datasets        |
+| External locations          | Governed cloud storage integration       |
+| Local compute filesystem    | Temporary execution files                |
+| Legacy DBFS root and mounts | Existing legacy workloads and migrations |
+
+DBFS root and mounts are deprecated patterns. They should not be the foundation of our new banking lakehouse. The underlying DBFS path scheme can still appear in supported modern file access; the deprecation does not mean all uses of `dbfs:/` are identical.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+## **5. Detailed technical explanation**
+
+### **5.1 Azure resource hierarchy**
+
+Consider the following proposed enterprise resource arrangement.
+
+```plaintext
+Microsoft Entra tenant
+│
+├── Azure subscription: banking-dev
+│   ├── Resource group: rg-banking-dev-platform
+│   │   ├── Azure Databricks workspace
+│   │   ├── Access connector
+│   │   └── Virtual network
+│   │
+│   └── Resource group: rg-banking-dev-data
+│       └── ADLS storage account
+│
+└── Azure subscription: banking-prod
+    ├── Resource group: rg-banking-prod-platform
+    └── Resource group: rg-banking-prod-data
+```
+
+This is a proposed organizational structure, not a required arrangement for all Databricks deployments.
+
+Azure Databricks classic workspaces also have managed infrastructure resources whose lifecycle is coordinated by the platform.
+
+Do not manually modify or delete platform-managed resources without an explicitly supported operation.
+
+### **5.2 Azure Virtual Network fundamentals**
+
+An Azure Virtual Network (VNet) is a logically isolated cloud network.
+
+It defines an IP address space and contains subnets.
+
+Example:
+
+```plaintext
+VNet: 10.40.0.0/16
+
+Host subnet:       10.40.1.0/24
+Container subnet:  10.40.2.0/24
+Endpoint subnet:   10.40.3.0/27
+```
+
+The VNet establishes network address boundaries. Subnets provide smaller groups of addresses to which network configuration can be applied.
+
+Network isolation requires more than assigning private IP addresses.
+
+Additional controls include:
+
+- Routing.
+- Network Security Groups.
+- Private endpoints.
+- Firewall policies.
+- DNS.
+- Peering.
+- Approved outbound connectivity.
+
+### **5.3 VNet injection**
+
+VNet injection places classic Databricks compute resources in a customer-managed Azure VNet.
+
+Instead of relying on the default workspace network arrangement, an enterprise can integrate the workspace into its approved network design.
+
+Azure Databricks requires dedicated host and container subnets for a VNet-injected classic workspace. They cannot simply be shared with arbitrary unrelated resources.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+Databricks control plane
+
+Customer VNet — 10.40.0.0/16
+
+Host subnet
+
+10.40.1.0/24
+
+Driver host
+
+Worker host A
+
+Worker host B
+
+Container subnet
+
+10.40.2.0/24
+
+Driver container address
+
+Worker A container address
+
+Worker B container address
+
+Separate private endpoint subnet
+
+**Private data resources**
+
+ADLS · Approved databases · Internal services
+
+Logical example of VNet-injected classic compute with one host and one container address per node.
+
+Historically, the host and container subnets are also called the public and private subnets.
+
+Those historical names are potentially misleading.
+
+With Secure Cluster Connectivity enabled, both can use private IP addressing.
+
+### **5.4 Subnet delegation**
+
+When configuring VNet injection, the required subnets are delegated to the relevant Azure Databricks service.
+
+Delegation allows the managed service to perform supported network configuration for its resources.
+
+A simplified representation:
+
+```plaintext
+Host subnet
+    Delegation -> Microsoft.Databricks/workspaces
+
+Container subnet
+    Delegation -> Microsoft.Databricks/workspaces
+```
+
+Delegation is not equivalent to giving Databricks unrestricted control of every network resource in the Azure subscription.
+
+It is scoped to the supported delegated service operation.
+
+### **5.5 CIDR and IP-address capacity**
+
+A CIDR prefix determines the number of IPv4 addresses in a subnet.
+
+\\[ N=2^{32-p} \\]
+
+Where \\(p\\) is the prefix length.
+
+For a `/26`:
+
+\\[ N=2^6=64 \\]
+
+Azure reserves five addresses per subnet.
+
+\\[ N\_{\text{available}}=64-5=59 \\]
+
+Because a classic Databricks node requires an address from each of the two designated subnets, the simplified capacity is:
+
+\\[ N\_{\text{nodes}}= \min(N\_{\text{host usable}},N\_{\text{container usable}}) \\]
+
+Not their sum.
+
+| Host subnet | Container subnet | Theoretical node-address capacity |
+| ----------- | ---------------- | --------------------------------- |
+| /26         | /26              | 59                                |
+| /25         | /25              | 123                               |
+| /24         | /24              | 251                               |
+| /23         | /23              | 507                               |
+| /26         | /24              | 59                                |
+
+These are theoretical IP upper bounds before other allocations, deployment limits, concurrent transitions and operational headroom.
+
+### **5.6 Interactive subnet sizing calculator**
+
+### **Classic compute network-capacity planner**
+
+Host subnet/24
+
+Container subnet/24
+
+Concurrent clusters
+
+4
+
+Workers per cluster
+
+24
+
+Operational IP reserve
+
+20%
+
+Theoretical node capacity
+
+# **251**
+
+Planned capacity after reserve
+
+# **200**
+
+Required nodes including drivers
+
+# **100**
+
+Remaining planned capacity
+
+# **100**
+
+Fits the simplified planning limit
+
+Assumes one driver and the selected workers per cluster, one IP from each subnet per node, five reserved addresses per subnet and no other allocations. Not a guarantee of Azure capacity.
+
+#### **Worked banking example**
+
+Four concurrent clusters:
+
+```plaintext
+24 workers per cluster
+1 driver per cluster
+```
+
+Required nodes:
+
+\\[ 4\times(24+1)=100 \\]
+
+Two `/25` subnets provide theoretical capacity for 123 nodes.
+
+At 20% operational reserve:
+
+\\[ \lfloor123\times0.8\rfloor=98 \\]
+
+The four clusters do not fit the selected planning margin.
+
+Two `/24` subnets:
+
+\\[ \lfloor251\times0.8\rfloor=200 \\]
+
+This provides substantially more operational headroom.
+
+The reserve percentage is a design assumption for this exercise, not a Databricks requirement.
+
+### **5.7 Network Security Groups**
+
+A Network Security Group (NSG) applies network traffic rules to associated Azure resources or subnets.
+
+Rules can constrain traffic by properties such as:
+
+- Source.
+- Destination.
+- Protocol.
+- Port.
+- Direction.
+- Priority.
+
+Consider the following conceptual policy.
+
+| Traffic                                 | Policy                                    |
+| --------------------------------------- | ----------------------------------------- |
+| Required intra-cluster communication    | Allow documented required paths           |
+| Required control-plane connectivity     | Allow documented service paths            |
+| Approved storage access                 | Allow                                     |
+| Approved SQL Server endpoint            | Allow where necessary                     |
+| Arbitrary external services             | Restrict according to organization policy |
+| Unsolicited Internet ingress to compute | Deny                                      |
+
+Do not implement this table as an exact NSG ruleset.
+
+Databricks has deployment-specific required rules and service dependencies. Incorrectly removing required platform traffic can prevent compute provisioning or execution.
+
+### **5.8 User-defined routes**
+
+Azure user-defined routes (UDRs) influence how traffic leaves a subnet.
+
+For example:
+
+```plaintext
+Databricks subnet
+       |
+       v
+Route table
+       |
+       v
+Approved firewall / network gateway
+       |
+       v
+Destination network or service
+```
+
+A centralized enterprise firewall can inspect or control allowed flows.
+
+But forced routing introduces additional dependencies:
+
+- Firewall availability.
+- Routing correctness.
+- DNS availability.
+- Required service endpoints.
+- Capacity of the network appliance.
+
+A faulty route table can cause an entire workspace to lose access to compute-management services or storage.
+
+### **5.9 NAT and outbound connectivity**
+
+A Network Address Translation gateway can provide predictable outbound public IP connectivity for supported traffic.
+
+Consider:
+
+```plaintext
+Worker private IP: 10.40.1.12
+            |
+            v
+NAT gateway
+            |
+            v
+Approved destination
+```
+
+NAT provides address translation. It is not a substitute for an application-aware firewall or egress authorization policy.
+
+An enterprise may instead use another approved explicit outbound design.
+
+Current Azure Databricks VNet documentation highlights the need to plan explicit outbound connectivity for newly created VNets under the post-March 2026 Azure networking behavior.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **5.10 Secure Cluster Connectivity**
+
+Secure Cluster Connectivity, also called SCC or no-public-IP connectivity for classic compute, changes how clusters communicate with the control plane.
+
+Without relying on unsolicited inbound connections to a public worker address, the classic compute resource establishes its required management connection outward.
+
+Control plane SCC relay
+
+Cluster-initiated HTTPS connection
+
+Classic compute cluster
+
+Driver
+
+Workers
+
+Private node IP addresses
+
+Management communication uses the established relay connection; no public node IP is required.
+
+Microsoft documents that the classic cluster initiates its SCC relay connection over HTTPS port 443, enabling management operations through that established channel.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+Important distinctions:
+
+- SCC applies to classic compute.
+- Serverless uses a different managed networking model.
+- SCC is not the same as Azure Private Link.
+- SCC does not automatically make the workspace UI private.
+- SCC does not automatically authorize ADLS access.
+- SCC does not eliminate required outbound network dependencies.
+
+### **5.11 Secure Cluster Connectivity versus Private Link**
+
+| Capability                                         | SCC                 | Private Link                        |
+| -------------------------------------------------- | ------------------- | ----------------------------------- |
+| Avoid public IP addresses on classic compute nodes | Yes                 | Not its primary purpose             |
+| Classic compute management connection              | Relay-based         | Can provide a private endpoint path |
+| Private workspace UI ingress                       | No, not by itself   | Supported front-end configuration   |
+| Private storage access                             | No, not by itself   | Supported storage private endpoints |
+| Serverless outbound private connectivity           | Different mechanism | Supported through NCC configuration |
+
+These capabilities solve different networking problems and can be combined in an enterprise design.
+
+### **5.12 Azure Private Link concepts**
+
+Private Link provides private connectivity to a supported service.
+
+A private endpoint is a network interface associated with a particular service resource or subresource.
+
+Conceptually:
+
+```plaintext
+Client
+  |
+  v
+Private IP address in VNet
+  |
+  v
+Private Link
+  |
+  v
+Supported cloud service
+```
+
+The supported service is accessed using a private network path, while its actual service implementation remains managed by the cloud provider.
+
+For Azure Databricks, three major private connectivity directions must be analyzed separately.
+
+Corporate user or application
+
+Front-end / inbound
+
+Databricks control plane
+
+Back-end / classic compute connectivity
+
+Classic compute
+
+Serverless compute
+
+Storage endpoint
+
+NCC private endpoint
+
+Customer Azure resources
+
+The arrows represent separate logical connectivity relationships. They are not one shared private connection.
+
+### **5.13 Front-end Private Link**
+
+Front-end Private Link addresses access from users or applications to the Databricks workspace services.
+
+Examples:
+
+- Corporate network to Databricks UI.
+- Internal application to Workspace REST API.
+- Approved private SQL client connectivity where supported.
+
+The private workspace endpoint commonly targets the applicable Databricks UI/API subresource.
+
+Browser-based authentication can require an additional browser authentication endpoint, depending on the deployment design.
+
+This is important because:
+
+```plaintext
+Private workspace URL connectivity
+```
+
+and:
+
+```plaintext
+Successful browser authentication flow
+```
+
+are related but not necessarily identical requirements.
+
+### **5.14 Back-end Private Link**
+
+Back-end connectivity addresses communications between classic compute and the control plane.
+
+A private endpoint configuration can provide the required private network access for supported control-plane communication paths.
+
+This can be combined with VNet injection and SCC.
+
+Creating only a front-end private endpoint does not automatically configure back-end connectivity.
+
+### **5.15 Serverless outbound Private Link**
+
+Serverless compute does not run in the same customer-managed VNet as classic compute.
+
+Therefore, customer-created classic compute subnets cannot simply be reused as the serverless execution network.
+
+Azure Databricks uses a managed mechanism called a **Network Connectivity Configuration**, or NCC, for serverless private endpoint configuration.
+
+Microsoft documents these Private Link directions as independently configurable or combinable.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **5.16 Network Connectivity Configuration**
+
+An NCC is a regional, account-level connectivity configuration that can be associated with workspaces.
+
+Conceptual setup:
+
+```plaintext
+Databricks account
+    |
+    +--> Regional NCC
+            |
+            +--> Associated workspace
+            |
+            +--> Private endpoint rule
+                    |
+                    v
+              Azure resource
+```
+
+Account-level NCC
+
+Associated with approved regional workspaces
+
+Serverless compute networking
+
+**Private endpoint request**
+
+Azure resource owner approves the supported connection.
+
+**ADLS Gen2**
+
+A documented enterprise setup requires appropriate account administration, eligible regions and plan support. The endpoint request must be approved by the target resource owner.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+NCCs can be shared by several workspaces. That is convenient, but shared connectivity is a deliberate security decision.
+
+For separate business units requiring strong isolation, separate NCCs may be appropriate.
+
+### **5.17 Private endpoints versus service endpoints**
+
+| Characteristic                              | Service endpoint                          | Private endpoint                          |
+| ------------------------------------------- | ----------------------------------------- | ----------------------------------------- |
+| Destination service endpoint                | Service's normal endpoint                 | Private IP associated with the service    |
+| Network authorization                       | Supported virtual network/service rules   | Approved private connectivity             |
+| DNS requirements                            | Generally conventional service resolution | Private DNS configuration often necessary |
+| Cloud resource authorization still required | Yes                                       | Yes                                       |
+| Direct replacement for every network design | No                                        | No                                        |
+
+A private endpoint does not automatically disable a storage account's public endpoint. Public access restrictions are configured separately.
+
+Current Azure serverless documentation also describes supported storage firewall and network security perimeter mechanisms when private endpoints are not used. These rules have evolved; older tutorials that allowlist serverless subnet IDs should not be assumed current.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **5.18 Private DNS resolution**
+
+A private endpoint is ineffective if the client continues resolving the service hostname to an unintended public endpoint.
+
+Typical Azure Storage private DNS zones include:
+
+```plaintext
+privatelink.dfs.core.windows.net
+privatelink.blob.core.windows.net
+```
+
+Consider a hypothetical storage account:
+
+```plaintext
+bankstorage.dfs.core.windows.net
+```
+
+For an appropriately configured private client network, the DNS resolution uses the associated private endpoint information.
+
+**Databricks compute**
+
+Requests standard ADLS hostname
+
+DNS resolution
+
+bankstorage.dfs.core.windows.net
+
+Expected private path
+
+Example: 10.40.3.10
+
+Incorrect path for this design
+
+Unintended public endpoint
+
+Example IP is illustrative, not a real bank or service address. Expected resolution must be verified from the relevant client network.
+
+Microsoft recommends using the appropriate private DNS zones and accounting for custom or on-premises DNS environments.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+Do not hardcode the private endpoint IP address in production Spark configuration. Use the approved service hostname and DNS design.
+
+### **5.19 ADLS DFS and Blob endpoints**
+
+ADLS Gen2 involves more than one storage service endpoint.
+
+| Endpoint                | Common responsibility                           |
+| ----------------------- | ----------------------------------------------- |
+| `dfs.core.windows.net`  | Hierarchical namespace and data lake operations |
+| `blob.core.windows.net` | Blob storage operations                         |
+
+Some operations can involve both service subresources.
+
+A deployment that configures only one required private endpoint may succeed for simple reads but fail for particular directory, ACL or storage operations.
+
+For ADLS workloads using both paths, Microsoft recommends configuring the appropriate `dfs` and `blob` private endpoints.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **5.20 Microsoft Entra ID fundamentals**
+
+Microsoft Entra ID is Microsoft's cloud identity and access management service.
+
+It provides identity constructs including:
+
+- Users.
+- Groups.
+- Applications.
+- Service principals.
+- Managed identities.
+
+For our architecture, we must separate human identity from workload identity.
+
+**Human identity**
+
+Data engineer or analyst
+
+**Workload identity**
+
+Scheduled job or ingestion application
+
+Identity provider and authentication
+
+Authorized Databricks operations
+
+Production pipelines should not unnecessarily depend on the continued employment, password or interactive login session of an individual engineer.
+
+### **5.21 Authentication versus authorization**
+
+Authentication answers:
+
+> Who are you?
+
+Authorization answers:
+
+> What are you allowed to do?
+
+A correctly authenticated user might still be denied access to a production table.
+
+A correctly authenticated service principal might still be unable to write an ADLS object.
+
+| Layer          | Authentication / identity      | Authorization                                  |
+| -------------- | ------------------------------ | ---------------------------------------------- |
+| Databricks API | OAuth or supported credentials | Account/workspace and resource permissions     |
+| Job execution  | Configured execution identity  | Job and workload permissions                   |
+| Unity Catalog  | Effective workload identity    | Catalog, schema, object and policy permissions |
+| Azure Storage  | Supported cloud authentication | Azure data-plane RBAC/ABAC/ACL evaluation      |
+| Network        | Network/source context         | Firewall, endpoint and routing policies        |
+
+Network reachability does not identify the user or establish their data permissions.
+
+### **5.22 Service principals**
+
+A service principal represents an application or automated workload identity.
+
+For example:
+
+```plaintext
+sp-banking-ingestion-prod
+sp-banking-transform-prod
+sp-banking-deployment
+```
+
+These are illustrative identities.
+
+They might have different privileges.
+
+| Identity                 | Responsibility                        |
+| ------------------------ | ------------------------------------- |
+| Ingestion principal      | Read approved source and write Bronze |
+| Transformation principal | Read Bronze and maintain Silver       |
+| Reporting principal      | Read Silver and publish approved Gold |
+| Deployment principal     | Deploy reviewed workflow definitions  |
+
+Different principals reduce unnecessary privilege sharing.
+
+Databricks supports OAuth machine-to-machine authentication for unattended processes. Microsoft Entra-managed service principals are also supported through appropriate authentication flows.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **5.23 OAuth token flow**
+
+A conceptual machine-to-machine authentication flow:
+
+```plaintext
+Application
+    |
+    | Authenticate using approved configuration
+    v
+Authorization service
+    |
+    | Issues access token
+    v
+Application
+    |
+    | Authorized API request
+    v
+Databricks API
+```
+
+Important token characteristics can include:
+
+- Issuer.
+- Subject.
+- Audience.
+- Expiration.
+- Granted scopes or applicable permissions.
+
+The exact token format and claims depend on the identity provider and authentication flow.
+
+A token intended for Azure Resource Manager is not automatically a token for Azure Storage or Databricks.
+
+Using the wrong token audience can result in authorization or authentication errors, even though the service principal itself is valid.
+
+### **5.24 Managed identities**
+
+Azure managed identities allow supported Azure resources to authenticate without requiring application developers to manage long-lived client secrets for those identities.
+
+There are two principal types.
+
+| Type            | Lifecycle                                     |
+| --------------- | --------------------------------------------- |
+| System-assigned | Associated with an Azure resource's lifecycle |
+| User-assigned   | Independently managed Azure identity resource |
+
+For example:
+
+```plaintext
+Azure Databricks access connector
+        |
+        v
+Managed identity
+        |
+        v
+Authorized access to ADLS
+```
+
+Managed identities reduce secret-management overhead, but do not eliminate the need for authorization, lifecycle management or network controls.
+
+### **5.25 Azure Databricks access connector**
+
+An access connector is an Azure resource used to integrate managed identities with Azure Databricks.
+
+The connector is not:
+
+- A Spark executor.
+- A database connection pool.
+- A network proxy for all file traffic.
+- The same as a private endpoint.
+- A replacement for Azure RBAC.
+
+Its principal purpose in this architecture is identity integration.
+
+The managed identity attached to it receives approved storage access.
+
+### **5.26 Distinguishing three workload identities**
+
+This is especially important for automated banking pipelines.
+
+**1. Caller or trigger identity**
+
+Who created, edited or started the job?
+
+Example: Data engineer or deployment service.
+
+**2. Job execution identity**
+
+Whose privileges govern execution?
+
+Example: Production transformation service principal.
+
+**3. Storage-access identity**
+
+Which cloud credential authorizes underlying storage operations?
+
+Example: Managed identity associated with a Unity Catalog storage credential.
+
+These identities may be different.
+
+For production Lakeflow Jobs, a dedicated Run as service principal is generally preferable to relying on the personal account of the job creator. Individual task types and SQL asset sharing modes still require verification.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **5.27 ADLS Gen2 storage architecture**
+
+Recall Lesson 04.
+
+ADLS Gen2 is Azure Blob Storage with data lake capabilities including a hierarchical namespace.
+
+The following path represents a hypothetical bank storage location:
+
+```plaintext
+abfss://lakehouse@bankstorage.dfs.core.windows.net/bronze/
+```
+
+Breakdown:
+
+| Component              | Meaning                              |
+| ---------------------- | ------------------------------------ |
+| `abfss://`             | Secure Azure Blob File System scheme |
+| `lakehouse`            | Storage container                    |
+| `bankstorage`          | Storage account                      |
+| `dfs.core.windows.net` | ADLS service endpoint                |
+| `bronze/`              | Logical path                         |
+
+The storage account is a cloud resource. The Delta table is a logical transactional object represented by physical data and metadata files.
+
+### **5.28 Azure RBAC versus ADLS ACLs**
+
+Azure Data Lake Storage supports identity-based authorization involving mechanisms such as Azure RBAC, ABAC and hierarchical namespace ACLs.
+
+| Mechanism        | Role                                                                            |
+| ---------------- | ------------------------------------------------------------------------------- |
+| Azure RBAC       | Grants approved resource or data permissions at an applicable scope             |
+| Azure ABAC       | Applies supported conditions to role assignments                                |
+| ADLS ACL         | Directory/file-level access control                                             |
+| Shared Key / SAS | Alternative supported storage access mechanisms with distinct security behavior |
+| Unity Catalog    | Controls governed access within Databricks                                      |
+
+An important nuance:
+
+Azure RBAC and ADLS ACLs should not be modeled as two mandatory independent allow checks for every request.
+
+An applicable Azure data role can grant access without a subsequent ACL grant; ACL evaluation is relevant when access has not already been granted through the applicable role-based mechanism.
+
+Shared Key and some SAS authorization mechanisms also have different evaluation behavior.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+This is one reason broad storage roles can undermine an intended fine-grained directory ACL design.
+
+### **5.29 Azure roles relevant to storage**
+
+| Role                          | Typical purpose                                                    |
+| ----------------------------- | ------------------------------------------------------------------ |
+| Reader                        | View applicable Azure resource configuration                       |
+| Contributor                   | Manage applicable Azure resources; not inherently a blob data role |
+| Storage Blob Data Reader      | Read authorized blob data                                          |
+| Storage Blob Data Contributor | Read, write and delete authorized blob data                        |
+| Storage Blob Data Owner       | Broad data and ACL management capabilities                         |
+
+Grant the appropriate role at the narrowest practical supported scope.
+
+Resource administrators may have other ways to manage access, so the distinction between management and data roles should not be interpreted as a complete security isolation guarantee.
+
+### **5.30 Unity Catalog storage credentials**
+
+A storage credential is a securable Unity Catalog object representing a cloud authentication mechanism.
+
+On Azure, it can reference an appropriate managed identity through an access connector.
+
+```plaintext
+Storage credential: sc_banking_prod_lake
+           |
+           v
+Access connector resource
+           |
+           v
+Azure managed identity
+           |
+           v
+Authorized storage access
+```
+
+The storage credential is not the physical storage path.
+
+That is the responsibility of the external location.
+
+### **5.31 Unity Catalog external locations**
+
+An external location associates:
+
+1. A cloud storage URL.
+2. A storage credential.
+
+Illustrative example:
+
+```plaintext
+External location:
+    el_banking_prod_bronze
+
+URL:
+    abfss://bronze@bankstorage.dfs.core.windows.net/
+
+Storage credential:
+    sc_banking_prod_bronze
+```
+
+The location is a securable object.
+
+Permissions on it govern supported path access and the ability to create eligible external data objects.
+
+### **5.32 Complete governed storage access relationship**
+
+**Effective Databricks workload identity**
+
+User or production service principal
+
+Unity Catalog
+
+Governed table or volume
+
+External location / managed storage configuration
+
+Storage credential
+
+**Azure Databricks access connector**
+
+References the relevant managed identity
+
+Azure managed identity
+
+Azure storage data authorization
+
+**ADLS Gen2**
+
+Permitted container or data path
+
+Logical trust and authorization chain. The access connector is not a network hop through which all Parquet bytes pass.
+
+Once authorization is established, supported compute accesses the underlying storage through the configured data path. An external location associates the path with a credential, while the managed identity provides Azure storage authorization.&#x20;
 
 [image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
 
@@ -199,2117 +1738,337 @@ Microsoft Learn+1
 
 
 
-For a data engineer, the most important components are:
+### **5.33 Credential vending concept**
 
-**Lakeflow**
+The platform must enable authorized compute to access underlying data without exposing long-term storage credentials to every user.
 
-Ingestion, transformation and orchestration
+Conceptually, the process involves:
 
-**Apache Spark + Photon**
+- Resolving the effective principal.
+- Evaluating applicable data privileges.
+- Resolving the storage configuration.
+- Obtaining or supplying appropriate scoped storage authorization.
+- Executing permitted operations.
 
-Data processing and analytical execution
+The exact credential generation, caching and request sequence vary by cloud, workload and supported API.
 
-**Delta Lake**
+Do not assume that every SQL query directly performs a new Azure token exchange or that every worker receives identical reusable credentials.
 
-Transactional table format and reliable data management
+### **5.34 Storage authorization is not network authorization**
 
-**Unity Catalog**
-
-Governance, security, metadata and lineage
-
-**Cloud object storage**
-
-Durable storage for data files and table metadata
-
-### **2.3 Databricks is not Apache Spark**
-
-This distinction is fundamental.
-
-Apache Spark is an open-source distributed processing engine.
-
-Databricks is a managed platform that incorporates Spark and other technologies.
-
-| Component          | Responsibility                         |
-| ------------------ | -------------------------------------- |
-| Apache Spark       | Distributed processing                 |
-| Databricks Runtime | Managed execution environment          |
-| Photon             | Native analytical execution engine     |
-| Delta Lake         | Transactional table format             |
-| Unity Catalog      | Governance and metadata                |
-| Lakeflow           | Pipeline ingestion and orchestration   |
-| Azure Databricks   | Azure-integrated service               |
-| Databricks SQL     | SQL analytics and warehouse experience |
-
-Imagine the following comparison:
+Consider this configuration:
 
 ```plaintext
-Apache Spark
-    ≈ Distributed execution engine
+Managed identity:
+    Has permission to read ADLS
 
-Databricks
-    ≈ Complete managed data and analytics platform
+Storage firewall:
+    Rejects the compute network
 ```
 
-It would be inaccurate to treat Spark as the equivalent of the entire Databricks platform, just as SQL Server's query execution engine is not the equivalent of the complete Microsoft data ecosystem.
+Result: storage access may still fail.
 
-### **2.4 Platform terminology**
-
-| Term          | Meaning                                               |
-| ------------- | ----------------------------------------------------- |
-| Account       | Top-level organizational management boundary          |
-| Workspace     | Environment where users develop and execute workloads |
-| Compute       | Resources that execute code and queries               |
-| Driver        | Spark application coordinator                         |
-| Executor      | Process responsible for distributed task execution    |
-| Metastore     | Central metadata and governance container             |
-| Catalog       | Top-level data namespace within Unity Catalog         |
-| Schema        | Logical grouping of objects                           |
-| Table         | Structured data object                                |
-| Volume        | Governed storage for files                            |
-| SQL warehouse | Compute optimized for SQL workloads                   |
-| Job           | Orchestrated workload                                 |
-| Task          | Unit of execution within a job                        |
-| Pipeline      | Managed data-processing workflow                      |
-| Runtime       | Software execution environment                        |
-| DBU           | Databricks billing or consumption unit                |
-
-## **3. Problem statement — why do enterprises need Databricks?**
-
-### **3.1 Traditional banking analytics architecture**
-
-Suppose our bank has:
-
-- SQL Server for core banking transactions.
-- Azure Data Factory for orchestration.
-- SSIS packages for transformation.
-- ADLS Gen2 for historical archives.
-- A relational data warehouse for reporting.
-- Separate machine learning infrastructure for fraud detection.
-
-**SQL Server — Core banking**
-
-Accounts, payments, customers and ledger
-
-**Azure Data Factory / SSIS**
-
-Extraction and movement
-
-Data warehouse
-
-Structured financial data
-
-Data lake
-
-Historical files and events
-
-Financial reporting
-
-Fraud analytics and ML
-
-Illustrative multi-system architecture. Each system may have its own governance, execution and operational management.
-
-This architecture can work successfully, but architectural complexity increases when data must be copied between independent systems.
-
-Potential problems:
-
-- Multiple copies of transaction data.
-- Inconsistent financial aggregates.
-- Duplicate transformation logic.
-- Separate security models.
-- Different metadata catalogs.
-- Increasing infrastructure management.
-- Difficult end-to-end lineage.
-- Independent failure and recovery boundaries.
-
-### **3.2 Worked calculation — duplicated storage**
-
-Assume a bank ingests 100 GB of raw transaction data each day.
-
-For 365 days:
-
-\\[ 100 \times 365 = 36{,}500\text{ GB} \\]
-
-Suppose three independent analytical systems each retain a full copy:
-
-\\[ 36{,}500 \times 3 =109{,}500\text{ GB} \\]
-
-A shared lakehouse might retain one raw copy and smaller derived datasets.
-
-Assume:
-
-- Raw data: 36.5 TB.
-- Validated data: 18.25 TB.
-- Aggregated data: 3.65 TB.
-
-\\[ 36.5+18.25+3.65=58.4\text{ TB} \\]
-
-0 TB30 TB60 TB90 TB120 TBThree full copiesExample lakehouse
-
-Illustrative storage reduction:
-
-\\[ \frac{109.5-58.4}{109.5}\times100 =46.7\\% \\]
-
-This is an architectural calculation, not a measured Databricks benchmark. Real storage use depends on compression, retention, version history, replication and the amount of derived data materialized.
-
-### **3.3 The lakehouse alternative**
+Now the reverse:
 
 ```plaintext
-Operational source systems
-          |
-          v
-        Lakeflow
-          |
-          v
-    Shared data lake
-          |
-          v
-      Delta tables
-          |
-          v
-   Spark / Photon compute
-          |
-          +--> Financial reporting
-          +--> Risk analytics
-          +--> Fraud detection
-          +--> Machine learning
+Storage private endpoint:
+    Reachable
 
-Unity Catalog governs access and metadata.
+Managed identity:
+    Has no data access
 ```
 
-The goal is not necessarily to eliminate all data copies. Some materialization is valuable for performance, isolation, historical reproducibility and recovery.
+Result: storage access may still fail.
 
-The goal is to make copies intentional, governed and traceable.
+Both connectivity and applicable authorization must succeed.
 
-## **4. Architecture and internal mechanisms**
+### **5.35 Interactive authorization model**
 
-### **4.1 Databricks layered architecture**
+### **Layered storage-access model**
 
-A useful way to understand the platform is through its architectural layers.
+Toggle an independent required condition to see the conceptual outcome.
 
-Consumption layer
+Valid workload identity
 
-Power BI
+Pass
 
-SQL analytics
+Workspace and compute permission
 
-AI / ML
+Pass
 
-Unity Catalog — Governance across layers
+Unity Catalog authorization
 
-Identity · Privileges · Lineage · Metadata · Audit
+Pass
 
-Developer and orchestration services
+Valid storage credential
 
-Notebooks
+Pass
 
-Lakeflow
+Approved network path
 
-SQL editor
+Pass
 
-Distributed execution
+Cloud storage authorization
 
-Apache Spark
+Pass
 
-Photon
+## **Request may proceed**
 
-Transactional table layer
+Educational Boolean model. Actual authorization considers inherited privileges, alternative role/ACL rules, service-specific behavior, token scope and resource configuration.
 
-Delta Lake · Supported open table formats
+### **5.36 Unity Catalog privileges at different layers**
 
-Physical storage
+These permissions control different operations.
 
-ADLS
+| Privilege                   | Typical responsibility                                  |
+| --------------------------- | ------------------------------------------------------- |
+| `USE CATALOG`               | Access the catalog namespace                            |
+| `USE SCHEMA`                | Access the schema namespace                             |
+| `SELECT`                    | Read a governed table or view                           |
+| `MODIFY`                    | Perform supported table changes                         |
+| `CREATE TABLE`              | Create tables in an authorized schema                   |
+| `READ VOLUME`               | Read files in a governed volume                         |
+| `WRITE VOLUME`              | Modify files in a governed volume                       |
+| `CREATE STORAGE CREDENTIAL` | Create storage credentials at the applicable scope      |
+| `CREATE EXTERNAL LOCATION`  | Create external locations with the required privileges  |
+| `READ FILES`                | Direct file reads under an authorized external location |
 
-Amazon S3
+A finance analyst with table-level `SELECT` should not automatically be granted `READ FILES` on the parent storage location.
 
-Google Cloud Storage
+Doing so could unnecessarily expand their access beyond the governed table abstraction.
 
-This is a logical capability diagram, not a claim that every component executes in one process or that all requests travel through every layer.
+### **5.37 Managed storage versus external storage**
 
-### **4.2 Control plane versus compute plane**
+| Characteristic         | Managed storage                                      | External storage                              |
+| ---------------------- | ---------------------------------------------------- | --------------------------------------------- |
+| Data lifecycle         | Managed by the applicable catalog/platform mechanism | Customer responsible                          |
+| Object privileges      | Unity Catalog                                        | Unity Catalog                                 |
+| Physical layout        | Platform-managed                                     | Defined by customer                           |
+| Direct external access | Avoid bypassing managed governance                   | Controlled according to architecture          |
+| Typical banking use    | Curated Silver and Gold assets                       | Existing source landing zones and shared data |
 
-This is one of the most important architectural concepts in Databricks.
+A customer-managed ADLS storage account can still contain Unity Catalog managed table storage.
 
-Broadly:
+Managed table and managed cloud infrastructure are not interchangeable concepts.
 
-- The **control plane** coordinates and manages platform operations.
-- The **compute plane** executes user workloads.
-- The **storage layer** persists data.
+### **5.38 Delta Lake storage and transaction internals**
 
-Microsoft's Azure Databricks architecture distinguishes classic compute in the customer's Azure subscription from serverless compute in an environment operated by Azure Databricks.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-**Data engineer**
-
-Browser · API · Databricks CLI
-
-Databricks-managed control plane
-
-Workspace services
-
-Identity and APIs
-
-Job scheduling
-
-Compute coordination
-
-Classic compute
-
-Spark driver
-
-Workers / executors
-
-Customer Azure subscription
-
-Serverless compute
-
-Managed execution
-
-Managed workers
-
-Databricks-managed compute plane
-
-**Governed cloud storage**
-
-Parquet data, Delta transaction logs and source files
-
-Conceptual Azure architecture with alternative compute environments. Actual networking, workspace storage and identity paths depend on deployment configuration.
-
-### **4.3 Control plane responsibilities**
-
-The control plane contains managed platform services that support operations such as:
-
-- Workspace interaction.
-- Compute creation and lifecycle coordination.
-- Job and pipeline scheduling.
-- Authentication and administrative interfaces.
-- Notebook commands and result delivery.
-- Platform APIs.
-- Configuration and metadata management.
-
-Consider a notebook command:
-
-```python
-transactions = spark.table(
-    "banking.banking_dev.silver_transactions"
-)
-
-transactions.count()
-```
-
-The user submits the operation through the workspace. The application coordinates its execution, and the relevant compute environment processes the data.
-
-The browser itself does not read every Parquet file or execute a distributed aggregation.
-
-Also, do not interpret the separation to mean that the control plane can never handle user-related information. Notebook content, command results, metadata, logs and other service-specific information have their own residency and processing considerations.
-
-### **4.4 Compute plane responsibilities**
-
-The compute plane is responsible for operations such as:
-
-- Reading data.
-- Parsing JSON and CSV.
-- Decoding Parquet columns.
-- Applying filters.
-- Executing joins and aggregations.
-- Sorting and shuffling.
-- Training models.
-- Writing output files.
-- Executing transactional table operations.
-
-In classic Spark compute, these operations can be distributed among worker machines.
+A persisted Delta table contains transactional metadata and underlying data files.
 
 ```plaintext
-Driver
-  |
-  +--> Executor A --> Partition 1
-  |
-  +--> Executor B --> Partition 2
-  |
-  +--> Executor C --> Partition 3
-```
-
-A compute plane failure does not necessarily imply loss of the persisted table.
-
-If a worker fails while processing a task, Spark may retry the task on another available executor. If the driver fails, the application itself may fail and require recovery or restart.
-
-Durability of the underlying data remains a separate responsibility.
-
-### **4.5 Storage layer**
-
-For an enterprise Azure deployment, a table might be stored under an ADLS Gen2 location such as:
-
-```plaintext
-abfss://lakehouse@bankstorage.dfs.core.windows.net/
-```
-
-Physical contents of a simple Delta table:
-
-```plaintext
-transactions/
+Transaction table
 ├── _delta_log/
-│   ├── 00000000000000000000.json
-│   └── 00000000000000000001.json
-├── part-00000-....parquet
-└── part-00001-....parquet
+│   ├── Transaction commits
+│   └── Checkpoint metadata
+├── Active Parquet files
+└── Older files retained under applicable policies
 ```
 
-Compute can terminate without deleting these persisted data files.
-
-Later, another authorized compute resource can process the same table.
-
-This is the storage-compute separation introduced in Lessons 03 and 04.
-
-### **4.6 Azure Databricks enterprise resource boundaries**
-
-**Microsoft Entra ID**
-
-Users, groups, managed identities and service principals
-
-Organization's Azure subscriptions
-
-Databricks workspace resource
-
-ADLS Gen2 storage
-
-Virtual networks / private endpoints
-
-Azure Databricks access connector
-
-**Databricks account and managed services**
-
-Control plane, account administration, Unity Catalog, serverless services
-
-Azure Databricks introduces several distinct administrative concepts:
-
-| Azure concept      | Databricks usage                          |
-| ------------------ | ----------------------------------------- |
-| Azure tenant       | Organizational identity boundary          |
-| Azure subscription | Resource ownership and consumption        |
-| Resource group     | Lifecycle grouping for Azure resources    |
-| Microsoft Entra ID | Authentication and identities             |
-| Virtual network    | Network connectivity and isolation        |
-| ADLS Gen2          | Data storage                              |
-| Access connector   | Integration with Azure managed identities |
-| Azure RBAC         | Azure resource permissions                |
-| Unity Catalog      | Governed access to Databricks data assets |
-
-Azure RBAC and Unity Catalog privileges address different layers of authorization.
-
-A user having permission to access a Databricks table does not automatically mean that the user should receive direct Azure Storage access.
-
-### **4.7 Classic versus serverless network architecture**
-
-Classic compute can be deployed using networking configurations in the organization's Azure subscription, including organization-managed virtual networks when appropriately configured.
-
-Serverless compute is operated in a Databricks-managed network environment. Connectivity to private organizational resources must use supported serverless networking mechanisms.
-
-The enterprise design requires deliberate decisions about:
-
-- Inbound access to the workspace.
-- Outbound connectivity from compute.
-- Storage firewall policies.
-- Private connectivity.
-- Regional deployment.
-- Central identity administration.
-- Data exfiltration controls.
-
-For regulated banking environments, serverless does not eliminate the need for network governance. It changes which party manages the infrastructure and which connectivity mechanisms are available.
-
-Microsoft documents managed, hardened and isolated network reference architectures for different organizational requirements.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-We will go deeper into these infrastructure boundaries in Lesson 08.
-
-## **5. Detailed technical explanation of the platform components**
-
-### **5.1 Account, workspace and metastore hierarchy**
-
-Databricks account
-
-Organization-level administration
-
-Development workspace
-
-Production workspace
-
-Regional Unity Catalog metastore
-
-Development catalog
-
-Production catalog
-
-Schemas and tables
-
-Schemas and tables
-
-Multiple workspaces in one region can share a metastore, subject to permission and workspace-binding controls.
-
-A workspace is primarily a place to develop, run and manage workloads.
-
-A catalog is a data governance namespace.
-
-These are not equivalent.
-
-Creating separate workspaces does not, by itself, establish complete data isolation. Catalog permissions, workspace bindings, storage credentials and other controls also matter.
-
-Azure Databricks allows workspaces in the same region to be associated with a shared Unity Catalog metastore.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-### **5.2 Classic compute**
-
-Classic compute allows users and administrators to configure compute infrastructure within permitted policies.
-
-Typical configuration dimensions include:
-
-- Driver node type.
-- Worker node type.
-- Worker count.
-- Autoscaling minimum and maximum.
-- Databricks Runtime version.
-- Compute access mode.
-- Libraries.
-- Spark configuration.
-- Auto-termination.
-- Photon enablement.
-
-Illustrative configuration:
+Consider a simultaneous workload:
 
 ```plaintext
-Driver:
-    8 vCPU
-    32 GiB RAM
+Job A reads version 10.
 
-Workers:
-    4 workers
-    8 vCPU each
-    32 GiB RAM each
+Job B writes updated data
+and commits version 11.
 ```
 
-Worker resources:
+The reader can operate against the applicable consistent snapshot while a successful writer advances the table version.
 
-\\[ 4 \times 8=32\text{ vCPU} \\]
+This is separate from the storage account's physical replication and durability.
 
-\\[ 4 \times 32=128\text{ GiB RAM} \\]
+Delta transactional correctness does not replace:
 
-Including the driver:
+- Object storage durability.
+- Backup policies.
+- Retention configuration.
+- Cross-region disaster recovery.
+- Source-data reconciliation.
 
-\\[ 40\text{ vCPU} \\]
+We will investigate optimistic concurrency, snapshot isolation and file commit behavior more deeply in Phase 05.
 
-\\[ 160\text{ GiB total machine RAM} \\]
+## **6. Implementation — inspecting Databricks architecture**
 
-These are gross machine resources, not all available to Spark tasks.
+We will use two implementation environments.
 
-The operating system, JVM, native engine, Python processes, memory overhead and platform services also consume resources.
+| Environment                 | What we can implement                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Databricks Free Edition     | Notebook execution, catalog metadata, managed volume access, Delta tables and query diagnostics         |
+| Enterprise Azure Databricks | VNet injection, private endpoints, managed identities, Azure resource inspection and external locations |
 
-### **5.3 Standard versus dedicated access modes**
+No paid cloud infrastructure is required for the Free Edition portion.
 
-Classic compute access modes control how users or identities share compute resources.
+The enterprise examples below are deployment instructions for an authorized test environment, not resources that I have deployed.
 
-| Access mode | Purpose                                                  |
-| ----------- | -------------------------------------------------------- |
-| Standard    | Supported multi-user compute with managed isolation      |
-| Dedicated   | Compute assigned to a particular user or supported group |
+### **6.1 Inspect the current execution context**
 
-Older training material may refer to:
-
-- Shared access mode.
-- Single User access mode.
-- Legacy access modes.
-
-Current terminology and feature support depend on runtime and configuration.
-
-Standard access mode does not mean users can access one another's data without permission. Compute sharing and data authorization remain separate concerns.
-
-### **5.4 Serverless compute**
-
-Serverless means you are not responsible for manually provisioning and managing the execution infrastructure.
-
-It does not mean servers no longer exist.
-
-```plaintext
-Traditional compute provisioning
-
-User configuration
-    -> Infrastructure deployment
-    -> VM startup
-    -> Runtime initialization
-    -> Execute workload
-    -> Manage lifecycle
-```
-
-```plaintext
-Serverless execution
-
-Submit supported workload
-    -> Platform allocates compute
-    -> Platform executes and scales workload
-    -> Platform manages lifecycle
-```
-
-The platform abstracts many hardware and operational details.
-
-This generally improves developer productivity, but it can reduce direct access to low-level configuration and diagnostics.
-
-### **5.5 Classic versus serverless comparison**
-
-| Characteristic                   | Classic                                          | Serverless                           |
-| -------------------------------- | ------------------------------------------------ | ------------------------------------ |
-| Infrastructure location on Azure | Customer subscription                            | Databricks-managed compute plane     |
-| Node configuration               | Greater control                                  | Managed                              |
-| Runtime configuration            | User-selectable within policies                  | Managed within supported environment |
-| Scaling                          | Configurable                                     | Platform-managed                     |
-| Startup                          | Infrastructure provisioning involved             | Designed for faster availability     |
-| Network integration              | Classic connectivity controls                    | Serverless connectivity controls     |
-| Low-level Spark customization    | Greater flexibility                              | More restrictions                    |
-| Diagnostics                      | Traditional Spark UI and metrics where available | Managed query and execution profiles |
-| Free Edition                     | Not available                                    | Available within limits              |
-
-Microsoft's compute documentation separates interactive, automated, pipeline and SQL compute options.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-### **5.6 Compute is not the same as SQL warehouse**
-
-A SQL warehouse is compute optimized for SQL queries and analytical workloads.
-
-Typical consumers:
-
-- SQL editors.
-- Business intelligence tools.
-- JDBC and ODBC clients.
-- Dashboards.
-- SQL-based ETL tasks.
-
-Notebook compute is designed for broader programmatic workloads, including PySpark DataFrame processing.
-
-&#x20;**Python notebook**
-
-&#x20;**BI / SQL client**
-
-Notebook compute
-
-SQL warehouse
-
-**Same governed Delta tables**
-
-Independent compute workloads; shared durable data
-
-Azure Databricks documents Serverless, Pro and Classic SQL warehouse types, with their availability and capabilities dependent on deployment configuration.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-For our banking capstone:
-
-- PySpark notebook compute will perform transformations.
-- Lakeflow Jobs will automate recurring processing.
-- SQL warehouse compute will serve reporting and analytical SQL.
-
-### **5.7 DBU consumption model**
-
-A Databricks Unit (DBU) is a billing or consumption measure.
-
-It is not a physical CPU core, a memory quantity or a fixed number of rows processed.
-
-A simplified classic compute cost model is:
-
-\\[ C\_{\text{total}} =C\_{\text{infrastructure}}+C\_{\text{DBU}}+ C\_{\text{storage}}+C\_{\text{network}} \\]
-
-For serverless offerings, the applicable billing model may package infrastructure differently. Use the relevant workload SKU rather than blindly applying classic VM billing calculations.
-
-Consider two hypothetical processing configurations:
-
-| Configuration | Runtime    | Total DBU rate | Total DBUs |
-| ------------- | ---------- | -------------- | ---------- |
-| A             | 2 hours    | 6 DBU/hour     | 12         |
-| B             | 0.75 hours | 12 DBU/hour    | 9          |
-
-Configuration B has a higher hourly consumption rate but finishes sooner.
-
-DBU reduction:
-
-\\[ \frac{12-9}{12}\times100=25\\% \\]
-
-This does not establish that configuration B has a 25% lower total monetary cost; other pricing and infrastructure dimensions may differ.
-
-### **Illustrative compute consumption calculator**
-
-Workers
-
-4
-
-Runtime
-
-2.00 hours
-
-Hypothetical DBU rate per worker
-
-1.50
-
-Worker-hours
-
-# **8.00**
-
-Illustrative worker DBUs
-
-# **12.00**
-
-Teaching model only. Excludes driver consumption, actual SKU rates, idle resources and other billing dimensions.
-
-We will examine cluster sizing and actual cost models more deeply in Lesson 10.
-
-### **5.8 Apache Spark internal architecture**
-
-Apache Spark is the underlying distributed execution framework for many Databricks workloads.
-
-Its core execution concepts are:
-
-- Application.
-- Driver.
-- Cluster manager.
-- Executor.
-- Partition.
-- Job.
-- Stage.
-- Task.
-
-The following classic Spark architecture is the mental model we will use throughout the course.
-
-**Notebook / Spark application**
-
-Python DataFrame or SQL operations
-
-Spark driver
-
-Logical plan
-
-Physical plan
-
-DAG scheduler
-
-Task scheduler
-
-Task scheduling and execution results
-
-Executor 1
-
-Task 1
-
-Task 2
-
-Memory / disk
-
-Executor 2
-
-Task 3
-
-Task 4
-
-Memory / disk
-
-Executor 3
-
-Task 5
-
-Task 6
-
-Memory / disk
-
-**Cloud data files**
-
-Distributed reads and writes
-
-Apache Spark's cluster architecture assigns application coordination to the driver and distributed tasks to executors.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://spark.apache.org\&sz=32)
-
-Spark 4.2.0 Documentation
-
-
-
-#### **Driver**
-
-The driver coordinates the Spark application.
-
-Its responsibilities include:
-
-- Constructing and planning distributed computations.
-- Requesting execution resources.
-- Scheduling stages and tasks.
-- Collecting execution status.
-- Coordinating task failures and retries.
-- Returning results to the calling application.
-
-A driver is not intended to hold every row of a very large dataset.
-
-For example:
-
-```python
-rows = transactions.collect()
-```
-
-This can transfer all result rows to the driver or client, depending on the execution API.
-
-With a sufficiently large dataset, this may result in memory exhaustion.
-
-A safer exploration:
-
-```python
-transactions.limit(20).show()
-```
-
-#### **Executors**
-
-Executors process assigned partitions and maintain intermediate execution state in memory or storage.
-
-A simplified worker computation:
-
-```plaintext
-Input partition
-    |
-    v
-Decode records
-    |
-    v
-Filter
-    |
-    v
-Aggregate
-    |
-    v
-Return partial result
-```
-
-Serverless environments abstract more of the deployment and process details and may use client-server execution interfaces, such as Spark Connect. The diagram above represents the logical classic distributed engine model, not a guarantee about every serverless process boundary.
-
-### **5.9 Partitions and distributed parallelism**
-
-Suppose our bank has a 64 GiB analytical input dataset.
-
-Assume each input partition is approximately 256 MiB.
-
-\\[ N=\frac{64\times1024}{256}=256 \\]
-
-There are approximately 256 input tasks if each partition is processed by one task in a stage.
-
-Assume 32 available task slots:
-
-\\[ W=\left\lceil\frac{256}{32}\right\rceil=8 \\]
-
-The stage requires at least eight idealized task waves.
-
-### **Execution of 256 partitions across 32 task slots**
-
-Illustrative ideal scheduling. Actual task duration, partition sizes, data skew and resources can vary.
-
-If each wave requires approximately 10 seconds:
-
-\\[ T\_{\text{ideal}}=8\times10=80\text{ seconds} \\]
-
-Actual execution can be slower because of scheduling, storage throughput, shuffle, skew, serialization, retries and other overhead.
-
-We will perform controlled Spark execution experiments in Phase 03.
-
-### **5.10 Spark lazy evaluation**
-
-Consider:
-
-```python
-transactions = spark.read.parquet(path)
-
-large_transactions = transactions.filter(
-    "amount > 10000"
-)
-
-result = large_transactions.select(
-    "transaction_id",
-    "account_id",
-    "amount"
-)
-```
-
-These transformations construct a computation plan.
-
-Spark typically does not perform the complete distributed computation until an action requires the result.
-
-```python
-result.count()
-```
-
-or:
-
-```python
-result.write.format("delta").saveAsTable(
-    "large_transactions"
-)
-```
-
-Lazy evaluation allows Spark to optimize the overall operation instead of executing each transformation as a disconnected processing step.
-
-### **5.11 Catalyst query optimizer**
-
-Spark SQL and PySpark DataFrame operations use a query planning framework called Catalyst.
-
-Consider:
+In a Databricks SQL notebook, execute:
 
 ```sql
 SELECT
-    currency,
-    SUM(amount)
-FROM banking_transactions
-WHERE status = 'POSTED'
-GROUP BY currency;
+    current_user() AS execution_identity,
+    current_catalog() AS active_catalog,
+    current_schema() AS active_schema;
 ```
 
-Conceptual optimization path:
+This establishes three important pieces of observable context.
 
-```plaintext
-SQL text or DataFrame expression
-             |
-             v
-Unresolved logical plan
-             |
-             v
-Analysis and name/type resolution
-             |
-             v
-Optimized logical plan
-             |
-             v
-Physical planning
-             |
-             v
-Adaptive execution where supported
-             |
-             v
-Distributed execution
-```
+| Value               | What it establishes                           |
+| ------------------- | --------------------------------------------- |
+| `current_user()`    | Effective identity exposed to the SQL session |
+| `current_catalog()` | Current catalog resolution context            |
+| `current_schema()`  | Current schema resolution context             |
 
-An illustrative physical plan:
+It does not establish:
 
-```plaintext
-HashAggregate: final
-    |
-Exchange: hashpartitioning(currency)
-    |
-HashAggregate: partial
-    |
-Filter: status = 'POSTED'
-    |
-Scan: currency, amount, status
-```
+- Which physical machine executes the request.
+- The Azure managed identity used for underlying storage.
+- The precise network route.
+- The internal credential-vending implementation.
 
-The actual plan can differ depending on runtime, statistics, data layout, enabled optimizations and Photon.
-
-This connects directly to your earlier studies of SQL Server query optimizers, cardinality estimation, hash aggregation and execution plans.
-
-### **5.12 Databricks Runtime**
-
-Databricks Runtime is a platform-managed collection of execution software.
-
-It includes versions or distributions of components such as:
-
-- Apache Spark.
-- Delta Lake integration.
-- Programming language environments.
-- Cloud storage connectors.
-- Platform-specific optimizations.
-- Libraries and execution services.
-
-A Databricks Runtime version is not simply a Spark version number.
-
-Two environments with a similar Spark API may differ in:
-
-- Supported Delta protocol features.
-- Python package versions.
-- Runtime optimizations.
-- Access-mode limitations.
-- API compatibility.
-- Streaming capabilities.
-
-In production, runtime selection is a software compatibility and lifecycle-management decision.
-
-### **5.13 Photon — native vectorized query engine**
-
-Photon accelerates supported analytical execution while remaining integrated with Spark SQL and DataFrame APIs.
-
-It uses native C++ execution and columnar processing for supported operations. Catalyst remains responsible for query planning, and unsupported portions may fall back to Spark's regular execution engine.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-**Spark SQL / DataFrame API**
-
-Catalyst optimizer and physical planning
-
-Photon
-
-Native execution
-
-Columnar batches
-
-Vectorized operators
-
-**Spark fallback**
-
-Operations not supported by Photon
-
-Regular runtime execution
-
-Query result or Delta output
-
-Photon does not replace Spark as an entire distributed processing framework.
-
-It accelerates supported sections of query execution.
-
-### **5.14 Row-oriented versus vectorized execution**
-
-Recall SQL Server batch mode and the CPU cache lessons from your database engineering program.
-
-Suppose we need to process these transactions:
-
-| Transaction | Amount | Currency |
-| ----------- | ------ | -------- |
-| T001        | 100    | SGD      |
-| T002        | 200    | SGD      |
-| T003        | 300    | SGD      |
-| T004        | 400    | SGD      |
-
-A row-oriented execution pattern conceptually processes one record at a time.
-
-A vectorized operator can process a batch of values through tight, optimized loops and, where applicable, SIMD instructions.
-
-**Scalar processing**
-
-100
-
-Compare amount with 250
-
-200
-
-Compare amount with 250
-
-300
-
-Compare amount with 250
-
-400
-
-Compare amount with 250
-
-**Vectorized processing**
-
-100
-
-200
-
-300
-
-400
-
-Batch comparison operator
-
-Evaluate multiple values efficiently
-
-FALSE
-
-FALSE
-
-TRUE
-
-TRUE
-
-Conceptual predicate evaluation, not an actual Photon instruction trace.
-
-Advantages can include:
-
-- Better CPU cache locality.
-- Reduced interpreted or per-row execution overhead.
-- Greater opportunities for SIMD.
-- Efficient columnar data access.
-- Optimized joins, aggregations and shuffles.
-
-### **5.15 Worked calculation — theoretical SIMD throughput**
-
-Suppose a CPU can compare four 64-bit values in one idealized 256-bit vector operation.
-
-For 100 million values:
-
-Scalar comparison count:
-
-\\[ 100{,}000{,}000 \\]
-
-Idealized vector comparison count:
-
-\\[ \frac{100{,}000{,}000}{4} =25{,}000{,}000 \\]
-
-This does not imply that the entire query executes four times faster.
-
-Memory bandwidth, null handling, decoding, predicate complexity, instruction throughput and other operators determine real performance.
-
-### **5.16 Worked calculation — Amdahl's Law**
-
-Assume 80% of a query's original runtime can be accelerated by a factor of four.
-
-The remaining 20% is unchanged.
-
-\\[ S=\frac{1}{(1-p)+p/s} \\]
-
-\\[ S=\frac{1}{0.2+0.8/4}=2.5 \\]
-
-The total theoretical acceleration is 2.5 times, despite the accelerated portion being four times faster.
-
-### **Execution acceleration calculator**
-
-Accelerated fraction of original runtime
-
-80%
-
-Acceleration of that fraction
-
-4×
-
-# **2.50×**
-
-Theoretical overall speedupOriginal runtime — normalized to 100%Accelerated runtime
-
-Accelerated portion
-
-Unchanged portion
-
-Mathematical model, not a measured Photon benchmark.
-
-An important production practice is to inspect query profiles instead of assuming that enabling Photon automatically accelerates every operation.
-
-Python UDFs, unsupported expressions and stateful processing can introduce fallback or execution boundaries.
-
-### **5.17 Delta Lake — transactional table format**
-
-In Lesson 05, we learned that Parquet is a columnar file format.
-
-A directory of Parquet files is not independently a transactional database table.
-
-Delta Lake adds a transaction protocol and metadata log to stored data.
-
-**Delta table directory**
-
-\_delta_log/
-
-000...000.json
-
-000...001.json
-
-Checkpoint metadata
-
-Data files
-
-part-A.parquet
-
-part-B.parquet
-
-part-C.parquet
-
-The transaction log defines committed table snapshots; Parquet files hold row data.
-
-Delta Lake provides:
-
-- ACID table transactions.
-- Snapshot construction.
-- Schema management.
-- Updates and deletes.
-- MERGE.
-- Version history.
-- Time travel subject to retention.
-- Batch and streaming integration.
-
-These capabilities build on an open transaction protocol.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-### **5.18 Delta transaction example**
-
-Imagine the table starts with two data files:
-
-```plaintext
-Version 0
-    Active files: A, B
-
-Version 1
-    Add file C
-
-Version 2
-    Remove file B
-    Add replacement file D
-```
-
-Version 0
-
-Initial snapshot
-
-A
-
-B
-
-Version 1
-
-Append C
-
-A
-
-B
-
-C
-
-Version 2
-
-Replace B with D
-
-A
-
-C
-
-D
-
-Illustrative file-replacement update. Modern table features such as deletion vectors can use alternative physical update mechanisms.
-
-The current logical table consists of A, C and D.
-
-File B may still exist physically for historical readers until applicable retention and cleanup policies allow reclamation.
-
-This differs from directly listing all Parquet files in the directory.
-
-A Delta reader reconstructs the valid snapshot from the transaction metadata.
-
-### **5.19 Delta Lake versus SQL Server storage engine**
-
-| SQL Server                       | Delta Lake                                                       |
-| -------------------------------- | ---------------------------------------------------------------- |
-| Data pages inside database files | Data stored in analytical files                                  |
-| Transaction log records          | File-based table transaction protocol                            |
-| Buffer pool                      | Distributed execution storage and caching mechanisms             |
-| Row/page modification            | File-based changes and supported row-level metadata mechanisms   |
-| B-tree indexes                   | File statistics, clustering, pruning and data layout             |
-| Local database transactions      | Table transactions and supported platform transaction mechanisms |
-
-Delta Lake does not implement the same physical storage engine as SQL Server.
-
-The transaction log in Delta is not equivalent to SQL Server's WAL and recovery log, even though both support correctness and recovery-related properties.
-
-### **5.20 Unity Catalog — unified governance**
-
-Unity Catalog is the platform's central data and AI governance system.
-
-Its major responsibilities include:
-
-- Object discovery.
-- Permissions.
-- Ownership.
-- Metadata.
-- Data lineage.
-- Auditability.
-- Governed storage access.
-- Data sharing.
-
-The namespace structure:
-
-```plaintext
-catalog.schema.object
-```
-
-For example:
-
-```sql
-SELECT *
-FROM banking.banking_dev.transactions;
-```
-
-Here:
-
-```plaintext
-banking       = catalog
-banking_dev   = schema
-transactions  = table
-```
-
-The catalog name is illustrative. In your practice workspace, we will use the actual writable catalog while preserving the roadmap's `banking_dev` schema.
-
-### **5.21 Unity Catalog object hierarchy**
-
-Metastore
-
-Catalog: banking
-
-Schema: banking_dev
-
-&#x20;Tables
-
-&#x20;Views
-
-&#x20;Volumes
-
-&#x20;Functions
-
-Unity Catalog controls the governed objects, not merely their display names in a UI.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-The metastore is not itself the relational database containing all transaction rows.
-
-It governs and describes assets whose data can be stored in cloud storage.
-
-### **5.22 Managed versus external tables**
-
-Managed tables are governed by Unity Catalog, which also manages their underlying storage lifecycle.
-
-External tables reference an externally managed storage location.
-
-| Characteristic              | Managed table                                                       | External table                                                 |
-| --------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Governance                  | Unity Catalog                                                       | Unity Catalog                                                  |
-| Storage location management | Platform-managed                                                    | Externally defined                                             |
-| File lifecycle              | Managed by platform                                                 | External responsibility                                        |
-| Best starting point         | New lakehouse workloads                                             | Existing shared datasets or controlled storage requirements    |
-| Dropping the table          | Can lead to managed data cleanup under applicable recovery policies | Generally removes table metadata, not underlying external data |
-
-A managed table does not mean the data must be stored inside the control plane.
-
-It refers to ownership and lifecycle management of the table's storage.
-
-### **5.23 Governed file volumes**
-
-Volumes provide governed access to files, including:
-
-- CSV.
-- JSON.
-- Documents.
-- Landing data.
-- Artifacts.
-- Reference files.
-
-Example volume path:
-
-```plaintext
-/Volumes/banking/banking_dev/landing/transactions.jsonl
-```
-
-A volume is a file-oriented storage object.
-
-A table is a structured queryable data object.
-
-For our banking capstone:
-
-```plaintext
-Volume:
-    Source transaction files
-
-Table:
-    Validated transaction records
-```
-
-This distinction will be important when we implement incremental file ingestion later in the roadmap.
-
-### **5.24 Storage credentials and external locations**
-
-An Azure enterprise architecture might use:
-
-```plaintext
-Azure Databricks access connector
-          |
-          v
-Azure managed identity
-          |
-          v
-Storage credential
-          |
-          v
-Unity Catalog external location
-          |
-          v
-ADLS Gen2 container or path
-```
-
-The storage credential represents the authorized storage-access mechanism.
-
-The external location associates an approved cloud storage path with that credential.
-
-The Azure access connector supports the integration of managed identities with Unity Catalog storage access.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
-
-Microsoft Learn
-
-
-
-This avoids requiring every analyst to possess or manage an Azure storage account key.
-
-We will implement or design these capabilities in the appropriate enterprise governance lessons.
-
-### **5.25 Example Unity Catalog authorization**
-
-```sql
-GRANT USE CATALOG
-ON CATALOG banking
-TO `finance_analysts`;
-
-GRANT USE SCHEMA
-ON SCHEMA banking.banking_dev
-TO `finance_analysts`;
-
-GRANT SELECT
-ON TABLE banking.banking_dev.gold_daily_movements
-TO `finance_analysts`;
-```
-
-The ability to query a table depends on the applicable object permissions, inherited privileges and organizational policies.
-
-The group names above are proposed enterprise roles, not existing identities in your Free Edition account.
-
-### **5.26 Unity Catalog versus SQL Server catalog and security**
-
-| SQL Server               | Unity Catalog                                   |
-| ------------------------ | ----------------------------------------------- |
-| Server/database metadata | Central governance metastore                    |
-| Database                 | Some conceptual similarity to catalog or schema |
-| Schema                   | Schema                                          |
-| Object permissions       | Fine-grained object privileges                  |
-| SQL login/database user  | Platform identities and groups                  |
-| Database ownership       | Governed object ownership                       |
-| SQL Server Audit         | Platform audit capabilities                     |
-| Dependency metadata      | Data and workload lineage                       |
-
-The comparison is useful, but there is no perfect one-to-one equivalence between SQL Server database boundaries and Databricks catalogs.
-
-### **5.27 Lakeflow — data engineering platform**
-
-Lakeflow integrates data ingestion, declarative transformations and orchestration.
-
-**SQL Server · ADLS · APIs · Event systems**
-
-Lakeflow Connect
-
-Source connectors and ingestion
-
-Lakeflow Spark Declarative Pipelines
-
-Data dependencies, transformations, streaming tables and quality rules
-
-Processed Delta tables
-
-Lakeflow Jobs
-
-Orchestrates workloads, dependencies, schedules, retries and recovery.
-
-#### **Lakeflow Connect**
-
-Provides ingestion capabilities for supported data sources.
-
-Examples can include:
-
-- Relational databases.
-- Enterprise applications.
-- Cloud storage.
-- Messaging systems.
-
-Connector support, CDC architecture, required networking and compute differ by source and deployment.
-
-Our future bank design can use an appropriate SQL Server ingestion connector. For the Free Edition laboratory, we will use our exported synthetic files instead.
-
-#### **Lakeflow Spark Declarative Pipelines**
-
-A declarative pipeline describes the desired datasets and their transformations.
-
-The framework manages the appropriate execution dependencies and processing.
-
-Illustrative pipeline Python:
-
-```python
-from pyspark import pipelines as dp
-
-@dp.table
-def bronze_transactions():
-    return (
-        spark.readStream
-        .format("cloudFiles")
-        .option("cloudFiles.format", "json")
-        .load(source_path)
-    )
-
-@dp.materialized_view
-def transaction_summary():
-    return spark.sql("""
-        SELECT currency, COUNT(*) AS total
-        FROM bronze_transactions
-        GROUP BY currency
-    """)
-```
-
-This example belongs in a supported declarative pipeline environment; it is not a general-purpose notebook script to execute immediately.
-
-#### **Lakeflow Jobs**
-
-Jobs coordinate independently executable tasks.
-
-For example:
-
-```plaintext
-Ingest
-    |
-Validate
-    |
-Transform
-    |
-Reconcile
-    |
-Publish
-```
-
-Jobs support schedules, dependencies, conditional paths and other orchestration capabilities.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-A job may run a notebook or a declarative pipeline. A notebook by itself is not a complete production workflow.
-
-### **5.28 Product naming history**
-
-Older courses may use different names.
-
-| Older terminology       | Current terminology or relationship                                          |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| Delta Live Tables (DLT) | Lakeflow Spark Declarative Pipelines                                         |
-| `import dlt`            | Newer pipeline API uses `from pyspark import pipelines as dp`                |
-| Databricks Workflows    | Lakeflow Jobs                                                                |
-| Databricks Repos        | Git folders                                                                  |
-| Single User access mode | Dedicated access mode                                                        |
-| Shared access mode      | Standard access mode                                                         |
-| SQL endpoint            | SQL warehouse                                                                |
-| Community Edition       | Legacy learning environment; use Free Edition for the current learning track |
-
-The DLT-to-Lakeflow transition maintains compatibility for existing pipeline workloads, with newer API terminology available.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-Do not assume that older tutorials are technically useless, but verify their APIs, feature names and environment requirements.
-
-## **6. Implementation — first Databricks banking workload**
-
-This section introduces the practical connection between the platform components.
-
-Our goal is not yet to build the complete enterprise ingestion pipeline. It is to understand how a notebook, compute resource, governed volume, Delta table and SQL query work together.
-
-### **6.1 Implementation environment**
-
-We will use:
-
-| Component  | Learning configuration                     |
-| ---------- | ------------------------------------------ |
-| Platform   | Databricks Free Edition                    |
-| Compute    | Serverless notebook compute                |
-| Language   | Python, PySpark and SQL                    |
-| Catalog    | Writable workspace catalog                 |
-| Schema     | `banking_dev`                              |
-| Volume     | `landing`                                  |
-| Table      | `transactions_m01_baseline`                |
-| Data       | M01 golden transactions                    |
-| Validation | Expected counts and exact decimal controls |
-
-The following Databricks code is prepared for you to execute in your workspace. I have not connected to or created resources in a live Databricks account during this lesson.
-
-### **6.2 First Spark DataFrame**
-
-Create a Python notebook.
-
-Run:
-
-```python
-data = [
-    ("T001", "SGD", 100),
-    ("T002", "SGD", 200),
-    ("T003", "USD", 300),
-    ("T004", "USD", 400)
-]
-
-columns = [
-    "transaction_id",
-    "currency",
-    "amount"
-]
-
-df = spark.createDataFrame(data, columns)
-
-display(df)
-```
-
-Expected result:
-
-| transaction_id | currency | amount |
-| -------------- | -------- | ------ |
-| T001           | SGD      | 100    |
-| T002           | SGD      | 200    |
-| T003           | USD      | 300    |
-| T004           | USD      | 400    |
-
-The example uses integer amounts for simplicity. Our real banking fixtures will preserve `DECIMAL(20,4)`.
-
-Perform an aggregation:
-
-```python
-from pyspark.sql import functions as F
-
-result = (
-    df.groupBy("currency")
-      .agg(F.sum("amount").alias("total_amount"))
-)
-
-display(result)
-```
-
-Expected result, irrespective of row ordering:
-
-| Currency | Total amount |
-| -------- | ------------ |
-| SGD      | 300          |
-| USD      | 700          |
-
-The grouping does not mix currencies.
-
-### **6.3 Equivalent SQL implementation**
-
-Register a temporary view:
-
-```python
-df.createOrReplaceTempView(
-    "demo_transactions"
-)
-```
-
-Run in a SQL notebook cell:
-
-```sql
-%sql
-
-SELECT
-    currency,
-    SUM(amount) AS total_amount
-FROM demo_transactions
-GROUP BY currency
-ORDER BY currency;
-```
-
-The SQL and PySpark DataFrame versions express the same relational operation.
-
-Important distinction:
-
-A temporary view is associated with its Spark session. It is not automatically a permanent Unity Catalog table available to an independent SQL warehouse session.
-
-### **6.4 Inspect the physical execution plan**
-
-```python
-result.explain("formatted")
-```
-
-Or in SQL:
-
-```sql
-%sql
-
-EXPLAIN FORMATTED
-SELECT
-    currency,
-    SUM(amount)
-FROM demo_transactions
-GROUP BY currency;
-```
-
-An illustrative plan:
-
-```plaintext
-AdaptiveSparkPlan
-  |
-HashAggregate
-  |
-Exchange hashpartitioning(currency)
-  |
-HashAggregate
-  |
-Scan
-```
-
-Understand each component.
-
-| Operator              | Responsibility                                      |
-| --------------------- | --------------------------------------------------- |
-| Scan                  | Read input records                                  |
-| Partial HashAggregate | Aggregate nearby records before redistribution      |
-| Exchange              | Redistribute records by grouping key                |
-| Final HashAggregate   | Combine partial results                             |
-| AdaptiveSparkPlan     | Adjust supported execution decisions during runtime |
-
-The actual plan in your workspace may differ, particularly for small datasets or when Photon and adaptive optimizations are applied.
-
-### **6.5 Observe the current workspace namespace**
-
-Use the following SQL:
+### **6.2 Inspect the governed object hierarchy**
 
 ```sql
 SHOW CATALOGS;
 ```
 
-```sql
-SELECT
-    current_catalog(),
-    current_schema(),
-    current_user();
-```
-
-You can run these through a SQL notebook or SQL editor, subject to the appropriate compute configuration.
-
-Do not assume every workspace has the same default catalog.
-
-For the examples below, `workspace` represents a potential writable catalog. Replace it with the actual catalog available to you.
+Replace `workspace` below with your actual writable catalog.
 
 ```sql
-USE CATALOG workspace;
-
-CREATE SCHEMA IF NOT EXISTS banking_dev;
-
-USE SCHEMA banking_dev;
+SHOW SCHEMAS IN workspace;
 ```
-
-If schema creation is denied:
-
-- Inspect available catalogs.
-- Check whether an existing writable schema is provided.
-- Request appropriate privileges if working in an organizational workspace.
-
-Do not attempt to bypass the privilege boundary.
-
-### **6.6 Create the landing volume**
 
 ```sql
-CREATE VOLUME IF NOT EXISTS
-    workspace.banking_dev.landing;
+SHOW TABLES IN workspace.banking_dev;
 ```
 
-The governed file location becomes:
+```sql
+SHOW VOLUMES IN workspace.banking_dev;
+```
+
+Conceptually, the request allows you to explore the governed object hierarchy:
 
 ```plaintext
-/Volumes/workspace/banking_dev/landing/
+Session identity
+      |
+      v
+Unity Catalog namespace
+      |
+      +--> Catalog
+      +--> Schema
+      +--> Table
+      +--> Volume
 ```
 
-This managed volume will be used to stage the M01 source files.
+The returned objects reflect the applicable visibility and access rules.
 
-### **6.7 Inspect the M01 source package**
-
-Reuse the previously saved `banking-m01.zip` artifact from Lesson 06.
-
-Extract it locally.
-
-```plaintext
-banking-m01/
-└── fixtures/
-    ├── manifest.json
-    ├── source/
-    │   ├── customers.csv
-    │   ├── accounts.csv
-    │   ├── transactions.jsonl
-    │   ├── branches.csv
-    │   ├── products.csv
-    │   └── exchange_rates.jsonl
-    ├── normal/
-    └── batches/
-```
-
-For today's first table, use:
-
-```plaintext
-fixtures/source/transactions.jsonl
-```
-
-Do not use the 20,000-row normal fixture or the incremental change-batch directory in place of this file.
-
-They serve different laboratory purposes.
-
-### **6.8 Upload the source file**
-
-Within Databricks, use the file upload option for a Unity Catalog volume.
-
-The current documented workflow includes:
-
-1. Open the **New** or **Add or upload data** interface.
-2. Select the volume upload option.
-3. Select `transactions.jsonl`.
-4. Select the `banking_dev.landing` volume as destination.
-5. Upload the file.
-
-The volume upload interface requires appropriate catalog, schema and volume privileges.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on Google Cloud
-
-
-
-The expected destination is:
-
-```plaintext
-/Volumes/workspace/banking_dev/landing/transactions.jsonl
-```
-
-Some UI labels may vary with workspace features and releases.
-
-### **6.9 Read the transaction file with PySpark**
-
-Use an explicit schema.
+### **6.3 Inspect the execution environment through PySpark**
 
 ```python
-from pyspark.sql.types import (
-    StructType,
-    StructField,
-    StringType,
-    LongType
-)
+print("Spark version:", spark.version)
 
-schema = StructType([
-    StructField(
-        "transaction_id", StringType(), True
-    ),
-    StructField(
-        "account_id", StringType(), True
-    ),
-    StructField(
-        "source_version", LongType(), True
-    ),
-    StructField(
-        "operation", StringType(), True
-    ),
-    StructField(
-        "currency", StringType(), True
-    ),
-    StructField(
-        "amount", StringType(), True
-    ),
-    StructField(
-        "direction", StringType(), True
-    ),
-    StructField(
-        "status", StringType(), True
-    ),
-    StructField(
-        "event_at", StringType(), True
-    ),
-    StructField(
-        "posted_at", StringType(), True
-    )
-])
+spark.sql("""
+    SELECT
+        current_user() AS execution_identity,
+        current_catalog() AS active_catalog,
+        current_schema() AS active_schema
+""").show(truncate=False)
 ```
 
-Read the file:
+In classic Spark environments, you may encounter examples such as:
+
+```python
+spark.sparkContext.applicationId
+```
+
+However, direct SparkContext and RDD access can be restricted or unavailable in serverless and other managed access modes.
+
+For our learning path, use supported DataFrame and SQL APIs rather than depending on low-level driver access.
+
+### **6.4 Inspect the M01 governed file**
+
+If you completed the Lesson 07 upload, your original golden fixture should be accessible through:
+
+```plaintext
+/Volumes/<actual_catalog>/banking_dev/landing/transactions.jsonl
+```
+
+Example:
 
 ```python
 catalog = "workspace"
 
+landing_path = (
+    f"/Volumes/{catalog}/banking_dev/landing"
+)
+
+display(dbutils.fs.ls(landing_path))
+```
+
+Then read only the intended synthetic source file:
+
+```python
 source_path = (
-    f"/Volumes/{catalog}/banking_dev/"
-    "landing/transactions.jsonl"
+    f"{landing_path}/transactions.jsonl"
 )
 
-raw = (
-    spark.read
-    .schema(schema)
-    .json(source_path)
-)
+raw = spark.read.json(source_path)
 
-raw.printSchema()
-
-display(raw.limit(10))
-```
-
-Expected schema:
-
-```plaintext
-root
- |-- transaction_id: string
- |-- account_id: string
- |-- source_version: long
- |-- operation: string
- |-- currency: string
- |-- amount: string
- |-- direction: string
- |-- status: string
- |-- event_at: string
- |-- posted_at: string
-```
-
-Reading the monetary amount as a string in the source stage preserves its textual representation until controlled conversion.
-
-### **6.10 Validate and transform the golden fixture**
-
-```python
-from pyspark.sql import functions as F
-
-spark.conf.set(
-    "spark.sql.session.timeZone", "UTC"
-)
-
-transactions = (
-    raw
-    .withColumn(
-        "amount",
-        F.expr(
-            "try_cast(amount AS DECIMAL(20,4))"
-        )
-    )
-    .withColumn(
-        "event_at",
-        F.expr(
-            "try_cast(event_at AS TIMESTAMP)"
-        )
-    )
-    .withColumn(
-        "posted_at",
-        F.expr(
-            "try_cast(posted_at AS TIMESTAMP)"
-        )
-    )
-    .withColumn(
-        "business_date",
-        F.to_date(
-            F.from_utc_timestamp(
-                "posted_at",
-                "Asia/Singapore"
-            )
-        )
-    )
-    .withColumn(
-        "signed_amount",
-        F.when(
-            F.col("direction") == "CREDIT",
-            F.col("amount")
-        ).when(
-            F.col("direction") == "DEBIT",
-            -F.col("amount")
-        )
-    )
-)
-```
-
-Validate the known input:
-
-```python
-from decimal import Decimal
+print("Source record count:", raw.count())
 
 assert raw.count() == 100
-
-assert (
-    transactions
-    .select("transaction_id")
-    .distinct()
-    .count()
-) == 100
-
-invalid = transactions.filter(
-    F.col("transaction_id").isNull()
-    | F.col("amount").isNull()
-    | (F.col("amount") <= Decimal("0"))
-    | F.col("posted_at").isNull()
-    | F.col("signed_amount").isNull()
-)
-
-assert invalid.count() == 0
 ```
 
-This is a constrained golden-fixture laboratory, not the complete M01 validation engine.
+Schema inference is acceptable for this limited inspection exercise. Our actual validation implementation from Lesson 07 uses an explicit schema and controlled decimal conversion.
 
-The full CDC implementation will additionally need conflict detection, source version enforcement, precision checks, reference-data validation and replay semantics.
+### **6.5 Inspect the Delta table storage metadata**
 
-### **6.11 Create the first permanent Delta table**
+Reuse the table created in Lesson 07:
 
-Create a session-local view:
-
-```python
-transactions.createOrReplaceTempView(
-    "m01_baseline_input"
-)
+```sql
+DESCRIBE DETAIL
+workspace.banking_dev.transactions_m01_baseline;
 ```
 
-Then persist the data:
+Potential metadata includes:
 
-```python
-target = (
-    f"{catalog}.banking_dev."
-    "transactions_m01_baseline"
-)
+- Table format.
+- Table identifier.
+- Table name.
+- Data location.
+- File count.
+- Size in bytes.
+- Partition columns.
+- Table properties.
+- Supported protocol or feature information.
 
-spark.sql(f"""
-    CREATE TABLE IF NOT EXISTS {target}
-    USING DELTA
-    AS
-    SELECT * FROM m01_baseline_input
-""")
+Actual columns depend on environment and table features.
+
+Then run:
+
+```sql
+DESCRIBE HISTORY
+workspace.banking_dev.transactions_m01_baseline;
 ```
 
-We deliberately use `CREATE TABLE IF NOT EXISTS` to avoid silently overwriting an existing table during a repeated learning session.
+The result demonstrates the distinction between logical table history and current computation.
 
-Verify that any existing table matches the expected input:
+For example:
 
-```python
-persisted = spark.table(target).select(
-    *transactions.columns
-)
+```plaintext
+Delta table location
+    Durable table state
 
-assert persisted.count() == 100
+DESCRIBE HISTORY
+    Recorded transaction operations
 
-assert persisted.exceptAll(
-    transactions
-).count() == 0
-
-assert transactions.exceptAll(
-    persisted
-).count() == 0
+Notebook compute
+    Executes the history query
 ```
 
-These assertions compare the contents in both directions and retain duplicate-sensitive comparison semantics.
+These are three different responsibilities.
 
-A matching row count alone would not prove that the data contents match.
-
-### **6.12 Inspect the Delta table**
-
-```python
-spark.sql(
-    f"DESCRIBE TABLE {target}"
-).show(truncate=False)
-```
-
-```python
-spark.sql(
-    f"DESCRIBE DETAIL {target}"
-).show(truncate=False)
-```
-
-```python
-spark.sql(
-    f"DESCRIBE HISTORY {target}"
-).show(truncate=False)
-```
-
-Expected types of evidence:
-
-| Command             | Evidence                                           |
-| ------------------- | -------------------------------------------------- |
-| `DESCRIBE TABLE`    | Logical schema                                     |
-| `DESCRIBE DETAIL`   | Table format, location and available file metadata |
-| `DESCRIBE HISTORY`  | Recorded Delta table operations                    |
-| `SHOW CREATE TABLE` | Table definition                                   |
-
-The physical file count, location, table identifier, timestamps and history depend on your workspace.
-
-We will not invent these results.
-
-### **6.13 Perform the first banking reconciliation in Spark**
-
-```python
-summary = (
-    spark.table(target)
-    .filter(F.col("status") == "POSTED")
-    .groupBy("business_date", "currency")
-    .agg(
-        F.count("*").alias("transaction_count"),
-        F.sum("signed_amount").alias("net_movement")
-    )
-    .orderBy("business_date", "currency")
-)
-
-display(summary)
-```
-
-These are the exact baseline controls carried forward from the successful M01 local implementation:
-
-| Business date | Currency | Count | Net amount |
-| ------------- | -------- | ----- | ---------- |
-| 2026-12-25    | SGD      | 25    | 115.0000   |
-| 2026-12-25    | USD      | 25    | -140.0000  |
-| 2026-12-26    | SGD      | 25    | 365.0000   |
-| 2026-12-26    | USD      | 25    | -390.0000  |
-
-Automated expected-result comparison:
-
-```python
-from decimal import Decimal
-
-expected = {
-    ("2026-12-25", "SGD"):
-        (25, Decimal("115.0000")),
-
-    ("2026-12-25", "USD"):
-        (25, Decimal("-140.0000")),
-
-    ("2026-12-26", "SGD"):
-        (25, Decimal("365.0000")),
-
-    ("2026-12-26", "USD"):
-        (25, Decimal("-390.0000"))
-}
-
-actual = {
-    (str(row.business_date), row.currency):
-        (row.transaction_count, row.net_movement)
-    for row in summary.collect()
-}
-
-assert actual == expected
-
-print("M01 baseline reconciliation passed")
-```
-
-Here, `collect()` is appropriate because the result contains only four expected aggregate groups.
-
-Do not generalize this practice to the unbounded collection of raw transaction records.
-
-### **6.14 Equivalent Databricks SQL query**
-
-Once the permanent table exists, it can be queried from a compatible, authorized SQL warehouse.
+### **6.6 Perform M01 reconciliation through governed compute**
 
 ```sql
 SELECT
@@ -2327,27 +2086,309 @@ ORDER BY
     currency;
 ```
 
-The important architectural result is:
+Expected result:
 
-```plaintext
-Python notebook
-    |
-    v
-Creates Delta table
+| Business date | Currency | Count | Net movement |
+| ------------- | -------- | ----- | ------------ |
+| 2026-12-25    | SGD      | 25    | 115.0000     |
+| 2026-12-25    | USD      | 25    | -140.0000    |
+| 2026-12-26    | SGD      | 25    | 365.0000     |
+| 2026-12-26    | USD      | 25    | -390.0000    |
 
-SQL warehouse
-    |
-    v
-Reads the same Delta table
+These controls were previously established by our M01 local pipeline. The new cloud execution is an exercise for your workspace.
+
+### **6.7 Trace the execution plan**
+
+```python
+from pyspark.sql import functions as F
+
+target = (
+    f"{catalog}.banking_dev."
+    "transactions_m01_baseline"
+)
+
+result = (
+    spark.table(target)
+    .filter(F.col("status") == "POSTED")
+    .groupBy("currency")
+    .agg(
+        F.count("*").alias("transaction_count"),
+        F.sum("signed_amount").alias("net_movement")
+    )
+)
+
+result.explain("formatted")
+
+display(result)
 ```
 
-There is no need to export the table into a separate relational reporting database merely to execute this SQL query.
+Illustrative execution plan:
 
-## **7. Internal execution diagrams and request flows**
+```plaintext
+Adaptive execution plan
+  |
+Final HashAggregate
+  |
+Exchange
+  |
+Partial HashAggregate
+  |
+Filter
+  |
+Delta / Parquet Scan
+```
 
-### **7.1 End-to-end notebook execution**
+When inspecting your actual plan, separate:
 
-Consider this command:
+- **Query planning evidence:** operators chosen for execution.
+- **Storage evidence:** table metadata and files.
+- **Performance evidence:** measured scan, shuffle and execution metrics.
+- **Identity evidence:** session principal and applicable grants.
+
+A physical plan does not expose the complete cloud network path.
+
+### **6.8 Enterprise implementation — create the storage identity**
+
+The following steps require an authorized Azure environment.
+
+#### **Step 1: Create an Azure Databricks access connector**
+
+In the Azure portal:
+
+1. Select **Create a resource**.
+2. Find **Access Connector for Azure Databricks**.
+3. Select the approved subscription and resource group.
+4. Enable an appropriate managed identity.
+5. Complete the deployment.
+6. Record the connector resource ID and managed identity principal ID.
+
+Conceptual resource ID:
+
+```plaintext
+/subscriptions/<subscription-id>
+/resourceGroups/rg-banking-dev-platform
+/providers/Microsoft.Databricks
+/accessConnectors/ac-banking-dev-storage
+```
+
+The resource ID identifies the Azure connector resource.
+
+The principal ID identifies the managed identity used in Azure authorization.
+
+Do not confuse them.
+
+#### **Step 2: Assign storage permissions**
+
+Grant the managed identity the necessary storage data role on the approved storage scope.
+
+For example:
+
+```plaintext
+Target:
+    Development Bronze container
+
+Role:
+    Storage Blob Data Contributor
+
+Principal:
+    Approved access connector managed identity
+```
+
+For a read-only reference dataset, a narrower read role may be sufficient.
+
+Where appropriate, Microsoft documents more narrowly scoped delegated-storage role configurations rather than unnecessarily granting access to the entire account.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+#### **Step 3: Configure storage connectivity**
+
+Choose the architecture appropriate to your execution environment.
+
+```plaintext
+Classic compute:
+    Customer VNet
+        -> Approved storage networking
+        -> ADLS
+
+Serverless compute:
+    Managed networking / NCC
+        -> Approved connectivity
+        -> ADLS
+```
+
+Validate network reachability before restricting existing access paths in a test environment.
+
+### **6.9 Create the Unity Catalog storage credential**
+
+Within an authorized Unity Catalog-enabled workspace:
+
+1. Open Catalog Explorer.
+2. Locate storage credential creation.
+3. Choose Azure Managed Identity.
+4. Provide the Azure access connector resource ID.
+5. Provide the user-assigned identity resource ID if required for that configuration.
+6. Create the credential.
+7. Apply appropriate workspace bindings and privileges.
+
+Suggested development credential name:
+
+```plaintext
+sc_banking_dev_bronze
+```
+
+The connection must reference an actual authorized Azure identity. Creating a string with that name is not sufficient to establish storage access.
+
+### **6.10 Create the external location**
+
+Once the storage credential and ADLS path exist:
+
+```sql
+CREATE EXTERNAL LOCATION IF NOT EXISTS
+    el_banking_dev_bronze
+URL
+    'abfss://bronze@YOUR_STORAGE_ACCOUNT.dfs.core.windows.net/'
+WITH (
+    STORAGE CREDENTIAL sc_banking_dev_bronze
+)
+COMMENT 'Approved development banking landing location';
+```
+
+This is the documented external-location SQL structure. Creating the object requires applicable metastore and storage credential privileges.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+The SQL example uses a placeholder storage account and will not execute successfully until replaced with the real approved resource.
+
+Inspect the resulting object:
+
+```sql
+DESCRIBE EXTERNAL LOCATION
+    el_banking_dev_bronze;
+```
+
+And inspect its applicable grants:
+
+```sql
+SHOW GRANTS
+ON EXTERNAL LOCATION el_banking_dev_bronze;
+```
+
+### **6.11 Create an external volume**
+
+```sql
+CREATE EXTERNAL VOLUME IF NOT EXISTS
+    bank_dev.banking_dev.source_landing
+LOCATION
+    'abfss://bronze@YOUR_STORAGE_ACCOUNT.dfs.core.windows.net/m01/';
+```
+
+This volume references an approved directory under the external location.
+
+In addition to the necessary catalog and schema privileges, external volume creation requires the applicable external-location privilege.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+Its governed volume path:
+
+```plaintext
+/Volumes/bank_dev/banking_dev/source_landing/
+```
+
+A user can access that path through the volume's applicable permissions without receiving unrestricted direct access to the entire cloud container.
+
+### **6.12 Test governed read access**
+
+Using an authorized notebook:
+
+```python
+path = (
+    "/Volumes/bank_dev/banking_dev/"
+    "source_landing/transactions.jsonl"
+)
+
+transactions = spark.read.json(path)
+
+assert transactions.count() == 100
+```
+
+This requires the M01 file to have been uploaded to the approved directory beforehand.
+
+A successful read is evidence that the effective access path worked for that request.
+
+It does not prove that:
+
+- Every other workspace is blocked.
+- Every unauthorized identity is blocked.
+- All cloud traffic is private.
+- Every possible ADLS operation is allowed.
+- All required audit logs are correctly retained.
+
+Those are separate validation responsibilities.
+
+### **6.13 Inspect Azure resources using read-only commands**
+
+For an authorized cloud engineer with the Azure CLI installed:
+
+```bash
+az account show
+```
+
+Inspect the approved workspace resource:
+
+```bash
+az resource show \
+  --ids "$WORKSPACE_RESOURCE_ID"
+```
+
+Inspect the designated workspace subnet:
+
+```bash
+az network vnet subnet show \
+  --resource-group "$NETWORK_RG" \
+  --vnet-name "$VNET_NAME" \
+  --name "$HOST_SUBNET"
+```
+
+Inspect an approved private endpoint:
+
+```bash
+az network private-endpoint show \
+  --resource-group "$NETWORK_RG" \
+  --name "$PRIVATE_ENDPOINT_NAME"
+```
+
+Inspect Azure role assignments for the intended managed identity and storage scope:
+
+```bash
+az role assignment list \
+  --assignee "$MANAGED_IDENTITY_PRINCIPAL_ID" \
+  --scope "$STORAGE_SCOPE" \
+  --include-inherited
+```
+
+These commands read configuration; they do not create or grant resources.
+
+They require your own authorized Azure CLI session and environment-specific variable values.
+
+When sharing their output, redact customer-specific resource IDs, identities and internal network details where appropriate.
+
+## **7. Internal diagrams and execution flows**
+
+### **7.1 End-to-end notebook request**
+
+Consider:
 
 ```python
 spark.table(
@@ -2359,689 +2400,677 @@ spark.table(
 ).show()
 ```
 
-Conceptually:
+The logical request path is:
 
 1
 
-**Submit notebook command**
+Authenticate user
 
-Browser communicates with workspace services
+Establish accepted platform session
 
 2
 
-**Resolve execution context**
+Workspace request
 
-Choose active compute and session
+Submit notebook operation through platform services
 
 3
 
-**Resolve governed table**
+Execution context
 
-Unity Catalog metadata and applicable permissions
+Resolve authorized notebook compute and effective identity
 
 4
 
-**Build and optimize execution plan**
+Resolve table
 
-Spark SQL analysis and planning
+Identify governed catalog, schema and table
 
 5
 
-**Read Delta snapshot**
+Authorize access
 
-Determine participating data files
+Evaluate applicable table and storage access
 
 6
 
-**Execute distributed operators**
+Construct Delta snapshot
 
-Scan, filter, partial aggregate, shuffle, final aggregate
+Resolve participating committed data files
 
 7
 
-**Return result**
+Read underlying data
 
-Small aggregated output delivered to the notebook
+Use permitted storage authentication and connectivity
 
-These are logical responsibilities. Actual authorization calls, metadata resolution, caching and execution sequencing can be interleaved.
+8
 
-### **7.2 Reading a Delta table internally**
+Execute operators
 
-Suppose the table's current snapshot contains three Parquet files.
+Scan, filter, exchange and aggregate
 
-```plaintext
-file-A.parquet    SGD transactions
-file-B.parquet    USD transactions
-file-C.parquet    SGD transactions
-```
+9
 
-Query:
+Return result
 
-```sql
-SELECT SUM(signed_amount)
-FROM transactions
-WHERE currency = 'SGD';
-```
+Deliver bounded aggregate output
 
-With suitable file statistics, the engine may determine that file B cannot contain matching records.
+Logical sequence only. Metadata, planning and authorization operations may overlap or be cached.
 
-**Query predicate: currency = SGD**
+### **7.2 Request sequence diagram**
 
-Delta metadata and file statistics
+Authorized storageGovernance interfaceCompute engineWorkspace servicesUserAuthorized storageGovernance interfaceCompute engineWorkspace servicesUser#chatgpt-mermaid-\_r_4de\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_4de\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_4de\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_4de\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_4de\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_4de\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_4de\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_4de\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_4de\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_4de\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_4de\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_4de\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_4de\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_4de\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_4de\_ p{margin:0;}#chatgpt-mermaid-\_r_4de\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_4de\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4de\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_4de\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_4de\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4de\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4de\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4de\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_4de\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4de\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4de\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4de\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_4de\_ .labelText,#chatgpt-mermaid-\_r_4de\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4de\_ .loopText,#chatgpt-mermaid-\_r_4de\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4de\_ .sectionTitle,#chatgpt-mermaid-\_r_4de\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4de\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_4de\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_4de\_ .noteText,#chatgpt-mermaid-\_r_4de\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_4de\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_4de\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_4de\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_4de\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_4de\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_4de\_ .actor-man circle,#chatgpt-mermaid-\_r_4de\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_4de\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_4de\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_4de\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_4de\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_4de\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_4de\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_4de\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4de\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Execute scan and aggregationSubmit queryCoordinate executionResolve governed data accessAuthorized contextRead applicable table metadataSnapshot informationRead selected data filesDataQuery resultDisplay result
 
-File A
+This is an educational sequence diagram.
 
-SGD · read
+It does not imply that each participant is one physical service or that every query follows exactly this number of calls.
 
-File B
+### **7.3 Separating control traffic from data traffic**
 
-USD · skip
+User / application
 
-File C
+Commands, status and results
 
-SGD · read
+Control plane
 
-Aggregate selected records
+Workload coordination
 
-Illustrative file skipping. Whether a file can be skipped depends on available statistics, predicates and data distribution.
+Compute plane
 
-This is one of the reasons physical data layout matters.
+Bulk data reads and writes
 
-A poor layout can force the engine to inspect many files even when the query returns only a small number of records.
+Cloud storage
 
-### **7.3 Distributed aggregation**
+Bulk analytical data generally travels between authorized compute and storage. Commands, metadata, results and other system information can use platform-managed paths.
 
-Suppose Spark partitions contain the following partial transaction movements.
+The important performance implication is that a multi-terabyte scan should not require sending every scanned row through the user's browser.
 
-| Partition | SGD  | USD |
-| --------- | ---- | --- |
-| P1        | +100 | -20 |
-| P2        | +30  | -10 |
-| P3        | -50  | +40 |
-| P4        | +20  | -30 |
+The browser can receive a small aggregate result.
 
-Partial aggregation occurs within partitions.
+### **7.4 Worked calculation — data reduction across the layers**
 
-The data is then redistributed and combined by currency.
+Suppose a query scans 500 GB of transaction files.
 
-```plaintext
-P1: SGD +100  USD -20
-P2: SGD  +30  USD -10
-P3: SGD  -50  USD +40
-P4: SGD  +20  USD -30
-              |
-            Shuffle
-              |
-     +--------+--------+
-     |                 |
-SGD aggregation    USD aggregation
-     |                 |
-   +100               -20
-```
+There are 100 million input records.
 
-This avoids transferring every original record across the network when partial aggregation is applicable.
+The final query returns 10 currency groups.
 
-Final result:
+Assume each result row is approximately 100 bytes:
 
-| Currency | Net movement |
-| -------- | ------------ |
-| SGD      | +100         |
-| USD      | -20          |
+\\[ 10\times100=1{,}000\text{ bytes} \\]
 
-### **7.4 Different failure domains**
+The result payload is approximately 1 KB, excluding transport and metadata overhead.
 
-| Failed component           | Possible consequence                          | Recovery mechanism                                     |
-| -------------------------- | --------------------------------------------- | ------------------------------------------------------ |
-| Browser session            | User loses interactive connection             | Reconnect                                              |
-| Notebook or client session | Temporary session state lost                  | Re-execute or recreate session                         |
-| Worker/executor            | Tasks fail                                    | Task retry where supported                             |
-| Spark driver               | Application fails                             | Restart application or job                             |
-| Job task                   | Workflow incomplete                           | Retry or repair failed task                            |
-| Storage access             | Read/write failure                            | Repair credentials, networking or storage availability |
-| Delta commit               | Write fails or conflicts                      | Transaction protocol and controlled retry              |
-| Streaming checkpoint       | Progress unavailable or invalid               | Controlled replay or recovery                          |
-| Metadata service           | Table resolution or authorization unavailable | Restore service access                                 |
+Storage to compute
 
-A persisted Delta table and a running Spark application have different lifecycles.
+# **500 GB**
 
-Durable analytical state should not exist exclusively in notebook variables or executor memory.
+Illustrative input scan
 
-## **8. Comparisons and engineering decisions**
+Distributed scan and aggregation
 
-### **8.1 Databricks versus SQL Server**
+Final result
 
-For your background in database internals, the following comparison is particularly important.
+# **≈ 1 KB**
 
-| Dimension               | SQL Server                                  | Databricks                                                             |
-| ----------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
-| Primary orientation     | OLTP and relational analytics               | Distributed analytics, data engineering and AI                         |
-| Storage engine          | Database pages and files                    | Object storage and analytical table formats                            |
-| Execution               | Relational query engine                     | Distributed Spark/Photon execution                                     |
-| Transaction log         | WAL-based recovery log                      | Delta table transaction protocol                                       |
-| Indexing                | B-trees, columnstore and other indexes      | File pruning, statistics, clustering and other supported optimizations |
-| Client languages        | T-SQL, application APIs                     | SQL, Python, PySpark and supported APIs                                |
-| Batch processing        | T-SQL, SSIS, jobs                           | Notebooks, Lakeflow, Delta                                             |
-| Scaling model           | Primarily instance/database-oriented        | Distributed and independently managed compute                          |
-| Point-record updates    | Strong operational fit                      | Generally optimized for analytical processing                          |
-| Large historical scans  | Possible and often optimized                | Core distributed analytical workload                                   |
-| Metadata and governance | Database/server security                    | Unity Catalog                                                          |
-| Compute lifecycle       | Database engine typically remains available | Separate workload-dependent compute resources                          |
+10 aggregate rows
 
-The architectural recommendation for our bank is not:
+Reduction from scanned bytes to modeled raw result payload:
+
+\\[ \frac{500\times10^9}{1{,}000} =500{,}000{,}000 \\]
+
+This does not mean the execution uses only 1 KB of network traffic. The compute layer may still read substantial storage data and exchange intermediate results among workers.
+
+### **7.5 Compute-to-storage flow**
+
+A simplified physical Delta read might involve:
 
 ```plaintext
-Replace SQL Server with Databricks.
+1. Resolve table metadata.
+2. Determine applicable Delta snapshot.
+3. Identify active files.
+4. Apply metadata-based file pruning.
+5. Read required Parquet column chunks.
+6. Decode and filter selected data.
+7. Aggregate or shuffle records.
+8. Return or persist results.
 ```
 
-Instead:
+Each stage has different potential bottlenecks.
+
+| Stage                 | Common bottleneck                               |
+| --------------------- | ----------------------------------------------- |
+| Metadata resolution   | Service latency or authorization                |
+| Snapshot construction | Metadata size and history/checkpoint efficiency |
+| File discovery        | Object count and metadata operations            |
+| Storage reads         | Throughput, latency and connectivity            |
+| Parquet decoding      | CPU and compression characteristics             |
+| Shuffle               | Network, memory, disk spill                     |
+| Aggregation           | CPU, memory and data skew                       |
+| Result delivery       | Result size and client limits                   |
+
+### **7.6 Failure sequence — inaccessible storage**
+
+Azure StorageGovernanceComputeUserAzure StorageGovernanceComputeUser#chatgpt-mermaid-\_r_4dj\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_4dj\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_4dj\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_4dj\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_4dj\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_4dj\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_4dj\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_4dj\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_4dj\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_4dj\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_4dj\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_4dj\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_4dj\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_4dj\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_4dj\_ p{margin:0;}#chatgpt-mermaid-\_r_4dj\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_4dj\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4dj\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_4dj\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_4dj\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4dj\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4dj\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4dj\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_4dj\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4dj\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_4dj\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4dj\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_4dj\_ .labelText,#chatgpt-mermaid-\_r_4dj\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4dj\_ .loopText,#chatgpt-mermaid-\_r_4dj\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4dj\_ .sectionTitle,#chatgpt-mermaid-\_r_4dj\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_4dj\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_4dj\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_4dj\_ .noteText,#chatgpt-mermaid-\_r_4dj\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_4dj\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_4dj\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_4dj\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_4dj\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_4dj\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_4dj\_ .actor-man circle,#chatgpt-mermaid-\_r_4dj\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_4dj\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_4dj\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_4dj\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_4dj\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_4dj\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_4dj\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_4dj\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_4dj\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Diagnose Azure identity, RBAC and network policyQuery tableResolve authorized tableAccess context establishedRead dataRequest rejectedQuery fails
+
+The fact that Unity Catalog can resolve a table does not guarantee successful underlying storage access.
+
+Conversely, direct storage connectivity does not prove that a user is entitled to query the governed table.
+
+## **8. Cloud comparisons and engineering decisions**
+
+### **8.1 Azure, AWS and Google Cloud**
+
+Databricks uses a similar logical platform model across its supported clouds.
+
+The substantial differences are in cloud resources, identities, networking and storage mechanisms.
+
+[image](https://www.google.com/s2/favicons?domain=https://azure.microsoft.com\&sz=32)
+
+**Azure**
+
+Azure subscription
+
+VNet
+
+Azure VMs
+
+ADLS Gen2
+
+[image](https://www.google.com/s2/favicons?domain=https://aws.amazon.com\&sz=32)
+
+**AWS**
+
+AWS account
+
+VPC
+
+EC2
+
+Amazon S3
+
+[image](https://www.google.com/s2/favicons?domain=https://cloud.google.com\&sz=32)
+
+**GCP**
+
+Cloud project
+
+VPC
+
+Cloud compute
+
+GCS
+
+Common Databricks platform capabilities
+
+Spark · Photon · Delta Lake · Unity Catalog · Lakeflow
+
+Databricks documents customer-cloud classic compute and platform-managed serverless compute for AWS and Google Cloud, analogous to the Azure model.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
+
+Databricks on AWS+1
+
+
+
+### **8.2 Cloud resource comparison matrix**
+
+| Responsibility           | Azure                       | AWS                   | Google Cloud            |
+| ------------------------ | --------------------------- | --------------------- | ----------------------- |
+| Cloud ownership boundary | Subscription                | AWS account           | Project / organization  |
+| Virtual networking       | VNet                        | VPC                   | VPC                     |
+| Classic infrastructure   | Azure VMs                   | EC2                   | Google Cloud compute    |
+| Object storage           | ADLS Gen2                   | S3                    | Cloud Storage           |
+| Storage URI              | `abfss://`                  | `s3://`               | `gs://`                 |
+| Identity integration     | Entra ID / managed identity | IAM roles             | Service accounts / IAM  |
+| Private connectivity     | Azure Private Link          | AWS PrivateLink       | Private Service Connect |
+| Central governance       | Unity Catalog               | Unity Catalog         | Unity Catalog           |
+| Managed execution        | Databricks serverless       | Databricks serverless | Databricks serverless   |
+
+### **8.3 Cloud storage identity mechanisms**
+
+Azure
+
+AWS
+
+GCP
+
+Managed identity
+
+IAM role
+
+Service account
+
+Unity Catalog storage credential
+
+External location and governed data access
+
+On AWS, storage credentials can reference IAM roles with an appropriate trust relationship and bucket permissions. On GCP, a common documented GCS integration uses a Databricks-generated Google service account that receives bucket-level IAM authorization.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
+
+Databricks on AWS+1
+
+
+
+The Unity Catalog abstraction remains similar, but the cloud authentication implementations are different.
+
+### **8.4 Private network connectivity across clouds**
+
+| Direction                       | Azure                                    | AWS                                        | Google Cloud                             |
+| ------------------------------- | ---------------------------------------- | ------------------------------------------ | ---------------------------------------- |
+| User to workspace               | Azure Private Link                       | AWS PrivateLink                            | Private Service Connect                  |
+| Classic compute to platform     | Supported back-end connectivity          | Classic PrivateLink options                | Classic compute PSC options              |
+| Serverless to private resources | NCC/private endpoints                    | NCC/PrivateLink mechanisms                 | NCC/Outbound PSC                         |
+| On-premises connectivity        | VPN / ExpressRoute and supported designs | VPN / Direct Connect and supported designs | VPN / Interconnect and supported designs |
+
+Not every service, region or deployment supports every connectivity option.
+
+AWS and GCP have their own account-level and regional private connectivity mechanisms; they should not be configured by mechanically copying Azure settings.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
+
+Databricks on AWS+1
+
+
+
+### **8.5 SQL Server architecture comparison**
+
+| SQL Server concept         | Databricks comparison                                                 |
+| -------------------------- | --------------------------------------------------------------------- |
+| Database instance          | Execution and service environment, but not a direct equivalent        |
+| SQL Server process         | Spark/Photon execution components                                     |
+| Database catalog           | Unity Catalog metadata and governance                                 |
+| Database data files        | Analytical cloud data files                                           |
+| SQL Server service account | Workload identity concepts                                            |
+| Login and database user    | Platform identity and governed privileges                             |
+| Firewall rules             | Workspace, compute and storage network policies                       |
+| SQL Server Agent           | Lakeflow Jobs                                                         |
+| Buffer pool                | Runtime caching and distributed memory                                |
+| Transaction log            | Delta transaction protocol has related but different responsibilities |
+
+The fundamental difference:
+
+SQL Server commonly integrates database storage management and query execution within a relational engine architecture.
+
+Databricks distributes those responsibilities across cloud storage, execution resources, governance and managed platform services.
+
+### **8.6 Architecture selection matrix**
+
+| Requirement                                    | Architecture to evaluate                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| Personal learning with synthetic data          | Free Edition serverless                                          |
+| Private corporate workspace UI                 | Front-end private connectivity                                   |
+| Custom classic networking and VM configuration | VNet-injected classic compute                                    |
+| Managed execution with private ADLS access     | Serverless plus approved NCC design                              |
+| Existing on-premises SQL Server                | Supported private connectivity and ingestion architecture        |
+| Distinct production storage permissions        | Dedicated service identities and restricted credentials          |
+| Shared organizational analytical catalog       | Shared regional metastore with explicit privileges               |
+| Strong business-unit isolation                 | Workspace, catalog, credential, storage and network separation   |
+| Cross-region recovery                          | Explicit regional DR architecture and tested dependency recovery |
+
+### **8.7 Cost and operational trade-offs**
+
+| Decision                       | Benefit                           | Trade-off                                         |
+| ------------------------------ | --------------------------------- | ------------------------------------------------- |
+| Private endpoints              | Private network access            | Endpoint configuration, DNS and consumption costs |
+| Separate workspaces            | Operational isolation             | Increased administration                          |
+| Dedicated storage identities   | Reduced privilege sharing         | More identity configuration                       |
+| Serverless compute             | Reduced infrastructure management | Reduced low-level configuration access            |
+| Classic compute                | More infrastructure control       | Capacity, networking and lifecycle management     |
+| Central firewall               | Consistent egress policy          | Shared dependency and throughput constraints      |
+| Separate regional environments | Disaster-recovery potential       | Replication and operational complexity            |
+
+There is no single universally optimal architecture.
+
+The correct architecture depends on workload, security requirements, regulatory obligations, recovery objectives and cost constraints.
+
+## **9. Enterprise banking architecture and reliability scenarios**
+
+### **9.1 Proposed production banking lakehouse**
+
+**Corporate network**
+
+Authorized administrators, engineers and finance analysts
+
+Private workspace ingress
+
+Databricks control plane
+
+Production workspace · Jobs · Governance
+
+Ingestion compute
+
+Approved SQL Server connectivity and CDC processing
+
+Analytics compute
+
+Transformations and SQL warehouses
+
+Bank-controlled ADLS storage
+
+Bronze
+
+Raw source events and CDC positions
+
+Silver
+
+Validated transactions, reference data and history
+
+Gold
+
+Reconciled and approved financial reporting
+
+Unity Catalog · Identity separation · Private paths · Audit
+
+The design separates operational ingestion from interactive reporting where appropriate.
+
+This prevents an engineering investigation or exploratory query from unnecessarily sharing the exact same execution resources as a critical ingestion workload.
+
+### **9.2 Source SQL Server connectivity**
+
+For on-premises core banking SQL Server, an example architecture is:
 
 ```plaintext
-SQL Server:
-    Authoritative operational transaction system
-
-Databricks:
-    Governed analytical and data engineering platform
-```
-
-Databricks has additional operational database capabilities, but those are distinct from the Spark and Delta analytical architecture that we are studying.
-
-### **8.2 Databricks versus SSIS**
-
-| SSIS                                  | Databricks                                     |
-| ------------------------------------- | ---------------------------------------------- |
-| Package-based workflows               | Notebooks, jobs and declarative pipelines      |
-| Data-flow components                  | Spark transformations and SQL                  |
-| Pipeline memory buffers               | Distributed partitions and execution operators |
-| Control-flow dependencies             | Lakeflow task dependencies                     |
-| Traditional server-oriented execution | Cloud distributed compute                      |
-| SQL Server ecosystem integration      | Lakehouse and multi-source integration         |
-
-An SSIS Data Flow Task and a Spark transformation are conceptually related as data processing, but their execution engines are different.
-
-SSIS pipelines generally move rows through components and buffers. Spark constructs distributed execution plans and processes partitions across available execution resources.
-
-### **8.3 Databricks versus Azure Data Factory**
-
-Azure Data Factory and Databricks frequently coexist.
-
-Azure Data Factory can orchestrate movement and integration across Azure and external systems. Databricks provides powerful distributed data processing, lakehouse table management and its own orchestration capabilities.
-
-Example hybrid architecture:
-
-```plaintext
-Azure Data Factory
+On-premises banking network
     |
-    +--> Extract external source data
-    |
-    +--> Deliver files to ADLS
-    |
-    +--> Trigger Databricks notebook or job
-             |
-             +--> Transform
-             +--> Validate
-             +--> Reconcile
-             +--> Publish Delta tables
-```
-
-Alternatively, supported Lakeflow capabilities may handle ingestion and orchestration within Databricks.
-
-The right choice depends on:
-
-- Source connectors.
-- Organizational integration standards.
-- Security and network constraints.
-- Existing operational investments.
-- Workflow dependencies.
-- Monitoring responsibilities.
-
-### **8.4 SQL Server columnstore versus Photon**
-
-| SQL Server columnstore / batch mode                              | Photon                                       |
-| ---------------------------------------------------------------- | -------------------------------------------- |
-| Analytical storage and execution optimizations within SQL Server | Native analytical execution in Databricks    |
-| Column segments and compressed rowgroups                         | Columnar batches from supported data sources |
-| Batch-mode execution operators                                   | Native vectorized operators                  |
-| Local or database-engine-managed execution                       | Distributed workload execution               |
-| SQL Server optimizer                                             | Spark planning integrated with Databricks    |
-
-Both benefit from CPU-efficient analytical operations, but Photon is not a SQL Server columnstore index.
-
-It is an execution engine, whereas a columnstore index also defines a physical storage structure.
-
-### **8.5 Open source versus managed Databricks**
-
-| Capability                | Open-source technologies                           | Managed Databricks                  |
-| ------------------------- | -------------------------------------------------- | ----------------------------------- |
-| Distributed execution     | Apache Spark                                       | Managed Spark and optimized runtime |
-| Transactional lake tables | Delta Lake                                         | Integrated Delta capabilities       |
-| Governance                | Open-source catalog solutions and external systems | Managed Unity Catalog               |
-| Declarative pipelines     | Apache Spark Declarative Pipelines where supported | Managed Lakeflow pipelines          |
-| Orchestration             | Airflow and other alternatives                     | Lakeflow Jobs                       |
-| Native Photon engine      | Not part of ordinary open-source Spark             | Databricks capability               |
-| Infrastructure            | Self-managed or independently managed services     | Integrated compute services         |
-
-An open data format reduces dependence on a particular storage implementation, but it does not automatically make every proprietary platform service portable.
-
-Production architecture should distinguish:
-
-- Portable data.
-- Portable transformation logic.
-- Protocol-compatible readers and writers.
-- Platform-specific security.
-- Platform-specific operational APIs.
-- Proprietary execution optimizations.
-
-### **8.6 Workload selection matrix**
-
-| Banking workload                              | Recommended starting point    |
-| --------------------------------------------- | ----------------------------- |
-| Develop a transformation                      | Notebook compute              |
-| Daily scheduled transaction processing        | Job compute or serverless job |
-| Dataset dependency management                 | Lakeflow pipelines            |
-| Import SQL Server changes                     | Supported ingestion connector |
-| Ingest incremental files                      | Auto Loader                   |
-| Interactive financial SQL                     | SQL warehouse                 |
-| Govern customer tables                        | Unity Catalog                 |
-| Store curated transactions                    | Delta tables                  |
-| Train a fraud detection model                 | ML-compatible compute         |
-| Store source JSON files                       | Unity Catalog volume          |
-| Serve low-latency operational account updates | Operational database          |
-
-### **8.7 Classic versus serverless decision guide**
-
-**Does the workload fit supported serverless capabilities?**
-
-Yes
-
-No
-
-**Evaluate serverless**
-
-Networking, identity, latency, cost and feature compatibility
-
-Prefer when requirements are satisfied.
-
-**Evaluate classic**
-
-Required runtime, libraries, compute settings and connectivity
-
-Use where additional control is necessary.
-
-In Free Edition, classic compute is not available. Choose a supported serverless-compatible laboratory or use a local alternative.
-
-For our initial engineering labs, serverless is sufficient. Later lessons will explain where classic infrastructure gives you additional technical control.
-
-## **9. Enterprise banking use cases and capstone architecture**
-
-### **9.1 Proposed Azure Banking Lakehouse**
-
-Operational sources
-
 SQL Server
-
-Payment events
-
-Reference data
-
-**Lakeflow Connect / Event Hubs / File ingestion**
-
-Source-specific extraction and delivery
-
-Azure Databricks + ADLS Gen2
-
-Bronze — Raw banking events
-
-Source identities, LSNs, raw payloads and ingestion metadata
-
-Silver — Validated banking data
-
-Customers, accounts, transactions, references and event history
-
-Gold — Reconciled reporting data
-
-Daily movements, cash-flow metrics, risk aggregates and approved reports
-
-Unity Catalog governance across all layers
-
-Finance BI
-
-Risk analytics
-
-Fraud ML
-
-Proposed enterprise architecture. The current laboratory uses only synthetic fixtures and a small Delta table.
-
-### **9.2 Component-to-workload mapping**
-
-| Banking requirement                       | Databricks component                           |
-| ----------------------------------------- | ---------------------------------------------- |
-| Capture operational transaction changes   | Lakeflow Connect or approved CDC pipeline      |
-| Retain raw source deliveries              | ADLS and governed Bronze storage               |
-| Validate schema and transaction amounts   | Spark SQL / PySpark                            |
-| Handle updated transaction versions       | AUTO CDC or version-aware Delta MERGE          |
-| Maintain historical customer attributes   | Delta and SCD Type 2 processing                |
-| Join accounts to customers                | Spark distributed joins                        |
-| Publish daily monetary aggregates         | Gold Delta tables                              |
-| Run daily processing                      | Lakeflow Jobs                                  |
-| Manage pipeline dependencies              | Lakeflow pipelines                             |
-| Prevent unauthorized customer-data access | Unity Catalog                                  |
-| Provide reporting compute                 | SQL warehouse                                  |
-| Track transformation provenance           | Lineage and audit capabilities                 |
-| Investigate performance                   | Query profiles and available Spark diagnostics |
-
-### **9.3 Development, testing and production**
-
-A proposed enterprise deployment:
-
-| Environment | Workspace      | Catalog     | Purpose                               |
-| ----------- | -------------- | ----------- | ------------------------------------- |
-| Development | `banking-dev`  | `bank_dev`  | Development with synthetic/test data  |
-| UAT         | `banking-uat`  | `bank_uat`  | Integration and controlled validation |
-| Production  | `banking-prod` | `bank_prod` | Approved production workloads         |
-
-These are proposed enterprise names, separate from the Free Edition workspace catalog and our preserved `banking_dev` schema.
-
-Environment isolation requires more than naming conventions.
-
-Production requirements should include:
-
-- Workspace and catalog access controls.
-- Separate service identities.
-- Controlled deployment.
-- Appropriate storage boundaries.
-- Network restrictions.
-- Secrets management.
-- Audit retention.
-- Recovery procedures.
-
-### **9.4 Production authorization model**
-
-| Role                     | Bronze                | Silver                | Gold                  |
-| ------------------------ | --------------------- | --------------------- | --------------------- |
-| Ingestion service        | Controlled write      | None by default       | None                  |
-| Data engineering service | Read                  | Controlled write      | Controlled write      |
-| Finance analysts         | None by default       | Restricted            | Approved read         |
-| Fraud analysts           | Restricted            | Approved datasets     | Approved read         |
-| Audit personnel          | Approved audit access | Approved audit access | Approved audit access |
-| General business users   | None                  | None by default       | Curated views         |
-
-Actual permissions should follow the organization's approved least-privilege policy.
-
-### **9.5 Worked calculation — enterprise ingestion volume**
-
-Assume:
-
-- 20 million transaction events per day.
-- Average raw event size of 750 bytes.
-
-Daily raw volume:
-
-\\[ 20{,}000{,}000\times750 =15\text{ GB} \\]
-
-Annual raw payload:
-
-\\[ 15\times365=5.475\text{ TB} \\]
-
-Average daily arrival rate:
-
-\\[ \lambda=\frac{20{,}000{,}000}{86{,}400} \approx231.48\text{ events/s} \\]
-
-Assume peak arrival rate is five times the average:
-
-\\[ 231.48\times5 \approx1{,}157.4\text{ events/s} \\]
-
-Designing processing capacity only for the average rate would leave inadequate capacity during sustained peaks.
-
-This is where the elastic compute capabilities of Databricks can help, provided the source, network, storage and destination can support the additional processing rate.
-
-The exact capacity must be verified through workload testing.
-
-### **9.6 Correctness boundaries inherited from M01**
-
-The platform does not magically provide correct financial results.
-
-Our future pipeline must still implement:
-
-1. Source ordering.
-2. Stable event identity.
-3. Idempotency.
-4. Checkpoint recovery.
-5. Deduplication.
-6. Deletion semantics.
-7. Schema contracts.
-8. Decimal precision.
-9. Business timezones.
-10. Reference-data integrity.
-11. Reconciliation.
-12. Publication gates.
-
-Databricks provides capabilities that help implement these responsibilities. It does not remove them.
-
-## **10. Practical laboratories — Databricks Free Edition**
-
-### **10.1 Free Edition versus Free Trial**
-
-These are different offerings.
-
-| Feature                     | Free Edition                      | Free Trial                            |
-| --------------------------- | --------------------------------- | ------------------------------------- |
-| Primary purpose             | Personal learning and exploration | Business evaluation                   |
-| Cost model                  | No-cost within usage limits       | Temporary evaluation credits          |
-| Compute                     | Serverless with restrictions      | Broader platform capabilities         |
-| Workspaces                  | One                               | Supports broader account capabilities |
-| Enterprise networking       | Restricted                        | Configuration-dependent               |
-| Support and SLA             | Not included                      | Depends on account arrangements       |
-| Recommended for this course | Yes                               | Only when enterprise labs require it  |
-
-Databricks distinguishes the personal learning environment from its business-oriented trial.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-Use synthetic information only. Do not upload real banking transactions, customer identities, credentials or proprietary organizational material to this personal learning account.
-
-### **10.2 Current Free Edition limitations**
-
-The official limitations documentation was last updated on December 23, 2026, and checked for this lesson on December 26, 2026.
-
-| Resource                 | Documented restriction                      |
-| ------------------------ | ------------------------------------------- |
-| Classic compute          | Not available                               |
-| Notebook compute         | Limited serverless resources                |
-| SQL warehouse            | One; limited to 2X-Small                    |
-| Jobs                     | Up to five concurrent job tasks per account |
-| Lakeflow pipelines       | One active pipeline per pipeline type       |
-| Workspace and metastore  | One of each per account                     |
-| R and Scala              | Unsupported                                 |
-| Custom workspace storage | Not supported                               |
-| Database CDC connectors  | Listed as unsupported                       |
-| Private networking       | Enterprise configuration unavailable        |
-| Outbound internet        | Restricted                                  |
-| SLA                      | None                                        |
-| Usage capacity           | Subject to fair-use limits                  |
-
-When usage quotas are exhausted, compute can become temporarily unavailable until limits reset.&#x20;
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.databricks.com\&sz=32)
-
-Databricks on AWS
-
-
-
-We will adapt our later labs accordingly.
-
-For example:
+    |
+Approved private network connection
+    |
+Azure enterprise network
+    |
+Supported Databricks ingestion compute
+    |
+ADLS landing
+```
+
+The design must establish:
+
+- Database authentication.
+- Database-level extraction permissions.
+- Approved SQL Server endpoint and port.
+- TLS identity validation.
+- Routing and DNS.
+- Source retention and CDC access.
+- Throttling and source impact.
+- Recoverable source checkpoints.
+
+A private route to the database does not authorize unlimited extraction access.
+
+### **9.3 Environment isolation**
+
+| Boundary         | Development                     | UAT                      | Production                  |
+| ---------------- | ------------------------------- | ------------------------ | --------------------------- |
+| Workspace        | Development                     | Integration testing      | Approved execution          |
+| Catalog          | Development                     | UAT                      | Production                  |
+| Data             | Synthetic or approved test data | Controlled test datasets | Authorized operational data |
+| Storage identity | Development-scoped              | UAT-scoped               | Production-scoped           |
+| Job identity     | Development service             | UAT service              | Production service          |
+| Network          | Development policy              | Test policy              | Approved production policy  |
+
+Workspace separation must be supplemented by catalog bindings, identity separation and storage/network policy.
+
+### **9.4 Enterprise identity design**
 
 ```plaintext
-Enterprise:
-    SQL Server -> Managed CDC connector -> Delta
+Engineer identity
+    -> Develop notebooks
+    -> Read synthetic fixtures
 
-Free Edition:
-    M01 synthetic CDC files -> Ingestion -> Delta
+Deployment identity
+    -> Deploy reviewed workflow
+    -> Limited workflow management
+
+Ingestion identity
+    -> Access approved source
+    -> Write approved Bronze objects
+
+Transformation identity
+    -> Read Bronze
+    -> Modify approved Silver
+
+Reporting identity
+    -> Read approved Gold
 ```
 
-The second option teaches ordering, transformations and reconciliation without requiring private SQL Server connectivity.
+Do not assign production storage ownership to every engineer merely to simplify notebook development.
 
-### **Laboratory 01 — Create your learning workspace**
+### **9.5 Failure domains**
 
-### **Databricks Free Edition**
+Task failure
 
-Use the official sign-up process for your personal learning environment.Open Databricks Free Edition [Official sign-up and account options](https://docs.databricks.com/aws/en/getting-started/free-trial-vs-free-edition?utm_source=chatgpt.com)
+An individual Spark processing unit
 
-Steps:
+Worker failure
 
-1. Open the official Free Edition sign-up page.
-2. Create or sign in to your personal account.
-3. Complete required account verification.
-4. Open the workspace.
-5. Confirm that compute is available.
-6. Record the workspace's available catalog namespace.
+Tasks and local intermediate resources
 
-Do not select a paid deployment merely to complete this lesson.
+Driver failure
 
-### **Laboratory 02 — Workspace component exploration**
+Spark application coordination
 
-Explore the platform's available interface.
+Workspace dependency failure
 
-The following is a conceptual workspace inventory, not an exact reproduction of the proprietary Databricks interface.
+Affected workspace operations
 
-**Workspace**
+Regional disruption
 
-Notebooks, files and development assets
+Multiple regional service and data dependencies
 
-**Catalog**
+Conceptual ranges of increasing potential impact. Real blast radius depends on workload isolation, dependencies and cloud service behavior.
 
-Catalogs, schemas, tables and volumes
+A well-designed system prevents a small component failure from unnecessarily becoming a larger service disruption.
 
-**Jobs & Pipelines**
+### **9.6 Storage failure versus compute failure**
 
-Workflow orchestration and declarative processing
+| Scenario                        | Potential effect on durable Delta data                        |
+| ------------------------------- | ------------------------------------------------------------- |
+| One worker terminates           | Existing committed table generally remains                    |
+| Entire Spark cluster terminates | Existing committed table generally remains                    |
+| Driver fails during a write     | Must establish whether the transaction committed              |
+| Storage credentials revoked     | Data can remain durable but become inaccessible               |
+| Storage network path blocked    | Data can remain durable but become unreachable                |
+| Erroneous table deletion        | Requires recovery according to object lifecycle and retention |
+| Regional storage outage         | Availability depends on storage and recovery design           |
 
-**SQL Editor**
+Availability and durability are different properties.
 
-Develop and execute analytical SQL
+A table can be durable but temporarily unavailable.
 
-**SQL Warehouses / Compute**
+### **9.7 Commit acknowledgement failure**
 
-Inspect available execution resources
+Recall our Lesson 06 lost-acknowledgement experiment.
 
-**Query History**
-
-Examine previous SQL executions and diagnostics
-
-Record which components are actually visible in your account.
-
-Some navigation labels and capabilities may be grouped differently depending on the workspace version.
-
-### **Laboratory 03 — Map each component to the banking workload**
-
-### **Workspace inventory checklist**
-
-0/8
-
-**Workspace**
-
-Develop banking ingestion and reconciliation notebooks
-
-**Catalog Explorer**
-
-Inspect customers, accounts and transaction tables
-
-**Volumes**
-
-Store M01 source fixtures
-
-**Notebook compute**
-
-Execute PySpark transformations
-
-**SQL warehouse**
-
-Query daily financial aggregates
-
-**Jobs & Pipelines**
-
-Schedule ingestion and reconciliation
-
-**Query History**
-
-Inspect SQL execution and performance
-
-**Unity Catalog**
-
-Govern future banking data access
-
-Mark each item after you locate and understand its role in your actual workspace.
-
-### **Laboratory 04 — Create and run the first notebook**
-
-Suggested notebook name:
+Suppose the following sequence occurs:
 
 ```plaintext
-lesson07_platform_introduction
+1. Pipeline writes Delta changes.
+2. Target transaction commits.
+3. Compute or connection fails.
+4. Orchestrator does not receive success.
+5. Job is retried.
 ```
 
-Suggested cell structure:
+The retry must not blindly produce the same business effects again.
+
+A platform-level retry is not a substitute for:
+
+- Stable batch identity.
+- Event deduplication.
+- Idempotent writes.
+- Durable source progress.
+- Reconciliation after ambiguous outcomes.
+
+We already verified these principles locally using M01. They will become essential when we move to actual Delta ingestion.
+
+### **9.8 Data residency**
+
+For a Singapore-based banking architecture, a regional deployment might evaluate:
 
 ```plaintext
-Cell 1 — Lesson metadata and environment
-Cell 2 — Create demonstration DataFrame
-Cell 3 — Execute aggregation
-Cell 4 — Inspect execution plan
-Cell 5 — Discover writable catalog
-Cell 6 — Read M01 golden source
-Cell 7 — Create Delta table
-Cell 8 — Reconcile expected totals
+Azure region:
+    Southeast Asia
+
+Primary data storage:
+    Approved regional ADLS storage
+
+Databricks workspace:
+    Approved supported region
 ```
 
-Begin with the small DataFrame from Section 6.2.
+This is a proposed design starting point, not a verified statement of regulatory compliance or current regional feature availability.
 
-Then record:
+A real data-residency review must examine:
 
-- Compute type.
-- Notebook language.
-- Current catalog.
-- Current schema.
-- Available query diagnostics.
-- Spark version if exposed by the environment.
+- Source data.
+- Data files.
+- Query results.
+- Workspace system data.
+- Metadata.
+- Logs and monitoring exports.
+- AI-assisted features.
+- Disaster-recovery copies.
+- Cross-region network paths.
+- Organizational support and access arrangements.
 
-You can attempt:
+Selecting a workspace region alone is not sufficient to prove that every data category remains within an approved jurisdiction.
 
-```python
-print(spark.version)
-```
+### **9.9 Shared responsibility model**
 
-Available environment information depends on the managed execution interface.
+| Responsibility                    | Cloud provider                 | Databricks                 | Bank                                           |
+| --------------------------------- | ------------------------------ | -------------------------- | ---------------------------------------------- |
+| Physical cloud infrastructure     | Primary                        | Uses cloud services        | —                                              |
+| Databricks control plane          | Cloud foundation               | Primary platform operation | Configure approved usage                       |
+| Classic compute configuration     | Cloud infrastructure           | Runtime integration        | Select and govern resources                    |
+| Serverless infrastructure         | Cloud foundation               | Primary management         | Configure workload and authorized connectivity |
+| Data classification               | —                              | Provides capabilities      | Primary                                        |
+| Runtime and feature compatibility | Infrastructure services        | Platform support           | Choose supported configuration                 |
+| Unity Catalog permissions         | Cloud identity integration     | Governance capabilities    | Configure policy and grants                    |
+| Customer ADLS permissions         | Storage/IAM services           | Credential integration     | Configure access                               |
+| Financial correctness             | —                              | Processing capabilities    | Primary                                        |
+| Recovery and retention design     | Infrastructure capabilities    | Platform recovery features | Define and test requirements                   |
+| Security and compliance           | Shared infrastructure controls | Platform controls          | Verify overall workload compliance             |
 
-### **Laboratory 05 — First governed M01 source**
+This is a simplified engineering responsibility matrix, not a contractual allocation of legal responsibility.
 
-Complete Sections 6.5 through 6.13.
+### **9.10 Recovery calculation — network outage and CDC backlog**
 
-Your intended objects:
+Assume the bank receives:
 
-```plaintext
-<actual_catalog>
-└── banking_dev
-    ├── landing
-    │   └── transactions.jsonl
-    └── transactions_m01_baseline
-```
+- 2,000 transaction changes per second.
+- A 30-minute network outage.
+- A recovery processing rate of 5,000 changes per second.
 
-The volume holds input files.
+Backlog:
 
-The Delta table holds structured, validated data.
+\\[ B=2{,}000\times30\times60 \\]
 
-Take note of the differences between the two in Catalog Explorer.
+\\[ B=3{,}600{,}000 \\]
 
-### **Laboratory 06 — SQL warehouse verification**
+During recovery, new events continue arriving.
+
+Net backlog reduction:
+
+\\[ R\_{\text{net}}=5{,}000-2{,}000=3{,}000 \\]
+
+Catch-up time:
+
+\\[ T=\frac{3{,}600{,}000}{3{,}000}=1{,}200\text{ seconds} \\]
+
+\\[ T=20\text{ minutes} \\]
+
+Total time from outage start to steady-state recovery:
+
+\\[ 30+20=50\text{ minutes} \\]
+
+### **Banking CDC recovery-capacity calculator**
+
+Network outage duration
+
+30 min
+
+Incoming changes/second
+
+2,000
+
+Recovery processing capacity/second
+
+5,000
+
+Backlog
+
+# **3.60M**
+
+changes
+
+Net catch-up time
+
+# **20.0 min**
+
+Total recovery time
+
+## **50.0 min**
+
+Net processing capacity
+
+## **3,000**
+
+changes/sec
+
+Assumes constant rates, retained source history and no additional outage. Actual recovery also depends on source, network, storage and target capacity.
+
+The business recovery objective must include infrastructure recovery as well as subsequent pipeline backlog processing.
+
+## **10. Practical laboratories**
+
+### **Laboratory 01 — Observe platform boundaries in Free Edition**
+
+**Objective:** Discover what is observable from the actual workspace.
 
 Run:
 
 ```sql
-SELECT COUNT(*) AS transaction_count
+SELECT current_user(),
+       current_catalog(),
+       current_schema();
+```
+
+Inspect:
+
+- Workspace navigation.
+- Notebook compute selection.
+- SQL warehouse.
+- Catalog Explorer.
+- Jobs and pipelines.
+- Query History, where available.
+
+Record the evidence.
+
+| Architectural component                 | Observable from Free Edition? |
+| --------------------------------------- | ----------------------------- |
+| Workspace                               | Yes                           |
+| Effective SQL user                      | Yes                           |
+| Governed catalog and schema             | Yes, subject to permissions   |
+| Managed volume                          | Yes                           |
+| Delta table details                     | Yes                           |
+| Actual execution profile                | Where exposed                 |
+| Customer Azure VNet                     | No                            |
+| Azure access connector resource         | No                            |
+| Control-plane internal service topology | No                            |
+| Individual serverless VM deployment     | Not generally exposed         |
+
+The limitation is itself an important architectural lesson.
+
+A managed abstraction deliberately hides infrastructure implementation details.
+
+### **Laboratory 02 — Verify storage and compute separation**
+
+Using the Lesson 07 baseline table:
+
+```sql
+SELECT COUNT(*)
 FROM workspace.banking_dev.transactions_m01_baseline;
 ```
 
@@ -3051,264 +3080,534 @@ Expected:
 100
 ```
 
-Then:
+Then inspect table metadata:
 
 ```sql
-SELECT
-    currency,
-    COUNT(*) AS total_count,
-    SUM(signed_amount) AS total_amount
-FROM workspace.banking_dev.transactions_m01_baseline
-GROUP BY currency
-ORDER BY currency;
+DESCRIBE DETAIL
+workspace.banking_dev.transactions_m01_baseline;
 ```
 
-Expected:
+Where your workspace allows:
 
-| Currency | Total count | Total amount |
-| -------- | ----------- | ------------ |
-| SGD      | 50          | 480.0000     |
-| USD      | 50          | -530.0000    |
-
-Worked derivation:
-
-\\[ SGD=115+365=480 \\]
-
-\\[ USD=-140-390=-530 \\]
-
-### **Expected M01 baseline results**
-
-Native SGD movement
-
-# **+480.0000**
-
-50 transactions
-
-Native USD movement
-
-# **-530.0000**
-
-50 transactions
-
-Previously verified fixture controls. These are expected Databricks results, not newly measured cloud execution results.
-
-This laboratory is the first practical demonstration of notebook compute and SQL warehouse compute operating over the same governed analytical dataset.
-
-### **Laboratory 07 — Inspect execution evidence**
-
-For the SQL aggregation:
-
-1. Locate the query in Query History.
-2. Open any available query profile.
-3. Examine the execution plan.
-4. Identify scan and aggregation operations.
-5. Look for applicable shuffle or data exchange information.
-6. Record duration and other exposed metrics.
-7. Distinguish actual execution metrics from estimated plan properties.
-
-Example evidence log:
-
-| Metric             | Your measured value |
-| ------------------ | ------------------- |
-| Compute type       | To record           |
-| Query duration     | To record           |
-| Rows returned      | To record           |
-| Input data scanned | If exposed          |
-| Files read         | If exposed          |
-| Shuffle volume     | If exposed          |
-| Photon utilization | If exposed          |
-
-Do not use a 100-row dataset to draw meaningful conclusions about large-scale production performance.
-
-Its purpose is correctness and architecture exploration.
-
-### **Laboratory 08 — Verify rerun and persistence behavior**
-
-After completing the first notebook:
-
-1. Run the table creation and reconciliation cells again.
-2. Confirm that the stored table remains at 100 records.
-3. Confirm that both-direction content comparisons succeed.
-4. Re-run the financial reconciliation.
-5. Verify that the original Bronze source file remains available.
-6. Where practical, reconnect to compute and query the persistent table.
+1. Finish the notebook session.
+2. Reconnect using available compute.
+3. Query the persisted table.
+4. Compare the result with the earlier result.
+5. Recreate session-local variables if necessary.
 
 Expected behavior:
 
 ```plaintext
-Notebook session state:
-    May need recreation
+Session-local variable:
+    May require recreation
 
-Persistent Delta table:
-    Remains available to authorized compute
+Persisted Delta table:
+    Remains accessible under appropriate permissions
 ```
 
-This illustrates the separation between temporary processing state and durable data.
+This is the experimental demonstration of data persistence independent from temporary execution state.
 
-### **Laboratory 09 — Local fallback**
+### **Laboratory 03 — Complete the M01 architecture trace**
 
-If Free Edition compute is temporarily unavailable, reuse the existing M01 package:
+Trace the original 100-record fixture through this path.
+
+**Local source fixture**
+
+transactions.jsonl
+
+Upload through authorized workspace interface
+
+Unity Catalog landing volume
+
+**Serverless notebook compute**
+
+Read, cast, classify and validate
+
+Persisted Delta table
+
+**SQL warehouse reconciliation**
+
+100 transactions · Four expected reporting groups
+
+Document:
+
+- Which part stores data.
+- Which part executes data operations.
+- Which part provides governance.
+- Which part coordinates the workload.
+- Which identities are observable.
+- Which network paths are documented rather than measured.
+
+This aligns with the actual Lesson 08 practical requirement in our master roadmap.
+
+### **Laboratory 04 — Build a local subnet-capacity model**
+
+This exercise was actually executed locally using Python.
+
+It models the documented two-subnet addressing requirement.
+
+```python
+from ipaddress import ip_network
+
+def node_capacity(
+    host_subnet,
+    container_subnet,
+    reserved=5
+):
+    host = ip_network(host_subnet)
+    container = ip_network(container_subnet)
+
+    assert host.version == 4
+    assert container.version == 4
+    assert not host.overlaps(container)
+
+    host_capacity = (
+        host.num_addresses - reserved
+    )
+
+    container_capacity = (
+        container.num_addresses - reserved
+    )
+
+    return max(
+        0,
+        min(
+            host_capacity,
+            container_capacity
+        )
+    )
+```
+
+Regression assertions:
+
+```python
+assert node_capacity(
+    "10.40.0.0/26",
+    "10.40.0.64/26"
+) == 59
+
+assert node_capacity(
+    "10.40.0.0/25",
+    "10.40.0.128/25"
+) == 123
+
+assert node_capacity(
+    "10.40.0.0/24",
+    "10.40.1.0/24"
+) == 251
+```
+
+Actual calculated output:
+
+0150300450600/26/25/24/23
+
+| Subnet pair | Actual local calculation |
+| ----------- | ------------------------ |
+| /26 + /26   | 59                       |
+| /25 + /25   | 123                      |
+| /24 + /24   | 251                      |
+| /23 + /23   | 507                      |
+
+These are calculated addressing capacities, not measured cloud provisioning limits.
+
+### **Laboratory 05 — Implement a layered authorization model**
+
+We also implemented and executed a small local Boolean authorization model.
+
+```python
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class AccessContext:
+    identity: bool = True
+    workspace_compute: bool = True
+    catalog: bool = True
+    credential: bool = True
+    network: bool = True
+    storage: bool = True
+
+def is_access_allowed(context):
+    return all(vars(context).values())
+```
+
+Verify successful simplified access:
+
+```python
+normal = AccessContext()
+
+assert is_access_allowed(normal)
+```
+
+Simulate each required layer failing independently:
+
+```python
+for field in vars(normal):
+    failed = replace(
+        normal,
+        **{field: False}
+    )
+
+    assert not is_access_allowed(failed)
+
+    print(field, "DENIED")
+```
+
+Actual local results:
+
+| Condition simulated            | Outcome          |
+| ------------------------------ | ---------------- |
+| All conditions satisfied       | Allowed by model |
+| Invalid identity               | Denied           |
+| No workspace or compute access | Denied           |
+| Missing catalog authorization  | Denied           |
+| Invalid storage credential     | Denied           |
+| Blocked network                | Denied           |
+| Storage authorization failure  | Denied           |
+
+# **10 / 10 local assertions passed**
+
+Actual execution in this lesson
+
+Subnet capacity assertions
+
+3 / 3
+
+Simplified access model assertions
+
+7 / 7
+
+Tests validate the Python teaching models, not the real Azure, Unity Catalog or Databricks authorization engines.
+
+These are software assertions, not a knowledge assessment.
+
+### **Laboratory 06 — Design the enterprise VNet**
+
+Proposed test architecture:
+
+```plaintext
+VNet address space:
+    10.40.0.0/16
+
+Dedicated host subnet:
+    10.40.1.0/24
+
+Dedicated container subnet:
+    10.40.2.0/24
+
+Separate endpoint subnet:
+    10.40.3.0/27
+```
+
+Document:
+
+- Required workspace subnet delegation.
+- SCC connectivity.
+- Approved egress path.
+- Azure Private Link endpoints.
+- Private DNS configuration.
+- Storage network access.
+- SQL Server connectivity.
+
+Verify that planned subnets do not overlap and that the IP address capacity satisfies planned concurrent workloads.
+
+This is a paper architecture exercise unless you have an approved Azure sandbox.
+
+### **Laboratory 07 — Enterprise private endpoint diagnostics**
+
+For an authorized test client on the relevant customer network, a DNS lookup could be performed using:
 
 ```bash
-cd banking-m01
-
-python -m unittest -v
+nslookup "$STORAGE_ACCOUNT.dfs.core.windows.net"
 ```
 
 And:
 
 ```bash
-python pipeline.py \
-    --fixtures fixtures \
-    --db m01.sqlite
+nslookup "$STORAGE_ACCOUNT.blob.core.windows.net"
 ```
 
-The local laboratory can still validate the source contract, expected controls and replay behavior.
+For a Windows test host, an approved connectivity check:
 
-However, it cannot demonstrate:
+```powershell
+Test-NetConnection `
+    -ComputerName "$StorageAccount.dfs.core.windows.net" `
+    -Port 443
+```
 
-- Actual Databricks serverless compute.
-- Photon execution.
-- Unity Catalog privileges.
-- SQL warehouse execution.
-- Azure networking.
-- Managed Lakeflow services.
+Interpret the evidence carefully.
 
-Do not treat local success as evidence that these cloud capabilities have been exercised.
+| Observation                     | Meaning                                             |
+| ------------------------------- | --------------------------------------------------- |
+| Resolved to expected private IP | DNS resolution is consistent with intended endpoint |
+| TCP connection succeeded        | Transport path is reachable                         |
+| TLS request succeeded           | Secure transport established                        |
+| Authorized data read succeeded  | Required read access worked for that request        |
 
-### **10.3 Laboratory acceptance and evidence status**
+A successful test from a laptop or Azure VM does not prove the same connectivity from Databricks serverless compute.
 
-## **Lesson 07 practical evidence**
+Test from the actual intended execution environment through supported mechanisms.
 
-M01 source package and control totals
+### **Laboratory 08 — Test an authorized read and expected denial**
 
-Previously verified
+Only in a designated enterprise sandbox:
 
-M01 regression suite — 18 passes
+1. Create a synthetic test volume.
+2. Grant the intended test principal read access.
+3. Verify the authorized read.
+4. Test with a deliberately separate principal lacking the required effective privilege.
+5. Confirm that the unauthorized attempt fails.
+6. Inspect relevant audit evidence.
+7. Confirm that the authorized principal's access remains unchanged.
 
-Previously executed
+Do not modify production security policy or revoke shared storage credentials simply to demonstrate a failure.
 
-Platform and Free Edition documentation
+If your Free Edition environment does not allow controlled multi-identity testing, document this laboratory as conceptual.
+
+### **Laboratory 09 — Failure-domain tabletop exercise**
+
+Use the following engineering scenario.
+
+```plaintext
+14:00 — CDC ingestion job is processing normally.
+14:05 — Approved storage network path becomes unavailable.
+14:10 — Ingestion job fails.
+14:30 — Connectivity is restored.
+```
+
+Create a recovery runbook with these steps:
+
+1. Establish which source boundary was last durably committed.
+2. Verify whether the destination transaction committed.
+3. Confirm that missing source history is still retained.
+4. Restore the intended connectivity without weakening policy.
+5. Restart or repair the workload.
+6. Process the retained backlog.
+7. Validate deduplication and ordering.
+8. Reconcile counts and monetary totals.
+9. Approve publication only when acceptance conditions are satisfied.
+
+This exercise connects Lesson 08 network architecture with Lesson 06 checkpoint and replay semantics.
+
+### **10.10 Which laboratory evidence is available?**
+
+### **Lesson 08 implementation evidence**
+
+Master roadmap Lesson 08 objectives
 
 Verified
 
-Free Edition account and workspace
+Azure and multi-cloud architecture documentation
+
+Verified
+
+Local subnet model
+
+Executed
+
+Local layered-access model
+
+Executed
+
+M01 fixtures and prior regression controls
+
+Carried forward
+
+Free Edition workspace execution
 
 Pending your lab
 
-Notebook execution
+Actual VNet and Private Link deployment
 
-Pending your lab
+Design only
 
-First Delta table
+Actual Azure storage identity provisioning
 
-Pending your lab
+Design only
 
-SQL warehouse reconciliation
+Real network failure and recovery
 
-Pending your lab
+Not executed
 
-Actual cloud query profile
+## **11. Troubleshooting, anti-patterns and production best practices**
 
-Pending your lab
+### **11.1 Layered troubleshooting method**
 
-Milestone M02 will be completed after Lesson 12.
+When a Databricks operation fails, diagnose it according to architectural layer.
 
-It requires a verified writable catalog, schema, volume, notebook, persisted table, successful rerun and an explained compute selection.
+**1. Identity**
 
-We are establishing those foundations now, not prematurely marking M02 complete.
+Is the caller valid and able to authenticate?
 
-## **11. Troubleshooting, anti-patterns and engineering best practices**
+**2. Workspace and compute**
 
-### **11.1 Common platform issues**
+Is the workload authorized and execution available?
 
-| Symptom                    | Potential cause                                     | Diagnostic / resolution                        |
-| -------------------------- | --------------------------------------------------- | ---------------------------------------------- |
-| Notebook cannot execute    | No available compute                                | Inspect compute connection and quotas          |
-| SQL cannot find table      | Wrong catalog or schema                             | Use fully qualified table names                |
-| File path cannot be read   | Incorrect volume or permissions                     | Inspect volume and file location               |
-| Table creation denied      | Missing privileges                                  | Use an authorized writable namespace           |
-| Temporary view missing     | Different session                                   | Recreate view or query permanent table         |
-| Unsupported RDD API        | Serverless limitations                              | Use DataFrame APIs or eligible classic compute |
-| Python library unavailable | Restricted environment or installation              | Check supported dependencies                   |
-| Notebook results disappear | Session state was reset                             | Rebuild intermediate state                     |
-| Table count differs        | Wrong input fixture or stale target                 | Check file manifest and data contents          |
-| Incorrect financial totals | Invalid casts, currency or date handling            | Reconcile exact M01 control groups             |
-| Slow query                 | Startup, data access, shuffle or execution overhead | Inspect available execution profile            |
-| Free Edition unavailable   | Usage quota exhausted                               | Wait for quota reset or continue locally       |
+**3. Governance**
 
-### **11.2 Anti-pattern — treating Databricks as a large Python server**
+Does the effective identity have the required catalog permissions?
 
-Incorrect mental model:
+**4. Credential**
+
+Is the approved cloud credential correctly configured?
+
+**5. Network**
+
+Does the actual compute environment reach the expected endpoint?
+
+**6. Storage authorization**
+
+Does the cloud identity have the required data operation permissions?
+
+**7. Table and execution**
+
+Can the engine resolve the snapshot and execute the operation correctly?
+
+This is a diagnostic priority sequence rather than a rigid statement about the internal ordering of all platform checks.
+
+### **11.2 Failure diagnosis matrix**
+
+| Symptom                                          | Likely investigation                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| Cannot sign into workspace                       | Identity provider, account assignment, authentication policy             |
+| Workspace loads but notebook cannot start        | Compute permission, quotas, provisioning and availability                |
+| Classic worker allocation fails                  | VM capacity, vCPU quota and subnet addresses                             |
+| Cluster startup stalls                           | Required connectivity, runtime initialization and platform status        |
+| Table not found                                  | Catalog/schema context and metadata visibility                           |
+| Permission denied on table                       | Effective workload identity and Unity Catalog privileges                 |
+| ADLS returns HTTP 403                            | Storage authorization, firewall policy, credential or network perimeter  |
+| Storage request times out                        | DNS, routing, firewall and endpoint connectivity                         |
+| Blob accesses work but directory operations fail | DFS endpoint and hierarchical namespace operations                       |
+| External location validation fails               | Credential scope, network access and applicable file-event configuration |
+| Job works interactively but fails when scheduled | Different effective execution identity or task sharing mode              |
+| Query fails after infrastructure restart         | Checkpoint, committed target state and retry semantics                   |
+
+A `403 Forbidden` does not automatically mean the managed identity is missing a role.
+
+Azure Storage networking restrictions can also reject a request. Use storage logs and deployment evidence to identify the actual cause.
+
+### **11.3 Anti-pattern — unrestricted public storage access**
 
 ```plaintext
-Databricks = Cloud Python virtual machine
+Allow all networks
+    +
+Broad shared access credentials
+    +
+Direct object storage access
 ```
 
-Better mental model:
+This makes initial experimentation easier but creates significant governance and operational risk.
+
+A better enterprise design establishes:
+
+- Approved private or otherwise controlled network connectivity.
+- Dedicated workload identities.
+- Narrow storage scope.
+- Governed table and volume access.
+- Explicit audit and recovery procedures.
+
+Do not use broad public access as a permanent workaround for private endpoint or DNS problems.
+
+### **11.4 Anti-pattern — confusing a private endpoint with authorization**
+
+Incorrect:
 
 ```plaintext
-Databricks = Governed distributed data platform
+Private endpoint exists
+therefore every storage request is secure and authorized.
 ```
+
+Correct:
+
+```plaintext
+Private endpoint provides a connectivity mechanism.
+
+Identity and policy determine permitted operations.
+```
+
+Private connectivity reduces exposure of a network path; it does not replace authentication or authorization.
+
+### **11.5 Anti-pattern — assigning excessive storage roles**
+
+Suppose a production transformation only needs one container.
+
+Granting account-wide storage data ownership may exceed the required permissions and undermine intended separation between Bronze, Silver and Gold.
+
+Prefer approved scopes and distinct credentials when required.
+
+Be especially careful when a broad Azure role bypasses the finer-grained control you intended to achieve with directory ACLs.
+
+### **11.6 Anti-pattern — running production jobs as an individual engineer**
+
+Problems can arise when the engineer:
+
+- Leaves the organization.
+- Changes roles.
+- Loses permissions.
+- Has credentials revoked.
+- Receives broader privileges than the pipeline should use.
+
+Prefer a dedicated execution identity with explicit data and workspace permissions.
+
+Separate the identity that deploys a job from the identity under which the job executes where appropriate.
+
+### **11.7 Anti-pattern — assuming endpoint reachability from one network proves another**
 
 For example:
 
-```python
-pdf = spark.table(target).toPandas()
+```plaintext
+Corporate laptop can reach ADLS.
+Therefore Databricks serverless can reach ADLS.
 ```
 
-This collects data into a local pandas representation and can exhaust available memory for large datasets.
+This is incorrect.
 
-Prefer:
+The two environments may have different:
 
-```python
-result = (
-    spark.table(target)
-    .groupBy("currency")
-    .agg(F.sum("signed_amount"))
-)
-```
+- Source networks.
+- DNS configurations.
+- Endpoint access.
+- Firewall policies.
+- Routing.
+- Cloud authorization mechanisms.
 
-Perform scalable distributed operations before collecting appropriately bounded results.
+Validate connectivity from the actual workload environment.
 
-### **11.3 Anti-pattern — unnecessary Python UDFs**
+### **11.8 Anti-pattern — insufficient subnet planning**
 
-Instead of:
+A workspace with small dedicated subnets may initially support development workloads.
 
-```python
-from pyspark.sql.functions import udf
+Later, several autoscaling jobs start concurrently and exhaust available addresses.
 
-@udf("string")
-def standardize_currency(value):
-    return value.strip().upper()
-```
+The correct engineering calculation includes:
 
-Prefer native Spark expressions:
+- All concurrent compute resources.
+- Drivers.
+- Maximum scaling capacity.
+- Operational reserves.
+- Overlapping startup and termination transitions.
+- Other applicable service and subscription limits.
 
-```python
-standardized = df.withColumn(
-    "currency",
-    F.upper(F.trim("currency"))
-)
-```
+Subnet IP capacity and cloud VM capacity are separate constraints.
 
-Built-in expressions generally provide better integration with query planning and supported native execution paths.
+### **11.9 Anti-pattern — storing critical state on ephemeral compute**
 
-They also avoid unnecessary Python execution and serialization boundaries.
+Never rely on a worker's temporary directory as the only copy of:
 
-### **11.4 Anti-pattern — bypassing Unity Catalog**
+- CDC checkpoints.
+- Accepted event history.
+- Financial reconciliation controls.
+- Source manifests.
+- Required audit evidence.
 
-A developer should not circumvent approved table authorization by attempting to read its underlying storage files directly.
+Ephemeral storage is appropriate for intermediate computation, not authoritative durable workload state.
 
-For example, this is generally inappropriate for a governed managed table:
+### **11.10 Anti-pattern — manually reading managed table files**
 
-```python
-spark.read.parquet(
-    "physical_internal_table_location"
-)
-```
+Directly reading all files from a Delta table's internal location can bypass the table's logical transaction snapshot.
 
-Instead:
+That may reintroduce records removed by previous transactions or include files outside the intended active state.
+
+Use:
 
 ```python
 spark.table(
@@ -3316,299 +3615,222 @@ spark.table(
 )
 ```
 
-Reading the physical files directly can also ignore Delta's transaction snapshot, producing incorrect results by reading files that are no longer logically active.
+Rather than treating the underlying managed Parquet files as an unrelated directory of raw data.
 
-Use governed file access for legitimate source volumes and properly configured external storage locations.
+### **11.11 Observability and production evidence**
 
-### **11.5 Anti-pattern — hardcoding Azure credentials**
+| Layer                | Useful evidence sources                               |
+| -------------------- | ----------------------------------------------------- |
+| Platform management  | Workspace and account administration, job run history |
+| Classic compute      | Compute event logs, metrics and available Spark UI    |
+| Serverless compute   | Query profiles and supported workload diagnostics     |
+| Azure networking     | Azure resource configuration, network diagnostics     |
+| Cloud identity       | Entra logs and approved identity audit sources        |
+| Storage              | Azure Storage diagnostic logs                         |
+| Unity Catalog        | Applicable grants, lineage and audit information      |
+| Delta                | Table details and transaction history                 |
+| Business correctness | M01-style reconciliation and quality controls         |
 
-Avoid placing credentials in notebooks, source code, SQL statements or Git repositories.
+The exact availability and retention of these diagnostics depend on plan, configuration, workload and permissions.
 
-Prefer approved:
+### **11.12 Production readiness checklist**
 
-- Managed identities.
-- Service principals.
-- Unity Catalog connections.
-- Storage credentials.
-- Secret management mechanisms.
+Before deploying the proposed banking architecture:
 
-For real deployments, identity lifecycle, rotation, revocation and auditability are part of the pipeline's design.
+- Verify workspace and metastore region.
+- Define administrative and data ownership boundaries.
+- Select appropriate classic or serverless compute.
+- Establish approved network connectivity.
+- Validate classical subnet capacity where applicable.
+- Configure supported private access paths.
+- Verify private endpoint approval and DNS.
+- Separate human and workload identities.
+- Restrict storage credentials and external locations.
+- Bind production resources to appropriate workspaces where required.
+- Establish data retention and audit policies.
+- Verify source CDC recovery requirements.
+- Preserve durable checkpoint state.
+- Test authorized and unauthorized access.
+- Test connectivity failure recovery.
+- Verify business reconciliation before publication.
 
-### **11.6 Anti-pattern — assuming serverless automatically minimizes cost**
+## **12. Key takeaways, official references and next lesson**
 
-Serverless reduces infrastructure-management responsibilities.
+### **12.1 Essential architectural knowledge**
 
-It does not guarantee the lowest cost under every workload.
+| Architecture component   | Most important lesson                                                            |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| Databricks account       | Organizational administration boundary                                           |
+| Workspace                | Collaboration and workload execution environment                                 |
+| Control plane            | Coordinates platform operations                                                  |
+| Classic compute plane    | Processing resources in the customer cloud environment                           |
+| Serverless compute plane | Processing resources managed by Databricks                                       |
+| Storage                  | Durable state independent of temporary compute                                   |
+| VNet injection           | Integrates classic compute into customer-controlled Azure networking             |
+| SCC                      | Establishes classic management connectivity without requiring public node IPs    |
+| Private Link             | Provides private paths to supported service resources                            |
+| NCC                      | Manages supported serverless outbound connectivity                               |
+| Entra ID                 | Establishes human and workload identities                                        |
+| Managed identity         | Supports Azure authentication without application-managed long-lived credentials |
+| Access connector         | Integrates managed identities with Databricks                                    |
+| Storage credential       | Represents a cloud storage authentication mechanism                              |
+| External location        | Associates an approved path with a credential                                    |
+| Unity Catalog            | Governs access to data and related objects                                       |
+| Delta Lake               | Maintains transactional analytical table state                                   |
 
-Cost depends on:
+### **12.2 Complete mental model**
 
-- Execution duration.
-- Workload SKU.
-- Data volume.
-- Query efficiency.
-- Concurrency.
-- Startup behavior.
-- Refresh frequency.
-- Storage and networking.
-- Caching.
-- Failed or repeated work.
+Who is making the request?
 
-Recommended performance-engineering methodology:
+Identity and authentication
 
-```plaintext
-Measure baseline
-    |
-Change one variable
-    |
-Repeat controlled workload
-    |
-Compare output correctness
-    |
-Compare duration and resource consumption
-    |
-Decide whether to retain the change
-```
-
-We will follow this methodology in later Spark and performance-engineering phases.
-
-### **11.7 Anti-pattern — assuming lineage replaces reconciliation**
-
-Lineage helps explain where data originated and how datasets are connected.
-
-It does not, by itself, prove that the monetary output is correct.
-
-For example, a lineage graph might correctly show that Gold depends on Silver, even if Silver contains duplicate transactions.
-
-Continue to enforce:
-
-- Exact source control totals.
-- Event uniqueness.
-- Reconciliation.
-- Referential integrity.
-- Publication quality gates.
-
-### **11.8 Recommended project organization**
-
-As the banking capstone grows, we will use an organization similar to:
-
-```plaintext
-banking-lakehouse/
-├── docs/
-│   ├── architecture/
-│   ├── data-contracts/
-│   └── runbooks/
-├── source-fixtures/
-├── notebooks/
-│   ├── exploration/
-│   ├── bronze/
-│   ├── silver/
-│   └── gold/
-├── src/
-│   ├── ingestion/
-│   ├── transformation/
-│   └── reconciliation/
-├── tests/
-├── deployment/
-└── evidence/
-```
-
-This is our proposed future project organization.
-
-For now, retain the existing M01 package as the authoritative fixture and local pipeline baseline.
-
-### **11.9 Production engineering priorities**
-
-For every future Databricks implementation, follow these principles.
-
-| Priority | Principle                 |
-| -------- | ------------------------- |
-| 1        | Business correctness      |
-| 2        | Security and governance   |
-| 3        | Transactional reliability |
-| 4        | Recoverability            |
-| 5        | Reproducibility           |
-| 6        | Observability             |
-| 7        | Performance               |
-| 8        | Cost efficiency           |
-
-A fast pipeline producing incorrect financial results is not a successful data engineering implementation.
-
-## **12. Takeaways, official references and next lesson**
-
-### **12.1 Essential architecture summary**
-
-Databricks
-
-The complete managed data and AI platform
+Who coordinates the request?
 
 Control plane
 
-Platform coordination and management services
+Is the requested data access permitted?
 
-Compute plane
+Unity Catalog and cloud storage authorization
 
-Actual processing of data workloads
+Where and how is the workload executed?
 
-Apache Spark
+Classic or serverless compute
 
-Distributed computation and query planning
+Where does durable data reside?
 
-Photon
+Delta Lake on governed cloud object storage
 
-Native vectorized execution of supported operations
+If you retain this model, you will have a strong foundation for troubleshooting future Databricks workloads.
 
-Databricks Runtime
+### **12.3 Official references**
 
-Managed software execution environment
+The cloud-specific architecture and networking behavior was checked against official documentation on December 26, 2026.
 
-Delta Lake
+**Azure Databricks architecture**
 
-Transactional analytical table format
+1. [Azure Databricks high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture?utm_source=chatgpt.com)
+2. [Classic compute plane networking](https://learn.microsoft.com/azure/databricks/security/network/classic/?utm_source=chatgpt.com)
+3. [VNet injection](https://learn.microsoft.com/en-us/azure/databricks/security/network/classic/vnet-inject?utm_source=chatgpt.com)
+4. [Secure Cluster Connectivity](https://learn.microsoft.com/azure/databricks/security/network/classic/secure-cluster-connectivity?utm_source=chatgpt.com)
+5. [Azure Databricks Private Link concepts](https://learn.microsoft.com/en-us/azure/databricks/security/network/concepts/private-link?utm_source=chatgpt.com)
+6. [Serverless compute networking](https://learn.microsoft.com/en-us/azure/databricks/security/network/serverless-network-security?utm_source=chatgpt.com)
+7. [Serverless outbound private connectivity](https://learn.microsoft.com/en-us/azure/databricks/security/network/serverless-network-security/serverless-private-link?utm_source=chatgpt.com)
 
-Unity Catalog
+**Identity and governance**
 
-Metadata, governance and access control
+8. [OAuth machine-to-machine authentication](https://learn.microsoft.com/azure/databricks/dev-tools/auth/oauth-m2m?utm_source=chatgpt.com)
+9. [Azure managed identities with Unity Catalog](https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog/azure-managed-identities?utm_source=chatgpt.com)
+10. [Connect ADLS Gen2 to Unity Catalog](https://learn.microsoft.com/azure/databricks/connect/unity-catalog/cloud-storage/external-locations-adls?utm_source=chatgpt.com)
+11. [CREATE EXTERNAL LOCATION](https://learn.microsoft.com/en-us/azure/databricks/sql/language-manual/sql-ref-syntax-ddl-create-location?utm_source=chatgpt.com)
+12. [Job identities and permissions](https://learn.microsoft.com/en-us/azure/databricks/jobs/privileges?utm_source=chatgpt.com)
 
-Lakeflow Connect
+**Azure Storage**
 
-Source data ingestion
+13. [ADLS access-control model](https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control-model?utm_source=chatgpt.com)
+14. [Azure Storage private endpoints](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints?utm_source=chatgpt.com)
+15. [Azure Storage network security best practices](https://learn.microsoft.com/en-us/troubleshoot/azure/azure-storage/blobs/networking/best-practices-for-storage-network-security?utm_source=chatgpt.com)
 
-Lakeflow pipelines
+**Multi-cloud architecture**
 
-Declarative data processing
+16. [Databricks on AWS architecture](https://docs.databricks.com/aws/en/getting-started/high-level-architecture/?utm_source=chatgpt.com)
+17. [Databricks on Google Cloud architecture](https://docs.databricks.com/gcp/en/getting-started/high-level-architecture?utm_source=chatgpt.com)
+18. [AWS S3 external locations](https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/s3?utm_source=chatgpt.com)
+19. [Google Cloud Storage external locations](https://docs.databricks.com/gcp/en/connect/unity-catalog/cloud-storage/external-locations-gcs?utm_source=chatgpt.com)
 
-Lakeflow Jobs
+**Learning environment**
 
-Workflow orchestration
+20. [Databricks Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations?utm_source=chatgpt.com)
+21. [DBFS and modern file storage guidance](https://learn.microsoft.com/azure/databricks/dbfs/?utm_source=chatgpt.com)
+22. [Databricks Certified Data Engineer Associate](https://www.databricks.com/learn/certification/data-engineer-associate?utm_source=chatgpt.com)
 
-SQL warehouse
+### **12.4 Lesson completion checklist**
 
-Compute for SQL analytics
+### **Lesson 08 — Learning and practical progress**
 
-ADLS Gen2
+12/14
 
-Durable cloud object storage in Azure deployments
+Account, workspace and metastore boundaries
 
-The most important architecture distinction is:
+Control plane responsibilities
 
-> Apache Spark processes the data. Photon accelerates supported processing. Delta Lake manages transactional table state. Unity Catalog governs access. Lakeflow coordinates data engineering workflows. Databricks integrates these capabilities into a managed platform.
+Classic and serverless compute architecture
 
-### **12.2 Certification domain mapping**
+Compute provisioning and lifecycle
 
-The actual Lesson 07 entry in our master roadmap maps to:
+VNet injection and subnet sizing
 
-| Objective                                           | Relevance                    |
-| --------------------------------------------------- | ---------------------------- |
-| **D1 — Databricks Intelligence Platform**           | Direct                       |
-| **D1.a — Platform architecture, Delta and catalog** | Direct                       |
-| FND — Distributed execution fundamentals            | Supporting engineering depth |
-| Ingestion and transformation domains                | Supporting                   |
-| Governance and orchestration domains                | Introductory                 |
+Secure Cluster Connectivity
 
-The roadmap records D1 as 6% of the exam blueprint used when the roadmap was revised. Treat that as a baseline from our roadmap, not a guarantee that the certification blueprint will remain unchanged.
+Private Link and NCC architecture
 
-We will verify the current exam guide again during Phase 12.
+Identity and authorization mechanisms
 
-### **12.3 Official documentation**
+Managed identities and access connectors
 
-Platform capabilities were checked against current official documentation on **December 26, 2026**.
+Storage credentials and external locations
 
-#### **Databricks platform and Azure architecture**
+Azure, AWS and GCP comparison
 
-1. [What is Azure Databricks?](https://learn.microsoft.com/en-us/azure/databricks/introduction/?utm_source=chatgpt.com)
-2. [Azure Databricks high-level architecture](https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture?utm_source=chatgpt.com)
-3. [Azure Databricks network reference architecture](https://learn.microsoft.com/azure/databricks/security/network/deployment-architecture/?utm_source=chatgpt.com)
-4. [Azure Databricks compute overview](https://learn.microsoft.com/en-us/azure/databricks/compute/?utm_source=chatgpt.com)
-5. [Compute selection recommendations](https://learn.microsoft.com/azure/databricks/compute/choose-compute?utm_source=chatgpt.com)
+Banking failure domains and recovery
 
-#### **Spark, Photon and Delta Lake**
+Free Edition workspace inspection
 
-6. [Apache Spark cluster architecture](https://spark.apache.org/docs/latest/cluster-overview.html?utm_source=chatgpt.com)
-7. [What is Photon?](https://learn.microsoft.com/azure/databricks/compute/photon?utm_source=chatgpt.com)
-8. [Delta Lake on Databricks](https://docs.databricks.com/aws/en/delta?utm_source=chatgpt.com)
-9. [Open-source Delta Lake documentation](https://docs.delta.io/?utm_source=chatgpt.com)
+M01 persisted-table and reconciliation laboratory
 
-#### **Unity Catalog and Azure storage**
+Technical coverage is recorded separately from unverified workspace exercises. This is a progress checklist, not a knowledge assessment.
 
-10. [What is Unity Catalog?](https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog?utm_source=chatgpt.com)
-11. [Connect ADLS Gen2 external locations](https://learn.microsoft.com/en-us/azure/databricks/connect/unity-catalog/external-locations?utm_source=chatgpt.com)
-12. [Work with files in Unity Catalog volumes](https://docs.databricks.com/aws/en/volumes/volume-files?utm_source=chatgpt.com)
-
-#### **Data engineering and Lakeflow**
-
-13. [Data engineering with Databricks](https://docs.databricks.com/aws/en/data-engineering?utm_source=chatgpt.com)
-14. [Lakeflow Jobs](https://docs.databricks.com/aws/en/jobs?utm_source=chatgpt.com)
-15. [Delta Live Tables migration and naming](https://docs.databricks.com/aws/en/ldp/concepts/where-is-dlt?utm_source=chatgpt.com)
-
-#### **Free Edition and certification**
-
-16. [Databricks Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations?utm_source=chatgpt.com)
-17. [Databricks Free Edition versus Free Trial](https://docs.databricks.com/aws/en/getting-started/free-trial-vs-free-edition?utm_source=chatgpt.com)
-18. [Databricks Certified Data Engineer Associate](https://www.databricks.com/learn/certification/data-engineer-associate?utm_source=chatgpt.com)
-
-### **12.4 Learning progress**
+### **12.5 Master roadmap progress**
 
 Lessons covered
 
-# **7 / 80**
+# **8 / 80**
 
-8.75%
+10% of roadmap
 
 Milestones completed
 
 # **1 / 12**
 
-8.33%
+8.33% of milestones
 
 **Phase 01 — Data Engineering Fundamentals**
 
-Lessons 01–06 · M01 completed
+M01 completed
 
 **Phase 02 — Databricks Platform Fundamentals**
 
-Lesson 07 covered; workspace lab pending
+Lessons 07–08 covered · M02 in progress
 
-### **Phase 02 lesson sequence**
+The next major milestone, **M02 — Workspace**, remains scheduled for Lesson 12.
 
-| Lesson | Topic                                                                    | Status         |
-| ------ | ------------------------------------------------------------------------ | -------------- |
-| 07     | Introduction to Databricks & the Data Intelligence Platform              | Theory covered |
-| 08     | Databricks Internal Architecture: Control Plane, Compute Plane & Storage | Next           |
-| 09     | Workspace, Notebooks, Git Folders & Databricks Utilities                 | Pending        |
-| 10     | Databricks Compute Types, Runtime, Serverless & Cost Models              | Pending        |
-| 11     | Unity Catalog and data organization fundamentals                         | Pending        |
-| 12     | Platform integration and workspace milestone                             | Pending        |
+For this lesson, the actual executed evidence is the local subnet-capacity and simplified authorization model with ten passing assertions. We carried forward the existing M01 banking fixtures and control totals without changing them. The Databricks, networking and Azure provisioning laboratories are prepared but have not been executed against a live enterprise account.
 
-M02 will require actual workspace evidence, including a rerunnable notebook and a verified Delta table.
-
-Today's calculations and execution diagrams are illustrative engineering models. The actual M01 regression evidence comes from our completed local implementation. No live Databricks execution or deployment was claimed in this lesson, and the master roadmap file remains unchanged.
+The master roadmap file remains unchanged.
 
 # **Next Lesson**
 
-Phase 02 · Lesson 08 / 80
+Phase 02 · Lesson 09 / 80
 
-# **Databricks Internal Architecture: Control Plane, Compute Plane & Storage**
+# **Workspace, Notebooks, Git Folders & Databricks Utilities**
 
-In Lesson 07, we established the platform's major responsibilities. In Lesson 08, we will investigate their infrastructure boundaries, resource lifecycles, security relationships and execution paths in much greater depth.
+We will move from platform infrastructure into the daily development workflow of a Databricks data engineer.
 
-**Technical topics**
+**Upcoming technical topics**
 
-- Account and workspace internal architecture.
-- Control plane services.
-- Classic compute plane internals.
-- Serverless compute plane architecture.
-- Driver and worker provisioning.
-- Azure resource boundaries.
-- Azure VNet integration and private connectivity.
-- Secure cluster connectivity.
-- Microsoft Entra ID and managed identities.
-- ADLS storage access paths.
-- Storage credentials and external locations.
-- Control plane versus data plane traffic.
-- Azure, AWS and GCP architecture comparisons.
-- Data residency and shared responsibility.
-- End-to-end notebook request execution.
-- Failure domains, recovery and enterprise banking isolation.
-- Practical Free Edition and enterprise architecture laboratories.
+- Workspace object and file hierarchy.
+- Notebook execution and session state.
+- Python and SQL language magics.
+- SparkSession lifecycle.
+- Notebook-to-notebook execution.
+- Notebook parameters and widgets.
+- Databricks Utilities.
+- `dbutils.fs`, `dbutils.widgets` and secret access concepts.
+- Workspace files versus Unity Catalog volumes.
+- Notebook-scoped dependencies.
+- Git folders, branches, commits and source control.
+- Reproducible execution from a clean session.
+- M01 banking notebook development.
+- Enterprise development and deployment practices.
+- Practical Free Edition laboratories.
 
-  &#x20;Copy Lesson 08 promptStart Lesson 08&#x20;
+&#x20;Copy Lesson 09 promptStart Lesson 09&#x20;

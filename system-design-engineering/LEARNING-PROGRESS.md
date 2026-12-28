@@ -330,3 +330,7 @@
 - [ ] 328 — Capacity forecasting: Growth, seasonality, headroom and sensitivity analysis
 - [ ] 329 — Cost regression engineering: Benchmark cost per successful operation and compare alternatives
 - [ ] 330 — FinOps capstone: Create a banking workload cost model with scaling and cost-reduction options
+
+## Case study progress
+
+Track all 90 designs in [CASE-STUDY-LIBRARY.md](CASE-STUDY-LIBRARY.md). Track the lesson-specific exercise artifacts in [PRACTICAL-LAB-ROADMAP.md](PRACTICAL-LAB-ROADMAP.md), and milestone integration evidence in [MINISYSTEM-ROADMAP.md](MINISYSTEM-ROADMAP.md).

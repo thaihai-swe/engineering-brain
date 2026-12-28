@@ -5,7 +5,6 @@ This is the mandatory standard for all 150 lessons. Teach fundamentals, represen
 ## 16 sections
 
 ### 01 — Learning objectives and prerequisites
-- State canonical ID, title, phase, direct prerequisites, prior MiniDSA version and concrete objectives.
 - Refresh prerequisite mathematics and syntax; explain in/out of scope.
 - Motivate the topic with practical engineering, such as synthetic banking ledger or scheduler.
 
@@ -78,7 +77,6 @@ This is the mandatory standard for all 150 lessons. Teach fundamentals, represen
 
 ### 15 — Practical engineering laboratories and applications
 - Use lesson-specific lab with synthetic data, inputs, expected observable outputs, procedure and interpretation.
-- For MiniDSA implementation, start from actual previous package, preserve behavior or document breaking changes, run prior and full regression when possible.
 - Include unit/property/differential test evidence and reproducible benchmark results where actually measured.
 - Distinguish implemented behaviors from proposed production architecture. Use fictional banking data only.
 
@@ -90,7 +88,7 @@ This is the mandatory standard for all 150 lessons. Teach fundamentals, represen
 
 ## Reusable lesson-generation prompt
 
-> Start Lesson NN — [canonical title]. Follow DSA Engineering Master Roadmap v1.0 and the established 16-section lesson standard. Teach me in full technical detail with prerequisites, mathematical derivations, internal architecture, execution diagrams, worked traces, correctness proofs, time/space analysis, C# and Python implementations from scratch, standard-library/source investigation, performance benchmark methodology, pattern selection, practical engineering labs and synthetic banking use cases. Use the actual workbook primary assignments only after teaching their fundamentals. Continue from the actual prior MiniDSA package, run regression and benchmark evidence where executable, distinguish results from proposed designs, include references and the next lesson prompt. No knowledge assessment.
+> Start Lesson NN — [canonical title]. Follow DSA Engineering Master Roadmap v1.0 and the established 16-section lesson standard. Teach me in full technical detail with prerequisites, mathematical derivations, internal architecture, execution diagrams, worked traces, correctness proofs, time/space analysis, C# and Python implementations from scratch, standard-library/source investigation, performance benchmark methodology, pattern selection, practical engineering labs and synthetic banking use cases. Use the actual workbook primary assignments only after teaching their fundamentals. No knowledge assessment.
 
 ## Evidence labels
 

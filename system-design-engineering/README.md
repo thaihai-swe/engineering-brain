@@ -1,6 +1,6 @@
-# System Design Engineering v6.0 — Unified Knowledge Edition
+# System Design Engineering
 
-Start with [MASTER-ROADMAP.md](MASTER-ROADMAP.md). All 330 lessons include explicit technical subtopics. References are supplementary reading; no external topic identifiers are required. Follow the 20-section standard and preserve MiniSystem milestones. No knowledge assessments.
+Start with [MASTER-ROADMAP.md](MASTER-ROADMAP.md). All 330 lessons include explicit technical subtopics and lesson-specific laboratory plans. The curriculum includes 33 phase milestones, 90 case studies and 35 recommended books/series. References are supplementary reading; no external topic identifiers are required. Follow the 20-section standard and preserve MiniSystem milestones. No knowledge assessments.
 
 ## Documents
 - [CAREER-COMPETENCY-MATRIX.md](CAREER-COMPETENCY-MATRIX.md)
@@ -19,3 +19,11 @@ Start with [MASTER-ROADMAP.md](MASTER-ROADMAP.md). All 330 lessons include expli
 
 ## Limitations
 Public topic index reviewed; paid content and individual book chapters not exhaustively audited. Labs are specifications, not executed implementations.
+
+## How to use the curriculum
+
+1. Start Lesson 001 using the reusable prompt in the master roadmap.
+2. Complete the associated lesson lab and maintain implementation evidence.
+3. Integrate at each phase milestone and review previous regression tests.
+4. Apply the case study library as design exercises; prioritize cases relevant to your role.
+5. Use reference books and official resources for depth, not as prerequisite external IDs.

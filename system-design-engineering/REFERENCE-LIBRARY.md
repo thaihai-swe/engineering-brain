@@ -78,3 +78,15 @@ Curated selection of 35 titles or series, not a universal ranking. Edition-speci
 - [DORA](https://dora.dev/)
 
 References are supplementary reading; editions, individual chapters and paid content not verified in this revision.
+
+## Supplementary technical reading
+
+- [TLA+](https://lamport.azurewebsites.net/tla/tla.html) — specifications and model checking.
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) — defensive application verification.
+- [PostgreSQL documentation](https://www.postgresql.org/docs/) — query plans, locking, vacuum and statistics.
+- [.NET documentation](https://learn.microsoft.com/dotnet/) — runtime, diagnostic and application engineering.
+- [FinOps Foundation](https://www.finops.org/framework/) — cost allocation, commitments and operating model.
+- [Enterprise Integration Patterns](https://www.enterpriseintegrationpatterns.com/) — messaging pattern vocabulary.
+- [Azure Cloud Adoption Framework](https://learn.microsoft.com/azure/cloud-adoption-framework/) — cloud operating model and governance.
+
+Use originals for details and verify edition/product behavior when studying. These resources supplement, rather than replace, the self-contained lesson topics.
