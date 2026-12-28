@@ -1,2866 +1,2058 @@
-# **DSA Engineering Master Roadmap v1.0**
-
-## **Phase 01 — Computer Science & Algorithm Fundamentals**
-
 # **Lesson 001 — Introduction to Data Structures, Algorithms & Computational Thinking**
 
-Lesson
+Phase 01 — Computer Science & Algorithm Fundamentals
 
-001 / 150
+## **01 — Learning objectives and prerequisites**
 
-Level
+Data Structures and Algorithms (DSA) is a fundamental discipline of computer science concerned with representing information, organizing data, designing computational procedures, proving correctness and analyzing resource consumption.
 
-Foundational engineering
+Learning DSA is not simply about memorizing sorting algorithms or solving LeetCode problems. It is about understanding how computational systems solve problems and making informed engineering decisions.
 
-Primary language
+### **1.1 Learning objectives**
 
-C# / .NET
+In this lesson, we will study:
 
-Estimated learning time
+- Data and information representation.
+- Computational problems and specifications.
+- Data structures and abstract data types.
+- Algorithms and computational procedures.
+- Computational thinking and problem decomposition.
+- Abstraction and implementation independence.
+- Preconditions, postconditions and invariants.
+- Mathematical models of computation.
+- Fundamental correctness proofs.
+- Elementary time and space complexity.
+- Standalone implementations in C# and Python.
+- Practical applications in enterprise banking systems.
 
-4–6 hours
+### **1.2 Prerequisites**
 
-MiniDSA milestone
+Basic familiarity with programming concepts:
 
-Bootstrap
+- Variables and primitive data types.
+- Conditional statements.
+- Loops and functions.
+- Arrays and collections.
+- Classes and objects.
 
-LeetCode problems
+Advanced mathematical and algorithmic knowledge is not required at this stage.
 
-None
+### **1.3 Why DSA matters for engineering**
 
-Learning standard
+| Engineering system  | Data structures and algorithms                         |
+| ------------------- | ------------------------------------------------------ |
+| SQL Server          | B+ trees, sorting, hashing                             |
+| PostgreSQL          | Hash joins, tree traversal, buffer replacement         |
+| MySQL InnoDB        | B+ trees, linked structures, LRU algorithms            |
+| Redis               | Hash tables, skip lists                                |
+| Apache Kafka        | Sequential logs, partitioning                          |
+| Apache Spark        | Aggregation, sorting, hashing, directed acyclic graphs |
+| Operating systems   | Scheduling queues, memory allocation                   |
+| Network systems     | Shortest-path algorithms, packet queues                |
+| Distributed systems | Graphs, replication, consensus                         |
+| Banking systems     | Transaction aggregation, indexing, deduplication       |
+| Search engines      | Inverted indexes, ranking algorithms                   |
 
-16 sections
+Your database engineering, system design and distributed systems studies will benefit directly from these foundations.
 
-The purpose of this lesson is to establish the mental model that connects computer science, mathematics, data representation, algorithms, software engineering and hardware execution.
+## **02 — Fundamental concepts and terminology**
 
-We are not going to start by solving Two Sum, memorizing sorting algorithms or learning interview tricks. Instead, we will investigate what a computational problem actually is, how information is represented inside a computer, how algorithms transform that information, and how engineers determine whether a solution is correct and efficient.
+### **2.1 Data, information and knowledge**
 
-# **Section 01 — Learning objectives and prerequisites**
+These terms represent different levels of meaning.
 
-## **1.1 Learning objectives**
+| Concept     | Definition                             | Example                        |
+| ----------- | -------------------------------------- | ------------------------------ |
+| Data        | Encoded facts or observations          | `150000`                       |
+| Information | Data interpreted in context            | A deposit of SGD 1,500         |
+| Knowledge   | Understanding derived from information | The account received a deposit |
 
-By the end of this lesson, you should understand the following concepts.
+A computer processes representations of information rather than the real-world concepts themselves.
 
-| Domain                 | Learning objective                                                       |
-| ---------------------- | ------------------------------------------------------------------------ |
-| Computer science       | Understand computation and computational problems                        |
-| Data structures        | Understand data organization and supported operations                    |
-| Algorithms             | Understand finite, well-defined computational procedures                 |
-| Abstract data types    | Separate logical contracts from physical implementations                 |
-| Mathematics            | Represent problems using sets, sequences, functions and predicates       |
-| Computational thinking | Decompose problems into manageable computational operations              |
-| Correctness            | Understand preconditions, postconditions and invariants                  |
-| Complexity             | Distinguish time complexity from space complexity                        |
-| Computer architecture  | Understand the relationship between algorithms, memory and CPU execution |
-| C# engineering         | Implement basic computational abstractions                               |
-| Performance            | Understand why equivalent solutions can have different execution costs   |
-| Enterprise engineering | Apply DSA concepts to banking systems                                    |
+For example, money can be represented using:
 
-## **1.2 Prerequisites**
+- Integer minor currency units.
+- Fixed-point numbers.
+- Decimal numbers.
+- Floating-point numbers.
+- Serialized text.
 
-Basic C# knowledge is sufficient: variables, primitive data types, conditional statements, loops, methods, classes, interfaces and arrays.
+These representations have different numerical properties, storage requirements and computational costs.
 
-Advanced mathematics, assembly language, algorithm design and computer architecture are not required at this stage. We will introduce them progressively.
+### **2.2 What is a data structure?**
 
-## **1.3 Position in our curriculum**
+A data structure is a concrete organization of data designed to support particular operations.
 
-001
+The organization affects:
 
-Data Structures, Algorithms & Computational Thinking
-
-Current lesson
-
-002
-
-Computational models and algorithm specification
-
-003–008
-
-Remaining computer science and algorithm foundations
-
-009–016
-
-Mathematics and complexity analysis
-
-017–022
-
-Memory and language internals
-
-023+
-
-Data structure implementations and guided applications
-
-# **Section 02 — Fundamental concepts and terminology**
-
-## **2.1 What is computer science?**
-
-Computer science is the systematic study of computation, information representation, computational processes and the limits of what computers can calculate.
-
-Programming is one mechanism for expressing computational processes.
-
-| Computer science                      | Software engineering                           |
-| ------------------------------------- | ---------------------------------------------- |
-| What can be computed?                 | How should a system be constructed?            |
-| Is an algorithm correct?              | Is the implementation maintainable?            |
-| What resources are required?          | How should resources be managed in production? |
-| What mathematical properties hold?    | How should the system be tested and deployed?  |
-| What computational limitations exist? | How should operational risks be controlled?    |
-
-DSA occupies an important intersection between these disciplines.
-
-## **2.2 What is computation?**
-
-Computation is the transformation of input information into output information according to a defined procedure.
-
-For example, consider a bank calculating the total value of five transactions.
-
-Input:
-
-\\[ X=[100,250,-50,400,-100] \\]
-
-Computational procedure:
-
-\\[ f(X)=\sum\_{i=0}^{n-1}X_i \\]
-
-Output:
-
-\\[ f(X)=600 \\]
-
-The mathematical definition describes the desired result. An algorithm describes the procedure used to obtain it.
-
-## **2.3 What is data?**
-
-Data is a representation of information that can be stored, transmitted or processed.
-
-Consider a banking transaction:
-
-```csharp
-public readonly record struct Transaction(
-    long TransactionId,
-    long AccountId,
-    decimal Amount,
-    DateTimeOffset Timestamp
-);
-```
-
-This representation contains four logically distinct fields.
-
-| Field         | Meaning                     |
-| ------------- | --------------------------- |
-| TransactionId | Transaction identifier      |
-| AccountId     | Associated account          |
-| Amount        | Monetary value              |
-| Timestamp     | Transaction occurrence time |
-
-However, a transaction record alone does not define how millions of transactions should be organized, searched, updated or retrieved.
-
-That is the responsibility of a data structure.
-
-## **2.4 What is a data structure?**
-
-A data structure is an organization of data together with the relationships, invariants and operations that allow that data to be accessed and manipulated.
-
-Examples include:
-
-| Data structure | Organization             | Typical application      |
-| -------------- | ------------------------ | ------------------------ |
-| Array          | Indexed sequence         | Transaction batches      |
-| Linked list    | Connected nodes          | Sequential collections   |
-| Stack          | Last-in, first-out       | Undo operations          |
-| Queue          | First-in, first-out      | Payment processing       |
-| Hash table     | Key-value associations   | Account lookup           |
-| Tree           | Hierarchical nodes       | Database indexes         |
-| Heap           | Priority-based hierarchy | Job scheduling           |
-| Graph          | Vertices and edges       | Fraud detection networks |
+- How elements are accessed.
+- How elements are inserted or removed.
+- The amount of memory required.
+- The efficiency of searching.
+- The cost of maintaining relationships.
+- The performance of sequential or random access.
 
 **Array**
 
-Indexed sequence
+Indexed sequential storage.
 
 **Linked list**
 
-Reference-connected nodes
+Elements connected by references.
 
-**Binary tree**
+**Tree**
 
-Hierarchical relationships
+Hierarchical organization.
 
 **Graph**
 
-Network relationships
+Relationships between entities.
 
-The fundamental engineering question is not simply which data structure is fastest.
+**Stack**
 
-It is:
+Last-In, First-Out access.
 
-**Which organization of data best supports the operations required by the workload, subject to correctness and resource constraints?**
+**Queue**
 
-## **2.5 What is an algorithm?**
+First-In, First-Out access.
 
-An algorithm is a precisely specified computational procedure that transforms valid inputs into the required outputs.
+### **2.3 Data structure operations**
 
-A conventional terminating algorithm has the following properties.
+| Operation | Description                                  |
+| --------- | -------------------------------------------- |
+| Access    | Retrieve an element by position or key       |
+| Search    | Locate an element satisfying a condition     |
+| Insert    | Add a new element                            |
+| Delete    | Remove an existing element                   |
+| Update    | Modify an element                            |
+| Traverse  | Visit elements systematically                |
+| Sort      | Reorganize elements according to an ordering |
+| Merge     | Combine data collections                     |
+| Aggregate | Compute a summary from multiple elements     |
 
-| Property      | Description                                   |
-| ------------- | --------------------------------------------- |
-| Input         | Receives zero or more defined inputs          |
-| Output        | Produces a defined result                     |
-| Definiteness  | Every operation has an unambiguous meaning    |
-| Effectiveness | Operations are computationally executable     |
-| Finiteness    | Terminates for every valid input              |
-| Correctness   | Produces results satisfying the specification |
+Different data structures optimize different operations.
 
-Long-running services and streaming systems may intentionally run indefinitely. Their individual processing operations can still be described using terminating algorithms.
+For example, an array supports efficient indexed access, whereas a linked list supports insertion after an already-known node without shifting subsequent elements.
 
-### **Example: Finding the maximum value**
+Neither structure is universally superior.
+
+### **2.4 What is an algorithm?**
+
+An algorithm is a precisely specified computational procedure that processes inputs to produce outputs satisfying a defined problem specification.
+
+Consider finding the maximum value in a sequence.
 
 ```plaintext
-ALGORITHM FindMaximum(A)
-
-    REQUIRE A is nonempty
-
-    maximum ← A[0]
-
-    FOR i ← 1 TO length(A) - 1
-        IF A[i] > maximum
-            maximum ← A[i]
-        END IF
-    END FOR
-
-    RETURN maximum
+Input:  [18, 7, 42, 11, 25]
+Output: 42
 ```
 
-This is an algorithm expressed in pseudocode.
+One possible algorithm is:
 
-It does not depend on C#, Python, Java or a particular CPU architecture.
+```plaintext
+1. Set maximum to the first element.
+2. Visit each remaining element.
+3. If the current element exceeds maximum:
+       Update maximum.
+4. Return maximum.
+```
 
-## **2.6 Algorithm versus program**
+The algorithm can be expressed mathematically, through pseudocode or in any suitable programming language.
 
-| Concept        | Meaning                                   |
-| -------------- | ----------------------------------------- |
-| Problem        | What must be solved                       |
-| Specification  | Conditions defining a valid solution      |
-| Algorithm      | Computational procedure                   |
-| Program        | Concrete executable implementation        |
-| Data structure | Organization supporting the procedure     |
-| Runtime        | Environment executing the program         |
-| Hardware       | Physical resources performing computation |
+### **2.5 Characteristics of classical algorithms**
 
-For example, linear search is an algorithm. A C# method implementing linear search is a program fragment. An array is the data structure being searched.
+An algorithm solving a finite-input computational problem generally requires:
 
-## **2.7 Abstract data types**
+| Characteristic | Meaning                              |
+| -------------- | ------------------------------------ |
+| Input          | A specified domain of valid inputs   |
+| Output         | A defined required result            |
+| Definiteness   | Computational steps are unambiguous  |
+| Effectiveness  | Operations can be carried out        |
+| Finiteness     | Execution terminates on valid inputs |
+| Correctness    | Output satisfies the specification   |
 
-An abstract data type (ADT) specifies logical behavior without requiring a particular physical implementation.
+Continuous services, interactive systems and streaming processors may run indefinitely. Their individual operations can still be specified and analyzed algorithmically.
 
-Consider the stack ADT.
+### **2.6 Problem versus algorithm versus program**
+
+**Computational problem**
+
+What must be solved?
+
+Find the maximum transaction amount.
+
+**Problem specification**
+
+What constitutes a valid result?
+
+Return an amount at least as large as every input amount.
+
+**Algorithm**
+
+How is the result computed?
+
+Scan the sequence while maintaining the maximum.
+
+**C# implementation**
+
+**Python implementation**
+
+The same problem can have multiple algorithms.
+
+The same algorithm can have multiple implementations.
+
+The same data structure can participate in multiple algorithms.
+
+### **2.7 Abstract Data Types (ADTs)**
+
+An abstract data type defines a mathematical or behavioral model of data and the operations permitted on it.
+
+It does not require a particular storage representation.
+
+Consider a stack:
 
 ```plaintext
 Stack<T>
 
-Operations:
-    Push(T)
-    Pop() → T
-    Peek() → T
-    IsEmpty() → Boolean
+Push(value)
+Pop()
+Peek()
+IsEmpty()
 ```
 
-Its defining behavior is last-in, first-out (LIFO).
+Its defining rule is Last-In, First-Out.
 
-An array-based stack and a linked-list-based stack expose equivalent logical operations but differ in memory allocation, locality, resizing and execution cost.
+| Abstract data type | Possible implementations         |
+| ------------------ | -------------------------------- |
+| Sequence           | Array, linked list               |
+| Stack              | Dynamic array, linked list       |
+| Queue              | Circular buffer, linked list     |
+| Map                | Hash table, balanced search tree |
+| Set                | Hash table, search tree, bitset  |
+| Priority queue     | Binary heap, sorted sequence     |
 
-This separation is one of the most important concepts in DSA engineering.
+**An ADT specifies what the operations mean. A data structure specifies how those operations are supported.**
 
-## **2.8 Computational thinking**
+### **2.8 Computational thinking**
 
-Computational thinking consists of several related problem-solving techniques.
+Computational thinking is the systematic transformation of problems into computational solutions.
 
-| Technique           | Meaning                                       | Banking example                                            |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------- |
-| Decomposition       | Break a complex problem into smaller problems | Separate transaction ingestion, validation and aggregation |
-| Abstraction         | Retain relevant information                   | Represent an account using its ID and balance              |
-| Pattern recognition | Identify recurring structures                 | Detect repeated account lookups                            |
-| Algorithm design    | Define computational steps                    | Aggregate transactions by account                          |
-| Evaluation          | Analyze correctness and efficiency            | Compare linear scans against indexed lookups               |
-| Generalization      | Reuse a solution across related problems      | Apply aggregation to balances, fees and payments           |
+It has four important components.
 
-These techniques are more fundamental than memorizing individual LeetCode patterns.
+| Component           | Definition                             | Banking example                                |
+| ------------------- | -------------------------------------- | ---------------------------------------------- |
+| Decomposition       | Divide a problem into smaller problems | Separate validation and aggregation            |
+| Pattern recognition | Identify recurring relationships       | Group transactions by account                  |
+| Abstraction         | Discard irrelevant details             | Represent monetary movement using signed cents |
+| Algorithm design    | Define computational steps             | Traverse and accumulate matching records       |
 
-# **Section 03 — Mathematical foundations**
+Consider a bank generating daily account summaries.
 
-Before implementing an algorithm, we need a mathematical way to describe the problem.
+```plaintext
+Daily account reporting
+├── Transaction ingestion
+├── Record validation
+├── Account identification
+├── Transaction aggregation
+├── Reconciliation
+└── Report generation
+```
 
-The roadmap specifies finite input domains, preconditions, postconditions and function composition as the mathematical foundations for Lesson 001.&#x20;
+We can study the aggregation algorithm in isolation without implementing database connectivity, networking, distributed orchestration or reporting infrastructure.
 
-dsa-engineering-master-roadmap.md
+This separation is a foundational engineering principle.
 
+## **03 — Mathematical foundations**
 
+### **3.1 Computational problems as mathematical functions**
 
-## **3.1 Sets**
-
-A set is an unordered collection of distinct elements.
-
-Suppose a bank has the following account identifiers:
-
-\\[ A=\\{1001,1002,1003,1004\\} \\]
-
-The cardinality of the set is:
-
-\\[ |A|=4 \\]
-
-Membership can be expressed as:
-
-\\[ 1002\in A \\]
-
-\\[ 9999\notin A \\]
-
-Sets provide the mathematical foundation for hash sets, membership testing, duplicate detection and relational operations.
-
-## **3.2 Sequences**
-
-Unlike a set, a sequence preserves order and allows duplicate values.
-
-\\[ X=(100,200,100,-50) \\]
-
-The length is:
-
-\\[ |X|=4 \\]
-
-Using zero-based indexing:
-
-\\[ X_0=100,\quad X_1=200,\quad X_2=100 \\]
-
-The distinction matters when processing financial transactions. Two transactions with the same amount may be entirely different transactions.
-
-Converting a transaction sequence into a set of amounts could accidentally remove legitimate transactions.
-
-| Property                  | Set           | Sequence         |
-| ------------------------- | ------------- | ---------------- |
-| Ordering                  | Not intrinsic | Preserved        |
-| Duplicate elements        | Not allowed   | Allowed          |
-| Positional indexing       | Not intrinsic | Defined          |
-| Typical C# representation | `HashSet<T>`  | `T[]`, `List<T>` |
-
-## **3.3 Cartesian products and records**
-
-A transaction can be mathematically represented as a tuple.
-
-\\[ t=(id,account,amount,time) \\]
-
-Its domain is a Cartesian product:
-
-\\[ T=I\times A\times M\times D \\]
-
-Where:
-
-- \\(I\\) represents transaction identifiers.
-- \\(A\\) represents account identifiers.
-- \\(M\\) represents monetary amounts.
-- \\(D\\) represents timestamps.
-
-A transaction batch containing \\(n\\) transactions belongs to:
-
-\\[ T^n \\]
-
-A variable-length transaction batch belongs to the set of finite sequences:
-
-\\[ T^\*=\bigcup\_{n=0}^{\infty}T^n \\]
-
-Every individual batch is finite, even though the mathematical collection of possible batches need not be finite.
-
-This mathematical model translates naturally into C# records, structs and collections.
-
-## **3.4 Functions**
-
-A function maps each element of an input domain to exactly one output in its codomain.
+A computational problem can often be represented as a function:
 
 \\[ f:X\rightarrow Y \\]
 
-For transaction aggregation:
-
-\\[ f:T^\*\rightarrow M \\]
-
-Define:
-
-\\[ f(B)=\sum\_{t\in B}amount(t) \\]
-
-For an empty transaction batch:
-
-\\[ f(())=0 \\]
-
-Zero is the additive identity.
-
-\\[ x+0=0+x=x \\]
-
-This property allows us to initialize an accumulator to zero before processing any transaction.
-
-## **3.5 Predicates**
-
-A predicate is a function that returns a Boolean value.
-
-\\[ P:T\rightarrow\\{true,false\\} \\]
-
-For example:
-
-\\[ P(t)=(account(t)=1001) \\]
-
-The predicate determines whether a transaction belongs to account 1001.
-
-C# representation:
-
-```csharp
-static bool BelongsToAccount(
-    Transaction transaction,
-    long accountId)
-{
-    return transaction.AccountId == accountId;
-}
-```
-
-Predicates are foundational to searching, filtering, validation, partitioning and database query execution.
-
-## **3.6 Function composition**
-
-Complex computations can be constructed by composing simpler functions.
-
-Suppose:
-
-\\[ f:T^\*\rightarrow T^\* \\]
-
-filters transactions belonging to a particular account.
-
-And:
-
-\\[ g:T^\*\rightarrow M \\]
-
-calculates the total transaction amount.
-
-The composed function is:
-
-\\[ h=g\circ f \\]
-
-Therefore:
-
-\\[ h(B)=g(f(B)) \\]
-
-You may recognize this from SQL query execution:
-
-```sql
-SELECT SUM(Amount)
-FROM Transactions
-WHERE AccountId = 1001;
-```
-
-The logical operation is selection followed by aggregation.
-
-A database engine can execute these operations separately or pipeline them together. The same principle applies when designing algorithms in C#.
-
-## **3.7 Preconditions and postconditions**
-
-A precondition defines what must be true before an algorithm executes.
-
-A postcondition defines what must be true after successful execution.
-
-For finding a maximum:
-
-\\[ Pre(A): |A|>0 \\]
-
-The postcondition is:
-
-\\[ Post(A,r): (r\in A)\land(\forall x\in A,\ x\leq r) \\]
-
-The returned value must exist in the input, and no input element may be greater than it.
-
-This is stronger than merely saying that the algorithm should return a large number.
-
-### **Hoare logic**
-
-An algorithm contract can be expressed using a Hoare triple:
-
-\\[ \\{P\\}\ C\ \\{Q\\} \\]
-
 Where:
 
-| Symbol  | Meaning                |
-| ------- | ---------------------- |
-| \\(P\\) | Precondition           |
-| \\(C\\) | Computation or command |
-| \\(Q\\) | Postcondition          |
+- \\(X\\) represents the valid input domain.
+- \\(Y\\) represents the output domain.
+- \\(f\\) defines the required relationship between input and output.
 
-For maximum search:
+For example, finding the maximum value of a nonempty sequence of integers:
 
-\\[ \\{|A|>0\\}\ FindMaximum(A)\ \\{r=\max(A)\\} \\]
-
-The specification describes what must be achieved without requiring a particular algorithm.
-
-# **Section 04 — Internal architecture and memory layout**
-
-## **4.1 From source code to CPU execution**
-
-An algorithm written in C# must eventually be translated into operations that a processor can execute.
-
-**C# source code**
-
-Classes, methods, loops and expressions
-
-**Roslyn compiler**
-
-Parsing, semantic analysis and compilation
-
-**CIL and metadata**
-
-Common Intermediate Language inside an assembly
-
-**.NET runtime / JIT**
-
-Native code generation and runtime services
-
-**Machine instructions**
-
-Loads, stores, arithmetic and branches
-
-**CPU and memory hierarchy**
-
-Registers, caches and main memory
-
-Typical JIT-based .NET execution path. Native AOT and precompiled code can use different paths.
-
-Consider this simple algorithm:
-
-```csharp
-static long Sum(int[] values)
-{
-    long total = 0;
-
-    for (int i = 0; i < values.Length; i++)
-    {
-        total += values[i];
-    }
-
-    return total;
-}
-```
-
-At the source-code level, it is a loop.
-
-At the hardware level, its execution involves reading memory, performing arithmetic, maintaining loop state and evaluating branches.
-
-## **4.2 Logical versus physical representation**
-
-Consider:
-
-```csharp
-int[] values = { 10, 20, 30, 40 };
-```
-
-Logically, the array is:
-
-\\[ A=(10,20,30,40) \\]
-
-Physically, a managed array is an object containing runtime metadata, its length and element storage.
-
-Conceptual CLR layout. Header sizes, alignment and local-variable placement are runtime-dependent.
-
-The integer element payload occupies:
-
-\\[ 4\times4=16\text{ bytes} \\]
-
-The entire managed object requires additional runtime metadata and potentially alignment padding.
-
-## **4.3 Array address calculation**
-
-For a contiguous array with fixed-size elements, the conceptual element address is:
-
-\\[ Address(A_i)=BaseAddress+i\times ElementSize \\]
-
-Assume a hypothetical payload base address of 1000 and an element size of four bytes.
-
-| Index | Calculation  | Address | Value |
-| ----- | ------------ | ------- | ----- |
-| 0     | 1000 + 0 × 4 | 1000    | 10    |
-| 1     | 1000 + 1 × 4 | 1004    | 20    |
-| 2     | 1000 + 2 × 4 | 1008    | 30    |
-| 3     | 1000 + 3 × 4 | 1012    | 40    |
-
-The address can be calculated directly without examining earlier elements.
-
-This is the basis for constant-time array indexing under the conventional computational model.
-
-Managed object addresses can change during garbage collection, so ordinary C# references should not be treated as permanent raw memory addresses.
-
-## **4.4 CPU memory hierarchy**
-
-| Component             | Illustrative access latency                            |
-| --------------------- | ------------------------------------------------------ |
-| CPU registers         | Often around one cycle or less for relevant operations |
-| L1 cache              | Approximately 3–5 cycles                               |
-| L2 cache              | Approximately 10–20 cycles                             |
-| L3 cache              | Approximately 30–70 cycles                             |
-| Main memory           | Approximately 50–150 ns                                |
-| NVMe SSD random reads | Often tens to hundreds of microseconds                 |
-
-These are illustrative hardware ranges, not measured values for your machine. Modern processors differ substantially.
-
-## **4.5 Why memory layout matters**
-
-Two algorithms can both have linear time complexity and still exhibit significantly different performance.
-
-**Contiguous array**
-
-Sequential access, predictable memory locality.
-
-**Scattered linked nodes**
-
-Pointer chasing and potentially poorer locality.
-
-Array traversal often benefits from spatial locality and hardware prefetching. Linked-list traversal can require dependent memory accesses.
-
-Both may be:
-
-\\[ \Theta(n) \\]
-
-But their actual execution times can differ because Big O does not describe every hardware-level cost.
-
-This is similar to database engineering, where sequential page scans and scattered page accesses can have different physical I/O costs despite processing comparable amounts of logical data.
-
-## **4.6 Value types and reference types in C#**
-
-| Property              | Value type                         | Reference type                            |
-| --------------------- | ---------------------------------- | ----------------------------------------- |
-| Examples              | `int`, `long`, `decimal`, `struct` | `class`, arrays, `string`                 |
-| Assignment            | Copies the value                   | Copies the reference                      |
-| Array element storage | Value stored inline                | Reference stored inline                   |
-| Nullability           | Requires nullable representation   | Can represent null                        |
-| Allocation            | Depends on containing context      | Objects normally use managed heap storage |
-
-A common misconception is that value types always live on the stack and reference types always live on the heap.
-
-Value types can be stored inside heap objects and arrays. Local variables may be held in CPU registers, stack slots or optimized away entirely.
-
-For DSA engineering, understanding representation and allocation is more useful than memorizing an oversimplified stack-versus-heap rule.
-
-# **Section 05 — Algorithm mechanics and execution diagrams**
-
-## **5.1 The fundamental computational operations**
-
-Most algorithms are constructed from a relatively small set of operations.
-
-| Operation  | Example                                |
-| ---------- | -------------------------------------- |
-| Read       | Read an array element                  |
-| Write      | Update a variable                      |
-| Compare    | Compare two account identifiers        |
-| Arithmetic | Add a transaction amount               |
-| Branch     | Choose an execution path               |
-| Repeat     | Process a sequence                     |
-| Allocate   | Create a collection                    |
-| Call       | Invoke another computational procedure |
-| Return     | Produce a result                       |
-
-Complex algorithms combine these operations into larger computational structures.
-
-## **5.2 Sequential execution**
-
-```csharp
-int a = 10;
-int b = 20;
-int c = a + b;
-```
-
-The logical state evolves as follows:
-
-| Step    | a  | b  | c  |
-| ------- | -- | -- | -- |
-| Initial | —  | —  | —  |
-| 1       | 10 | —  | —  |
-| 2       | 10 | 20 | —  |
-| 3       | 10 | 20 | 30 |
-
-A program can be modeled as a sequence of state transitions.
-
-\\[ S_0\rightarrow S_1\rightarrow S_2\rightarrow S_3 \\]
-
-More formally:
-
-\\[ S\_{k+1}=\delta(S_k) \\]
-
-Where \\(\delta\\) is the transition function.
-
-## **5.3 Conditional execution**
-
-Consider transaction classification.
-
-```csharp
-if (amount > 0)
-{
-    creditTotal += amount;
-}
-else if (amount < 0)
-{
-    debitTotal += -amount;
-}
-```
-
-\#chatgpt-mermaid-\_r_578\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_578\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_578\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_578\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_578\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_578\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_578\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_578\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_578\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_578\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_578\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_578\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_578\_ p{margin:0;}#chatgpt-mermaid-\_r_578\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_578\_ .label text,#chatgpt-mermaid-\_r_578\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ .node rect,#chatgpt-mermaid-\_r_578\_ .node circle,#chatgpt-mermaid-\_r_578\_ .node ellipse,#chatgpt-mermaid-\_r_578\_ .node polygon,#chatgpt-mermaid-\_r_578\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .rough-node .label text,#chatgpt-mermaid-\_r_578\_ .node .label text,#chatgpt-mermaid-\_r_578\_ .image-shape .label,#chatgpt-mermaid-\_r_578\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_578\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .rough-node .label,#chatgpt-mermaid-\_r_578\_ .node .label,#chatgpt-mermaid-\_r_578\_ .image-shape .label,#chatgpt-mermaid-\_r_578\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_578\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_578\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_578\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_578\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_578\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_578\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_578\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_578\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_578\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_578\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_578\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_578\_ .icon-shape,#chatgpt-mermaid-\_r_578\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_578\_ .icon-shape p,#chatgpt-mermaid-\_r_578\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_578\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_578\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_578\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_578\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_578\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_578\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_578\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_578\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_578\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_578\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_578\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_578\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_578\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_578\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_578\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_578\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_578\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .node rect,#chatgpt-mermaid-\_r_578\_ .node circle,#chatgpt-mermaid-\_r_578\_ .node ellipse,#chatgpt-mermaid-\_r_578\_ .node polygon,#chatgpt-mermaid-\_r_578\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_578\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_578\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_578\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_578\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_578\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Read transaction amountAmount positive?Increase credit totalAmount negative?Increase debit totalNo balance changeContinue processingYesNoYesNo
-
-A conditional introduces alternative state transitions depending on the input.
-
-## **5.4 Iterative execution**
-
-A loop repeatedly executes a computational procedure until a termination condition is reached.
-
-```csharp
-long total = 0;
-
-for (int i = 0; i < values.Length; i++)
-{
-    total += values[i];
-}
-```
-
-The state consists of:
-
-\\[ S=(i,total) \\]
-
-The transition is:
-
-\\[ (i,total)\rightarrow(i+1,total+A_i) \\]
-
-The termination condition is:
-
-\\[ i=n \\]
-
-This simple model will later help us understand loop invariants, recursion, dynamic programming and state machines.
-
-## **5.5 Interactive algorithm execution**
-
-The following visualization demonstrates a sequential aggregation algorithm.
-
-### **Transaction aggregation — step-by-step**
-
-[0]
-
-100
-
-[1]
-
-250
-
-[2]
-
--50
-
-[3]
-
-400
-
-[4]
-
--100
-
-Index i
-
-# **0**
-
-Accumulator
-
-# **0**
-
-Processed
-
-# **0/5**
-
-\\[ total=0+(100)=100 \\]
-
-Next state transition
-
-&#x20;Reset PreviousNext&#x20;
-
-Blue = next element; green = processed elements.
-
-# **Section 06 — Step-by-step worked examples**
-
-## **6.1 Example A — Linear search**
-
-Suppose a bank has the following account identifiers:
-
-\\[ A=[1001,1007,1020,1035,1048] \\]
-
-We need to locate account 1035.
-
-The algorithm examines elements sequentially until it finds a matching identifier.
-
-```csharp
-public static int FindAccount(
-    ReadOnlySpan<long> accounts,
-    long target)
-{
-    for (int i = 0; i < accounts.Length; i++)
-    {
-        if (accounts[i] == target)
-        {
-            return i;
-        }
-    }
-
-    return -1;
-}
-```
-
-### **Linear search simulator**
-
-Target account ID1035 — Fourth element
-
-0
-
-1001
-
-1
-
-1007
-
-2
-
-1020
-
-3
-
-1035
-
-4
-
-1048
-
-Comparisons
-
-# **0**
-
-Result
-
-## **Searching**
-
-ResetExecute next comparison
-
-### **Execution trace**
-
-| Iteration | Index | Current value | Comparison | Action   |
-| --------- | ----- | ------------- | ---------- | -------- |
-| 1         | 0     | 1001          | Not equal  | Continue |
-| 2         | 1     | 1007          | Not equal  | Continue |
-| 3         | 2     | 1020          | Not equal  | Continue |
-| 4         | 3     | 1035          | Equal      | Return 3 |
-
-Four comparisons are required.
-
-If the target is absent, all five elements must be examined.
-
-## **6.2 Example B — Finding the maximum transaction**
-
-Input:
-
-\\[ A=[120,450,80,900,300] \\]
-
-The algorithm maintains the largest value encountered so far.
-
-```csharp
-public static decimal FindMaximum(
-    ReadOnlySpan<decimal> amounts)
-{
-    if (amounts.IsEmpty)
-    {
-        throw new ArgumentException(
-            "At least one amount is required.");
-    }
-
-    decimal maximum = amounts[0];
-
-    for (int i = 1; i < amounts.Length; i++)
-    {
-        if (amounts[i] > maximum)
-        {
-            maximum = amounts[i];
-        }
-    }
-
-    return maximum;
-}
-```
-
-### **Maximum-value execution trace**
-
-Input valuesMaximum so far
-
-| Step           | Current value | Previous maximum | New maximum |
-| -------------- | ------------- | ---------------- | ----------- |
-| Initialization | 120           | —                | 120         |
-| 1              | 450           | 120              | 450         |
-| 2              | 80            | 450              | 450         |
-| 3              | 900           | 450              | 900         |
-| 4              | 300           | 900              | 900         |
-
-Result:
-
-\\[ \max(A)=900 \\]
-
-Exactly four comparisons are required.
-
-## **6.3 Example C — Account-specific aggregation**
-
-Consider the following transactions.
-
-| Transaction | Account | Amount |
-| ----------- | ------- | ------ |
-| T1          | A       | 100    |
-| T2          | B       | 250    |
-| T3          | A       | -50    |
-| T4          | A       | 400    |
-| T5          | B       | -100   |
-
-We need the net transaction amount for account A.
-
-The mathematical specification is:
-
-\\[ Total(A)=\sum\_{i=0}^{n-1} \begin{cases} amount(t_i),&account(t_i)=A\\\ 0,&otherwise \end{cases} \\]
-
-The execution trace is:
-
-| Step    | Account | Amount | Included? | Running total |
-| ------- | ------- | ------ | --------- | ------------- |
-| Initial | —       | —      | —         | 0             |
-| 1       | A       | 100    | Yes       | 100           |
-| 2       | B       | 250    | No        | 100           |
-| 3       | A       | -50    | Yes       | 50            |
-| 4       | A       | 400    | Yes       | 450           |
-| 5       | B       | -100   | No        | 450           |
-
-Final result:
-
-\\[ Total(A)=450 \\]
-
-Notice that filtering and aggregation can be performed in a single traversal. There is no need to allocate a second array containing the matching transactions.
-
-This is an early example of algorithm optimization through eliminating unnecessary intermediate data structures.
-
-# **Section 07 — Correctness proofs and invariants**
-
-## **7.1 What is algorithm correctness?**
-
-An algorithm is correct if it produces a result satisfying its specification for every valid input.
-
-Testing a few inputs provides evidence, but it does not mathematically establish correctness for every possible input.
-
-Correctness consists of two major properties.
-
-| Property            | Meaning                                                             |
-| ------------------- | ------------------------------------------------------------------- |
-| Partial correctness | If the algorithm terminates, the result satisfies the specification |
-| Termination         | The algorithm eventually finishes for valid inputs                  |
-| Total correctness   | Partial correctness and termination both hold                       |
-
-## **7.2 Loop invariants**
-
-A loop invariant is a property that remains true at a designated point during every iteration.
-
-Consider:
-
-```csharp
-long total = 0;
-
-for (int i = 0; i < values.Length; i++)
-{
-    total += values[i];
-}
-```
-
-At the beginning of iteration \\(i\\), the invariant is:
-
-\\[ total=\sum\_{k=0}^{i-1}A_k \\]
-
-The accumulator contains the sum of all elements processed so far.
-
-A loop invariant proof consists of initialization, maintenance and termination.
-
-### **Initialization**
-
-Before the first iteration:
-
-\\[ i=0 \\]
-
-No elements have been processed.
-
-\\[ total=0=\sum\_{k=0}^{-1}A_k \\]
-
-The empty sum is defined as zero.
-
-Therefore, the invariant initially holds.
-
-### **Maintenance**
-
-Assume the invariant holds at the beginning of iteration \\(i\\):
-
-\\[ total=\sum\_{k=0}^{i-1}A_k \\]
-
-The loop executes:
-
-\\[ total'=total+A_i \\]
-
-Substituting the invariant:
-
-\\[ total'=\sum\_{k=0}^{i-1}A_k+A_i \\]
-
-Therefore:
-
-\\[ total'=\sum\_{k=0}^{i}A_k \\]
-
-The index is then incremented:
-
-\\[ i'=i+1 \\]
-
-Hence:
-
-\\[ total'=\sum\_{k=0}^{i'-1}A_k \\]
-
-The invariant is preserved.
-
-### **Termination**
-
-The loop terminates when:
-
-\\[ i=n \\]
-
-By the invariant:
-
-\\[ total=\sum\_{k=0}^{n-1}A_k \\]
-
-This is exactly the required postcondition.
-
-## **7.3 Proving termination**
-
-Define a loop variant:
-
-\\[ V(i)=n-i \\]
-
-At the beginning of the loop:
-
-\\[ V(0)=n \\]
-
-Every iteration reduces the variant by one:
-
-\\[ V(i+1)=V(i)-1 \\]
-
-The variant cannot decrease indefinitely because it is a nonnegative integer during valid loop execution.
-
-Therefore, the loop terminates.
-
-Combining the invariant proof with the termination proof establishes total correctness under the assumed arithmetic and input contracts.
-
-## **7.4 Correctness of maximum search**
-
-The invariant for maximum search is:
-
-\\[ maximum=\max(A_0,A_1,\ldots,A\_{i-1}) \\]
-
-Initialization uses:
-
-\\[ maximum=A_0 \\]
-
-Maintenance compares the next element with the current maximum.
-
-\\[ maximum'=\max(maximum,A_i) \\]
-
-At termination:
-
-\\[ maximum=\max(A_0,\ldots,A\_{n-1}) \\]
-
-This proves the result satisfies the specification.
-
-## **7.5 Counterexamples**
-
-Consider an incorrect implementation.
-
-```csharp
-static int IncorrectMaximum(int[] values)
-{
-    int maximum = 0;
-
-    foreach (int value in values)
-    {
-        if (value > maximum)
-        {
-            maximum = value;
-        }
-    }
-
-    return maximum;
-}
-```
-
-For the input:
-
-\\[ A=[-10,-20,-5] \\]
-
-The algorithm returns zero.
-
-However:
-
-\\[ \max(A)=-5 \\]
-
-The initialization violates the required invariant because zero does not necessarily belong to the input.
-
-One valid counterexample is sufficient to demonstrate that an algorithm is not correct for all valid inputs.
-
-## **7.6 Mathematical correctness versus machine arithmetic**
-
-Consider:
-
-```csharp
-int result = int.MaxValue + 1;
-```
-
-As written with constant operands, this normally produces a compile-time overflow error. With runtime operands in an unchecked context, integer overflow can wrap around.
-
-Mathematical integers do not have the same fixed-width limitation.
-
-For example:
-
-\\[ 2^{31}-1+1=2^{31} \\]
-
-But \\(2^{31}\\) cannot be represented by a signed 32-bit integer.
-
-Use explicit overflow handling when required:
-
-```csharp
-int result = checked(value + 1);
-```
-
-A correctness proof using mathematical integers must account for the actual numeric representation used by the implementation.
-
-This is especially important in financial software.
-
-# **Section 08 — Time and space complexity analysis**
-
-## **8.1 Why complexity analysis is necessary**
-
-An algorithm that performs well with ten records may be unsuitable for ten million records.
-
-We need a mathematical model describing how computational resource requirements grow as input size increases.
-
-Let:
-
-\\[ n=|A| \\]
-
-Then:
-
-\\[ T(n)=\text{computational time cost} \\]
-
-\\[ S(n)=\text{space requirement} \\]
-
-We will formally study asymptotic analysis in Lessons 009–016. For now, we introduce the engineering intuition.
-
-## **8.2 Constant-time complexity**
-
-```csharp
-static int First(int[] values)
-{
-    return values[0];
-}
-```
-
-Assuming a valid nonempty array and conventional constant-cost indexing:
-
-\\[ T(n)=c \\]
-
-Therefore:
-
-\\[ T(n)=\Theta(1) \\]
-
-The number of elements in the array does not determine the number of accesses required by this method.
-
-## **8.3 Linear-time complexity**
-
-```csharp
-static long Sum(int[] values)
-{
-    long total = 0;
-
-    for (int i = 0; i < values.Length; i++)
-    {
-        total += values[i];
-    }
-
-    return total;
-}
-```
-
-The loop executes \\(n\\) times.
-
-Under a simplified unit-cost model:
-
-| Operation                  | Count |
-| -------------------------- | ----- |
-| Accumulator initialization | 1     |
-| Index initialization       | 1     |
-| Loop condition             | n + 1 |
-| Array element access       | n     |
-| Addition                   | n     |
-| Accumulator assignment     | n     |
-| Index increment            | n     |
-| Return                     | 1     |
-
-Total modeled operations:
-
-\\[ T(n)=5n+4 \\]
-
-The precise coefficient depends on the chosen cost model. This is not a count of actual machine instructions.
-
-The growth rate is:
-
-\\[ T(n)=\Theta(n) \\]
-
-## **8.4 Quadratic-time complexity**
-
-Consider comparing every transaction against every other transaction.
-
-```csharp
-for (int i = 0; i < n; i++)
-{
-    for (int j = 0; j < n; j++)
-    {
-        Compare(i, j);
-    }
-}
-```
-
-The comparison operation executes:
-
-\\[ n\times n=n^2 \\]
-
-Therefore:
-
-\\[ T(n)=\Theta(n^2) \\]
-
-If each unordered pair is examined only once:
-
-```csharp
-for (int i = 0; i < n; i++)
-{
-    for (int j = i + 1; j < n; j++)
-    {
-        Compare(i, j);
-    }
-}
-```
-
-The operation count is:
-
-\\[ (n-1)+(n-2)+\cdots+1 \\]
-
-Using the arithmetic-series formula:
-
-\\[ C(n)=\frac{n(n-1)}{2} \\]
-
-The complexity remains:
-
-\\[ \Theta(n^2) \\]
-
-The second implementation performs approximately half as many comparisons for large \\(n\\), but the asymptotic growth class is unchanged.
-
-## **8.5 Complexity growth visualization**
-
-### **Algorithm growth-rate explorer**
-
-Input size (n)
-
-# **1,000**
-
-O(1) — Constant
-
-1
-
-O(log n) — Logarithmic
-
-10
-
-O(n) — Linear
-
-1,000
-
-O(n log n) — Linearithmic
-
-9,966
-
-O(n²) — Quadratic
-
-1,000,000
-
-Logarithmic bar scale. Values illustrate representative growth functions rather than measured instruction counts.
-
-## **8.6 Growth curves**
-
-ConstantLogarithmicLinearn log nQuadratic
-
-07001.4K2.1K2.8K151020304050
-
-The quadratic function grows much more rapidly than the linear and logarithmic functions.
-
-## **8.7 Enterprise-scale worked calculation**
-
-Assume a banking system processes one million transactions.
-
-\\[ n=1,000,000 \\]
-
-| Growth function | Representative operations |
-| --------------- | ------------------------- |
-| 1               | 1                         |
-| log₂ n          | \~20                      |
-| n               | 1,000,000                 |
-| n log₂ n        | \~19,931,569              |
-| n²              | 1,000,000,000,000         |
-| n(n−1)/2        | 499,999,500,000           |
-
-Assume a hypothetical execution rate of 100 million modeled operations per second.
-
-For linear processing:
-
-\\[ T=\frac{10^6}{10^8}=0.01\ seconds \\]
-
-For quadratic processing:
-
-\\[ T=\frac{10^{12}}{10^8}=10,000\ seconds \\]
-
-That is approximately 2 hours and 47 minutes.
-
-These are theoretical estimates. Actual execution depends on memory access, instruction cost, runtime overhead and hardware capabilities.
-
-## **8.8 Best, worst and average cases**
-
-For linear search:
-
-| Case                                               | Comparisons | Complexity |
-| -------------------------------------------------- | ----------- | ---------- |
-| Best case                                          | 1           | Θ(1)       |
-| Worst case                                         | n           | Θ(n)       |
-| Average successful search, uniform target position | (n + 1)/2   | Θ(n)       |
-| Unsuccessful search                                | n           | Θ(n)       |
-
-Big O does not inherently mean worst case. It describes an asymptotic upper bound on whichever cost function is being analyzed.
-
-Similarly, Big Omega is a lower bound, not automatically the best case.
-
-We will formally distinguish these concepts in Lesson 011.
-
-## **8.9 Space complexity**
-
-Consider an algorithm that copies an input array.
-
-```csharp
-static int[] Copy(int[] source)
-{
-    int[] result = new int[source.Length];
-
-    for (int i = 0; i < source.Length; i++)
-    {
-        result[i] = source[i];
-    }
-
-    return result;
-}
-```
-
-The returned array requires:
-
-\\[ 4n\text{ bytes} \\]
-
-of element payload for 32-bit integers.
-
-The output-space complexity is:
-
-\\[ \Theta(n) \\]
-
-Excluding the input and returned output, the auxiliary space used by the loop is:
-
-\\[ \Theta(1) \\]
-
-This distinction is important.
-
-| Space category    | Meaning                               |
-| ----------------- | ------------------------------------- |
-| Input space       | Memory occupied by input data         |
-| Output space      | Memory required for the result        |
-| Auxiliary space   | Additional working memory             |
-| Peak memory       | Maximum simultaneously live memory    |
-| Allocation volume | Total allocated memory over execution |
-
-An algorithm may have constant auxiliary space while still returning a large output.
-
-# **Section 09 — C# implementation from scratch**
-
-## **9.1 MiniDSA Lesson 001 design**
-
-Our first implementation will separate the banking domain model from storage and algorithmic operations.
-
-The goal is not to build a production banking system. It is to establish a small, deterministic computational model.
-
-\#chatgpt-mermaid-\_r_5bn\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_5bn\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_5bn\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_5bn\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_5bn\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_5bn\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_5bn\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_5bn\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_5bn\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_5bn\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5bn\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5bn\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_5bn\_ p{margin:0;}#chatgpt-mermaid-\_r_5bn\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_5bn\_ .label text,#chatgpt-mermaid-\_r_5bn\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ .node rect,#chatgpt-mermaid-\_r_5bn\_ .node circle,#chatgpt-mermaid-\_r_5bn\_ .node ellipse,#chatgpt-mermaid-\_r_5bn\_ .node polygon,#chatgpt-mermaid-\_r_5bn\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .rough-node .label text,#chatgpt-mermaid-\_r_5bn\_ .node .label text,#chatgpt-mermaid-\_r_5bn\_ .image-shape .label,#chatgpt-mermaid-\_r_5bn\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_5bn\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .rough-node .label,#chatgpt-mermaid-\_r_5bn\_ .node .label,#chatgpt-mermaid-\_r_5bn\_ .image-shape .label,#chatgpt-mermaid-\_r_5bn\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_5bn\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_5bn\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5bn\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5bn\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_5bn\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_5bn\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_5bn\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_5bn\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_5bn\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_5bn\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5bn\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_5bn\_ .icon-shape,#chatgpt-mermaid-\_r_5bn\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_5bn\_ .icon-shape p,#chatgpt-mermaid-\_r_5bn\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_5bn\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_5bn\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_5bn\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_5bn\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_5bn\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_5bn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_5bn\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_5bn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_5bn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5bn\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_5bn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5bn\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_5bn\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_5bn\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_5bn\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_5bn\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .node rect,#chatgpt-mermaid-\_r_5bn\_ .node circle,#chatgpt-mermaid-\_r_5bn\_ .node ellipse,#chatgpt-mermaid-\_r_5bn\_ .node polygon,#chatgpt-mermaid-\_r_5bn\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_5bn\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_5bn\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_5bn\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_5bn\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5bn\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}BankTransaction domainmodelTransaction sequencePure algorithm operationsNet amountAccount aggregationTransaction searchBatch summarySoftware validation
-
-The code will use modern C# and .NET 8 or later.
-
-## **9.2 Project structure**
-
-```plaintext
-MiniDSA/
-├── MiniDSA.sln
-├── src/
-│   └── MiniDSA.Core/
-│       ├── Domain/
-│       │   └── BankTransaction.cs
-│       └── Algorithms/
-│           ├── TransactionAlgorithms.cs
-│           └── BatchSummary.cs
-├── tests/
-│   └── MiniDSA.Tests/
-│       └── TransactionAlgorithmsTests.cs
-├── labs/
-│   └── MiniDSA.Labs/
-│       └── Program.cs
-└── docs/
-    └── lesson-001.md
-```
-
-This is the initial proposed project structure. The formal repository skeleton and CI integration are completed later in Lesson 008.
-
-## **9.3 Domain model**
-
-`BankTransaction.cs`
-
-```csharp
-namespace MiniDSA.Core.Domain;
-
-public readonly record struct BankTransaction(
-    long TransactionId,
-    long AccountId,
-    long AmountInMinorUnits
-);
-```
-
-We use a signed 64-bit integer to represent amounts in minor currency units.
-
-For example, for a currency with two decimal places:
-
-```plaintext
-100.00  →  10000
--50.00  →  -5000
-```
-
-Benefits include exact integer addition, deterministic arithmetic and explicit overflow handling.
-
-Production financial systems must additionally model currency, scale, rounding rules, transaction status, timestamps and accounting semantics. Our educational model assumes one currency with a fixed minor-unit scale.
-
-## **9.4 Batch summary**
-
-`BatchSummary.cs`
-
-```csharp
-namespace MiniDSA.Core.Algorithms;
-
-public readonly record struct BatchSummary(
-    int TransactionCount,
-    long CreditTotal,
-    long DebitTotal,
-    long NetAmount
-);
-```
-
-The intended relationship is:
-
-\\[ NetAmount=CreditTotal-DebitTotal \\]
-
-Credit and debit totals are represented as nonnegative magnitudes.
-
-## **9.5 Algorithm implementation**
-
-`TransactionAlgorithms.cs`
-
-```csharp
-using MiniDSA.Core.Domain;
-
-namespace MiniDSA.Core.Algorithms;
-
-public static class TransactionAlgorithms
-{
-    public static long Sum(
-        ReadOnlySpan<BankTransaction> transactions)
-    {
-        long total = 0;
-
-        foreach (ref readonly var transaction in transactions)
-        {
-            total = checked(
-                total + transaction.AmountInMinorUnits);
-        }
-
-        return total;
-    }
-
-    public static long SumByAccount(
-        ReadOnlySpan<BankTransaction> transactions,
-        long accountId)
-    {
-        long total = 0;
-
-        foreach (ref readonly var transaction in transactions)
-        {
-            if (transaction.AccountId == accountId)
-            {
-                total = checked(
-                    total + transaction.AmountInMinorUnits);
-            }
-        }
-
-        return total;
-    }
-
-    public static int FindTransaction(
-        ReadOnlySpan<BankTransaction> transactions,
-        long transactionId)
-    {
-        for (int i = 0; i < transactions.Length; i++)
-        {
-            if (transactions[i].TransactionId
-                == transactionId)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    public static BatchSummary Summarize(
-        ReadOnlySpan<BankTransaction> transactions)
-    {
-        long credits = 0;
-        long debits = 0;
-
-        foreach (ref readonly var transaction in transactions)
-        {
-            long amount = transaction.AmountInMinorUnits;
-
-            if (amount > 0)
-            {
-                credits = checked(credits + amount);
-            }
-            else if (amount < 0)
-            {
-                debits = checked(debits - amount);
-            }
-        }
-
-        return new BatchSummary(
-            transactions.Length,
-            credits,
-            debits,
-            checked(credits - debits));
-    }
-}
-```
-
-## **9.6 Implementation design analysis**
-
-| Design decision             | Reason                                                  |
-| --------------------------- | ------------------------------------------------------- |
-| `readonly record struct`    | Small immutable value representation                    |
-| `ReadOnlySpan<T>`           | Read-only view over contiguous elements                 |
-| Static methods              | Explicit computational operations without object state  |
-| `checked` arithmetic        | Detect arithmetic overflow                              |
-| `ref readonly` iteration    | Avoid unnecessary value copies at the source-code level |
-| No LINQ in core algorithms  | Expose actual traversal mechanics                       |
-| No mutable global variables | Improve determinism and testability                     |
-
-`ReadOnlySpan<T>` prevents writes through that particular view. It does not guarantee that another reference or thread cannot modify the underlying array.
-
-Our algorithms therefore assume that the input remains stable throughout execution.
-
-## **9.7 Algorithm contracts**
-
-| Method            | Preconditions                                             | Postconditions                              |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------- |
-| `Sum`             | Stable input; intermediate totals fit in `long`           | Returns sum of all amounts                  |
-| `SumByAccount`    | Stable input; intermediate totals fit in `long`           | Returns sum for matching account            |
-| `FindTransaction` | Stable input                                              | Returns first matching index or −1          |
-| `Summarize`       | Credit/debit totals and required arithmetic fit in `long` | Returns count, credit, debit and net totals |
-
-The arithmetic restrictions are intentional. If an intermediate value exceeds the numeric range, the implementation throws an exception rather than silently producing an incorrect financial result.
-
-## **9.8 Execution program**
-
-```csharp
-using MiniDSA.Core.Domain;
-using MiniDSA.Core.Algorithms;
-
-BankTransaction[] transactions =
-[
-    new(1, 1001,  10_000),
-    new(2, 1002,  25_000),
-    new(3, 1001,  -5_000),
-    new(4, 1001,  40_000),
-    new(5, 1002, -10_000)
-];
-
-long net = TransactionAlgorithms.Sum(transactions);
-
-long accountNet = TransactionAlgorithms.SumByAccount(
-    transactions,
-    1001);
-
-int index = TransactionAlgorithms.FindTransaction(
-    transactions,
-    4);
-
-BatchSummary summary =
-    TransactionAlgorithms.Summarize(transactions);
-
-Console.WriteLine($"Net amount: {net}");
-Console.WriteLine($"Account 1001: {accountNet}");
-Console.WriteLine($"Transaction index: {index}");
-Console.WriteLine($"Count: {summary.TransactionCount}");
-Console.WriteLine($"Credits: {summary.CreditTotal}");
-Console.WriteLine($"Debits: {summary.DebitTotal}");
-Console.WriteLine($"Summary net: {summary.NetAmount}");
-```
-
-Expected output:
-
-```plaintext
-Net amount: 60000
-Account 1001: 45000
-Transaction index: 3
-Count: 5
-Credits: 75000
-Debits: 15000
-Summary net: 60000
-```
-
-## **9.9 Implementation complexity**
-
-| Algorithm         | Time complexity       | Auxiliary space |
-| ----------------- | --------------------- | --------------- |
-| `Sum`             | Θ(n)                  | Θ(1)            |
-| `SumByAccount`    | Θ(n)                  | Θ(1)            |
-| `FindTransaction` | Best Θ(1), worst Θ(n) | Θ(1)            |
-| `Summarize`       | Θ(n)                  | Θ(1)            |
-
-Each algorithm traverses the input at most once and uses a fixed number of additional variables.
-
-# **Section 10 — C# implementation alternatives**
-
-Since you explicitly requested C# for this lesson, we will use this section to compare alternative C# implementations instead of introducing Python.
-
-## **10.1 Imperative implementation**
-
-```csharp
-long total = 0;
-
-foreach (var transaction in transactions)
-{
-    if (transaction.AccountId == accountId)
-    {
-        total = checked(
-            total + transaction.AmountInMinorUnits);
-    }
-}
-```
-
-The traversal and state transitions are explicit.
-
-## **10.2 LINQ implementation**
-
-```csharp
-long total = transactions
-    .Where(t => t.AccountId == accountId)
-    .Sum(t => t.AmountInMinorUnits);
-```
-
-LINQ provides a declarative representation of the same logical computation.
-
-The `Where` operation is deferred in ordinary LINQ-to-Objects execution. `Sum` consumes the resulting sequence.
-
-A separate filtered array is not required.
-
-## **10.3 Materialized intermediate collection**
-
-```csharp
-BankTransaction[] filtered = transactions
-    .Where(t => t.AccountId == accountId)
-    .ToArray();
-
-long total = filtered.Sum(
-    t => t.AmountInMinorUnits);
-```
-
-Here, the matching transactions are explicitly materialized.
-
-If \\(k\\) transactions match the predicate:
-
-\\[ T(n,k)=\Theta(n+k) \\]
-
-Since:
-
-\\[ 0\leq k\leq n \\]
-
-The overall time complexity is:
-
-\\[ \Theta(n) \\]
-
-However, auxiliary space increases to:
-
-\\[ \Theta(k) \\]
-
-**Fused traversal**
-
-Input array
-
-Filter + sum
-
-Scalar result
-
-Θ(1) auxiliary space
-
-**Materialized traversal**
-
-Input array
-
-Filter
-
-Intermediate array
-
-Sum
-
-Scalar result
-
-Θ(k) auxiliary space
-
-## **10.4 Comparison**
-
-| Property                | Explicit loop | Deferred LINQ                             | Materialized LINQ |
-| ----------------------- | ------------- | ----------------------------------------- | ----------------- |
-| Time complexity         | Θ(n)          | Θ(n)                                      | Θ(n)              |
-| Auxiliary space         | Θ(1)          | Generally Θ(1) for this pipeline          | Θ(k)              |
-| Intermediate collection | None          | None required                             | Yes               |
-| Control over traversal  | High          | Abstracted                                | Abstracted        |
-| Readability             | Explicit      | Concise                                   | Concise           |
-| Allocation behavior     | Predictable   | Runtime-dependent iterator/delegate costs | Array allocation  |
-
-Do not assume that LINQ is always slow or that explicit loops are always superior. Modern .NET includes many optimizations.
-
-The correct engineering approach is to understand the implementation and benchmark the actual workload.
-
-# **Section 11 — Runtime internals and source-code investigation**
-
-## **11.1 Managed arrays**
-
-C# arrays are supported by the CLR and derive from `System.Array`.
-
-The runtime provides array length information, type information, element storage and bounds checking.
-
-Consider:
-
-```csharp
-int value = array[index];
-```
-
-The runtime must preserve the semantics that an invalid index causes an exception.
-
-A simplified conceptual sequence is:
-
-```plaintext
-1. Verify the array reference.
-2. Verify index is within bounds.
-3. Calculate the element address.
-4. Read the element.
-5. Return the value.
-```
-
-The JIT compiler may eliminate redundant bounds checks when it can prove an index is valid.
-
-## **11.2 Simplified CIL representation**
-
-For:
-
-```csharp
-static int Get(int[] array, int index)
-{
-    return array[index];
-}
-```
-
-A representative CIL sequence is:
-
-```plaintext
-ldarg.0
-ldarg.1
-ldelem.i4
-ret
-```
-
-| Instruction | Meaning                     |
-| ----------- | --------------------------- |
-| `ldarg.0`   | Load first argument         |
-| `ldarg.1`   | Load second argument        |
-| `ldelem.i4` | Load a 32-bit array element |
-| `ret`       | Return result               |
-
-The exact emitted instructions depend on compiler settings and implementation details.
-
-## **11.3 Illustrative machine-level execution**
-
-A sequential integer summation loop might conceptually translate to:
-
-```asm
-loop:
-    load    value, [base + index * 4]
-    add     total, value
-    add     index, 1
-    compare index, length
-    branch  loop_if_less
-```
-
-This is architecture-neutral illustrative assembly, not actual disassembly from a compiled C# program.
-
-A real JIT compiler may use different registers, instruction sequences, vectorization or loop transformations.
-
-## **11.4 Span internals**
-
-`ReadOnlySpan<T>` is a stack-only byref-like value type representing a contiguous region of memory.
-
-Conceptually:
-
-Example:
-
-```csharp
-int[] values = { 10, 20, 30, 40, 50 };
-
-ReadOnlySpan<int> span = values.AsSpan(1, 3);
-```
-
-The span provides access to:
-
-```plaintext
-20, 30, 40
-```
-
-without allocating a new array for those elements.
-
-## **11.5 Official runtime source references**
-
-| Component                | Source                                                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| System.Array             | [Array.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Array.cs?utm_source=chatgpt.com)                               |
-| Span                     | [Span.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Span.cs?utm_source=chatgpt.com)                                 |
-| ReadOnlySpan             | [ReadOnlySpan.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/ReadOnlySpan.cs?utm_source=chatgpt.com)                 |
-| Dynamic array collection | [List.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/List.cs?utm_source=chatgpt.com)             |
-| Hash table collection    | [Dictionary.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/Dictionary.cs?utm_source=chatgpt.com) |
-| JIT compiler             | [CoreCLR JIT source](https://github.com/dotnet/runtime/tree/main/src/coreclr/jit?utm_source=chatgpt.com)                                                              |
-
-For reproducible source-code investigation, use the Git tag corresponding to your installed runtime instead of relying permanently on the changing `main` branch.
-
-# **Section 12 — Engineering trade-offs and decision matrices**
-
-## **12.1 Data structures must match workloads**
-
-Suppose a banking application stores one million account records.
-
-The application performs frequent account lookup, sequential reporting, insertion and deletion.
-
-Different representations provide different performance characteristics.
-
-| Operation           | Unsorted array            | Sorted array | Hash table               | Balanced BST  |
-| ------------------- | ------------------------- | ------------ | ------------------------ | ------------- |
-| Key lookup          | O(n)                      | O(log n)     | Expected O(1)            | O(log n)      |
-| Positional access   | O(1)                      | O(1)         | Not intrinsic            | Not intrinsic |
-| Ordered traversal   | Requires sorting          | O(n)         | Requires sorting         | O(n)          |
-| Arbitrary insertion | O(n) if shifting required | O(n)         | Expected amortized O(1)  | O(log n)      |
-| Arbitrary deletion  | O(n) if shifting required | O(n)         | Expected O(1)            | O(log n)      |
-| Range queries       | O(n)                      | O(log n + k) | Generally O(n)           | O(log n + k)  |
-| Memory locality     | Good                      | Good         | Implementation-dependent | Often weaker  |
-
-Hash-table performance assumes suitable hashing and load management. Worst-case lookup can degrade to linear time.
-
-The balanced-tree bounds assume that the balancing invariants are maintained.
-
-## **12.2 Workload-based selection**
-
-Illustrative starting choices, subject to workload, update frequency and memory constraints.
-
-## **12.3 Time-memory trade-off**
-
-Consider searching for transactions by ID.
-
-Approach A performs a linear scan for every query.
-
-\\[ T_A(n,q)=\Theta(qn) \\]
-
-Where \\(q\\) is the number of queries.
-
-Approach B builds a hash index and then performs key-based lookups.
-
-Under conventional expected-cost assumptions:
-
-\\[ T_B(n,q)=\Theta(n+q) \\]
-
-However, the index requires additional memory:
-
-\\[ S_B(n)=\Theta(n) \\]
-
-### **Interactive workload comparison**
-
-Number of records
-
-100,000
-
-Number of lookup queries
-
-1,000
-
-Repeated linear scans — worst-case comparisons
-
-# **100,000,000**
-
-Build index + expected constant-cost lookups
-
-# **101,000**
-
-Modeled work ratio (scan ÷ index)
-
-# **990.10×**
-
-Simplified operation model. Hashing, collisions, allocation and memory accesses have different real costs.
-
-This illustrates why database indexes, hash joins and in-memory caches exist.
-
-Additional data structures can exchange memory and maintenance cost for faster access.
-
-# **Section 13 — Practical laboratories and enterprise banking scenarios**
-
-## **13.1 Enterprise banking architecture**
-
-Consider a simplified banking transaction processing system.
-
-\#chatgpt-mermaid-\_r_5ff\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_5ff\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_5ff\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_5ff\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_5ff\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_5ff\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_5ff\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_5ff\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_5ff\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_5ff\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5ff\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5ff\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_5ff\_ p{margin:0;}#chatgpt-mermaid-\_r_5ff\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_5ff\_ .label text,#chatgpt-mermaid-\_r_5ff\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ .node rect,#chatgpt-mermaid-\_r_5ff\_ .node circle,#chatgpt-mermaid-\_r_5ff\_ .node ellipse,#chatgpt-mermaid-\_r_5ff\_ .node polygon,#chatgpt-mermaid-\_r_5ff\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .rough-node .label text,#chatgpt-mermaid-\_r_5ff\_ .node .label text,#chatgpt-mermaid-\_r_5ff\_ .image-shape .label,#chatgpt-mermaid-\_r_5ff\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_5ff\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .rough-node .label,#chatgpt-mermaid-\_r_5ff\_ .node .label,#chatgpt-mermaid-\_r_5ff\_ .image-shape .label,#chatgpt-mermaid-\_r_5ff\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_5ff\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_5ff\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5ff\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5ff\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_5ff\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_5ff\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_5ff\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_5ff\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_5ff\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_5ff\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_5ff\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_5ff\_ .icon-shape,#chatgpt-mermaid-\_r_5ff\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_5ff\_ .icon-shape p,#chatgpt-mermaid-\_r_5ff\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_5ff\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_5ff\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_5ff\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_5ff\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_5ff\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_5ff\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_5ff\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_5ff\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_5ff\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5ff\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_5ff\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_5ff\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_5ff\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_5ff\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_5ff\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_5ff\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .node rect,#chatgpt-mermaid-\_r_5ff\_ .node circle,#chatgpt-mermaid-\_r_5ff\_ .node ellipse,#chatgpt-mermaid-\_r_5ff\_ .node polygon,#chatgpt-mermaid-\_r_5ff\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_5ff\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_5ff\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_5ff\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_5ff\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_5ff\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Incoming transactionsValidationDuplicate detectionAccount lookupBalance calculationRisk analysisLedger persistenceReporting and reconciliation
-
-Each stage can involve different data structures and algorithms.
-
-| Banking component      | Relevant DSA concepts                     |
-| ---------------------- | ----------------------------------------- |
-| Transaction ingestion  | Queues and circular buffers               |
-| Duplicate detection    | Hash sets                                 |
-| Account lookup         | Hash maps and search trees                |
-| Ledger storage         | B+ trees and log structures               |
-| Balance aggregation    | Sequential traversal and hashing          |
-| Risk prioritization    | Heaps and priority queues                 |
-| Fraud detection        | Graph algorithms                          |
-| Reconciliation         | Sorting, merging and hashing              |
-| Historical reporting   | Range queries and prefix sums             |
-| Liquidity optimization | Greedy algorithms and dynamic programming |
-
-As the roadmap progresses, we will implement simplified versions of these computational mechanisms.
-
-## **13.2 Laboratory A — Set up the C# environment**
-
-Verify your installed SDK:
-
-```bash
-dotnet --info
-dotnet --list-sdks
-```
-
-Create the initial projects:
-
-```bash
-mkdir MiniDSA
-cd MiniDSA
-
-dotnet new sln -n MiniDSA
-
-dotnet new classlib \
-  -n MiniDSA.Core \
-  -o src/MiniDSA.Core
-
-dotnet new xunit \
-  -n MiniDSA.Tests \
-  -o tests/MiniDSA.Tests
-
-dotnet new console \
-  -n MiniDSA.Labs \
-  -o labs/MiniDSA.Labs
-```
-
-Register the projects:
-
-```bash
-dotnet sln add src/MiniDSA.Core
-dotnet sln add tests/MiniDSA.Tests
-dotnet sln add labs/MiniDSA.Labs
-```
-
-Add project references:
-
-```bash
-dotnet add tests/MiniDSA.Tests \
-  reference src/MiniDSA.Core
-
-dotnet add labs/MiniDSA.Labs \
-  reference src/MiniDSA.Core
-```
-
-Compile:
-
-```bash
-dotnet build -c Release
-```
-
-The project templates and solution-file extension can vary with the installed .NET SDK version.
-
-## **13.3 Laboratory B — Trace a toy ledger**
-
-Assume account 1001 has an opening balance of 100,000 minor units.
-
-| Transaction | Amount  | Balance |
-| ----------- | ------- | ------- |
-| Opening     | —       | 100,000 |
-| Deposit     | +10,000 | 110,000 |
-| Withdrawal  | −5,000  | 105,000 |
-| Deposit     | +40,000 | 145,000 |
-
-Mathematically:
-
-\\[ Balance\_{final}=Balance\_{initial}+\sum\_{i=0}^{n-1}amount_i \\]
-
-Therefore:
-
-\\[ 100000+10000-5000+40000=145000 \\]
-
-Implementation:
-
-```csharp
-long openingBalance = 100_000;
-
-long netChange =
-    TransactionAlgorithms.SumByAccount(
-        transactions,
-        1001);
-
-long closingBalance =
-    checked(openingBalance + netChange);
-
-Console.WriteLine(closingBalance);
-```
-
-Expected output:
-
-```plaintext
-145000
-```
-
-## **13.4 Laboratory C — Verify conservation of transaction amounts**
-
-For our simplified batch model:
-
-\\[ TotalCredits-TotalDebits=NetAmount \\]
+\\[ f(x_1,x_2,\ldots,x_n)=\max\_{1\leq i\leq n}x_i \\]
 
 Given:
 
-\\[ Credits=75000 \\]
+\\[ X=\langle 10,25,7,19,12\rangle \\]
 
-\\[ Debits=15000 \\]
+The required result is:
+
+\\[ f(X)=25 \\]
+
+This specification defines the required result without prescribing any algorithm.
+
+Not all computational problems have a unique valid output. Some are more naturally specified as relations between valid inputs and acceptable outputs. Sorting records with equal keys, for example, may allow multiple valid arrangements unless stable ordering is required.
+
+### **3.2 Defining a banking transaction domain**
+
+For our main laboratory, represent each transaction as a tuple:
+
+\\[ t_i=(id_i,a_i,v_i) \\]
+
+Where:
+
+- \\(id_i\\) is the transaction identifier.
+- \\(a_i\\) is the account identifier.
+- \\(v_i\\) is the signed transaction amount in cents.
+
+A finite transaction sequence is:
+
+\\[ T=\langle t_1,t_2,\ldots,t_n\rangle \\]
+
+Our computational problem is to determine the count and net amount of transactions belonging to a target account.
+
+### **3.3 Indicator functions**
+
+Define the indicator function:
+
+\\[ I(a_i,a)= \begin{cases} 1,&a_i=a\\\ 0,&a_i\ne a \end{cases} \\]
+
+For account \\(a\\), the number of matching transactions is:
+
+\\[ C(T,a)=\sum\_{i=1}^{n}I(a_i,a) \\]
+
+Their net monetary movement is:
+
+\\[ S(T,a)=\sum\_{i=1}^{n}I(a_i,a)v_i \\]
+
+The complete required output is:
+
+\\[ F(T,a)=(C(T,a),S(T,a)) \\]
+
+### **3.4 Worked mathematical example**
+
+| Transaction | Account | Amount in cents | Indicator for account 101 |
+| ----------- | ------- | --------------- | ------------------------- |
+| 1           | 101     | +1000           | 1                         |
+| 2           | 202     | +900            | 0                         |
+| 3           | 101     | -300            | 1                         |
+| 4           | 101     | +50             | 1                         |
+
+Calculate the matching transaction count:
+
+\\[ C(T,101)=1+0+1+1=3 \\]
+
+Calculate the net movement:
+
+\\[ S(T,101) =1000(1)+900(0)-300(1)+50(1) \\]
+
+\\[ S(T,101)=750 \\]
+
+Therefore:
+
+\\[ F(T,101)=(3,750) \\]
+
+### **3.5 Preconditions**
+
+A precondition defines what must be true before an operation executes.
+
+For this algorithm:
+
+- The input is finite.
+- The target account identifier is positive.
+- Transaction and account identifiers are valid positive signed 64-bit integers.
+- Each transaction amount belongs to the signed 64-bit integer domain.
+- Transactions are expressed in the same currency.
+- Input records remain stable during traversal.
+
+In formal notation:
+
+\\[ P(T,a)=ValidSequence(T)\land ValidAccount(a) \\]
+
+### **3.6 Postconditions**
+
+A postcondition specifies what must be true after the algorithm finishes successfully.
+
+\\[ Q(T,a,c,s)= \left(c=\sum\_{i=1}^{n}I(a_i,a)\right) \land \left(s=\sum\_{i=1}^{n}I(a_i,a)v_i\right) \\]
+
+The algorithm must also preserve the original transaction records.
+
+Preconditions and postconditions are central to design by contract, formal verification and reliable software engineering.
+
+### **3.7 Composition and associativity**
+
+Suppose the input transaction sequence is divided into two subsequences:
+
+\\[ T=X\Vert Y \\]
+
+Here, \\(\Vert\\) represents concatenation.
+
+Because count and sum are additive:
+
+\\[ F(X\Vert Y,a)=F(X,a)\oplus F(Y,a) \\]
+
+Where:
+
+\\[ (c_1,s_1)\oplus(c_2,s_2) =(c_1+c_2,s_1+s_2) \\]
+
+For example:
+
+\\[ F(X,a)=(2,700) \\]
+
+\\[ F(Y,a)=(1,50) \\]
 
 Then:
 
-\\[ NetAmount=75000-15000=60000 \\]
+\\[ F(T,a)=(3,750) \\]
 
-The same result should be obtained through direct summation.
+The merge operation is associative:
 
-```csharp
-long directTotal =
-    TransactionAlgorithms.Sum(transactions);
+\\[ (x\oplus y)\oplus z=x\oplus(y\oplus z) \\]
 
-BatchSummary summary =
-    TransactionAlgorithms.Summarize(transactions);
+Its identity element is:
 
-if (directTotal != summary.NetAmount)
-{
-    throw new InvalidOperationException(
-        "Aggregation consistency violation.");
-}
+\\[ e=(0,0) \\]
+
+The pair of accumulators, component-wise addition and identity form a **monoid** over the domain of nonnegative counts and integer net amounts.
+
+This mathematical structure is important for parallel reductions, distributed aggregations and range-query data structures.
+
+For floating-point arithmetic, regrouping additions can change the rounded result. Our laboratory uses exact integer arithmetic to preserve these mathematical properties.
+
+### **3.8 Finite representation versus mathematical domain**
+
+A signed 64-bit integer can represent:
+
+\\[ -2^{63}\leq x\leq2^{63}-1 \\]
+
+However, the sum of two valid 64-bit integers may exceed this range.
+
+For example:
+
+\\[ (2^{63}-1)+(2^{63}-1)=2^{64}-2 \\]
+
+Thus, even when every input value is individually valid, the result may require a larger representation.
+
+This distinction between the mathematical domain and the machine representation is essential for financial correctness.
+
+## **04 — Internal architecture and memory layout**
+
+### **4.1 Logical versus physical representation**
+
+A transaction can have three logical fields:
+
+```plaintext
+Transaction
+├── TransactionId
+├── AccountId
+└── AmountCents
 ```
 
-This is an example of validating an engineering invariant through independent computational paths.
+A hypothetical packed binary representation of these three signed 64-bit fields requires:
 
-It is not yet a double-entry accounting invariant. In a production double-entry ledger, journal postings must balance according to the applicable currency and accounting rules.
+\\[ 3\times64=192\text{ bits} \\]
 
-## **13.5 Laboratory D — Filter and aggregation optimization**
+\\[ 192/8=24\text{ bytes} \\]
 
-Compare the following implementations using identical inputs.
+For 1 million packed records:
 
-```csharp
-// Version A: Materialized intermediate collection
-long resultA = transactions
-    .Where(t => t.AccountId == 1001)
-    .ToArray()
-    .Sum(t => t.AmountInMinorUnits);
+\\[ 10^6\times24=24,000,000\text{ bytes} \\]
 
-// Version B: Deferred pipeline
-long resultB = transactions
-    .Where(t => t.AccountId == 1001)
-    .Sum(t => t.AmountInMinorUnits);
+Approximately 22.9 MiB.
 
-// Version C: Explicit fused traversal
-long resultC =
-    TransactionAlgorithms.SumByAccount(
-        transactions,
-        1001);
+Actual managed objects may consume more memory because of object headers, references, alignment, allocation policies and runtime-specific representation.
+
+### **4.2 Contiguous array layout**
+
+For a hypothetical contiguous array of fixed-size elements:
+
+\\[ Address(A[i])=BaseAddress+i\times ElementSize \\]
+
+Suppose:
+
+```plaintext
+Base address  = 1000
+Element size  = 8 bytes
 ```
 
-All three must return the same result for the valid laboratory input.
+Then:
 
-The laboratory demonstrates that logical equivalence does not imply identical allocation behavior or execution cost.
+| Index | Address calculation | Address |
+| ----- | ------------------- | ------- |
+| 0     | 1000 + 0 × 8        | 1000    |
+| 1     | 1000 + 1 × 8        | 1008    |
+| 2     | 1000 + 2 × 8        | 1016    |
+| 3     | 1000 + 3 × 8        | 1024    |
+| 4     | 1000 + 4 × 8        | 1032    |
 
-# **Section 14 — MiniDSA integration, software testing and benchmarking**
+This explains why indexing into a fixed-width contiguous array can be performed using a constant number of address-calculation operations.
 
-## **14.1 Lesson 001 implementation milestone**
+### **4.3 Contiguous data versus reference-based storage**
 
-### **MiniDSA — Bootstrap stage**
+A C# array of `long` values stores its value-type elements directly in array slots. An array of transaction class instances stores references to objects.
 
-Domain representation
+A typical CPython list stores references to Python objects rather than packing ordinary Python integers into contiguous 64-bit value slots.
 
-Specified
+These implementation differences influence memory consumption, indirection and cache locality.
 
-Core algorithm contracts
+### **4.4 C# versus Python representations**
 
-Specified
+| Property               | C#                                          | Python                               |
+| ---------------------- | ------------------------------------------- | ------------------------------------ |
+| Integer input          | `long`                                      | `int` with explicit range validation |
+| Integer result         | `BigInteger`                                | Arbitrary-precision `int`            |
+| Record representation  | Immutable record class                      | Frozen dataclass                     |
+| Collection abstraction | `IEnumerable<T>`                            | `Iterable[T]`                        |
+| Type enforcement       | Static type checking and runtime validation | Runtime validation                   |
+| Memory management      | Managed .NET runtime                        | Python runtime-dependent             |
 
-C# reference implementation
+### **4.5 Algorithm state**
 
-Provided
+Our transaction aggregation algorithm requires only a small amount of logical state.
 
-Unit test implementation
+The algorithm does not need to store all matching transactions. It summarizes them incrementally.
 
-Provided below
+## **05 — Algorithm mechanics and execution diagrams**
 
-Actual .NET compilation
+### **5.1 Algorithm design**
 
-Not executed
+The computational problem is:
 
-Actual benchmark measurements
+> Given a finite sequence of transactions and a target account, return the number and net amount of matching transaction occurrences.
 
-Not executed
+A straightforward solution consists of:
 
-The code in this lesson is a proposed initial implementation. I have not compiled it in a .NET environment or executed the benchmarks, so the following test expectations are not claimed as actual test results.
+1. Initialize count to zero.
+2. Initialize net amount to zero.
+3. Retrieve the next transaction.
+4. Compare its account identifier with the target.
+5. If it matches, increment the count and add its amount.
+6. Repeat until the input is exhausted.
+7. Return the result.
 
-## **14.2 Unit tests**
+### **5.2 Pseudocode**
 
-`TransactionAlgorithmsTests.cs`
+```plaintext
+ALGORITHM SummarizeTransactions(T, targetAccount)
 
-```csharp
-using MiniDSA.Core.Domain;
-using MiniDSA.Core.Algorithms;
-using Xunit;
+    VALIDATE targetAccount
 
-namespace MiniDSA.Tests;
+    count ← 0
+    net   ← 0
 
-public class TransactionAlgorithmsTests
-{
-    private static BankTransaction[] CreateSample() =>
-    [
-        new(1, 1001,  10_000),
-        new(2, 1002,  25_000),
-        new(3, 1001,  -5_000),
-        new(4, 1001,  40_000),
-        new(5, 1002, -10_000)
-    ];
+    FOR EACH transaction IN T DO
 
-    [Fact]
-    public void Sum_ReturnsExpectedNetAmount()
-    {
-        var transactions = CreateSample();
+        VALIDATE transaction
 
-        long result =
-            TransactionAlgorithms.Sum(transactions);
+        IF transaction.accountId = targetAccount THEN
 
-        Assert.Equal(60_000L, result);
-    }
+            count ← count + 1
 
-    [Fact]
-    public void Sum_EmptyInput_ReturnsZero()
-    {
-        long result = TransactionAlgorithms.Sum(
-            Array.Empty<BankTransaction>());
+            net ← net + transaction.amount
 
-        Assert.Equal(0L, result);
-    }
+        END IF
 
-    [Fact]
-    public void SumByAccount_ReturnsMatchingTotal()
-    {
-        var transactions = CreateSample();
+    END FOR
 
-        long result =
-            TransactionAlgorithms.SumByAccount(
-                transactions,
-                1001);
-
-        Assert.Equal(45_000L, result);
-    }
-
-    [Fact]
-    public void SumByAccount_MissingAccount_ReturnsZero()
-    {
-        long result =
-            TransactionAlgorithms.SumByAccount(
-                CreateSample(),
-                9999);
-
-        Assert.Equal(0L, result);
-    }
-
-    [Fact]
-    public void FindTransaction_ReturnsFirstMatch()
-    {
-        BankTransaction[] transactions =
-        [
-            new(10, 1001, 100),
-            new(20, 1001, 200),
-            new(10, 1002, 300)
-        ];
-
-        int index =
-            TransactionAlgorithms.FindTransaction(
-                transactions,
-                10);
-
-        Assert.Equal(0, index);
-    }
-
-    [Fact]
-    public void FindTransaction_MissingId_ReturnsMinusOne()
-    {
-        int index =
-            TransactionAlgorithms.FindTransaction(
-                CreateSample(),
-                9999);
-
-        Assert.Equal(-1, index);
-    }
-
-    [Fact]
-    public void Summarize_ReturnsExpectedValues()
-    {
-        BatchSummary summary =
-            TransactionAlgorithms.Summarize(
-                CreateSample());
-
-        Assert.Equal(5, summary.TransactionCount);
-        Assert.Equal(75_000L, summary.CreditTotal);
-        Assert.Equal(15_000L, summary.DebitTotal);
-        Assert.Equal(60_000L, summary.NetAmount);
-    }
-
-    [Fact]
-    public void Sum_Overflow_ThrowsException()
-    {
-        BankTransaction[] transactions =
-        [
-            new(1, 1001, long.MaxValue),
-            new(2, 1001, 1)
-        ];
-
-        Assert.Throws<OverflowException>(() =>
-            TransactionAlgorithms.Sum(transactions));
-    }
-
-    [Fact]
-    public void Summarize_UnrepresentableDebit_Throws()
-    {
-        BankTransaction[] transactions =
-        [
-            new(1, 1001, long.MinValue)
-        ];
-
-        Assert.Throws<OverflowException>(() =>
-            TransactionAlgorithms.Summarize(
-                transactions));
-    }
-}
+    RETURN (count, net)
 ```
 
-## **14.3 Randomized differential testing**
+This technique is called **single-pass conditional aggregation**.
 
-Differential testing compares an implementation against an independent reference implementation.
+### **5.3 Control-flow diagram**
 
-For our aggregation algorithm, LINQ can serve as a reference for inputs whose intermediate totals remain representable.
+Validation failures raise exceptions rather than return a successful partial summary.
 
-```csharp
-[Fact]
-public void RandomizedAggregation_MatchesReference()
-{
-    var random = new Random(42);
+### **5.4 Interactive execution trace**
 
-    for (int trial = 0; trial < 1000; trial++)
-    {
-        int length = random.Next(0, 1000);
+**Target account**
 
-        var transactions =
-            new BankTransaction[length];
+101202
 
-        for (int i = 0; i < length; i++)
-        {
-            transactions[i] = new BankTransaction(
-                i + 1,
-                random.Next(1, 11),
-                random.Next(-10_000, 10_001));
-        }
+| Record | Account | Cents | Status  |
+| ------ | ------- | ----- | ------- |
+| 1      | 101     | +1000 | Next    |
+| 2      | 202     | +900  | Pending |
+| 3      | 101     | -300  | Pending |
+| 4      | 101     | +50   | Pending |
 
-        long expected = transactions.Sum(
-            t => t.AmountInMinorUnits);
+Records processed
 
-        long actual =
-            TransactionAlgorithms.Sum(transactions);
+**0 / 4**
 
-        Assert.Equal(expected, actual);
+count
 
-        BatchSummary summary =
-            TransactionAlgorithms.Summarize(
-                transactions);
+# **0**
 
-        Assert.Equal(expected, summary.NetAmount);
-        Assert.Equal(length, summary.TransactionCount);
-    }
-}
+net (cents)
+
+# **0**
+
+Initialize accumulators to zero.
+
+&#x20;ResetPreviousNext step&#x20;
+
+### **5.5 State transitions**
+
+Let the state after processing \\(k\\) records be:
+
+\\[ State_k=(k,c_k,s_k) \\]
+
+For a matching transaction:
+
+\\[ State\_{k+1}=(k+1,c_k+1,s_k+v\_{k+1}) \\]
+
+For a nonmatching transaction:
+
+\\[ State\_{k+1}=(k+1,c_k,s_k) \\]
+
+The initial state is:
+
+\\[ State_0=(0,0,0) \\]
+
+The final state is reached when all \\(n\\) records have been processed.
+
+## **06 — Step-by-step worked examples**
+
+### **6.1 Typical input**
+
+```plaintext
+Target account = 101
+
+T1 = (1, 101, +1000)
+T2 = (2, 202, +900)
+T3 = (3, 101, -300)
+T4 = (4, 101, +50)
 ```
 
-The fixed random seed makes the generated inputs reproducible within the relevant runtime behavior.
+| Step | Account | Match? | Amount | Count | Net cents |
+| ---- | ------- | ------ | ------ | ----- | --------- |
+| 0    | —       | —      | —      | 0     | 0         |
+| 1    | 101     | Yes    | +1000  | 1     | 1000      |
+| 2    | 202     | No     | +900   | 1     | 1000      |
+| 3    | 101     | Yes    | -300   | 2     | 700       |
+| 4    | 101     | Yes    | +50    | 3     | 750       |
 
-## **14.4 Software test coverage**
+Final result: three matching transactions with a net movement of 750 cents.
 
-| Test category                   | Expected behavior                       |
-| ------------------------------- | --------------------------------------- |
-| Normal input                    | Correct aggregate                       |
-| Empty input                     | Zero                                    |
-| Missing account                 | Zero                                    |
-| Existing transaction            | Correct index                           |
-| Missing transaction             | −1                                      |
-| Duplicate transaction IDs       | First matching index                    |
-| Numeric overflow                | Exception                               |
-| Unrepresentable debit magnitude | Exception                               |
-| Randomized input                | Agreement with reference implementation |
+### **6.2 Empty input**
 
-Execute the tests using:
-
-```bash
-dotnet test -c Release
+```plaintext
+Transactions = []
+Target = 101
 ```
 
-These are software verification tests, not learner assessments.
+No iterations occur.
 
-## **14.5 Benchmarking fundamentals**
+\\[ C=0,\quad S=0 \\]
 
-A benchmark measures an implementation under defined conditions.
+Result:
 
-The following variables can influence the result:
-
-| Factor               | Impact                                     |
-| -------------------- | ------------------------------------------ |
-| JIT compilation      | Initial execution overhead                 |
-| CPU frequency        | Changes instruction throughput             |
-| Garbage collection   | Introduces pauses and allocation costs     |
-| Cache state          | Changes memory access latency              |
-| Input distribution   | Influences branches and locality           |
-| Runtime version      | Changes optimization behavior              |
-| Background processes | Introduce timing noise                     |
-| Build configuration  | Debug and Release can differ significantly |
-
-## **14.6 Basic operation-count instrumentation**
-
-Operation counting is different from wall-clock benchmarking.
-
-```csharp
-public readonly record struct SearchResult(
-    int Index,
-    long Comparisons
-);
-
-public static SearchResult InstrumentedSearch(
-    ReadOnlySpan<long> values,
-    long target)
-{
-    long comparisons = 0;
-
-    for (int i = 0; i < values.Length; i++)
-    {
-        comparisons++;
-
-        if (values[i] == target)
-        {
-            return new SearchResult(
-                i,
-                comparisons);
-        }
-    }
-
-    return new SearchResult(-1, comparisons);
-}
+```plaintext
+(0, 0)
 ```
 
-This method records a precisely defined algorithmic event: element-to-target comparison.
+### **6.3 All transactions match**
 
-For an unsuccessful search over \\(n\\) elements:
-
-\\[ Comparisons(n)=n \\]
-
-| Input size | Expected comparisons |
-| ---------- | -------------------- |
-| 100        | 100                  |
-| 1,000      | 1,000                |
-| 10,000     | 10,000               |
-| 100,000    | 100,000              |
-| 1,000,000  | 1,000,000            |
-
-These counts are derived from the algorithm, not measured benchmark results.
-
-## **14.7 BenchmarkDotNet implementation**
-
-For more reliable performance measurements, use BenchmarkDotNet.
-
-```bash
-dotnet add labs/MiniDSA.Labs \
-  package BenchmarkDotNet
+```plaintext
+(1, 101, +200)
+(2, 101, -500)
+(3, 101, +100)
 ```
 
-Benchmark class:
+Calculation:
 
-```csharp
-using BenchmarkDotNet.Attributes;
-using MiniDSA.Core.Domain;
-using MiniDSA.Core.Algorithms;
+\\[ C=3 \\]
 
-[MemoryDiagnoser]
-public class TransactionBenchmarks
-{
-    [Params(1_000, 100_000, 1_000_000)]
-    public int N { get; set; }
+\\[ S=200-500+100=-200 \\]
 
-    private BankTransaction[] _transactions = null!;
+Result:
 
-    [GlobalSetup]
-    public void Setup()
-    {
-        var random = new Random(42);
-
-        _transactions = new BankTransaction[N];
-
-        for (int i = 0; i < N; i++)
-        {
-            _transactions[i] = new BankTransaction(
-                i + 1,
-                random.Next(1, 101),
-                random.Next(-10_000, 10_001));
-        }
-    }
-
-    [Benchmark(Baseline = true)]
-    public long ExplicitLoop()
-    {
-        return TransactionAlgorithms.SumByAccount(
-            _transactions,
-            50);
-    }
-
-    [Benchmark]
-    public long DeferredLinq()
-    {
-        return _transactions
-            .Where(t => t.AccountId == 50)
-            .Sum(t => t.AmountInMinorUnits);
-    }
-
-    [Benchmark]
-    public long MaterializedLinq()
-    {
-        return _transactions
-            .Where(t => t.AccountId == 50)
-            .ToArray()
-            .Sum(t => t.AmountInMinorUnits);
-    }
-}
+```plaintext
+(3, -200)
 ```
 
-Replace the laboratory entry point with:
+Negative monetary movement is valid under our contract.
 
-```csharp
-using BenchmarkDotNet.Running;
+### **6.4 No transactions match**
 
-BenchmarkRunner.Run<TransactionBenchmarks>();
+```plaintext
+Target = 101
+
+(1, 202, +1000)
+(2, 303, +500)
 ```
 
-Run:
+Result:
 
-```bash
-dotnet run \
-  --project labs/MiniDSA.Labs \
-  -c Release
+```plaintext
+(0, 0)
 ```
 
-## **14.8 Expected benchmark interpretation**
+Even though there are no matches, the unindexed algorithm still needs to examine both records.
 
-| Implementation    | Theoretical time growth | Expected allocation characteristics  |
-| ----------------- | ----------------------- | ------------------------------------ |
-| Explicit loop     | Linear                  | No new collection                    |
-| Deferred LINQ     | Linear                  | Potential iterator/delegate overhead |
-| Materialized LINQ | Linear                  | Additional matching-element array    |
+### **6.5 Duplicate occurrences**
 
-Actual execution may produce different relative timings depending on runtime optimizations.
-
-Do not populate benchmark reports with invented milliseconds, throughput values or allocation measurements. Record the actual BenchmarkDotNet output from your environment.
-
-# **Section 15 — Guided computational applications**
-
-According to our roadmap, Lesson 001 contains zero LeetCode assignments.
-
-Instead, we will consolidate the concepts through fully explained computational applications.
-
-## **15.1 Application A — Repeated account aggregation**
-
-Suppose the system has \\(n\\) transactions and \\(m\\) accounts.
-
-One possible approach is to scan the entire transaction batch for each account.
-
-```csharp
-foreach (long accountId in accountIds)
-{
-    long total =
-        TransactionAlgorithms.SumByAccount(
-            transactions,
-            accountId);
-
-    Console.WriteLine($"{accountId}: {total}");
-}
+```plaintext
+(1, 101, +1000)
+(1, 101, +1000)
 ```
 
-Time complexity:
+Result:
 
-\\[ T(n,m)=\Theta(nm) \\]
-
-For one million transactions and ten thousand accounts:
-
-\\[ 10^6\times10^4=10^{10} \\]
-
-Ten billion account comparisons are required.
-
-This motivates a different data organization: maintain one accumulator per account.
-
-```csharp
-var totals = new Dictionary<long, long>();
-
-foreach (var transaction in transactions)
-{
-    totals.TryGetValue(
-        transaction.AccountId,
-        out long previous);
-
-    totals[transaction.AccountId] = checked(
-        previous + transaction.AmountInMinorUnits);
-}
+```plaintext
+(2, 2000)
 ```
 
-Under expected hash-table operation costs, aggregation takes:
+This is correct according to the defined occurrence-based aggregation contract.
 
-\\[ \Theta(n) \\]
+However, a payment-processing system may require duplicate transaction identifiers to be rejected or deduplicated.
 
-Additional space:
+That is a separate business requirement.
 
-\\[ \Theta(m) \\]
+It demonstrates an important principle:
 
-assuming \\(m\\) distinct accounts are encountered.
+**An algorithm can be computationally correct but inappropriate for the actual business problem if its specification is wrong.**
 
-We will study the actual internal implementation of hash tables in Phase 06. At this point, focus on the architectural insight: changing the data representation changes the algorithmic cost.
+### **6.6 Integer overflow**
 
-## **15.2 Application B — Duplicate transaction detection**
+Consider:
 
-A naive duplicate detector compares every pair of transaction identifiers.
-
-\\[ C(n)=\frac{n(n-1)}{2} \\]
-
-A different representation uses a set of previously encountered identifiers.
-
-```csharp
-var seen = new HashSet<long>();
-
-foreach (var transaction in transactions)
-{
-    if (!seen.Add(transaction.TransactionId))
-    {
-        Console.WriteLine(
-            $"Duplicate: {transaction.TransactionId}");
-    }
-}
+```plaintext
+Amount 1 = 9223372036854775807
+Amount 2 = 9223372036854775807
 ```
 
-| Approach             | Time          | Additional space |
-| -------------------- | ------------- | ---------------- |
-| Pairwise comparison  | Θ(n²)         | Θ(1)             |
-| Hash-based detection | Expected Θ(n) | O(n)             |
+Both inputs fit inside a signed 64-bit integer.
 
-This example introduces the time-memory trade-off.
+Their exact sum is:
 
-In production payment processing, an in-memory hash set alone is insufficient for durable idempotency across process restarts, distributed workers and transaction failures. Durable uniqueness constraints and appropriate transaction semantics may be required.
-
-## **15.3 Application C — Database execution analogy**
-
-The same computational principles appear inside relational database engines.
-
-```sql
-SELECT
-    AccountId,
-    SUM(Amount)
-FROM Transactions
-GROUP BY AccountId;
+```plaintext
+18446744073709551614
 ```
 
-Possible physical execution strategies include hash aggregation and stream aggregation.
+The output does not fit inside a signed 64-bit integer.
 
-**Hash aggregation**
+For this reason, we will use exact arbitrary-precision accumulation.
 
-Table scan
+### **6.7 Counterexample: incorrect initialization**
 
-Hash table
+Consider an algorithm that initializes a running maximum to zero:
 
-Account totals
+```plaintext
+maximum = 0
 
-Maintains per-group state.
+FOR EACH value:
+    IF value > maximum:
+        maximum = value
+```
 
-**Stream aggregation**
+Input:
 
-Ordered input
+```plaintext
+[-15, -3, -20]
+```
 
-Current group
+The algorithm returns zero, which is not even present in the input.
 
-Account totals
+The correct maximum is -3.
 
-Processes consecutive groups.
+For a nonempty sequence, initialize the maximum from an actual input element or use a valid sentinel with an explicitly defined domain.
 
-Hash aggregation may require memory proportional to the number of groups.
+This illustrates why preconditions, initialization and edge cases matter.
 
-Stream aggregation can use constant per-current-group state when the input is appropriately ordered and the aggregate itself requires fixed-size state. Obtaining that order may require a sort or an ordered index scan.
+## **07 — Correctness proofs and invariants**
 
-This is an important connection between foundational DSA knowledge and database performance engineering.
+### **7.1 What does correctness mean?**
 
-## **15.4 DSA engineering mental model**
+An algorithm is correct if it satisfies its specification for every valid input.
 
-For any future computational problem, we will follow this sequence.
+Correctness has two important components.
+
+| Property            | Meaning                                                             |
+| ------------------- | ------------------------------------------------------------------- |
+| Partial correctness | If the algorithm terminates, its result satisfies the specification |
+| Termination         | The algorithm eventually finishes for valid inputs                  |
+| Total correctness   | Partial correctness and termination both hold                       |
+
+Testing provides evidence of correctness for selected inputs. Mathematical proofs establish correctness for the domain covered by the proof and its assumptions.
+
+### **7.2 Defining a loop invariant**
+
+A loop invariant is a property that remains true at the relevant loop boundary throughout execution.
+
+For our aggregation algorithm:
+
+After processing the first \\(k\\) transactions:
+
+\\[ c_k=\sum\_{i=1}^{k}I(a_i,a) \\]
+
+\\[ s_k=\sum\_{i=1}^{k}I(a_i,a)v_i \\]
+
+In other words:
+
+> The accumulators always represent the correct summary of the already-processed prefix.
+
+### **7.3 Initialization proof**
+
+Before processing any input:
+
+\\[ k=0 \\]
+
+The accumulators are:
+
+\\[ c_0=0,\quad s_0=0 \\]
+
+An empty sequence contains zero matching records, and its sum is zero.
+
+Therefore:
+
+\\[ c_0=\sum\_{i=1}^{0}I(a_i,a)=0 \\]
+
+\\[ s_0=\sum\_{i=1}^{0}I(a_i,a)v_i=0 \\]
+
+The invariant holds initially.
+
+### **7.4 Maintenance proof**
+
+Assume the invariant holds after processing \\(k\\) records.
+
+Consider transaction \\(t\_{k+1}\\).
+
+**Case 1: The account matches.**
+
+\\[ I(a\_{k+1},a)=1 \\]
+
+The algorithm updates:
+
+\\[ c\_{k+1}=c_k+1 \\]
+
+\\[ s\_{k+1}=s_k+v\_{k+1} \\]
+
+Substituting the inductive hypothesis shows that both accumulators summarize the first \\(k+1\\) records correctly.
+
+**Case 2: The account does not match.**
+
+\\[ I(a\_{k+1},a)=0 \\]
+
+The algorithm preserves:
+
+\\[ c\_{k+1}=c_k \\]
+
+\\[ s\_{k+1}=s_k \\]
+
+The excluded transaction contributes zero to both sums.
+
+Therefore, the invariant remains true in either case.
+
+### **7.5 Termination proof**
+
+Let the number of unprocessed elements be:
+
+\\[ V(k)=n-k \\]
+
+This is a loop variant.
+
+Initially:
+
+\\[ V(0)=n \\]
+
+Each completed iteration reduces \\(V\\) by one.
+
+Because \\(V\\) is a nonnegative integer, it cannot decrease indefinitely.
+
+Assuming that retrieving each next record terminates, the loop completes after \\(n\\) iterations.
+
+### **7.6 Establishing the postcondition**
+
+At termination:
+
+\\[ k=n \\]
+
+The invariant becomes:
+
+\\[ c_n=\sum\_{i=1}^{n}I(a_i,a) \\]
+
+\\[ s_n=\sum\_{i=1}^{n}I(a_i,a)v_i \\]
+
+These are precisely the required mathematical outputs.
+
+Therefore, the algorithm is totally correct for its specified finite, stable input domain and exact arithmetic semantics.
+
+## **08 — Time and space complexity**
+
+### **8.1 What is algorithmic complexity?**
+
+Algorithmic complexity describes how the computational resource requirements of an algorithm grow as the input size increases.
+
+The two primary resources are:
+
+- **Time complexity:** the growth of computational work.
+- **Space complexity:** the growth of memory requirements.
+
+Complexity is not the same as measured runtime.
+
+Two algorithms with the same asymptotic complexity can have significantly different execution times because of implementation details, memory layout, compiler optimizations and hardware characteristics.
+
+### **8.2 Counting elementary operations**
+
+Let:
+
+- \\(n\\) be the total number of transactions.
+- \\(m\\) be the number of matching transactions.
+
+Our algorithm performs:
+
+| Operation                   | Execution count |
+| --------------------------- | --------------- |
+| Initialize accumulators     | 2               |
+| Visit a transaction         | \\(n\\)         |
+| Compare account identifiers | \\(n\\)         |
+| Increment matching count    | \\(m\\)         |
+| Add matching amount         | \\(m\\)         |
+| Construct result            | 1               |
+
+If we count only comparisons and accumulator updates:
+
+\\[ W(n,m)=n+2m \\]
+
+Because:
+
+\\[ 0\leq m\leq n \\]
+
+We obtain:
+
+\\[ n\leq W(n,m)\leq3n \\]
+
+Under a constant-cost operation model:
+
+\\[ T(n)=\Theta(n) \\]
+
+### **8.3 Best, average and worst cases**
+
+| Case    | Match distribution        | Complexity      |
+| ------- | ------------------------- | --------------- |
+| Best    | No transactions match     | \\(\Theta(n)\\) |
+| Average | Some transactions match   | \\(\Theta(n)\\) |
+| Worst   | Every transaction matches | \\(\Theta(n)\\) |
+
+The number of accumulator updates varies, but the algorithm must always traverse the entire input.
+
+An average-case operation count can be derived if each transaction independently matches with probability \\(p\\):
+
+\\[ E[m]=np \\]
+
+Therefore:
+
+\\[ E[W]=n+2np=n(1+2p) \\]
+
+For \\(p=0.25\\):
+
+\\[ E[W]=1.5n \\]
+
+This is an analytical expectation under the stated probability assumption.
+
+### **8.4 Common complexity classes**
+
+| Complexity       | Name         | Example                                   |
+| ---------------- | ------------ | ----------------------------------------- |
+| \\(O(1)\\)       | Constant     | Array index access                        |
+| \\(O(\log n)\\)  | Logarithmic  | Binary search                             |
+| \\(O(n)\\)       | Linear       | Sequential scanning                       |
+| \\(O(n\log n)\\) | Linearithmic | Merge sort                                |
+| \\(O(n^2)\\)     | Quadratic    | Comparing every pair                      |
+| \\(O(n^3)\\)     | Cubic        | Conventional square matrix multiplication |
+| \\(O(2^n)\\)     | Exponential  | Enumerating all subsets                   |
+| \\(O(n!)\\)      | Factorial    | Enumerating all permutations              |
+
+**Interactive complexity growth**
+
+Input size n
+
+## **16**
+
+Bar lengths use a logarithmic scale so large operation counts remain comparable.
+
+Constant
 
 1
 
-**Define the problem**
+1
 
-Input, output, constraints and required semantics.
+Logarithmic
 
-2
-
-**Model the information**
-
-Sequences, sets, mappings, trees or graphs.
-
-3
-
-**Identify dominant operations**
-
-Lookup, traversal, insertion, deletion or aggregation.
+log₂ n
 
 4
 
-**Select a representation**
+Linear
 
-Choose the data structure that supports those operations.
+n
 
-5
+16
 
-**Design the algorithm**
+Linearithmic
 
-Specify the sequence of state transitions.
+n log₂ n
 
-6
+64
 
-**Establish correctness**
+Quadratic
 
-Preconditions, postconditions, invariants and termination.
+n²
 
-7
+256
 
-**Analyze resource costs**
+Cubic
 
-Time, memory, allocation and workload growth.
+n³
 
-8
+4,096
 
-**Implement and verify**
+Exponential
 
-C# code, software tests and reproducible benchmarks.
+2ⁿ
 
-9
+65,536
 
-**Optimize with evidence**
+We will formally define Big-O, Big-Omega and Big-Theta in the complexity-analysis phase.
 
-Improve the actual bottleneck while preserving correctness.
+### **8.5 Space complexity**
 
-This framework will remain consistent throughout all 150 lessons.
+Our algorithm maintains:
 
-# **Section 16 — Engineering summary, references and next steps**
+```plaintext
+targetAccount
+currentTransaction
+count
+net
+iterator state
+```
 
-## **16.1 Fundamental concepts summary**
+It does not allocate another collection of matching transactions.
 
-| Concept                | Core understanding                                        |
-| ---------------------- | --------------------------------------------------------- |
-| Computation            | Transformation of information through defined rules       |
-| Computational problem  | Specification of valid inputs and required outputs        |
-| Data                   | Representation of information                             |
-| Data structure         | Organization of data and supported operations             |
-| Algorithm              | Well-defined computational procedure                      |
-| ADT                    | Logical contract independent of implementation            |
-| Computational thinking | Decomposition, abstraction and algorithm design           |
-| Predicate              | Boolean-valued function                                   |
-| Function composition   | Combining smaller computational operations                |
-| Precondition           | Required input conditions                                 |
-| Postcondition          | Required output properties                                |
-| Invariant              | Property preserved during computation                     |
-| Termination            | Eventual completion for valid inputs                      |
-| Time complexity        | Growth of computational cost                              |
-| Space complexity       | Growth of memory requirements                             |
-| Memory locality        | Relationship between access patterns and memory hierarchy |
-| Benchmarking           | Empirical performance measurement                         |
-| Differential testing   | Comparison against an independent implementation          |
+Under a unit-cost model, and excluding input storage and input iterator internals:
 
-## **16.2 The relationship between all concepts**
+\\[ S\_{\text{auxiliary}}(n)=O(1) \\]
 
-## **16.3 Important misconceptions**
+However, our exact integer accumulators can grow.
 
-| Misconception                                   | Correct understanding                                     |
-| ----------------------------------------------- | --------------------------------------------------------- |
-| DSA means LeetCode                              | DSA is a foundational computer science discipline         |
-| Big O measures seconds                          | Big O describes asymptotic growth bounds                  |
-| O(1) is always faster than O(n)                 | Constants and input sizes matter                          |
-| Big O always means worst case                   | It is an upper bound on a specified cost function         |
-| Value types always live on the stack            | Placement depends on representation and execution context |
-| All O(n) algorithms perform equally             | Memory locality and operation costs differ                |
-| Passing tests proves correctness                | Tests provide evidence, not a general mathematical proof  |
-| Standard libraries remove the need to learn DSA | Libraries encapsulate DSA implementations                 |
-| Faster algorithms are always better             | Correctness, memory and engineering constraints matter    |
-| Financial aggregation is simply addition        | Numeric representation and accounting semantics matter    |
+The count is bounded by:
 
-## **16.4 Official and academic references**
+\\[ 0\leq count\leq n \\]
 
-| Reference                                                                                                                                                                | Recommended material                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| [MIT 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/?utm_source=chatgpt.com)                               | Introduction and computational problem solving         |
-| [MIT 6.042J — Mathematics for Computer Science](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/?utm_source=chatgpt.com)                 | Logic, sets, functions and proofs                      |
-| [Open Data Structures](https://opendatastructures.org/?utm_source=chatgpt.com)                                                                                           | Introduction, computational models and data structures |
-| [Princeton Algorithms](https://algs4.cs.princeton.edu/10fundamentals/?utm_source=chatgpt.com)                                                                            | Fundamental programming models and abstractions        |
-| [Microsoft C# type system](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/?utm_source=chatgpt.com)                                                   | Value types and reference types                        |
-| [Microsoft .NET collections](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/collections?utm_source=chatgpt.com)                              | Collection abstractions                                |
-| [Microsoft managed execution process](https://learn.microsoft.com/en-us/dotnet/standard/managed-execution-process?utm_source=chatgpt.com)                                | Compilation and runtime execution                      |
-| [Microsoft ReadOnlySpan documentation](https://learn.microsoft.com/en-us/dotnet/api/system.readonlyspan-1?utm_source=chatgpt.com)                                        | Contiguous memory views                                |
-| [Microsoft checked and unchecked statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/checked-and-unchecked?utm_source=chatgpt.com) | Numeric overflow semantics                             |
-| [BenchmarkDotNet documentation](https://benchmarkdotnet.org/articles/overview.html?utm_source=chatgpt.com)                                                               | Reproducible .NET performance measurement              |
-| [Microsoft .NET runtime source](https://github.com/dotnet/runtime?utm_source=chatgpt.com)                                                                                | Runtime and collection implementation                  |
+The absolute net amount is bounded by:
 
-### **Recommended textbooks**
+\\[ |net|\leq n\times2^{63} \\]
 
-| Book                                         | Authors             | Focus                                   |
-| -------------------------------------------- | ------------------- | --------------------------------------- |
-| Introduction to Algorithms                   | Cormen et al.       | Mathematical foundations and algorithms |
-| Algorithms, Fourth Edition                   | Sedgewick & Wayne   | Algorithm design and implementation     |
-| The Algorithm Design Manual                  | Steven Skiena       | Practical algorithm design              |
-| Open Data Structures                         | Pat Morin           | Data structure implementations          |
-| Computer Systems: A Programmer's Perspective | Bryant & O'Hallaron | Hardware, memory and program execution  |
+Representing these values requires up to approximately:
 
-## **16.5 Lesson deliverables and progress**
+\\[ O(64+\log(n+1)) \\]
 
-### **Lesson 001 learning checklist**
+bits per net accumulator, with an additional \\(O(\log(n+1))\\) bits for the count.
 
-0/12
+Therefore:
 
-Read fundamental DSA concepts
+- The number of accumulator variables is constant.
+- The storage needed for exact integer representations may increase logarithmically.
+- Arbitrary-precision arithmetic may also incur increasing computational costs.
 
-Understand mathematical problem representation
+We must distinguish the simplified RAM model from a more precise bit-complexity model.
 
-Study ADT versus physical implementation
+### **8.6 Auxiliary space versus total space**
 
-Understand memory layout and execution
+Suppose the input contains one million records.
 
-Follow worked algorithm traces
+If it is already materialized in a collection:
 
-Understand correctness and loop invariants
+\\[ S\_{\text{input}}(n)=O(n) \\]
 
-Study basic complexity analysis
+The algorithm itself requires constant accumulator state under the unit-cost model.
 
-Create the initial C# projects
+Therefore:
 
-Implement transaction algorithms
+\\[ S\_{\text{total}}(n)=O(n) \\]
 
-Run the software unit tests
+But:
 
-Run the benchmarking laboratory
+\\[ S\_{\text{auxiliary}}(n)=O(1) \\]
 
-Document MiniDSA implementation decisions
+This distinction prevents misleading memory-complexity claims.
 
-Personal learning and implementation tracker, not a knowledge assessment.
+### **8.7 Is the algorithm optimal?**
 
-## **16.6 Roadmap progress**
+Consider any exact algorithm that receives an arbitrary unindexed sequence.
 
-| Phase | Lesson                                                                     | Status           |
-| ----- | -------------------------------------------------------------------------- | ---------------- |
-| 01    | 001 — Introduction to Data Structures, Algorithms & Computational Thinking | Lesson delivered |
-| 01    | 002 — Problem Specification & Computational Models                         | Next             |
-| 01    | 003 — Pseudocode, Control Flow & Tracing                                   | Upcoming         |
-| 01    | 004 — Abstract Data Types & Interface Contracts                            | Upcoming         |
-| 01    | 005 — Algorithm Correctness & Invariants                                   | Upcoming         |
+Suppose it fails to inspect transaction \\(t_j\\).
 
-The next lesson follows the canonical title and scope in our saved master roadmap.&#x20;
+Construct two inputs that are identical everywhere except at \\(t_j\\):
 
-dsa-engineering-master-roadmap.md
+- In the first input, \\(t_j\\) belongs to a different account.
+- In the second input, \\(t_j\\) belongs to the target account and has a nonzero amount.
+
+The algorithm cannot distinguish these inputs because it did not inspect \\(t_j\\), yet the required outputs differ.
+
+Therefore, it cannot be correct for both.
+
+This establishes a lower bound:
+
+\\[ \Omega(n) \\]
+
+record inspections in the worst case.
+
+Our sequential scan achieves:
+
+\\[ \Theta(n) \\]
+
+Thus, it is asymptotically optimal for a single exact query over an arbitrary unindexed stream in this model.
+
+## **09 — Implementation from scratch in C#**
+
+The following standalone example implements the complete transaction domain model, validation contract and aggregation algorithm without relying on an existing project.
+
+### **9.1 Domain model**
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+public sealed record Transaction
+{
+    public long TransactionId { get; }
+    public long AccountId { get; }
+    public long AmountCents { get; }
+
+    public Transaction(
+        long transactionId,
+        long accountId,
+        long amountCents)
+    {
+        if (transactionId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(transactionId));
+        }
+
+        if (accountId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(accountId));
+        }
+
+        TransactionId = transactionId;
+        AccountId = accountId;
+        AmountCents = amountCents;
+    }
+}
+```
+
+The constructor enforces the valid identifier domain.
+
+The signed `long` type restricts each individual amount to the specified 64-bit range.
+
+### **9.2 Result model**
+
+```csharp
+public readonly record struct TransactionSummary(
+    BigInteger Count,
+    BigInteger NetCents
+);
+```
+
+`BigInteger` allows exact accumulation beyond the range of a signed 64-bit integer.
+
+### **9.3 Core algorithm**
+
+```csharp
+public static class TransactionAlgorithms
+{
+    public static TransactionSummary Summarize(
+        IEnumerable<Transaction> transactions,
+        long accountId)
+    {
+        if (accountId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(accountId));
+        }
+
+        ArgumentNullException.ThrowIfNull(transactions);
+
+        BigInteger count = 0;
+        BigInteger net = 0;
+
+        foreach (Transaction transaction in transactions)
+        {
+            ArgumentNullException.ThrowIfNull(transaction);
+
+            if (transaction.AccountId == accountId)
+            {
+                count++;
+                net += transaction.AmountCents;
+            }
+        }
+
+        return new TransactionSummary(count, net);
+    }
+}
+```
+
+### **9.4 Design decisions**
+
+**Why&#x20;**`IEnumerable<Transaction>`**?**
+
+The algorithm requires only sequential traversal. It does not require index access, insertion, deletion or any specific collection representation.
+
+Therefore, we use the narrowest suitable behavioral abstraction.
+
+**Why immutable records?**
+
+The algorithm expects transaction values that do not change during processing. Read-only properties help establish that contract.
+
+**Why&#x20;**`BigInteger`**?**
+
+A valid input amount may fit inside `long`, while the total exceeds its representable range.
+
+**Why not use LINQ&#x20;**`Sum()`**?**
+
+The purpose of the lesson is to understand and implement the core algorithm explicitly. Standard-library alternatives will be compared separately.
+
+### **9.5 Standalone software validation**
+
+Append the following class to the preceding C# code.
+
+```csharp
+public static class Program
+{
+    private static void Check(
+        TransactionSummary actual,
+        TransactionSummary expected)
+    {
+        if (actual != expected)
+        {
+            throw new InvalidOperationException(
+                $"Expected {expected}, received {actual}");
+        }
+    }
+
+    public static void Main()
+    {
+        Transaction[] transactions =
+        {
+            new Transaction(1, 101, 1000),
+            new Transaction(2, 202, 900),
+            new Transaction(3, 101, -300),
+            new Transaction(4, 101, 50)
+        };
+
+        var result = TransactionAlgorithms.Summarize(
+            transactions, 101);
+
+        Console.WriteLine($"Count: {result.Count}");
+        Console.WriteLine($"Net:   {result.NetCents}");
+
+        // Typical case.
+        Check(
+            result,
+            new TransactionSummary(3, 750));
+
+        // Empty input.
+        Check(
+            TransactionAlgorithms.Summarize(
+                Array.Empty<Transaction>(), 101),
+            new TransactionSummary(0, 0));
+
+        // No matching account.
+        Check(
+            TransactionAlgorithms.Summarize(
+                transactions, 303),
+            new TransactionSummary(0, 0));
+
+        // Duplicate occurrences.
+        Check(
+            TransactionAlgorithms.Summarize(
+                new[] { transactions[0], transactions[0] },
+                101),
+            new TransactionSummary(2, 2000));
+
+        // Exact accumulation beyond long capacity.
+        Check(
+            TransactionAlgorithms.Summarize(
+                new[]
+                {
+                    new Transaction(1, 101, long.MaxValue),
+                    new Transaction(2, 101, long.MaxValue)
+                },
+                101),
+            new TransactionSummary(
+                2, (BigInteger)long.MaxValue * 2));
+
+        Console.WriteLine("All software checks passed.");
+    }
+}
+```
+
+Expected output:
+
+```plaintext
+Count: 3
+Net:   750
+All software checks passed.
+```
+
+**Execution status:** The C# code was written for a modern .NET console environment. The available execution environment does not have the .NET SDK, so compilation and execution were not verified.
+
+## **10 — Implementation from scratch in Python**
+
+### **10.1 Domain model**
+
+```python
+from dataclasses import dataclass
+from collections.abc import Iterable
+
+MIN64 = -(1 << 63)
+MAX64 = (1 << 63) - 1
 
 
+def validate_id(value: int) -> None:
+    if type(value) is not int or not 1 <= value <= MAX64:
+        raise ValueError("invalid identifier")
 
-## **Next lesson — Lesson 002**
 
-### **Problem Specification & Computational Models**
+@dataclass(frozen=True, slots=True)
+class Transaction:
+    transaction_id: int
+    account_id: int
+    amount_cents: int
 
-In the next lesson, we will investigate the mathematical and computational models used to analyze algorithms.
+    def __post_init__(self):
+        validate_id(self.transaction_id)
+        validate_id(self.account_id)
 
-| Topic                               | Coverage                                              |
-| ----------------------------------- | ----------------------------------------------------- |
-| Computational problem specification | Input domains, outputs and constraints                |
-| RAM model                           | Random-access machine abstraction                     |
-| Word-RAM model                      | Machine-word operations and word size                 |
-| Unit-cost model                     | Assumptions behind constant-time operations           |
-| Comparison model                    | Comparison-based algorithm analysis                   |
-| Bit complexity                      | Numeric representation and bit-level costs            |
-| Input size                          | Element count versus encoding length                  |
-| Pseudopolynomial algorithms         | Numeric magnitude versus input bit length             |
-| Cost functions                      | Mathematical operation accounting                     |
-| MiniDSA                             | Operation counters and deterministic input generators |
+        if (
+            type(self.amount_cents) is not int
+            or not MIN64 <= self.amount_cents <= MAX64
+        ):
+            raise ValueError("invalid amount")
+```
 
-**Reusable lesson prompt:**
+Unlike C#, Python does not automatically constrain ordinary integers to a fixed 64-bit range.
 
-Start Lesson 002 — Problem Specification & Computational Models.\
-\
-Follow our DSA Engineering Master Roadmap v1.0 and established 16-section learning standard.\
-\
-Teach me in full technical detail, including computational problem specification, input domains, constraints, RAM model, word-RAM model, unit-cost assumptions, comparison model, bit complexity, input encoding, word size, cost functions, pseudopolynomial complexity, mathematical derivations, internal architecture, execution diagrams, worked examples, correctness reasoning, C# implementations, enterprise banking scenarios and practical laboratories.\
-\
-Extend MiniDSA with deterministic input generators, operation counters and reproducible complexity experiments. Distinguish theoretical operation counts from actual measured execution results.\
-\
-Prioritize deep DSA fundamentals before LeetCode problem solving. No knowledge assessment.
+Explicit domain validation ensures that both implementations accept equivalent transaction representations.
 
-&#x20;Copy Lesson 002 prompt
+### **10.2 Core algorithm**
 
-**The central principle of Lesson 001:** A data structure determines how information is organized. An algorithm determines how that information is processed. Mathematics establishes correctness and computational cost. Software engineering translates those concepts into reliable implementations, while computer architecture determines how efficiently those implementations execute.
+```python
+def summarize(
+    transactions: Iterable[Transaction],
+    account_id: int
+) -> tuple[int, int]:
+
+    validate_id(account_id)
+
+    count = 0
+    net = 0
+
+    for tx in transactions:
+
+        if not isinstance(tx, Transaction):
+            raise TypeError("invalid transaction")
+
+        if tx.account_id == account_id:
+            count += 1
+            net += tx.amount_cents
+
+    return count, net
+```
+
+### **10.3 Example invocation**
+
+```python
+transactions = [
+    Transaction(1, 101, 1000),
+    Transaction(2, 202, 900),
+    Transaction(3, 101, -300),
+    Transaction(4, 101, 50),
+]
+
+count, net = summarize(transactions, 101)
+
+print(f"Count: {count}")
+print(f"Net:   {net}")
+```
+
+Output:
+
+```plaintext
+Count: 3
+Net:   750
+```
+
+### **10.4 Deterministic software checks**
+
+```python
+assert summarize(transactions, 101) == (3, 750)
+
+assert summarize([], 101) == (0, 0)
+
+assert summarize(transactions, 303) == (0, 0)
+
+assert summarize(
+    [transactions[0], transactions[0]],
+    101
+) == (2, 2000)
+
+assert summarize(
+    [
+        Transaction(1, 101, MAX64),
+        Transaction(2, 101, MAX64)
+    ],
+    101
+) == (2, 2 * MAX64)
+
+assert summarize(
+    [Transaction(1, 101, 0)],
+    101
+) == (1, 0)
+```
+
+These checks validate normal behavior, empty input, missing accounts, duplicates, overflow resistance and zero-value transactions.
+
+### **10.5 Differential testing**
+
+Differential testing compares an implementation against an independent reference implementation.
+
+```python
+def reference_summary(transactions, account_id):
+    amounts = [
+        tx.amount_cents
+        for tx in transactions
+        if tx.account_id == account_id
+    ]
+
+    return len(amounts), sum(amounts)
+```
+
+The reference implementation materializes the matching amounts rather than using two explicit accumulators.
+
+We can generate deterministic random fixtures:
+
+```python
+import random
+
+rng = random.Random(42)
+
+for _ in range(300):
+
+    transactions = [
+        Transaction(
+            i + 1,
+            rng.randint(1, 4),
+            rng.randint(-1000, 1000)
+        )
+        for i in range(rng.randrange(100))
+    ]
+
+    account_id = rng.randint(1, 5)
+
+    actual = summarize(transactions, account_id)
+
+    expected = reference_summary(
+        transactions, account_id
+    )
+
+    assert actual == expected
+```
+
+### **10.6 Property testing: composition**
+
+Recall the mathematical property:
+
+\\[ F(X\Vert Y,a)=F(X,a)\oplus F(Y,a) \\]
+
+We can validate this property using different split positions in a transaction sequence.
+
+```python
+k = rng.randrange(len(transactions) + 1)
+
+left = transactions[:k]
+right = transactions[k:]
+
+c1, s1 = summarize(left, account_id)
+c2, s2 = summarize(right, account_id)
+
+assert summarize(transactions, account_id) == (
+    c1 + c2,
+    s1 + s2
+)
+```
+
+### **10.7 Actual execution results**
+
+I executed the standalone Python algorithm during this lesson.
+
+| Software validation               | Result          |
+| --------------------------------- | --------------- |
+| 6 deterministic result checks     | Passed          |
+| 3 invalid-identifier checks       | Passed          |
+| 300 randomized differential cases | Passed          |
+| 300 concatenation-property checks | Passed          |
+| Runtime                           | CPython 3.12.16 |
+
+The randomized cases do not replace the correctness proof, but they provide empirical evidence that the implementation behaves according to its specification.
+
+### **10.8 C# and Python comparison**
+
+| Concern              | C#                                                | Python                                                   |
+| -------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| Input amount range   | Enforced by `long` type                           | Explicitly validated                                     |
+| Accumulator overflow | Avoided with `BigInteger`                         | Avoided with arbitrary-precision `int`                   |
+| Type annotations     | Enforced by compiler, subject to runtime behavior | Primarily descriptive, not automatic runtime enforcement |
+| Immutable model      | Read-only record properties                       | Frozen dataclass                                         |
+| Collection traversal | `foreach`                                         | `for`                                                    |
+| Core algorithm       | Conditional aggregation                           | Conditional aggregation                                  |
+
+The programming languages differ, but the mathematical algorithm and external behavioral contract remain the same.
+
+## **11 — Standard library and source-code investigation**
+
+### **11.1 Standard-library data structures**
+
+Engineering productivity often depends on using suitable standard-library implementations rather than rebuilding every data structure.
+
+| Data structure or ADT | C#                   | Python                                        |
+| --------------------- | -------------------- | --------------------------------------------- |
+| Fixed-size array      | `T[]`                | `array.array` for selected homogeneous types  |
+| Dynamic array         | `List<T>`            | `list`                                        |
+| Map                   | `Dictionary<K,V>`    | `dict`                                        |
+| Set                   | `HashSet<T>`         | `set`                                         |
+| Stack                 | `Stack<T>`           | `list`                                        |
+| Queue                 | `Queue<T>`           | `collections.deque`                           |
+| Priority queue        | `PriorityQueue<T,P>` | `heapq`                                       |
+| Linked list           | `LinkedList<T>`      | No general-purpose built-in linked-list class |
+
+We implement algorithms from scratch for educational understanding, then compare them with production-quality libraries.
+
+### **11.2 C# standard-library alternative**
+
+```csharp
+using System.Linq;
+using System.Numerics;
+
+var summary = transactions
+    .Where(t => t.AccountId == 101)
+    .Aggregate(
+        new TransactionSummary(0, 0),
+        (state, transaction) =>
+            new TransactionSummary(
+                state.Count + 1,
+                state.NetCents + transaction.AmountCents
+            )
+    );
+```
+
+This uses deferred filtering followed by aggregation.
+
+For already-validated inputs, it computes the same occurrence count and exact net amount as our explicit loop.
+
+It still traverses the sequence once, but its runtime overhead and allocation behavior can differ.
+
+### **11.3 Python standard-library alternative**
+
+```python
+amounts = [
+    tx.amount_cents
+    for tx in transactions
+    if tx.account_id == 101
+]
+
+result = len(amounts), sum(amounts)
+```
+
+This approach is expressive but materializes matching values.
+
+If there are \\(m\\) matches, it requires:
+
+\\[ O(m) \\]
+
+additional reference slots in the intermediate list.
+
+Our explicit loop avoids that intermediate collection.
+
+### **11.4 Source-code investigation targets**
+
+Important runtime source paths include:
+
+| Runtime | Source path                                | Purpose                                |
+| ------- | ------------------------------------------ | -------------------------------------- |
+| CPython | `Objects/listobject.c`                     | List representation and operations     |
+| CPython | `Objects/dictobject.c`                     | Dictionary implementation              |
+| CPython | `Objects/longobject.c`                     | Arbitrary-precision integer operations |
+| .NET    | `System.Collections.Generic/List.cs`       | Generic dynamic array                  |
+| .NET    | `System.Collections.Generic/Dictionary.cs` | Generic hash table                     |
+| .NET    | `BigInteger.cs`                            | Arbitrary-precision arithmetic         |
+
+Official repositories:
+
+- [CPython source repository](https://github.com/python/cpython?utm_source=chatgpt.com)
+- [.NET runtime source repository](https://github.com/dotnet/runtime?utm_source=chatgpt.com)
+- [.NET 8.0.0 List implementation](https://github.com/dotnet/runtime/blob/v8.0.0/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/List.cs?utm_source=chatgpt.com)
+
+I attempted to retrieve pinned runtime source files for this lesson, but direct access was unsuccessful. Consequently, these are investigation targets rather than claims based on line-by-line source inspection.
+
+We will investigate these implementations in detail during the relevant data structure and language-internals lessons.
+
+## **12 — Performance benchmarking and optimization**
+
+### **12.1 Analytical versus empirical analysis**
+
+There are two distinct approaches to evaluating performance.
+
+| Approach               | Purpose                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| Analytical complexity  | Explain resource growth using a mathematical model                    |
+| Empirical benchmarking | Measure actual execution behavior on particular hardware and software |
+
+A measured result cannot establish that an algorithm is \\(O(n)\\) for every possible input. Similarly, asymptotic analysis cannot predict exact execution latency.
+
+Both approaches are necessary.
+
+### **12.2 Reproducible Python benchmark**
+
+```python
+import random
+import statistics
+import time
+
+
+def benchmark(n):
+    rng = random.Random(42)
+
+    transactions = [
+        Transaction(
+            i + 1,
+            rng.randint(1, 4),
+            rng.randint(-1000, 1000)
+        )
+        for i in range(n)
+    ]
+
+    # Warm up.
+    for _ in range(3):
+        summarize(transactions, 1)
+
+    samples = []
+
+    for _ in range(9):
+
+        start = time.perf_counter_ns()
+
+        result = summarize(transactions, 1)
+
+        elapsed = time.perf_counter_ns() - start
+
+        samples.append(elapsed)
+
+    return {
+        "records": n,
+        "median_ns": statistics.median(samples),
+        "min_ns": min(samples),
+        "max_ns": max(samples),
+        "samples_ns": samples
+    }
+
+
+for n in (1_000, 10_000, 100_000):
+    print(benchmark(n))
+```
+
+### **12.3 Actual benchmark environment**
+
+| Parameter                  | Value                                    |
+| -------------------------- | ---------------------------------------- |
+| Runtime                    | CPython 3.12.16                          |
+| Architecture               | x86-64                                   |
+| Processor reported by host | AMD EPYC 9V74                            |
+| Input distribution         | Uniformly generated account IDs from 1–4 |
+| Amount distribution        | Integers from -1000 to +1000             |
+| Random seed                | 42                                       |
+| Warmup runs                | 3 per input size                         |
+| Measured runs              | 9 per input size                         |
+| Timing scope               | Aggregation only                         |
+
+Input generation and reference-result validation were outside the measured interval.
+
+### **12.4 Actual measured results**
+
+| Transactions | Matching records | Median runtime | Min–max          |
+| ------------ | ---------------- | -------------- | ---------------- |
+| 1,000        | 248              | 0.0355 ms      | 0.0351–0.0580 ms |
+| 10,000       | 2,465            | 0.3815 ms      | 0.3656–0.4095 ms |
+| 100,000      | 24,990           | 4.1576 ms      | 3.9557–4.6649 ms |
+
+0 ms2 ms4 ms6 ms1,00010,000100,000
+
+### **12.5 Raw measurement samples**
+
+All times are in nanoseconds.
+
+| Input size | Nine measured samples                                                           |
+| ---------- | ------------------------------------------------------------------------------- |
+| 1,000      | 37195, 36854, 35612, 35332, 35222, 35302, 35462, 35062, 57985                   |
+| 10,000     | 409545, 388483, 373521, 385108, 368835, 365610, 396225, 369075, 381513          |
+| 100,000    | 4664929, 4381000, 4280652, 4139053, 4168295, 3955652, 4157640, 4018224, 4032926 |
+
+The measurements are broadly consistent with linear scaling.
+
+They are not an isolated hardware experiment and do not provide a measured comparison against C# or an optimized baseline.
+
+### **12.6 Optimization opportunities**
+
+Potential improvements include:
+
+- Removing unnecessary intermediate allocations.
+- Choosing a more compact record representation.
+- Improving data locality.
+- Precomputing summaries for repeated queries.
+- Partitioning independent workloads.
+- Reducing arbitrary-precision arithmetic overhead where safe numeric bounds are known.
+
+These decisions must preserve financial correctness and the original operation contract.
+
+## **13 — Problem-solving patterns and algorithm selection**
+
+### **13.1 The traversal and accumulation pattern**
+
+Our algorithm follows a fundamental problem-solving pattern:
+
+```plaintext
+Initialize state
+
+FOR EACH input element:
+    Inspect element
+    Conditionally update state
+
+RETURN final state
+```
+
+This pattern supports:
+
+| Computational problem         | Maintained state                  |
+| ----------------------------- | --------------------------------- |
+| Sum all elements              | Running sum                       |
+| Find maximum                  | Current maximum                   |
+| Count matching values         | Counter                           |
+| Calculate average             | Sum and count                     |
+| Check whether a value exists  | Boolean or early-return condition |
+| Calculate minimum and maximum | Two accumulators                  |
+| Summarize transactions        | Count and net amount              |
+
+### **13.2 Selecting an algorithm from workload requirements**
+
+Suppose a bank receives 1 million transactions.
+
+It needs the summary for one account.
+
+A sequential scan is a reasonable choice:
+
+\\[ T(n)=O(n) \\]
+
+Now suppose it needs summaries for 10,000 accounts.
+
+Repeatedly scanning the input requires:
+
+\\[ T(n,q)=O(nq) \\]
+
+For:
+
+\\[ n=1,000,000 \\]
+
+\\[ q=10,000 \\]
+
+The number of record inspections becomes:
+
+\\[ 10^6\times10^4=10^{10} \\]
+
+That is 10 billion record inspections.
+
+An alternative is to precompute transaction summaries using a hash table:
+
+```plaintext
+Account ID → (Count, Net Amount)
+```
+
+Under ordinary hash distribution and amortized resizing assumptions:
+
+\\[ T\_{\text{build}}(n)=O(n) \\]
+
+\\[ T\_{\text{lookup}}=O(1)\text{ expected} \\]
+
+Total expected work:
+
+\\[ O(n+q) \\]
+
+### **13.3 Interactive workload comparison**
+
+### **Repeated scans versus precomputed summaries**
+
+Number of transactions
+
+Number of summary requests
+
+Sequential scans — n × q
+
+# **10,000,000,000**
+
+Preprocessing and lookup — n + q
+
+# **1,010,000**
+
+Simplified work ratio
+
+# **9,900.99×**
+
+Analytical work estimates, not measured runtime. Hashing, memory overhead, collision behavior and maintenance costs are excluded.
+
+### **13.4 Algorithm selection matrix**
+
+| Workload                           | Candidate technique               | Typical computational cost                         |
+| ---------------------------------- | --------------------------------- | -------------------------------------------------- |
+| One summary over unsorted input    | Sequential scan                   | \\(O(n)\\)                                         |
+| Find any matching record           | Early-terminating scan            | \\(O(n)\\) worst case                              |
+| Exact key lookup in sorted records | Binary search                     | \\(O(\log n)\\)                                    |
+| Frequent account-summary queries   | Hash-based aggregation            | Expected \\(O(n)\\) preprocessing                  |
+| Sorted account-range retrieval     | Binary search and range traversal | \\(O(\log n+m)\\)                                  |
+| Dynamic range aggregation          | Segment tree or Fenwick tree      | Typically \\(O(\log n)\\) per operation            |
+| Partitioned data aggregation       | Local reduction and merge         | \\(O(n)\\) local-processing work across partitions |
+
+Selecting a data structure or algorithm requires understanding the actual workload rather than simply choosing the lowest theoretical complexity in isolation.
+
+## **14 — Guided LeetCode solutions**
+
+No LeetCode problems are assigned to this lesson.
+
+Lessons 001–022 are dedicated to fundamental computer science, mathematics, algorithmic reasoning, data representation and computational complexity.
+
+Optional guided LeetCode practice begins in Lesson 023, after studying the necessary underlying concepts and implementations.
+
+## **15 — Practical engineering laboratories and applications**
+
+### **Laboratory 1 — Transaction aggregation pipeline**
+
+**Objective:** Understand how a standalone aggregation algorithm fits inside a larger enterprise banking design.
+
+Suppose a batch reporting system processes partitions of synthetic transaction records.
+
+**Transaction source**
+
+**Validate and partition transactions**
+
+**Partition 1**
+
+Local summary
+
+**(2, 700)**
+
+**Partition 2**
+
+Local summary
+
+**(1, 50)**
+
+**Partition 3**
+
+Local summary
+
+**(2, -100)**
+
+**Merge partial summaries**
+
+# **(5, 650)**
+
+**Reporting and reconciliation**
+
+The architectural design is proposed. The single-stream aggregation function and its mathematical composition property are the components implemented and tested during this lesson.
+
+### **15.1 Merging independent summaries**
+
+A standalone merge function can be expressed as:
+
+```python
+def merge_summaries(
+    left: tuple[int, int],
+    right: tuple[int, int]
+) -> tuple[int, int]:
+
+    return (
+        left[0] + right[0],
+        left[1] + right[1]
+    )
+```
+
+Applying it to the three partial summaries:
+
+```plaintext
+(2, 700) + (1, 50) = (3, 750)
+
+(3, 750) + (2, -100) = (5, 650)
+```
+
+This is the elementary reduce operation underlying partitioned aggregation.
+
+### **Laboratory 2 — Exact financial arithmetic**
+
+Consider a repeated deposit workload:
+
+```plaintext
+Deposit amount: 10 cents
+Number of deposits: 10
+```
+
+Using integer cents:
+
+\\[ 10\times10=100 \\]
+
+The result is exact.
+
+Binary floating-point representations cannot represent many decimal fractions, including 0.1, exactly.
+
+For elementary monetary aggregation, integer minor units or appropriate decimal arithmetic are preferable to unconstrained binary floating-point arithmetic.
+
+Real financial systems also need explicit currency handling, scale definitions, exchange-rate precision and rounding policies.
+
+### **Laboratory 3 — Maximum transaction search**
+
+The traversal pattern can solve a different problem without changing the input representation.
+
+```python
+def find_largest_amount(
+    transactions: Iterable[Transaction]
+) -> int | None:
+
+    maximum = None
+
+    for transaction in transactions:
+
+        amount = transaction.amount_cents
+
+        if maximum is None or amount > maximum:
+            maximum = amount
+
+    return maximum
+```
+
+For:
+
+```plaintext
+Amounts = [1000, 900, -300, 50]
+```
+
+Expected execution:
+
+| Iteration | Current amount | Maximum |
+| --------- | -------------- | ------- |
+| 1         | 1000           | 1000    |
+| 2         | 900            | 1000    |
+| 3         | -300           | 1000    |
+| 4         | 50             | 1000    |
+
+This illustrative variant defines `None` as the result for an empty input.
+
+Its unit-cost complexity is:
+
+\\[ T(n)=\Theta(n) \\]
+
+\\[ S\_{\text{auxiliary}}(n)=O(1) \\]
+
+The same computational thinking process applies: specify required behavior, identify maintained state, define transitions, prove the invariant and analyze costs.
+
+### **15.2 Mapping to enterprise systems**
+
+| Engineering domain  | Related implementation pattern            |
+| ------------------- | ----------------------------------------- |
+| SQL Server          | Scalar aggregate over a scan              |
+| PostgreSQL          | Aggregate transition state                |
+| Apache Spark        | Partition-local aggregation and reduction |
+| Distributed systems | Mergeable partial results                 |
+| Streaming systems   | Incremental counters and sums             |
+| Banking reporting   | Account-level movement summaries          |
+
+A partitioned or distributed implementation must additionally address retries, duplicate processing, partition coverage, consistent snapshots, failures and financial reconciliation.
+
+These production concerns are deliberately separated from today's elementary algorithm.
+
+## **16 — Technical summary, official references and next lesson**
+
+### **16.1 Core concepts**
+
+| Concept               | Fundamental principle                                   |
+| --------------------- | ------------------------------------------------------- |
+| Computational problem | Defines the required transformation                     |
+| Specification         | Defines valid inputs and outputs                        |
+| Algorithm             | Defines computational steps                             |
+| Data structure        | Organizes and represents data                           |
+| Abstract data type    | Specifies logical behavior                              |
+| Abstraction           | Separates relevant behavior from implementation details |
+| Preconditions         | Define requirements before execution                    |
+| Postconditions        | Define guarantees after successful execution            |
+| Invariant             | Describes a property preserved during execution         |
+| Correctness proof     | Establishes required behavior mathematically            |
+| Complexity            | Describes resource growth                               |
+| Benchmarking          | Measures implementation behavior empirically            |
+
+### **16.2 Algorithm complexity summary**
+
+| Algorithm              | Time complexity | Auxiliary space |
+| ---------------------- | --------------- | --------------- |
+| Transaction summary    | \\(\Theta(n)\\) | \\(O(1)\\)\*    |
+| Maximum-value scan     | \\(\Theta(n)\\) | \\(O(1)\\)      |
+| Linear search          | \\(O(n)\\)      | \\(O(1)\\)      |
+| Count matching records | \\(\Theta(n)\\) | \\(O(1)\\)\*    |
+| Materialized filter    | \\(\Theta(n)\\) | \\(O(m)\\)      |
+
+\* Under the unit-cost model. Exact, unbounded accumulators may require additional bits as their values grow.
+
+### **16.3 Essential engineering principles**
+
+1. Define the problem before designing the algorithm.
+2. Select representations that preserve correctness.
+3. Separate logical behavior from internal implementation.
+4. Derive invariants before optimizing.
+5. Understand the mathematical cost model.
+6. Validate software against independent reference implementations.
+7. Measure performance instead of assuming it.
+8. Select algorithms based on workload requirements.
+9. Treat edge cases as part of the specification.
+10. Preserve correctness throughout optimization.
+
+The standalone Python summary implementation was tested and benchmarked successfully. The C# implementation remains uncompiled in the available environment, and detailed runtime-source inspection was unavailable.
+
+### **16.4 Official and academic references**
+
+- [MIT 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/?utm_source=chatgpt.com)
+- [MIT 6.042J — Mathematics for Computer Science](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/?utm_source=chatgpt.com)
+- [Princeton University — Algorithms](https://algs4.cs.princeton.edu/home/?utm_source=chatgpt.com)
+- [Open Data Structures — Pat Morin](https://opendatastructures.org/?utm_source=chatgpt.com)
+- [Python — Data Structures](https://docs.python.org/3/tutorial/datastructures.html?utm_source=chatgpt.com)
+- [Microsoft Learn — C# Collections](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/collections?utm_source=chatgpt.com)
+
+Supplementary community reference:
+
+\- [Algorithm Cookbook](https://brain.tamnd.com/programming/algorithms/?utm_source=chatgpt.com)
+
+## **Next lesson prompt**
+
+## **Lesson 002 — Problem Specification & Computational Models**
+
+Start Lesson 002 — Problem Specification & Computational Models.
+
+Follow our updated DSA Engineering Master Roadmap and established 16-section lesson standard.
+
+Teach me in full technical detail, including formal problem specifications, input-output relations, decision problems, search problems, optimization problems, function problems, RAM model, unit-cost assumptions, word-RAM model, comparison model, input encoding, word size, bit complexity, pseudopolynomial complexity, Turing-machine fundamentals, computability, decidability, the Church–Turing thesis and the halting problem.
+
+Include mathematical derivations, internal diagrams, execution traces, correctness proofs, complexity analysis, standalone C# and Python implementations, deterministic input generation, operation counters, standard-library investigation, performance experiments, enterprise banking applications and practical laboratories.
+
+No cumulative projects, ZIP files, introductory metadata cards, LeetCode assignments or knowledge assessment.
+
+Start Lesson 002&#x20;
