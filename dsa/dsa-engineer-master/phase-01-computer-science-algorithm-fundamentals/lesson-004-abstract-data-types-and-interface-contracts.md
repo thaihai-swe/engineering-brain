@@ -1,945 +1,108 @@
 # **Lesson 004 — Abstract Data Types & Interface Contracts**
 
-DSA Engineering Master Roadmap v1.0 · Phase 01 — Computational & Algorithmic Foundations
+Phase 01 — Computer Science & Algorithm Fundamentals
 
-Lesson
+## **01 — Learning objectives and prerequisites**
 
-# **004 / 150**
+One of the most important principles in data structure engineering is the separation between **logical behavior and physical implementation**.
 
-Technical level
+When an application uses a stack, queue, dictionary or priority queue, it should not necessarily need to understand how that structure organizes its internal memory.
 
-## **Foundational engineering**
+Abstract Data Types (ADTs) and interface contracts provide the mathematical and engineering foundations for this separation.
 
-Primary language
+### **1.1 Learning objectives**
 
-# **C#**
+In this lesson, we will study:
 
-Previous lesson
+- Abstract Data Types and their mathematical specifications.
+- Abstract state and concrete representation.
+- Operations and behavioral semantics.
+- Abstraction functions.
+- Representation invariants.
+- Interface contracts.
+- Preconditions and postconditions.
+- Algebraic specifications.
+- Encapsulation and information hiding.
+- Representation independence.
+- Mutable and immutable data structures.
+- Generic interfaces.
+- Exception and failure contracts.
+- Behavioral substitutability.
+- Equivalence of different implementations.
+- Stack and queue ADTs.
+- Standalone C# and Python implementations.
+- Mathematical correctness proofs.
+- Performance and memory trade-offs.
 
-Pseudocode, Control Flow & Tracing
+### **1.2 Prerequisites**
 
-Engineering project
+This lesson builds conceptually on:
 
-MiniDSA — ADT extension
+- Lesson 001 — Data structures, algorithms and computational thinking.
+- Lesson 002 — Problem specifications and computational models.
+- Lesson 003 — Pseudocode, control flow and tracing.
 
-Learning standard
+No existing implementation or previous project is required.
 
-16 sections
+### **1.3 Why ADTs matter in enterprise engineering**
 
-Knowledge assessment
+| Engineering system  | Example abstraction                                      |
+| ------------------- | -------------------------------------------------------- |
+| SQL Server          | Buffer pool, index and transaction manager interfaces    |
+| PostgreSQL          | Access methods and executor interfaces                   |
+| Redis               | Lists, sets, sorted sets and streams                     |
+| .NET                | `IEnumerable<T>`, `IList<T>`, `IDictionary<TKey,TValue>` |
+| Python              | Iterable, sequence and mutable-mapping protocols         |
+| Kafka               | Append-only log abstraction                              |
+| Distributed systems | Replicated state-machine abstraction                     |
+| Banking systems     | Payment queues, journals and account repositories        |
 
-None
+ADTs allow engineers to reason about required behavior independently of how it is implemented.
 
-In Lesson 003, we studied algorithms as sequences of computational state transitions. We introduced control-flow graphs, loop invariants, termination proofs, deterministic execution traces and instrumented operation counters.
+## **02 — Fundamental concepts and terminology**
 
-Lesson 004 introduces the complementary foundation of data structure engineering:
+### **2.1 What is an Abstract Data Type?**
 
-**How can we specify, manipulate and protect computational state without requiring consumers to understand its internal representation?**
+An Abstract Data Type is a mathematical or behavioral model that defines:
 
-This question leads to abstract data types, interface contracts, representation invariants, behavioral equivalence and encapsulation.
+1. A collection of possible abstract states.
+2. A collection of permitted operations.
+3. The meaning and expected result of each operation.
+4. Constraints governing valid states and transitions.
 
-These concepts are fundamental not only to stacks, queues, lists, sets and maps, but also to database storage engines, distributed systems, financial ledgers, transaction coordinators and production software architecture.
+An ADT specifies **what a data structure does**, not necessarily how it does it.
 
-# **Section 01 — Learning objectives and conceptual foundations**
-
-## **1.1 Learning objectives**
-
-| Domain                   | Learning objective                                            |
-| ------------------------ | ------------------------------------------------------------- |
-| Mathematical foundations | Formally specify abstract data types                          |
-| Abstraction              | Separate observable behavior from concrete representation     |
-| Contracts                | Define preconditions, postconditions and exceptional behavior |
-| Correctness              | Establish and preserve representation invariants              |
-| Software architecture    | Apply encapsulation and information hiding                    |
-| Type systems             | Design generic C# interfaces                                  |
-| Data structures          | Understand stack, queue, list, set and map semantics          |
-| Ownership                | Understand aliasing, mutation and defensive copying           |
-| Complexity               | Specify time and space guarantees                             |
-| Verification             | Implement contract, differential and regression tests         |
-| Instrumentation          | Generate deterministic ADT operation traces                   |
-| Enterprise engineering   | Apply ADTs to banking systems                                 |
-
-## **1.2 Position in our learning roadmap**
-
-001
-
-Computational thinking
-
-What is a computational problem?
-
-002
-
-Problem specification & computational models
-
-What computational resources are required?
-
-003
-
-Pseudocode, control flow & tracing
-
-How does computational state evolve?
-
-004
-
-Abstract data types & interface contracts
-
-How do we specify and protect state?
-
-Current
-
-005
-
-Algorithm correctness & invariants
-
-How do we formally establish correctness?
-
-## **1.3 Lesson structure**
-
-| Section | Subject                                             |
-| ------- | --------------------------------------------------- |
-| 01      | Learning objectives and foundations                 |
-| 02      | Mathematical theory of abstract data types          |
-| 03      | Abstraction functions and representation invariants |
-| 04      | Design by contract                                  |
-| 05      | Encapsulation, mutability and ownership             |
-| 06      | Behavioral equivalence and substitutability         |
-| 07      | Stack and queue ADTs                                |
-| 08      | List ADT                                            |
-| 09      | Set and map ADTs                                    |
-| 10      | Generic C# interface architecture                   |
-| 11      | MiniDSA reference implementations                   |
-| 12      | Instrumentation and deterministic traces            |
-| 13      | Complexity contracts and mathematical derivations   |
-| 14      | Enterprise banking scenarios and laboratories       |
-| 15      | Software testing and reproducible experiments       |
-| 16      | Engineering summary, references and next lesson     |
-
-# **Section 02 — Mathematical theory of abstract data types**
-
-## **2.1 What is an abstract data type?**
-
-An **abstract data type (ADT)** is a mathematical specification of a collection of values and the operations that can be performed on those values, independently of how those values are represented in memory.
-
-An ADT describes:
-
-- What values are valid.
-- What operations are available.
-- What each operation means.
-- How operations affect abstract state.
-- What behavior consumers can rely upon.
-
-It does not inherently prescribe an array, linked list, hash table, tree or other physical representation.
-
-## **2.2 ADT versus data structure versus algorithm**
-
-These three concepts are related but fundamentally different.
-
-| Concept            | Responsibility                  | Example                   |
-| ------------------ | ------------------------------- | ------------------------- |
-| Abstract data type | Defines behavior                | Stack                     |
-| Data structure     | Defines representation          | Dynamic array             |
-| Algorithm          | Defines computational procedure | Array resizing            |
-| Interface          | Exposes a programming contract  | `IStack<T>`               |
-| Implementation     | Realizes the contract           | `ArrayStack<T>`           |
-| Instance           | Holds concrete runtime state    | A particular stack object |
-
-**Stack ADT**
-
-Last-in, first-out behavior
-
-**IStack\<T>**
-
-Push · Pop · Peek · Count
-
-**Array implementation**
-
-Contiguous storage
-
-**Linked implementation**
-
-Linked nodes
-
-Different representations can implement the same abstract behavior.
-
-## **2.3 Formal mathematical model**
-
-We can model an ADT as a tuple:
-
-\\[ \mathcal{A}=(D,O,\Sigma) \\]
-
-Where:
-
-- \\(D\\) is the domain of abstract values.
-- \\(O\\) is the collection of operations.
-- \\(\Sigma\\) is the specification of operation semantics and laws.
-
-For a stateful operation:
-
-\\[ op:D\times I\rightarrow D\times R \\]
-
-Here, \\(I\\) is the input domain and \\(R\\) is the result domain.
-
-The operation receives an abstract state and an argument, and produces a new abstract state and a result.
-
-This connects directly to our Lesson 003 state-transition model:
-
-\\[ S\_{i+1}=F(S_i) \\]
-
-An ADT restricts which state transitions are valid and observable.
-
-## **2.4 Mathematical specification of a stack**
-
-Let \\(T\\) be the element type.
-
-The abstract domain of a stack is the set of all finite sequences over \\(T\\):
-
-\\[ Stack(T)=T^\* \\]
-
-The empty stack is:
-
-\\[ \epsilon=[] \\]
-
-We choose the rightmost element to represent the top.
-
-For:
-
-\\[ s=[10,20,30] \\]
-
-the top is 30.
-
-Define push:
-
-\\[ push(s,x)=s\mathbin{\\|}[x] \\]
-
-where \\(\\|\\) denotes sequence concatenation.
-
-Define peek for a nonempty stack:
-
-\\[ peek(s\mathbin{\\|}[x])=x \\]
-
-Define pop:
-
-\\[ pop(s\mathbin{\\|}[x])=(s,x) \\]
-
-Define size:
-
-\\[ size(s)=|s| \\]
-
-These equations specify the stack without referring to physical memory.
-
-## **2.5 Algebraic laws**
-
-An ADT may be characterized by laws that must hold across all valid implementations.
-
-For a stack:
-
-\\[ peek(push(s,x))=x \\]
-
-\\[ pop(push(s,x))=(s,x) \\]
-
-\\[ size(push(s,x))=size(s)+1 \\]
-
-\\[ size(\epsilon)=0 \\]
-
-These laws are powerful because they can be translated directly into automated software tests.
-
-## **2.6 Partial and total operations**
-
-An operation is total if it is defined for every value in its declared domain.
-
-An operation is partial if some inputs have no ordinary result.
-
-For example:
-
-\\[ push:Stack(T)\times T\rightarrow Stack(T) \\]
-
-is mathematically total in an unbounded model.
-
-But:
-
-\\[ peek:Stack(T)\rightharpoonup T \\]
-
-is partial because an empty stack has no top element.
-
-A practical API can expose this through an exception:
-
-```csharp
-T Peek();
-```
-
-Or represent absence explicitly:
-
-```csharp
-bool TryPeek(out T value);
-```
-
-The second form provides a defined ordinary outcome for an empty stack.
-
-Real implementations are additionally constrained by memory capacity, integer limits and runtime failures.
-
-## **2.7 Classification of ADT operations**
-
-| Operation category | Purpose                                     | Examples              |
-| ------------------ | ------------------------------------------- | --------------------- |
-| Creator            | Constructs an abstract value                | Empty stack           |
-| Producer           | Creates a new value from existing values    | Immutable `Push`      |
-| Mutator            | Changes an existing object's abstract state | Mutable `Push`        |
-| Observer           | Reads state without changing it             | `Count`, `Peek`       |
-| Predicate          | Returns a Boolean property                  | `Contains`, `IsEmpty` |
-| Iterator           | Exposes elements in a specified order       | Enumeration           |
-
-A well-designed interface makes these distinctions clear.
-
-# **Section 03 — Abstraction functions and representation invariants**
-
-## **3.1 Abstract state versus concrete state**
-
-Suppose we implement a stack using an array.
-
-The concrete state contains:
+For example, a stack supports:
 
 ```plaintext
-buffer = [10, 20, 30, 0, 0, 0]
-count  = 3
+Stack<T>
+
+Push(value)
+Pop()
+Peek()
+Count()
+IsEmpty()
 ```
 
-The abstract state is:
+Its defining behavior is Last-In, First-Out (LIFO).
 
-\\[ [10,20,30] \\]
+The specification does not require the stack to use arrays or linked nodes.
 
-The unused array capacity is not part of the abstract stack.
+### **2.2 ADT versus data structure versus interface**
 
-**Concrete representation**
+| Concept            | Responsibility                         | Example                            |
+| ------------------ | -------------------------------------- | ---------------------------------- |
+| Abstract Data Type | Defines logical behavior               | Stack follows LIFO                 |
+| Interface          | Exposes callable operations and types  | `IStack<T>`                        |
+| Data structure     | Organizes concrete data                | Array or linked nodes              |
+| Implementation     | Executes the operations                | `ArrayStack<T>`                    |
+| Instance           | Represents a particular runtime object | One stack containing three records |
 
-Count = 3Capacity = 6
+An interface declaration alone is not the full ADT specification.
 
-\\(AF(buffer,count)\\)
-
-**Abstract representation**
-
-## **3.2 Abstraction function**
-
-An abstraction function maps a valid concrete representation to its abstract meaning.
-
-\\[ AF:R\_{\text{valid}}\rightarrow A \\]
-
-For an array-backed stack:
-
-\\[ AF(buffer,count) = [buffer_0,\ldots,buffer\_{count-1}] \\]
-
-The abstraction function is generally many-to-one.
-
-Different capacities and unused array contents can represent the same abstract stack.
+Two classes can implement the same interface while behaving differently.
 
 For example:
-
-\\[ AF([10,20,0,0],2)=[10,20] \\]
-
-\\[ AF([10,20,99,88,77],2)=[10,20] \\]
-
-Both representations have identical abstract meaning.
-
-## **3.3 Representation invariant**
-
-A representation invariant is a predicate that determines whether a concrete representation is valid.
-
-\\[ RI:R\rightarrow\\{true,false\\} \\]
-
-For the array-backed stack:
-
-\\[ RI(buffer,count)= (buffer\neq null) \land (0\leq count\leq |buffer|) \\]
-
-Examples:
-
-| Buffer capacity | Count | Valid? |
-| --------------- | ----- | ------ |
-| 8               | 0     | Yes    |
-| 8               | 5     | Yes    |
-| 8               | 8     | Yes    |
-| 8               | 9     | No     |
-| 8               | -1    | No     |
-
-The invariant constrains representation, not merely abstract behavior.
-
-## **3.4 Abstraction function and invariant relationship**
-
-## **3.5 Correct implementation condition**
-
-Let:
-
-- \\(op_A\\) be the abstract operation.
-- \\(op_R\\) be the concrete implementation.
-
-For a correct implementation, applying the concrete operation and then abstracting its result must agree with applying the abstract operation directly.
-
-\\[ \boxed{ AF(op_R(r,x))=op_A(AF(r),x) } \\]
-
-This simplified equation describes the state component; returned values must also agree.
-
-Commutative diagram for data refinement: both paths must produce the same abstract state.
-
-## **3.6 Worked proof: array-backed stack push**
-
-Assume:
-
-\\[ 0\leq count\<capacity \\]
-
-The implementation performs:
-
-```csharp
-buffer[count] = value;
-count++;
-```
-
-Before execution:
-
-\\[ AF(r)=[b_0,\ldots,b\_{count-1}] \\]
-
-After execution:
-
-\\[ count'=count+1 \\]
-
-and:
-
-\\[ buffer'\_{count}=value \\]
-
-Therefore:
-
-\\[ AF(r')=[b_0,\ldots,b\_{count-1},value] \\]
-
-Which is exactly:
-
-\\[ push(AF(r),value) \\]
-
-The representation invariant is preserved because:
-
-\\[ count+1\leq capacity \\]
-
-If the buffer is full, the implementation must first expand its capacity while preserving the existing abstract sequence.
-
-This is the foundation of data refinement proofs.
-
-## **3.7 Representation invariants versus loop invariants**
-
-| Property         | Representation invariant             | Loop invariant                     |
-| ---------------- | ------------------------------------ | ---------------------------------- |
-| Scope            | Data structure object                | Algorithm loop                     |
-| Purpose          | Maintain valid representation        | Maintain computational correctness |
-| Established by   | Constructor or creator               | Loop initialization                |
-| Preserved by     | Public operations                    | Loop iterations                    |
-| Example          | Count ≤ capacity                     | Total equals processed prefix sum  |
-| Typical lifetime | Object lifetime at stable boundaries | Loop execution                     |
-
-Both concepts will become central throughout MiniDSA.
-
-# **Section 04 — Design by contract**
-
-## **4.1 Fundamental contract model**
-
-Design by contract describes software components using explicit obligations and guarantees.
-
-For an operation \\(op\\):
-
-\\[ \\{RI(r)\land P(r,x)\\} \quad op \quad \\{RI(r')\land Q(r,x,r',y)\\} \\]
-
-Where:
-
-- \\(P\\) is the precondition.
-- \\(Q\\) is the postcondition.
-- \\(RI\\) is the representation invariant.
-- \\(r\\) and \\(r'\\) are the old and new concrete states.
-- \\(y\\) is the returned result.
-
-## **4.2 Caller and implementation responsibilities**
-
-**Caller**
-
-Must satisfy the operation's preconditions.
-
-May rely on the documented postconditions when the operation succeeds.
-
-**Implementation**
-
-Must honor the operation's guarantees.
-
-May rely on valid caller inputs and must preserve its representation invariant.
-
-## **4.3 Stack operation contracts**
-
-| Operation  | Precondition                  | Postcondition                                                    |
-| ---------- | ----------------------------- | ---------------------------------------------------------------- |
-| `Push(x)`  | Valid element                 | New stack is old stack followed by x                             |
-| `Pop()`    | Count > 0                     | Returns old top and removes it                                   |
-| `Peek()`   | Count > 0                     | Returns top without modifying stack                              |
-| `TryPop()` | None for empty-state handling | Returns success and removes top, or failure with unchanged state |
-| `Count`    | Valid object                  | Returns abstract sequence length                                 |
-| `Clear()`  | Valid object                  | Abstract stack becomes empty                                     |
-
-## **4.4 Old-state notation**
-
-Postconditions often refer to values before execution.
-
-For stack push:
-
-\\[ Count'=old(Count)+1 \\]
-
-\\[ Peek'=x \\]
-
-However, these two conditions alone are insufficient.
-
-A defective implementation could overwrite every existing element and still satisfy them.
-
-The complete semantic condition is:
-
-\\[ S'=old(S)\mathbin{\\|}[x] \\]
-
-This guarantees preservation of all existing elements.
-
-## **4.5 Frame conditions**
-
-A frame condition specifies which state may change and which must remain unchanged.
-
-For a stack observer:
-
-\\[ S'=S \\]
-
-For a list replacement operation at index \\(i\\):
-
-\\[ L'[i]=x \\]
-
-and:
-
-\\[ \forall j\neq i,\quad L'[j]=L[j] \\]
-
-The list length must remain unchanged:
-
-\\[ |L'|=|L| \\]
-
-Frame conditions prevent implementations from performing unintended mutations.
-
-## **4.6 Exceptional behavior**
-
-Contracts should specify what happens when an operation cannot complete normally.
-
-```csharp
-public T Pop()
-{
-    if (Count == 0)
-        throw new InvalidOperationException(
-            "Stack is empty.");
-
-    // Remove and return top element.
-}
-```
-
-A documented empty-stack exception is part of the API behavior.
-
-It should not leave the stack partially modified.
-
-### **Exception-safety guarantees**
-
-| Guarantee          | Meaning                                                |
-| ------------------ | ------------------------------------------------------ |
-| No-throw guarantee | Operation does not throw under specified conditions    |
-| Strong guarantee   | Failure leaves the original observable state unchanged |
-| Basic guarantee    | Failure preserves validity but may change state        |
-| No guarantee       | Failure may leave the object invalid                   |
-
-For banking systems, strong exception safety is often desirable for local financial-state mutations.
-
-It is not equivalent to database transaction atomicity or durable rollback.
-
-## **4.7 C# contract validation**
-
-C# interfaces express operation signatures, but they do not automatically enforce complete semantic contracts.
-
-We can use runtime validation:
-
-```csharp
-public static class Contract
-{
-    public static void Require(
-        bool condition,
-        string message)
-    {
-        if (!condition)
-            throw new ArgumentException(message);
-    }
-
-    public static void Ensure(
-        bool condition,
-        string message)
-    {
-        if (!condition)
-            throw new InvalidOperationException(
-                message);
-    }
-
-    public static void Invariant(
-        bool condition,
-        string message)
-    {
-        if (!condition)
-            throw new InvalidOperationException(
-                $"Invariant violated: {message}");
-    }
-}
-```
-
-Public APIs should still use appropriate exception types, such as `ArgumentOutOfRangeException` for invalid indices.
-
-The generic contract helper is primarily useful for internal validation and educational implementations.
-
-## **4.8 Contract validation has computational cost**
-
-Suppose a set contains \\(n\\) elements.
-
-A complete uniqueness invariant could require checking every pair:
-
-\\[ \forall i\<j,\quad A[i]\neq A[j] \\]
-
-A naive validator performs:
-
-\\[ \frac{n(n-1)}2 \\]
-
-comparisons.
-
-Thus:
-
-\\[ T\_{\text{validation}}(n)=\Theta(n^2) \\]
-
-An otherwise constant-time operation could become quadratic if this validator runs after every mutation.
-
-We must distinguish:
-
-\\[ T\_{\text{core}} \\]
-
-from:
-
-\\[ T\_{\text{instrumented}} = T\_{\text{core}} + T\_{\text{validation}} + T\_{\text{tracing}} \\]
-
-MiniDSA will expose explicit invariant-validation methods so that expensive diagnostic checks do not silently alter ordinary complexity guarantees.
-
-# **Section 05 — Encapsulation, information hiding, mutability and ownership**
-
-## **5.1 Encapsulation versus abstraction**
-
-These concepts are closely related but solve different problems.
-
-| Concept            | Fundamental question                                  |
-| ------------------ | ----------------------------------------------------- |
-| Abstraction        | What behavior should the consumer see?                |
-| Encapsulation      | How do we protect the internal state?                 |
-| Information hiding | Which implementation decisions should remain private? |
-| Ownership          | Who is permitted to access or modify a resource?      |
-| Immutability       | Can the state change after construction?              |
-
-Abstraction defines the boundary. Encapsulation helps enforce it.
-
-## **5.2 Representation exposure**
-
-Consider an incorrectly designed stack:
-
-```csharp
-public class UnsafeStack<T>
-{
-    public List<T> Items { get; } = new();
-
-    public void Push(T value)
-    {
-        Items.Add(value);
-    }
-}
-```
-
-A consumer can bypass the stack's LIFO contract:
-
-```csharp
-var stack = new UnsafeStack<int>();
-
-stack.Push(10);
-stack.Push(20);
-stack.Push(30);
-
-stack.Items.RemoveAt(0);
-```
-
-The consumer removed the bottom element without using a stack operation.
-
-This is called representation exposure.
-
-A safer implementation hides the storage:
-
-```csharp
-public sealed class SafeStack<T>
-{
-    private readonly List<T> _items = new();
-
-    public int Count => _items.Count;
-
-    public void Push(T value)
-    {
-        _items.Add(value);
-    }
-}
-```
-
-Exposed representation
-
-Consumer
-
-Public mutable storage
-
-Consumer can bypass operation contracts.
-
-Encapsulated representation
-
-Consumer
-
-ADT interface
-
-Private storage
-
-State changes through controlled operations.
-
-## **5.3 Aliasing and shared mutable state**
-
-Two references may point to the same object.
-
-```csharp
-var a = new List<int> { 10, 20 };
-
-var b = a;
-
-b.Add(30);
-
-Console.WriteLine(a.Count); // 3
-```
-
-The assignment:
-
-```csharp
-b = a;
-```
-
-copies the reference, not the underlying list.
-
-Aliasing is not inherently incorrect. It becomes dangerous when shared mutation violates assumptions about ownership or state stability.
-
-## **5.4 Defensive copying**
-
-Consider a constructor that accepts an external array.
-
-```csharp
-public sealed class TransactionBatch
-{
-    private readonly long[] _amounts;
-
-    public TransactionBatch(long[] amounts)
-    {
-        _amounts = amounts;
-    }
-}
-```
-
-The caller still owns a reference to the same array.
-
-```csharp
-long[] amounts = [100, 200, 300];
-
-var batch = new TransactionBatch(amounts);
-
-amounts[0] = 999;
-```
-
-The batch's internal state has changed externally.
-
-A defensive copy prevents this:
-
-```csharp
-public TransactionBatch(long[] amounts)
-{
-    ArgumentNullException.ThrowIfNull(amounts);
-
-    _amounts = (long[])amounts.Clone();
-}
-```
-
-For \\(n\\) elements:
-
-\\[ T\_{\text{copy}}(n)=\Theta(n) \\]
-
-\\[ S\_{\text{copy}}(n)=\Theta(n) \\]
-
-For reference-type elements, this is only a shallow copy. The copied array may still contain references to shared mutable objects.
-
-## **5.5 Read-only versus immutable**
-
-```csharp
-private readonly List<int> _items = new();
-```
-
-The `readonly` modifier prevents reassignment of the field outside permitted initialization contexts.
-
-It does not prevent mutation of the list.
-
-Similarly:
-
-```csharp
-IReadOnlyList<int> view = mutableList;
-```
-
-does not guarantee that `mutableList` will remain unchanged.
-
-| Mechanism                     | What it protects                             |
-| ----------------------------- | -------------------------------------------- |
-| `readonly` field              | Field reassignment                           |
-| `IReadOnlyList<T>`            | Mutation through that interface              |
-| `ReadOnlySpan<T>`             | Element writes through that span             |
-| Read-only wrapper             | Mutations through the wrapper                |
-| `ImmutableArray<T>`           | Structural mutation through its ordinary API |
-| Deeply immutable object graph | Nested mutable-state changes                 |
-
-An immutable container containing mutable objects is not deeply immutable.
-
-## **5.6 Mutable and persistent ADTs**
-
-A mutable stack modifies its existing abstract state.
-
-```csharp
-stack.Push(30);
-```
-
-A persistent immutable stack produces a new stack while preserving the old one.
-
-```csharp
-using System.Collections.Immutable;
-
-var s1 = ImmutableStack<int>.Empty.Push(10);
-
-var s2 = s1.Push(20);
-
-var s3 = s2.Push(30);
-```
-
-Persistent linked stacks can share immutable nodes without modifying previous versions.
-
-Structural sharing allows many persistent data structures to avoid copying their entire representation.
-
-For an immutable linked stack:
-
-\\[ T\_{\text{push}}=\Theta(1) \\]
-
-\\[ S\_{\text{new allocation}}=\Theta(1) \\]
-
-We will explore persistent structures more deeply in later phases.
-
-## **5.7 Ownership contracts**
-
-A useful API explicitly distinguishes these ownership models.
-
-| Ownership model           | Meaning                                                               |
-| ------------------------- | --------------------------------------------------------------------- |
-| Exclusive ownership       | One component controls mutation                                       |
-| Borrowed read-only access | Temporary observation without mutation through the borrowed interface |
-| Borrowed mutable access   | Temporary permission to modify                                        |
-| Shared ownership          | Multiple components retain references                                 |
-| Ownership transfer        | Responsibility moves to another component                             |
-| Snapshot                  | Independent or immutable observation of state                         |
-
-C# does not generally enforce exclusive ownership at the type-system level.
-
-Therefore, ownership often depends on interface design, documentation, copying and disciplined implementation.
-
-## **5.8 Concurrency and encapsulation**
-
-Private fields do not automatically make an object thread-safe.
-
-```csharp
-private int _count;
-
-public void Increment()
-{
-    _count++;
-}
-```
-
-The increment is logically a read-modify-write operation.
-
-Concurrent executions can interfere with each other.
-
-Thread safety, synchronization, atomicity and linearizability are additional behavioral contracts. Our Lesson 004 MiniDSA implementations are explicitly single-threaded.
-
-# **Section 06 — Behavioral equivalence and substitutability**
-
-## **6.1 Representation equivalence**
-
-Two concrete states are representation-equivalent when they map to the same abstract value.
-
-\\[ r_1\sim r_2 \iff AF(r_1)=AF(r_2) \\]
-
-For example, an array stack and a linked stack may both represent:
-
-\\[ [10,20,30] \\]
-
-Their physical memory layouts differ, but their abstract states are equivalent.
-
-## **6.2 Observational equivalence**
-
-Two implementations are observationally equivalent relative to a specified interface if consumers cannot distinguish them through permitted observations.
-
-Let:
-
-\\[ \tau=(op_1,op_2,\ldots,op_k) \\]
-
-be a legal operation sequence.
-
-For equivalent implementations \\(I_1\\) and \\(I_2\\):
-
-\\[ Obs(I_1,\tau)=Obs(I_2,\tau) \\]
-
-Observations may include returned values, documented exceptions, enumeration order and abstract state changes.
-
-Execution time and memory consumption need not be identical unless those properties are part of the contract.
-
-## **6.3 Worked example**
-
-| Operation | Array stack | Linked stack |
-| --------- | ----------- | ------------ |
-| Create    | Empty       | Empty        |
-| Push(10)  | Success     | Success      |
-| Push(20)  | Success     | Success      |
-| Peek()    | 20          | 20           |
-| Push(30)  | Success     | Success      |
-| Pop()     | 30          | 30           |
-| Count     | 2           | 2            |
-| Pop()     | 20          | 20           |
-
-Both implementations produce the same observable history.
-
-This single history is evidence of equivalence for that sequence, not a proof of equivalence for every possible sequence.
-
-## **6.4 Liskov substitution principle**
-
-The Liskov substitution principle states, broadly, that implementations of a type must preserve the behavioral expectations established by that type's contract.
-
-If implementation \\(B\\) substitutes for abstraction \\(A\\), then:
-
-\\[ P_A\Rightarrow P_B \\]
-
-The implementation must not strengthen the caller's precondition.
-
-And:
-
-\\[ Q_B\Rightarrow Q_A \\]
-
-Its guarantees must satisfy the abstraction's postcondition.
-
-It must also preserve relevant invariants, exceptional behavior and history constraints.
-
-### **Contract violation example**
-
-Suppose:
 
 ```csharp
 public interface IStack<T>
@@ -949,840 +112,1270 @@ public interface IStack<T>
 }
 ```
 
-The documented stack accepts duplicate values.
+A class could incorrectly implement `Pop()` by removing the oldest element rather than the newest.
 
-An implementation that rejects duplicates:
+It would satisfy the syntactic interface but violate the behavioral contract.
 
-```csharp
-public void Push(T value)
-{
-    if (_items.Contains(value))
-        throw new InvalidOperationException();
+### **2.3 Levels of abstraction**
 
-    _items.Add(value);
-}
-```
+**Application requirement**
 
-is not a valid substitute for that stack contract.
+Retrieve pending items in reverse insertion order.
 
-It introduces a stronger precondition:
+**Abstract Data Type**
 
-\\[ value\notin S \\]
+Stack — Last-In, First-Out
 
-The original stack did not impose that restriction.
+**Interface contract**
 
-## **6.5 Semantic versus performance substitutability**
+Push · Pop · Peek · Count
 
-Consider two queues:
+**Array stack**
 
-| Implementation            | Enqueue        | Dequeue |
-| ------------------------- | -------------- | ------- |
-| Array with front shifting | Amortized Θ(1) | Θ(n)    |
-| Circular buffer           | Amortized Θ(1) | Θ(1)    |
+Indexed storage
 
-Both may satisfy the same FIFO semantics.
+**Linked stack**
 
-But if the interface contract requires constant-time dequeue, the shifting implementation violates the performance contract.
+References between nodes
 
-**Behavioral compatibility does not automatically imply performance compatibility.**
+The application should depend on the abstract behavior and contract wherever implementation-specific details are unnecessary.
 
-## **6.6 Equality semantics**
+### **2.4 Common ADTs**
 
-Equality is especially important for generic sets and maps.
+| ADT            | Fundamental behavior               | Possible implementations           |
+| -------------- | ---------------------------------- | ---------------------------------- |
+| Sequence       | Ordered collection                 | Array, linked list                 |
+| Stack          | Last-In, First-Out                 | Dynamic array, linked list         |
+| Queue          | First-In, First-Out                | Circular buffer, linked list       |
+| Deque          | Insertion and removal at both ends | Circular array, doubly linked list |
+| Set            | Unique elements                    | Hash table, tree, bitset           |
+| Map            | Key-to-value association           | Hash table, search tree            |
+| Priority queue | Remove according to priority       | Heap, balanced tree                |
+| Graph          | Vertices connected by edges        | Adjacency list, adjacency matrix   |
 
-C# provides:
+### **2.5 Abstract state**
 
-```csharp
-EqualityComparer<T>.Default
-```
-
-and custom comparers:
-
-```csharp
-IEqualityComparer<T>
-```
-
-A comparer intended to define set membership should behave as an equivalence relation:
-
-\\[ x\sim x \\]
-
-\\[ x\sim y\Rightarrow y\sim x \\]
-
-\\[ x\sim y\land y\sim z\Rightarrow x\sim z \\]
-
-These properties are reflexivity, symmetry and transitivity.
-
-For hash-based structures, another requirement is:
-
-\\[ x\sim y\Rightarrow hash(x)=hash(y) \\]
-
-The converse is not required. Different keys can share a hash code.
-
-# **Section 07 — Stack and queue ADTs**
-
-## **7.1 Stack: last-in, first-out**
-
-The stack exposes operations at one end of a sequence.
-
-\\[ S=[s_0,s_1,\ldots,s\_{n-1}] \\]
-
-The top is:
-
-\\[ top(S)=s\_{n-1} \\]
-
-### **Stack contract**
-
-| Operation | Abstract effect                |
-| --------- | ------------------------------ |
-| Push(x)   | Append x                       |
-| Pop()     | Remove and return last element |
-| Peek()    | Return last element            |
-| Count     | Return sequence length         |
-| IsEmpty   | Test whether length is zero    |
-
-## **7.2 Queue: first-in, first-out**
-
-A queue exposes insertion at one end and removal at the other.
-
-\\[ Q=[q_0,q_1,\ldots,q\_{n-1}] \\]
-
-Enqueue:
-
-\\[ enqueue(Q,x)=Q\mathbin{\\|}[x] \\]
-
-Dequeue:
-
-\\[ dequeue([x]\mathbin{\\|}Q)=(Q,x) \\]
-
-Peek:
-
-\\[ peek([x]\mathbin{\\|}Q)=x \\]
-
-## **7.3 Stack versus queue execution simulator**
-
-Stack — LIFOQueue — FIFO
-
-PushPop
-
-Count: 3Clear
-
-Initial state: [10, 20, 30]
-
-Abstract behavior simulator. Display capacity is limited to six elements; the mathematical ADTs have no such limit.
-
-## **7.4 Array-backed stack architecture**
-
-An array-backed stack maintains:
+Consider a stack containing:
 
 ```plaintext
-buffer
-count
-capacity = buffer.Length
+[10, 20, 30]
 ```
+
+Using the convention that the rightmost element is the top:
+
+```plaintext
+Bottom = 10
+Top    = 30
+```
+
+This ordered sequence represents the abstract state.
+
+The abstract state does not specify:
+
+- The memory address of each element.
+- Whether the elements are stored contiguously.
+- The number of allocated slots.
+- Whether the implementation uses pointers.
+- How memory is allocated or reclaimed.
+
+### **2.6 Concrete representation**
+
+Two implementations can represent the same abstract stack differently.
+
+The implementations differ in storage organization, while their abstract behavior remains identical.
+
+### **2.7 Encapsulation**
+
+Encapsulation combines internal state and the operations that manipulate that state while controlling external access.
+
+A correctly encapsulated stack does not allow callers to arbitrarily change its internal element count or modify its node links.
+
+For example:
+
+```csharp
+private T[] _items;
+private int _count;
+```
+
+The fields are private because their unrestricted modification could violate the stack's representation invariants.
+
+Encapsulation protects the consistency of internal state.
+
+### **2.8 Information hiding**
+
+Information hiding is the design principle of concealing implementation decisions that clients do not need to know.
+
+For example, the caller of:
+
+```csharp
+stack.Push(100);
+```
+
+does not need to know whether the implementation:
+
+- Writes to an array slot.
+- Allocates a linked node.
+- Resizes storage.
+- Obtains memory from an object pool.
+
+This makes future implementation changes easier, provided the documented behavioral and nonfunctional contracts remain satisfied.
+
+### **2.9 Interface contracts**
+
+An interface contract defines the guarantees and obligations shared between an implementation and its clients.
+
+A complete contract may specify:
+
+- Accepted input types and value domains.
+- Preconditions.
+- Postconditions.
+- State invariants.
+- Failure and exception behavior.
+- Mutation behavior.
+- Ordering guarantees.
+- Concurrency guarantees.
+- Ownership and aliasing rules.
+- Complexity guarantees, if promised.
+
+A method signature defines how an operation is invoked. A contract defines what invoking it means.
+
+## **03 — Mathematical foundations**
+
+### **3.1 Formal definition of an ADT**
+
+An abstract data type can be modeled as a mathematical structure:
+
+\\[ ADT=(S,O,C) \\]
+
+Where:
+
+- \\(S\\): set of possible abstract states.
+- \\(O\\): collection of operations.
+- \\(C\\): behavioral constraints governing those operations.
+
+An operation can be modeled as a state transition:
+
+\\[ op:S\times Input\rightarrow S\times Output \\]
+
+For example, pushing an element onto a stack transforms its abstract state:
+
+\\[ Push(S,x)=(S\mathbin{\\|}\langle x\rangle) \\]
+
+Where \\(\\|\\) denotes sequence concatenation.
+
+The operation is defined in terms of an abstract sequence, rather than array indices or memory addresses.
+
+### **3.2 The Sequence ADT**
+
+A sequence is an ordered collection of elements:
+
+\\[ S=\langle s_0,s_1,\ldots,s\_{n-1}\rangle \\]
+
+Unlike a set, a sequence preserves position and multiplicity.
+
+Representative operations:
+
+| Operation     | Mathematical semantics                  |
+| ------------- | --------------------------------------- |
+| `Length()`    | Return \\(n\\)                          |
+| `Get(i)`      | Return \\(s_i\\)                        |
+| `Set(i,x)`    | Replace the element at position \\(i\\) |
+| `Insert(i,x)` | Insert \\(x\\) at position \\(i\\)      |
+| `RemoveAt(i)` | Remove the element at position \\(i\\)  |
+| `Append(x)`   | Add \\(x\\) to the end                  |
+
+A sequence may contain duplicate values:
+
+\\[ \langle10,20,10\rangle \\]
+
+Different physical sequence implementations have different access and mutation costs.
+
+### **3.3 The Set ADT**
+
+A set represents a collection of unique elements:
+
+\\[ S=\\{x_1,x_2,\ldots,x_n\\} \\]
+
+Its fundamental operations include:
+
+\\[ Insert(S,x)=S\cup\\{x\\} \\]
+
+\\[ Remove(S,x)=S\setminus\\{x\\} \\]
+
+\\[ Contains(S,x)=[x\in S] \\]
+
+Set insertion is idempotent at the abstract-state level:
+
+\\[ Insert(Insert(S,x),x)=Insert(S,x) \\]
+
+A set containing:
+
+\\[ \\{10,20,30\\} \\]
+
+is unchanged when the already-present value 20 is inserted.
+
+An implementation may nevertheless produce diagnostic counters, resize storage or return an indicator distinguishing new insertion from an existing element.
+
+### **3.4 The Map ADT**
+
+A map represents an association between keys and values.
+
+Mathematically, it is a finite partial function:
+
+\\[ M:K\rightharpoonup V \\]
+
+Representative operations:
+
+```plaintext
+Put(key, value)
+Get(key)
+ContainsKey(key)
+Remove(key)
+Count()
+```
+
+An insertion or update can be defined as:
+
+\\[ M'=M[k\mapsto v] \\]
+
+The required postcondition is:
+
+\\[ M'(k)=v \\]
+
+For every other existing key \\(k'\ne k\\):
+
+\\[ M'(k')=M(k') \\]
+
+This last condition is an example of a **frame condition**: it specifies which parts of the abstract state must remain unchanged.
+
+### **3.5 The Priority Queue ADT**
+
+A priority queue stores elements associated with priorities.
+
+Its operations typically include:
+
+```plaintext
+Insert(item, priority)
+PeekBest()
+RemoveBest()
+Count()
+```
+
+For a minimum-oriented priority queue:
+
+\\[ PeekBest(Q)\in \arg\min\_{x\in Q}priority(x) \\]
+
+If multiple elements share the same priority, the specification must establish whether:
+
+- Any tied element is acceptable.
+- Earlier insertion order is preserved.
+- Another deterministic tie-breaking rule applies.
+
+A priority queue differs from an ordinary queue because removal is based on priority rather than arrival order.
+
+### **3.6 The Stack ADT**
+
+Represent a stack as a sequence:
+
+\\[ S=\langle s_0,s_1,\ldots,s\_{n-1}\rangle \\]
+
+The final element is the top.
 
 Push:
 
-```plaintext
-IF count = capacity
-    expand buffer
-END IF
+\\[ Push(S,x)=S\mathbin{\\|}\langle x\rangle \\]
 
-buffer[count] ← value
-count ← count + 1
-```
+Peek:
+
+\\[ Peek(S)=s\_{n-1},\quad n>0 \\]
 
 Pop:
 
+\\[ Pop(S)= \left( \langle s_0,\ldots,s\_{n-2}\rangle, s\_{n-1} \right) \\]
+
+Count:
+
+\\[ Count(S)=|S| \\]
+
+IsEmpty:
+
+\\[ IsEmpty(S)=[|S|=0] \\]
+
+### **3.7 Algebraic specification of a stack**
+
+Algebraic specifications describe operations using mathematical laws.
+
+Let \\(\epsilon\\) denote the empty stack.
+
+For any valid element \\(x\\):
+
+\\[ Peek(Push(S,x))=x \\]
+
+If \\(\pi_1\\) extracts the resulting stack and \\(\pi_2\\) extracts the returned element from `Pop`:
+
+\\[ \pi_1(Pop(Push(S,x)))=S \\]
+
+\\[ \pi_2(Pop(Push(S,x)))=x \\]
+
+\\[ Count(Push(S,x))=Count(S)+1 \\]
+
+\\[ IsEmpty(\epsilon)=True \\]
+
+These equations describe observable stack behavior independently of concrete storage.
+
+For a bounded stack, the `Push` laws apply only when free capacity exists.
+
+### **3.8 The Queue ADT**
+
+A queue is also modeled as an ordered sequence:
+
+\\[ Q=\langle q_0,q_1,\ldots,q\_{n-1}\rangle \\]
+
+But removal occurs at the opposite end from insertion.
+
+Enqueue:
+
+\\[ Enqueue(Q,x)=Q\mathbin{\\|}\langle x\rangle \\]
+
+Peek:
+
+\\[ Peek(Q)=q_0,\quad n>0 \\]
+
+Dequeue:
+
+\\[ Dequeue(Q)= \left( \langle q_1,\ldots,q\_{n-1}\rangle, q_0 \right) \\]
+
+This is First-In, First-Out (FIFO) behavior.
+
+**Stack — LIFO**
+
+**Queue — FIFO**
+
+### **3.9 Preconditions and postconditions**
+
+For a bounded stack of capacity \\(C\\):
+
+\\[ 0\leq |S|\leq C \\]
+
+The `Push` operation has the successful-execution precondition:
+
+\\[ |S|\<C \\]
+
+Its postcondition is:
+
+\\[ S'=S\mathbin{\\|}\langle x\rangle \\]
+
+The `Pop` operation has:
+
+\\[ |S|>0 \\]
+
+Successful postcondition:
+
+\\[ |S'|=|S|-1 \\]
+
+And the returned value must be the old top.
+
+For our implementation, violating these successful-execution preconditions produces a documented exception and leaves the abstract state unchanged.
+
+### **3.10 Abstraction functions**
+
+An abstraction function maps a concrete representation to its corresponding abstract state.
+
+\\[ AF:R\_{valid}\rightarrow S \\]
+
+Where:
+
+- \\(R\_{valid}\\): valid concrete representations.
+- \\(S\\): abstract ADT states.
+
+For an array-backed stack:
+
+\\[ R=(A,k) \\]
+
+Where \\(A\\) is the backing array and \\(k\\) is the number of stored elements.
+
+The abstraction function is:
+
+\\[ AF(A,k)=\langle A[0],A[1],\ldots,A[k-1]\rangle \\]
+
+Consider:
+
 ```plaintext
-REQUIRE count > 0
-
-count ← count - 1
-value ← buffer[count]
-buffer[count] ← default
-
-RETURN value
+Backing array: [10, 20, 30, null, null]
+Count:         3
+Capacity:      5
 ```
 
-Clearing the vacated slot is important for reference-containing types because otherwise the backing array may retain objects unnecessarily.
+The abstract state is:
 
-## **7.5 Circular queue architecture**
+\\[ AF(A,3)=\langle10,20,30\rangle \\]
 
-A circular queue maintains:
+Unused storage slots are not part of the abstract sequence.
+
+### **3.11 Representation invariants**
+
+A representation invariant is a predicate over concrete state.
+
+\\[ RI:R\rightarrow\\{True,False\\} \\]
+
+For our bounded array stack:
+
+\\[ RI(A,k)\equiv A\ne null \land 0\leq k\leq length(A) \land length(A)>0 \\]
+
+Our implementation additionally clears inactive slots, helping prevent references to removed elements from being retained unnecessarily.
+
+That clearing rule is a representation and memory-management policy, not a requirement of the abstract stack itself.
+
+## **04 — Internal architecture and memory layout**
+
+### **4.1 Abstract state versus concrete state**
+
+**Concrete representation**
+
+Array capacity = 5, active count = 3
+
+**Abstraction function**
+
+Select the active prefix.
+
+**Abstract state**
+
+[10, 20, 30]
+
+The abstraction function deliberately hides unused capacity, layout and runtime object metadata.
+
+### **4.2 Array-backed stack representation**
+
+A bounded stack uses:
 
 ```plaintext
-buffer
-head
-count
+ArrayStack<T>
+├── items: array of capacity C
+└── count: number of active elements
+```
+
+When the stack is nonempty, the top is stored at:
+
+\\[ topIndex=count-1 \\]
+
+The next free position, when available, is:
+
+\\[ nextIndex=count \\]
+
+For example:
+
+```plaintext
+items = [10, 20, 30, null, null]
+count = 3
+```
+
+Pushing 40 writes to index 3 and increments the count to 4.
+
+### **4.3 Linked-stack representation**
+
+A linked stack uses a head reference and nodes:
+
+```plaintext
+LinkedStack<T>
+├── head
+├── count
+└── capacity
+
+Node<T>
+├── value
+└── next
+```
+
+Top
+
+Reachable value order: 30, 20, 10
+
+Since the head-to-tail traversal produces values from top to bottom:
+
+\\[ AF(head)=Reverse(ValuesFromHead(head)) \\]
+
+This reversal is needed because our abstract sequence convention places the top at the rightmost position.
+
+### **4.4 Linked-stack representation invariants**
+
+The representation must satisfy:
+
+- The logical capacity is positive.
+- The linked structure contains no cycles.
+- Exactly `count` nodes are reachable from `head`.
+- `head` is null if and only if `count` is zero.
+- The node count does not exceed capacity.
+- Internal nodes are not directly exposed to callers.
+
+Formally:
+
+\\[ 0\leq count\leq capacity \\]
+
+\\[ Length(Reachable(head))=count \\]
+
+\\[ head=null\iff count=0 \\]
+
+### **4.5 Circular queue representation**
+
+A naïve array queue could remove the first element and then shift every remaining element left.
+
+That removal would require:
+
+\\[ O(n) \\]
+
+element movements.
+
+A circular array avoids these shifts by maintaining an index identifying the front of the queue.
+
+```plaintext
+RingQueue<T>
+├── items
+├── head
+└── count
 ```
 
 The next insertion position is:
 
 \\[ tail=(head+count)\bmod capacity \\]
 
-The abstraction function is:
+The abstract queue state is:
 
-\\[ AF(buffer,head,count) = [buffer\_{(head+i)\bmod capacity}]\_{i=0}^{count-1} \\]
+\\[ AF(A,h,k)= \langle A[h], A[(h+1)\bmod C], \ldots, A[(h+k-1)\bmod C] \rangle \\]
 
-Its representation invariant is:
+Where \\(C\\) is the capacity.
 
-\\[ capacity>0 \\]
+### **4.6 Circular array wraparound**
 
-\\[ 0\leq head\<capacity \\]
+Physical array order differs from logical queue order.
 
-\\[ 0\leq count\leq capacity \\]
+For this example:
 
-## **7.6 Circular queue wraparound simulator**
+\\[ head=3,\quad count=3,\quad capacity=5 \\]
 
-Head index
+Therefore:
 
-# **3**
+\\[ tail=(3+3)\bmod5=1 \\]
 
-Next tail index
+The queue's next insertion goes to index 1.
 
-# **1**
+### **4.7 Circular queue invariants**
 
-Free slots
+For positive capacity \\(C\\):
 
-# **2**
+\\[ 0\leq head\<C \\]
 
-Abstract queue — front to rear
+\\[ 0\leq count\leq C \\]
 
-**[10, 20, 30]**
+If the queue is not full, the next insertion location is:
 
-ResetEnqueue 40Dequeue
+\\[ (head+count)\bmod C \\]
 
-Fixed-capacity demonstration. A resizable circular queue would expand when full.
+Maintaining an explicit count resolves the ambiguity between the full and empty cases when their circular head and tail positions would otherwise coincide.
 
-The initial concrete buffer is:
+### **4.8 Memory representation comparison**
 
-\\[ [30,\\\_,\\\_,10,20] \\]
+| Feature              | Array stack                        | Linked stack                    | Circular queue                     |
+| -------------------- | ---------------------------------- | ------------------------------- | ---------------------------------- |
+| Storage              | Preallocated slots                 | Separately allocated nodes      | Preallocated slots                 |
+| Logical ordering     | Active array prefix                | Reversed head traversal         | Circular traversal                 |
+| Capacity storage     | \\(O(C)\\) slots                   | Logical bound, not preallocated | \\(O(C)\\) slots                   |
+| Live element storage | Up to \\(C\\) values or references | \\(O(n)\\) nodes                | Up to \\(C\\) values or references |
+| Indirection          | Array slot access                  | Reference to node               | Array slot access                  |
+| Main metadata        | Count                              | Head, count, capacity           | Head, count                        |
 
-But the abstract queue is:
+Actual memory sizes depend on the language runtime, element representation, object headers, alignment and allocation behavior.
 
-\\[ [10,20,30] \\]
+## **05 — Algorithm mechanics and execution diagrams**
 
-The abstraction function, rather than physical array order, determines the observable FIFO sequence.
+### **5.1 Array stack: Push operation**
 
-## **7.7 Correctness of circular enqueue**
+```plaintext
+PUSH(value)
+
+    IF count = capacity:
+        RAISE StackFull
+
+    items[count] ← value
+
+    count ← count + 1
+```
+
+The new value becomes the final element of the active prefix.
+
+### **5.2 Array stack: Pop operation**
+
+```plaintext
+POP()
+
+    IF count = 0:
+        RAISE StackEmpty
+
+    value ← items[count - 1]
+
+    count ← count - 1
+
+    Clear items[count]
+
+    RETURN value
+```
+
+Clearing the inactive slot prevents the array from retaining a removed object reference unnecessarily.
+
+### **5.3 Array stack interactive visualization**
+
+**Bounded array stack**
+
+3 / 5 occupied
+
+PushPopPeek
+
+The top element is 30.
+
+Reset
+
+Observe that the physical slot position changes, but the public behavior remains governed by LIFO semantics.
+
+### **5.4 Linked stack: Push operation**
+
+```plaintext
+PUSH(value)
+
+    IF count = capacity:
+        RAISE StackFull
+
+    newNode ← Node(value)
+
+    newNode.next ← head
+
+    head ← newNode
+
+    count ← count + 1
+```
+
+Only a new node and the head reference need to be updated.
+
+### **5.5 Linked stack: Pop operation**
+
+```plaintext
+POP()
+
+    IF head = null:
+        RAISE StackEmpty
+
+    oldHead ← head
+
+    head ← oldHead.next
+
+    count ← count - 1
+
+    RETURN oldHead.value
+```
+
+The previous head becomes unreachable through the stack, allowing it to become eligible for reclamation if no other references retain it.
+
+### **5.6 Circular queue: Enqueue operation**
+
+```plaintext
+ENQUEUE(value)
+
+    IF count = capacity:
+        RAISE QueueFull
+
+    tail ← (head + count) MOD capacity
+
+    items[tail] ← value
+
+    count ← count + 1
+```
+
+The modulo operation wraps the physical insertion position back to index zero when necessary.
+
+### **5.7 Circular queue: Dequeue operation**
+
+```plaintext
+DEQUEUE()
+
+    IF count = 0:
+        RAISE QueueEmpty
+
+    value ← items[head]
+
+    Clear items[head]
+
+    head ← (head + 1) MOD capacity
+
+    count ← count - 1
+
+    RETURN value
+```
+
+Rather than moving every remaining element, the algorithm changes the logical front.
+
+### **5.8 Interactive circular-queue simulator**
+
+### **FIFO and circular-buffer wraparound**
+
+Abstract queue, front to rear
+
+A
+
+B
+
+C
+
+EnqueueDequeue
+
+The front is A; the next insertion is index 3.
+
+Reset
+
+The circular queue illustrates the distinction between physical memory positions and logical operation semantics particularly clearly.
+
+## **06 — Step-by-step worked examples**
+
+### **6.1 Stack execution trace**
+
+Capacity: 4.
+
+| Operation  | Abstract state, bottom to top | Return value |
+| ---------- | ----------------------------- | ------------ |
+| Initialize | `[]`                          | —            |
+| Push(10)   | `[10]`                        | —            |
+| Push(20)   | `[10,20]`                     | —            |
+| Push(30)   | `[10,20,30]`                  | —            |
+| Peek()     | `[10,20,30]`                  | 30           |
+| Pop()      | `[10,20]`                     | 30           |
+| Push(40)   | `[10,20,40]`                  | —            |
+| Pop()      | `[10,20]`                     | 40           |
+
+Notice that `Peek()` does not modify abstract state.
+
+### **6.2 Two equivalent stack implementations**
+
+Consider the abstract operation sequence:
+
+```plaintext
+Push(10)
+Push(20)
+Push(30)
+Pop()
+```
+
+The concrete representations differ.
+
+| Operation  | Array representation | Linked representation, head first |
+| ---------- | -------------------- | --------------------------------- |
+| Initialize | `[]`                 | `null`                            |
+| Push(10)   | `[10]`               | `10 → null`                       |
+| Push(20)   | `[10,20]`            | `20 → 10`                         |
+| Push(30)   | `[10,20,30]`         | `30 → 20 → 10`                    |
+| Pop()      | `[10,20]`            | `20 → 10`                         |
+
+Both return 30.
+
+Applying their respective abstraction functions produces identical abstract states throughout the execution.
+
+### **6.3 Queue execution trace**
+
+Capacity: 3.
+
+| Operation  | Abstract queue, front to rear | Return value |
+| ---------- | ----------------------------- | ------------ |
+| Initialize | `[]`                          | —            |
+| Enqueue(A) | `[A]`                         | —            |
+| Enqueue(B) | `[A,B]`                       | —            |
+| Enqueue(C) | `[A,B,C]`                     | —            |
+| Dequeue()  | `[B,C]`                       | A            |
+| Enqueue(D) | `[B,C,D]`                     | —            |
+| Dequeue()  | `[C,D]`                       | B            |
+| Dequeue()  | `[D]`                         | C            |
+| Dequeue()  | `[]`                          | D            |
+
+### **6.4 Physical wraparound trace**
+
+| Operation  | Physical array | Head | Count |
+| ---------- | -------------- | ---- | ----- |
+| Initialize | `[—,—,—]`      | 0    | 0     |
+| Enqueue(A) | `[A,—,—]`      | 0    | 1     |
+| Enqueue(B) | `[A,B,—]`      | 0    | 2     |
+| Enqueue(C) | `[A,B,C]`      | 0    | 3     |
+| Dequeue()  | `[—,B,C]`      | 1    | 2     |
+| Enqueue(D) | `[D,B,C]`      | 1    | 3     |
+| Dequeue()  | `[D,—,C]`      | 2    | 2     |
+| Dequeue()  | `[D,—,—]`      | 0    | 1     |
+| Dequeue()  | `[—,—,—]`      | 1    | 0     |
+
+The final `head` does not need to return to zero.
+
+All empty concrete states satisfying the representation invariant map to the same abstract empty queue.
+
+### **6.5 Overflow and underflow contracts**
+
+Consider a bounded stack of capacity 2.
+
+```plaintext
+Push(10)
+Push(20)
+Push(30)
+```
+
+The third operation exceeds capacity.
+
+Its required behavior is:
+
+```plaintext
+Operation failed: StackFull
+Count remains 2
+Peek returns 20
+```
+
+Now consider:
+
+```plaintext
+Pop()
+Pop()
+Pop()
+```
+
+The first two operations return 20 and 10. The final operation fails because the stack is empty.
+
+Both a valid result and a failed operation must be defined by the contract.
+
+### **6.6 Null values and ambiguous results**
+
+Suppose the stack permits null values.
+
+```plaintext
+Push(null)
+```
+
+A subsequent `Pop()` must return null successfully.
+
+If an implementation also returns null to indicate an empty stack, callers cannot distinguish:
+
+- A successful removal of a stored null.
+- An unsuccessful removal from an empty stack.
+
+Possible API designs include:
+
+- Throwing an exception on empty.
+- Returning a success flag and an output value.
+- Returning an explicit discriminated result type.
+
+Our implementations allow null elements and use exceptions to distinguish empty structures.
+
+## **07 — Correctness proofs and invariants**
+
+### **7.1 The central correctness condition**
+
+For every valid concrete representation \\(r\\), the concrete operation should implement its corresponding abstract operation.
+
+This can be represented as a commuting diagram.
+
+For state-changing operations:
+
+\\[ AF(op\_{concrete}(r,x)) = op\_{abstract}(AF(r),x) \\]
+
+For operations that also return a value, both the resulting state and returned value must satisfy the abstract specification.
+
+### **7.2 Proving array-stack initialization**
+
+The constructor creates an array of capacity \\(C>0\\) and initializes:
+
+\\[ count=0 \\]
+
+Therefore:
+
+\\[ 0\leq count\leq C \\]
+
+The abstraction function returns an empty active prefix:
+
+\\[ AF(A,0)=\epsilon \\]
+
+Both the representation invariant and abstract initialization semantics hold.
+
+### **7.3 Proving Push preserves the invariant**
 
 Assume:
 
-\\[ count\<capacity \\]
+\\[ 0\leq count\<C \\]
+
+The algorithm writes the new element at index `count`.
+
+This is a valid array index because:
+
+\\[ count\<C \\]
+
+It then increments the count:
+
+\\[ count'=count+1 \\]
+
+Consequently:
+
+\\[ 0\<count'\leq C \\]
+
+The new abstraction is:
+
+\\[ AF(A',count') = AF(A,count)\mathbin{\\|}\langle x\rangle \\]
+
+This is exactly the abstract `Push` specification.
+
+### **7.4 Proving Pop preserves the invariant**
+
+Assume:
+
+\\[ 0\<count\leq C \\]
+
+The operation retrieves:
+
+\\[ x=A[count-1] \\]
+
+Then:
+
+\\[ count'=count-1 \\]
+
+Therefore:
+
+\\[ 0\leq count'\<C \\]
+
+The active prefix loses its last element, and the old last element is returned.
+
+Hence both the resulting abstract state and return value satisfy `Pop`.
+
+### **7.5 Proving linked-stack Push**
+
+Assume the linked structure is acyclic and contains exactly \\(k\\) reachable nodes.
+
+A newly allocated node points to the existing head:
+
+```plaintext
+newNode.next = oldHead
+```
+
+Because the new node was not previously part of the structure, this does not introduce a cycle.
+
+The reachable-node count becomes:
+
+\\[ k'=k+1 \\]
+
+Head-to-tail order is now:
+
+\\[ \langle x\rangle\mathbin{\\|}OldHeadOrder \\]
+
+Applying the reversal-based abstraction function:
+
+\\[ AF(newHead)=AF(oldHead)\mathbin{\\|}\langle x\rangle \\]
+
+This is the required LIFO push behavior.
+
+### **7.6 Proving linked-stack Pop**
+
+When the structure is nonempty, the head contains the abstract top.
+
+The operation returns its value and changes:
+
+\\[ head'=head.next \\]
+
+The number of reachable nodes decreases by one.
+
+Removing the first node cannot introduce a cycle. The new linked structure therefore remains valid and represents the abstract stack without its previous top.
+
+### **7.7 Proving circular-queue Enqueue**
+
+Assume:
+
+\\[ 0\leq count\<C \\]
+
+The occupied physical indices are:
+
+\\[ (h+i)\bmod C,\quad 0\leq i\<count \\]
 
 The insertion index is:
 
-\\[ j=(head+count)\bmod capacity \\]
+\\[ t=(h+count)\bmod C \\]
 
-The existing logical elements occupy:
+Because `count` is smaller than capacity, the new insertion index is not among the currently occupied positions.
 
-\\[ (head+i)\bmod capacity \\]
+Writing the new value at \\(t\\) and incrementing the count appends exactly one element to the abstract queue.
 
-for:
+\\[ AF(A',h,count+1)=AF(A,h,count)\mathbin{\\|}\langle x\rangle \\]
 
-\\[ 0\leq i\<count \\]
+### **7.8 Proving circular-queue Dequeue**
 
-Because \\(count\<capacity\\), the new index does not overlap any occupied logical position.
+Assume:
 
-After insertion and incrementing count:
+\\[ count>0 \\]
 
-\\[ AF(r')=AF(r)\mathbin{\\|}[x] \\]
+The first abstract element is:
 
-Therefore, FIFO order is preserved.
+\\[ A[h] \\]
 
-# **Section 08 — List ADT**
+After returning that element, update:
 
-## **8.1 Mathematical specification**
+\\[ h'=(h+1)\bmod C \\]
 
-A list is a finite ordered sequence.
+\\[ count'=count-1 \\]
 
-\\[ List(T)=T^\* \\]
+For each remaining logical position \\(i\\):
 
-Unlike a stack or queue, a list exposes positional operations throughout the sequence.
+\\[ (h'+i)\bmod C = (h+i+1)\bmod C \\]
 
-| Operation   | Valid index         |
-| ----------- | ------------------- |
-| Get(i)      | \\(0\leq i\<n\\)    |
-| Set(i,x)    | \\(0\leq i\<n\\)    |
-| Insert(i,x) | \\(0\leq i\leq n\\) |
-| RemoveAt(i) | \\(0\leq i\<n\\)    |
+This maps the new logical position \\(i\\) to the previous logical position \\(i+1\\).
 
-Notice that insertion at index \\(n\\) is valid, but reading or removing at index \\(n\\) is not.
+The first element is therefore removed while preserving the order of every remaining element.
 
-## **8.2 Formal insertion semantics**
+### **7.9 Proof of representation independence**
 
-Given:
+Let \\(r_A\\) and \\(r_L\\) represent the array and linked stack respectively.
 
-\\[ L=[a_0,\ldots,a\_{n-1}] \\]
+Assume:
 
-Insert \\(x\\) at index \\(i\\):
+\\[ AF_A(r_A)=AF_L(r_L) \\]
 
-\\[ L'=L[0:i]\mathbin{\\|}[x]\mathbin{\\|}L[i:n] \\]
+If both implement the same abstract operation correctly, then after applying the same valid operation:
 
-The notation uses half-open slices.
+\\[ AF_A(r_A')=AF_L(r_L') \\]
 
-The postcondition includes:
+The same operation must also produce equal abstract return values and equivalent specified failures.
 
-\\[ |L'|=n+1 \\]
+By induction over any finite sequence of operations, their observable ADT behavior remains equivalent.
 
-## **8.3 Array insertion and element movement**
+Differences in execution time, memory allocation, object identity and other implementation-specific characteristics may still exist.
 
-Insert 99 at index
+This proof concerns the specified abstract observations.
 
-## **2**
+## **08 — Time and space complexity**
 
-Existing elements moved
+### **8.1 Complexity of bounded array stacks**
 
-# **4**
+For an array stack with preallocated capacity \\(C\\):
 
-New element writes
+| Operation           | Worst-case time |
+| ------------------- | --------------- |
+| Construction        | \\(\Theta(C)\\) |
+| Push                | \\(\Theta(1)\\) |
+| Pop                 | \\(\Theta(1)\\) |
+| Peek                | \\(\Theta(1)\\) |
+| Count               | \\(\Theta(1)\\) |
+| Check whether empty | \\(\Theta(1)\\) |
 
-# **1**
+This implementation does not dynamically resize.
 
-Assumes sufficient array capacity. Resizing would introduce additional copying.
+Its storage requirement is:
 
-## **8.4 Exact insertion cost**
+\\[ S(C)=\Theta(C) \\]
 
-For an array-backed list of length \\(n\\), inserting at index \\(i\\) moves:
+Even if only a few elements are stored, the backing array retains its allocated capacity.
 
-\\[ M\_{\text{insert}}(n,i)=n-i \\]
+### **8.2 Complexity of bounded linked stacks**
 
-For insertion at the beginning:
+| Operation    | Time under the ordinary unit-cost allocation model |
+| ------------ | -------------------------------------------------- |
+| Construction | \\(\Theta(1)\\)                                    |
+| Push         | \\(\Theta(1)\\)                                    |
+| Pop          | \\(\Theta(1)\\)                                    |
+| Peek         | \\(\Theta(1)\\)                                    |
+| Count        | \\(\Theta(1)\\)                                    |
 
-\\[ M(n,0)=n \\]
+If there are \\(n\\) live elements:
 
-For insertion at the end:
+\\[ S(n)=\Theta(n) \\]
 
-\\[ M(n,n)=0 \\]
+Unlike the bounded array stack, the linked stack does not allocate storage for all possible elements during construction.
 
-Assuming every insertion position is equally likely:
+However, each element requires a node with additional reference and object-management overhead.
 
-\\[ E[M] = \frac{1}{n+1}\sum\_{i=0}^{n}(n-i) \\]
+Actual managed-runtime allocation latency is not guaranteed to be constant for every allocation because garbage collection and memory-management events can intervene.
 
-\\[ \boxed{E[M]=\frac n2} \\]
+### **8.3 Complexity of circular queues**
 
-## **8.5 Removal cost**
+| Operation    | Worst-case time |
+| ------------ | --------------- |
+| Construction | \\(\Theta(C)\\) |
+| Enqueue      | \\(\Theta(1)\\) |
+| Dequeue      | \\(\Theta(1)\\) |
+| Peek         | \\(\Theta(1)\\) |
+| Count        | \\(\Theta(1)\\) |
 
-Removing index \\(i\\) requires shifting the remaining suffix left.
+Storage requirement:
 
-\\[ M\_{\text{remove}}(n,i)=n-i-1 \\]
+\\[ S(C)=\Theta(C) \\]
 
-If the removal index is uniformly distributed:
+Modulo-based index updates remove the need to shift elements during dequeue.
 
-\\[ \boxed{E[M]=\frac{n-1}{2}} \\]
+### **8.4 Circular queue versus shifting array queue**
 
-These formulas count element movements, not all CPU instructions.
+Consider removing all \\(n\\) elements from an array queue.
 
-## **8.6 List representation choices**
+If each removal shifts every remaining element, the movement cost is:
 
-| Operation               | Dynamic array       | Singly linked list     |
-| ----------------------- | ------------------- | ---------------------- |
-| Get by index            | Θ(1)                | Θ(n) worst case        |
-| Set by index            | Θ(1)                | Θ(n) worst case        |
-| Append                  | Amortized Θ(1)      | Θ(1) with tail pointer |
-| Prepend                 | Θ(n)                | Θ(1)                   |
-| Insert after known node | Θ(n) worst case     | Θ(1)                   |
-| Find value              | Θ(n)                | Θ(n)                   |
-| Memory locality         | Generally favorable | Allocation-dependent   |
+\\[ W(n)=(n-1)+(n-2)+\cdots+1+0 \\]
 
-The same List ADT supports different engineering trade-offs.
+\\[ W(n)=\frac{n(n-1)}{2} \\]
 
-# **Section 09 — Set and map ADTs**
+Therefore:
 
-## **9.1 Set ADT**
+\\[ T(n)=\Theta(n^2) \\]
 
-A set represents a collection of distinct elements under a defined equality relation.
+For a circular queue, every dequeue updates the head and count without shifting the remaining elements.
 
-\\[ Set(T)=\mathcal{P}\_{fin}(T) \\]
+Removing all \\(n\\) elements requires:
 
-Here, \\(\mathcal{P}\_{fin}(T)\\) denotes the collection of finite subsets of \\(T\\), assuming ordinary equality. With a custom equivalence relation, the abstract elements can instead be viewed as equivalence classes.
+\\[ T(n)=\Theta(n) \\]
 
-The principal operations are:
+### **Queue removal complexity simulator**
 
-\\[ add(S,x)=S\cup\\{x\\} \\]
+Number of queued elements
 
-\\[ remove(S,x)=S\setminus\\{x\\} \\]
+## **100**
 
-\\[ contains(S,x)=(x\in S) \\]
+Shifting queue: element movements
 
-## **9.2 Set algebraic laws**
+# **4,950**
 
-Idempotent insertion:
+Circular queue: head advances
 
-\\[ add(add(S,x),x)=add(S,x) \\]
+# **100**
 
-Idempotent removal:
+These are counts of different elementary operations, not equivalent instruction counts or measured execution times.
 
-\\[ remove(remove(S,x),x)=remove(S,x) \\]
+### **8.5 Fixed-capacity versus dynamically resizing arrays**
 
-Commutative insertion:
+Our bounded stack and queue implementations deliberately reject insertions when full.
 
-\\[ add(add(S,x),y)=add(add(S,y),x) \\]
+A dynamically resizing array has a different capacity contract.
 
-Cardinality after insertion:
+When full, it may:
 
-\\[ |S\cup\\{x\\}|= \begin{cases} |S|,&x\in S\\\ |S|+1,&x\notin S \end{cases} \\]
+1. Allocate a larger backing array.
+2. Copy existing elements.
+3. Replace the old backing-array reference.
+4. Insert the new element.
 
-These are semantic laws, independent of whether the implementation uses hashing, trees or linear scanning.
+A single resize can require:
 
-## **9.3 Set operations visualization**
+\\[ \Theta(n) \\]
 
-UnionIntersectionA − BSym. diff.
+work.
 
-Result
+With geometric growth, such as doubling capacity, the total number of copied elements across successive expansions is bounded by a geometric series:
 
-## **{1, 2, 3, 4, 5, 6}**
+\\[ 1+2+4+\cdots+2^k = 2^{k+1}-1 \\]
 
-A = {1, 2, 3, 4}; B = {3, 4, 5, 6}
+For \\(n\\) insertions, this is \\(O(n)\\) total copying work.
 
-## **9.4 Map ADT**
+Thus:
 
-A map associates unique keys with values.
+\\[ T\_{\text{amortized push}}(n)=O(1) \\]
 
-Mathematically, it is a finite partial function:
+The worst-case cost of an individual resizing push remains \\(O(n)\\).
 
-\\[ M:K\rightharpoonup V \\]
+We will study amortized analysis formally in Phase 02.
 
-Its domain is:
+### **8.6 Comparing representations**
 
-\\[ dom(M)=\\{k\mid M(k)\text{ is defined}\\} \\]
+| Characteristic              | Array stack                | Linked stack               | Circular queue                      |
+| --------------------------- | -------------------------- | -------------------------- | ----------------------------------- |
+| Logical behavior            | LIFO                       | LIFO                       | FIFO                                |
+| Insertion                   | \\(O(1)\\)                 | \\(O(1)\\)                 | \\(O(1)\\)                          |
+| Removal                     | \\(O(1)\\)                 | \\(O(1)\\)                 | \\(O(1)\\)                          |
+| Preallocated storage        | Yes                        | No                         | Yes                                 |
+| Per-element node allocation | No                         | Yes                        | No                                  |
+| Typical locality            | Better for adjacent slots  | Depends on allocations     | Better for adjacent logical regions |
+| Memory for small occupancy  | May retain unused capacity | Proportional to live nodes | May retain unused capacity          |
+| Capacity policy             | Bounded                    | Bounded                    | Bounded                             |
 
-Map operations include:
+These trade-offs demonstrate that identical asymptotic operation bounds do not imply identical runtime performance or memory characteristics.
 
-\\[ put(M,k,v)=M[k\mapsto v] \\]
+## **09 — Implementation from scratch in C#**
 
-\\[ remove(M,k)=M\setminus\\{k\mapsto M(k)\\} \\]
+### **9.1 Generic interface design**
 
-\\[ containsKey(M,k)=(k\in dom(M)) \\]
-
-## **9.5 Map update versus insertion**
-
-Suppose:
-
-\\[ M=\\{A\mapsto100,B\mapsto200\\} \\]
-
-Executing:
-
-```plaintext
-Put(A, 150)
-```
-
-produces:
-
-\\[ M'=\\{A\mapsto150,B\mapsto200\\} \\]
-
-The cardinality remains two.
-
-Executing:
-
-```plaintext
-Put(C, 300)
-```
-
-produces:
-
-\\[ M''=\\{A\mapsto150,B\mapsto200,C\mapsto300\\} \\]
-
-The cardinality increases to three.
-
-Keys must be unique under the selected equality relation. Values need not be unique.
-
-## **9.6 Map algebraic laws**
-
-For any valid key:
-
-\\[ get(put(M,k,v),k)=v \\]
-
-Repeated updates:
-
-\\[ put(put(M,k,v_1),k,v_2)=put(M,k,v_2) \\]
-
-For distinct keys:
-
-\\[ k_1\neq k_2 \\]
-
-\\[ put(put(M,k_1,v_1),k_2,v_2) = put(put(M,k_2,v_2),k_1,v_1) \\]
-
-The last law concerns abstract mapping equality, not necessarily iteration order.
-
-## **9.7 Equality and mutable keys**
-
-A map key should remain stable with respect to its equality and hash semantics while stored.
-
-For example:
+The interfaces expose only the operations necessary to use each ADT.
 
 ```csharp
-public sealed class AccountKey
-{
-    public string AccountId { get; set; } = "";
-}
-```
+using System;
+using System.Collections.Generic;
 
-If a comparer uses `AccountId`, changing it after insertion can invalidate a hash table's lookup assumptions or introduce duplicate-equivalent keys.
-
-A safer domain model is:
-
-```csharp
-public readonly record struct AccountKey(
-    string AccountId);
-```
-
-The same consideration applies to set elements.
-
-## **9.8 ADT comparison**
-
-| Property                   | Stack   | Queue   | List     | Set          | Map          |
-| -------------------------- | ------- | ------- | -------- | ------------ | ------------ |
-| Ordered sequence semantics | Yes     | Yes     | Yes      | Not required | Not required |
-| Duplicates                 | Allowed | Allowed | Allowed  | No           | Keys: no     |
-| Positional access          | No      | No      | Yes      | No           | No           |
-| Primary lookup             | Top     | Front   | Index    | Membership   | Key          |
-| Primary removal            | Top     | Front   | Index    | Element      | Key          |
-| Core invariant             | LIFO    | FIFO    | Sequence | Uniqueness   | Unique keys  |
-
-# **Section 10 — Generic C# interface architecture**
-
-## **10.1 MiniDSA design objectives**
-
-We will extend the previous instrumentation and tracing architecture with a new ADT layer.
-
-The design must separate:
-
-- Abstract operation contracts.
-- Concrete storage representations.
-- Representation validation.
-- Operation-count instrumentation.
-- Deterministic execution traces.
-- Software verification.
-
-\#chatgpt-mermaid-\_r_37s\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_37s\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_37s\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_37s\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_37s\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_37s\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_37s\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_37s\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_37s\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_37s\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_37s\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_37s\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_37s\_ p{margin:0;}#chatgpt-mermaid-\_r_37s\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_37s\_ .label text,#chatgpt-mermaid-\_r_37s\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ .node rect,#chatgpt-mermaid-\_r_37s\_ .node circle,#chatgpt-mermaid-\_r_37s\_ .node ellipse,#chatgpt-mermaid-\_r_37s\_ .node polygon,#chatgpt-mermaid-\_r_37s\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .rough-node .label text,#chatgpt-mermaid-\_r_37s\_ .node .label text,#chatgpt-mermaid-\_r_37s\_ .image-shape .label,#chatgpt-mermaid-\_r_37s\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_37s\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .rough-node .label,#chatgpt-mermaid-\_r_37s\_ .node .label,#chatgpt-mermaid-\_r_37s\_ .image-shape .label,#chatgpt-mermaid-\_r_37s\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_37s\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_37s\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_37s\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_37s\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_37s\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_37s\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_37s\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_37s\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_37s\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_37s\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_37s\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_37s\_ .icon-shape,#chatgpt-mermaid-\_r_37s\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_37s\_ .icon-shape p,#chatgpt-mermaid-\_r_37s\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_37s\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_37s\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_37s\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_37s\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_37s\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_37s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_37s\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_37s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_37s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_37s\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_37s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_37s\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_37s\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_37s\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_37s\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_37s\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .node rect,#chatgpt-mermaid-\_r_37s\_ .node circle,#chatgpt-mermaid-\_r_37s\_ .node ellipse,#chatgpt-mermaid-\_r_37s\_ .node polygon,#chatgpt-mermaid-\_r_37s\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_37s\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_37s\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_37s\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_37s\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_37s\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Consumer / BankingapplicationGeneric ADT interfacesReference implementationsPrivate storageRepresentation invariantvalidationTracing decoratorsImmutable execution eventsOperation countersDeterministic inputgeneratorsContract and differentialtests
-
-The reference implementations are intentionally simple. Advanced custom memory layouts, hash tables and balanced trees will receive dedicated lessons.
-
-## **10.2 Generic type parameters**
-
-A generic interface defines behavior independently of a particular element type.
-
-```csharp
-public interface IStack<T>
+public interface IBoundedStack<T>
 {
     int Count { get; }
 
-    void Push(T value);
+    int Capacity { get; }
 
-    T Pop();
-}
-```
-
-Possible instantiations include:
-
-```csharp
-IStack<int>
-IStack<long>
-IStack<string>
-IStack<BankTransaction>
-```
-
-The abstract LIFO contract is unchanged.
-
-## **10.3 Generic constraints**
-
-For map keys, we can express a non-null key expectation:
-
-```csharp
-public interface IMap<TKey, TValue>
-    where TKey : notnull
-{
-    // Map operations
-}
-```
-
-The `notnull` constraint participates in C# nullable analysis. It is not sufficient by itself to prevent every runtime null argument.
-
-Implementations should enforce the actual runtime contract where necessary.
-
-## **10.4 Covariance and contravariance**
-
-An output-only interface can support covariance:
-
-```csharp
-public interface IReadOnlyStack<out T>
-{
-    int Count { get; }
-
-    T Peek();
-}
-```
-
-A consumer-only interface can support contravariance:
-
-```csharp
-public interface IPushTarget<in T>
-{
-    void Push(T value);
-}
-```
-
-A mutable stack both consumes and produces `T`.
-
-Therefore, the complete stack interface is invariant in its type parameter.
-
-Generic variance conversions apply to compatible reference-type arguments, not arbitrary value-type substitutions.
-
-## **10.5 MiniDSA interface definitions**
-
-`Contracts/AbstractDataTypes.cs`
-
-```csharp
-using System.Diagnostics.CodeAnalysis;
-
-namespace MiniDSA.Core.Contracts;
-
-public interface ICounted
-{
-    int Count { get; }
-
-    bool IsEmpty => Count == 0;
-}
-
-public interface IStack<T> : ICounted
-{
     void Push(T value);
 
     T Pop();
 
     T Peek();
-
-    bool TryPop(
-        [MaybeNullWhen(false)] out T value);
 }
 
-public interface IQueue<T> : ICounted
+public interface IBoundedQueue<T>
 {
+    int Count { get; }
+
+    int Capacity { get; }
+
     void Enqueue(T value);
 
     T Dequeue();
 
     T Peek();
-
-    bool TryDequeue(
-        [MaybeNullWhen(false)] out T value);
-}
-
-public interface ISequence<T> : ICounted
-{
-    T Get(int index);
-
-    void Set(int index, T value);
-
-    void Insert(int index, T value);
-
-    T RemoveAt(int index);
-
-    void Add(T value);
-}
-
-public interface ISetAdt<T> : ICounted
-{
-    bool Add(T value);
-
-    bool Remove(T value);
-
-    bool Contains(T value);
-}
-
-public interface IMap<TKey, TValue> : ICounted
-    where TKey : notnull
-{
-    // True if a new key was inserted.
-    // False if an existing value was replaced.
-    bool Put(TKey key, TValue value);
-
-    bool Remove(TKey key);
-
-    bool ContainsKey(TKey key);
-
-    TValue Get(TKey key);
-
-    bool TryGetValue(
-        TKey key,
-        [MaybeNullWhen(false)] out TValue value);
-}
-
-public interface IRepresentationCheck
-{
-    void ValidateRepresentation();
 }
 ```
 
-`ISequence<T>` is used instead of `IList<T>` to avoid confusion with the existing .NET collection interface.
+Our interface contract is:
 
-`IRepresentationCheck` is separate from the public ADT contract because representation validation is an implementation-level diagnostic concern.
+| Contract                     | Requirement                                  |
+| ---------------------------- | -------------------------------------------- |
+| Capacity                     | Positive integer, fixed after construction   |
+| Count                        | Number of active elements                    |
+| Full insertion               | Throw `InvalidOperationException`            |
+| Empty removal                | Throw `InvalidOperationException`            |
+| Empty peek                   | Throw `InvalidOperationException`            |
+| Null elements                | Permitted when supported by the element type |
+| Failed full/empty operations | Preserve abstract state                      |
+| Thread safety                | Not provided                                 |
 
-## **10.6 Interface behavioral contracts**
+The types are generic and do not need to know whether the stored values represent integers, payment requests or other objects.
 
-| Method               | Normal success                 | Failure behavior                             |
-| -------------------- | ------------------------------ | -------------------------------------------- |
-| `Pop()`              | Removes top                    | Empty: `InvalidOperationException`           |
-| `Dequeue()`          | Removes front                  | Empty: `InvalidOperationException`           |
-| `TryPop()`           | Returns true and removes top   | Empty: false, default output                 |
-| `TryDequeue()`       | Returns true and removes front | Empty: false, default output                 |
-| `Get(index)`         | Returns indexed value          | Invalid index: `ArgumentOutOfRangeException` |
-| `Set(index,x)`       | Replaces indexed value         | Invalid index: same exception                |
-| `Set.Add(x)`         | True if newly inserted         | Duplicate: false                             |
-| `Map.Put(k,v)`       | True if newly inserted         | Existing key: replace, return false          |
-| `Map.Get(k)`         | Returns associated value       | Missing key: `KeyNotFoundException`          |
-| `Map.TryGetValue(k)` | True and associated value      | Missing key: false, default output           |
-
-For these documented invalid-input and empty-state cases, the abstract collection remains unchanged.
-
-The implementations do not promise recovery from arbitrary runtime failures, hostile comparers or concurrent mutation.
-
-## **10.7 Proposed repository extension**
-
-```plaintext
-MiniDSA/
-├── src/MiniDSA.Core/
-│   ├── Contracts/
-│   │   ├── AbstractDataTypes.cs
-│   │   └── Contract.cs
-│   ├── Collections/
-│   │   ├── ArrayStack.cs
-│   │   ├── LinkedStack.cs
-│   │   ├── CircularQueue.cs
-│   │   ├── ArraySequence.cs
-│   │   ├── LinearSet.cs
-│   │   └── LinearMap.cs
-│   ├── Instrumentation/        # Lesson 002
-│   ├── Generation/             # Lessons 002–003
-│   └── Tracing/
-│       ├── TraceBuffer.cs      # Lesson 003
-│       ├── AdtTraceEvent.cs
-│       └── TracedStack.cs
-├── tests/MiniDSA.Tests/
-│   ├── StackContractTests.cs
-│   ├── QueueContractTests.cs
-│   ├── SequenceContractTests.cs
-│   ├── SetMapContractTests.cs
-│   └── AdtTraceTests.cs
-└── labs/MiniDSA.Labs/
-    ├── AdtComplexityExperiments.cs
-    └── BankingAdtExperiments.cs
-```
-
-The previous lesson delivered inline source rather than a compiled MiniDSA repository. This is consequently a source-level additive extension, not a verified modification of an existing package.
-
-# **Section 11 — MiniDSA reference implementations**
-
-## **11.1 Shared capacity-growth helper**
-
-Dynamic array implementations need a capacity-growth policy.
-
-For this lesson, we use geometric doubling.
+### **9.2 Array-backed stack implementation**
 
 ```csharp
-namespace MiniDSA.Core.Collections;
-
-internal static class CapacityGrowth
-{
-    public static int Next(int current)
-    {
-        if (current < 0 ||
-            current >= Array.MaxLength)
-        {
-            throw new InvalidOperationException(
-                "Maximum array capacity reached.");
-        }
-
-        long next = Math.Max(
-            4L,
-            2L * current);
-
-        return (int)Math.Min(
-            next,
-            Array.MaxLength);
-    }
-}
-```
-
-Using `long` for the intermediate multiplication avoids signed `int` overflow during capacity calculation.
-
-`Array.MaxLength` is an upper runtime limit, not a guarantee that allocation will succeed.
-
-## **11.2 Array-backed stack**
-
-`Collections/ArrayStack.cs`
-
-```csharp
-using System.Diagnostics.CodeAnalysis;
-using MiniDSA.Core.Contracts;
-using MiniDSA.Core.Instrumentation;
-
-namespace MiniDSA.Core.Collections;
-
 public sealed class ArrayStack<T> :
-    IStack<T>,
-    IRepresentationCheck
+    IBoundedStack<T>
 {
-    private T[] _buffer;
+    private readonly T[] _items;
+
     private int _count;
 
-    private readonly OperationCounter? _counter;
-
-    public ArrayStack(
-        int capacity = 4,
-        OperationCounter? counter = null)
+    public ArrayStack(int capacity)
     {
-        ArgumentOutOfRangeException
-            .ThrowIfNegative(capacity);
+        if (capacity <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(capacity));
+        }
 
-        _buffer = new T[capacity];
-        _counter = counter;
-
-        ValidateRepresentation();
+        _items = new T[capacity];
+        _count = 0;
     }
 
     public int Count => _count;
 
+    public int Capacity => _items.Length;
+
     public void Push(T value)
     {
-        if (_count == _buffer.Length)
-            Grow();
-
-        _buffer[_count] = value;
-        _counter?.Write();
-
-        _count++;
-    }
-
-    public T Pop()
-    {
-        if (!TryPop(out T? value))
+        if (_count == Capacity)
         {
             throw new InvalidOperationException(
-                "Stack is empty.");
+                "Stack is full.");
         }
 
-        return value!;
-    }
+        _items[_count] = value;
 
-    public bool TryPop(
-        [MaybeNullWhen(false)] out T value)
-    {
-        if (_count == 0)
-        {
-            value = default;
-            return false;
-        }
-
-        _count--;
-
-        value = _buffer[_count];
-        _counter?.Read();
-
-        _buffer[_count] = default!;
-        _counter?.Write();
-
-        return true;
+        _count++;
     }
 
     public T Peek()
@@ -1793,63 +1386,41 @@ public sealed class ArrayStack<T> :
                 "Stack is empty.");
         }
 
-        _counter?.Read();
-
-        return _buffer[_count - 1];
+        return _items[_count - 1];
     }
 
-    private void Grow()
+    public T Pop()
     {
-        int capacity =
-            CapacityGrowth.Next(_buffer.Length);
+        T value = Peek();
 
-        var next = new T[capacity];
+        _count--;
 
-        for (int i = 0; i < _count; i++)
-        {
-            next[i] = _buffer[i];
+        // Release a removed reference, if applicable.
+        _items[_count] = default!;
 
-            _counter?.Read();
-            _counter?.Write();
-        }
-
-        _buffer = next;
-    }
-
-    public void ValidateRepresentation()
-    {
-        Contract.Invariant(
-            _buffer is not null &&
-            _count >= 0 &&
-            _count <= _buffer.Length,
-            "Invalid array stack state.");
+        return value;
     }
 }
 ```
 
-This implementation reuses the Lesson 002 `OperationCounter`.
+Important implementation details:
 
-For Lesson 004 collection experiments, the counter measures selected element-slot reads and writes. It does not count every branch, index increment, allocation or metadata assignment.
+- `_items` is private and cannot be replaced after construction.
+- `_count` determines which slots belong to the abstract stack.
+- `Peek()` checks the empty-state condition.
+- `Pop()` performs no mutation if the stack is empty.
+- Default values and null references may be legitimate stored values; occupancy is determined by `_count`, not by slot contents.
 
-This is a narrower cost convention than the Lesson 003 full primitive-event model.
-
-## **11.3 Linked stack**
-
-`Collections/LinkedStack.cs`
+### **9.3 Linked-stack implementation**
 
 ```csharp
-using System.Diagnostics.CodeAnalysis;
-using MiniDSA.Core.Contracts;
-
-namespace MiniDSA.Core.Collections;
-
 public sealed class LinkedStack<T> :
-    IStack<T>,
-    IRepresentationCheck
+    IBoundedStack<T>
 {
     private sealed class Node
     {
         public readonly T Value;
+
         public readonly Node? Next;
 
         public Node(T value, Node? next)
@@ -1859,3177 +1430,1632 @@ public sealed class LinkedStack<T> :
         }
     }
 
-    private Node? _top;
+    private Node? _head;
+
     private int _count;
 
+    public LinkedStack(int capacity)
+    {
+        if (capacity <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(capacity));
+        }
+
+        Capacity = capacity;
+    }
+
     public int Count => _count;
+
+    public int Capacity { get; }
 
     public void Push(T value)
     {
-        int nextCount = checked(_count + 1);
-
-        var node = new Node(value, _top);
-
-        _top = node;
-        _count = nextCount;
-    }
-
-    public T Pop()
-    {
-        if (!TryPop(out T? value))
+        if (_count == Capacity)
         {
             throw new InvalidOperationException(
-                "Stack is empty.");
+                "Stack is full.");
         }
 
-        return value!;
-    }
-
-    public bool TryPop(
-        [MaybeNullWhen(false)] out T value)
-    {
-        if (_top is null)
-        {
-            value = default;
-            return false;
-        }
-
-        value = _top.Value;
-        _top = _top.Next;
-
-        _count--;
-
-        return true;
-    }
-
-    public T Peek()
-    {
-        if (_top is null)
-        {
-            throw new InvalidOperationException(
-                "Stack is empty.");
-        }
-
-        return _top.Value;
-    }
-
-    public void ValidateRepresentation()
-    {
-        Contract.Invariant(
-            _count >= 0,
-            "Negative stack count.");
-
-        long visited = 0;
-
-        Node? current = _top;
-
-        while (current is not null)
-        {
-            visited++;
-
-            Contract.Invariant(
-                visited <= _count,
-                "Cycle or count mismatch.");
-
-            current = current.Next;
-        }
-
-        Contract.Invariant(
-            visited == _count,
-            "Node count mismatch.");
-    }
-}
-```
-
-### **Representation invariant**
-
-The linked stack must satisfy:
-
-\\[ count\geq0 \\]
-
-\\[ count=0\iff top=null \\]
-
-The reachable node chain must be acyclic and contain exactly `count` nodes.
-
-### **Abstraction function**
-
-If the linked chain is:
-
-\\[ top\rightarrow x_0\rightarrow x_1\rightarrow\cdots\rightarrow x\_{n-1} \\]
-
-Then, using our bottom-to-top abstract convention:
-
-\\[ AF(top)=[x\_{n-1},\ldots,x_1,x_0] \\]
-
-The validator takes linear time on a valid representation. It is intentionally not called automatically after every operation.
-
-## **11.4 Circular queue implementation**
-
-`Collections/CircularQueue.cs`
-
-```csharp
-using System.Diagnostics.CodeAnalysis;
-using MiniDSA.Core.Contracts;
-using MiniDSA.Core.Instrumentation;
-
-namespace MiniDSA.Core.Collections;
-
-public sealed class CircularQueue<T> :
-    IQueue<T>,
-    IRepresentationCheck
-{
-    private T[] _buffer;
-    private int _head;
-    private int _count;
-
-    private readonly OperationCounter? _counter;
-
-    public CircularQueue(
-        int capacity = 4,
-        OperationCounter? counter = null)
-    {
-        ArgumentOutOfRangeException
-            .ThrowIfNegativeOrZero(capacity);
-
-        _buffer = new T[capacity];
-        _counter = counter;
-    }
-
-    public int Count => _count;
-
-    private int PhysicalIndex(int logicalIndex)
-    {
-        return (int)(
-            ((long)_head + logicalIndex)
-            % _buffer.Length);
-    }
-
-    public void Enqueue(T value)
-    {
-        if (_count == _buffer.Length)
-            Grow();
-
-        int tail = PhysicalIndex(_count);
-
-        _buffer[tail] = value;
-        _counter?.Write();
+        _head = new Node(value, _head);
 
         _count++;
     }
 
-    public T Dequeue()
-    {
-        if (!TryDequeue(out T? value))
-        {
-            throw new InvalidOperationException(
-                "Queue is empty.");
-        }
-
-        return value!;
-    }
-
-    public bool TryDequeue(
-        [MaybeNullWhen(false)] out T value)
-    {
-        if (_count == 0)
-        {
-            value = default;
-            return false;
-        }
-
-        value = _buffer[_head];
-        _counter?.Read();
-
-        _buffer[_head] = default!;
-        _counter?.Write();
-
-        _head = PhysicalIndex(1);
-        _count--;
-
-        return true;
-    }
-
     public T Peek()
     {
-        if (_count == 0)
+        if (_head is null)
         {
             throw new InvalidOperationException(
-                "Queue is empty.");
+                "Stack is empty.");
         }
 
-        _counter?.Read();
-
-        return _buffer[_head];
-    }
-
-    private void Grow()
-    {
-        var next = new T[
-            CapacityGrowth.Next(_buffer.Length)];
-
-        for (int i = 0; i < _count; i++)
-        {
-            next[i] =
-                _buffer[PhysicalIndex(i)];
-
-            _counter?.Read();
-            _counter?.Write();
-        }
-
-        _buffer = next;
-        _head = 0;
-    }
-
-    public void ValidateRepresentation()
-    {
-        Contract.Invariant(
-            _buffer.Length > 0 &&
-            _head >= 0 &&
-            _head < _buffer.Length &&
-            _count >= 0 &&
-            _count <= _buffer.Length,
-            "Invalid circular queue state.");
-    }
-}
-```
-
-The use of `long` in `PhysicalIndex` prevents intermediate overflow when adding two large nonnegative `int` values.
-
-## **11.5 Circular queue resizing**
-
-Suppose the concrete state is:
-
-```plaintext
-Capacity = 5
-Head     = 3
-Count    = 5
-Buffer   = [30, 40, 50, 10, 20]
-```
-
-The logical queue is:
-
-```plaintext
-[10, 20, 30, 40, 50]
-```
-
-During resizing, the elements must be copied in logical order rather than physical order.
-
-The concrete representation changes while the abstract queue remains identical.
-
-Formally:
-
-\\[ AF(r\_{\text{old}})=AF(r\_{\text{new}}) \\]
-
-The resize operation is an internal representation transformation, not an abstract queue mutation.
-
-## **11.6 Array sequence implementation**
-
-For this introductory lesson, we can use the .NET `List<T>` as a trusted storage component and implement our own ADT contract over it.
-
-`Collections/ArraySequence.cs`
-
-```csharp
-using MiniDSA.Core.Contracts;
-
-namespace MiniDSA.Core.Collections;
-
-public sealed class ArraySequence<T> :
-    ISequence<T>,
-    IRepresentationCheck
-{
-    private readonly List<T> _items = new();
-
-    public int Count => _items.Count;
-
-    private void CheckIndex(int index)
-    {
-        if ((uint)index >= (uint)Count)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(index));
-        }
-    }
-
-    public T Get(int index)
-    {
-        CheckIndex(index);
-
-        return _items[index];
-    }
-
-    public void Set(int index, T value)
-    {
-        CheckIndex(index);
-
-        _items[index] = value;
-    }
-
-    public void Insert(int index, T value)
-    {
-        if ((uint)index > (uint)Count)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(index));
-        }
-
-        _items.Insert(index, value);
-    }
-
-    public T RemoveAt(int index)
-    {
-        CheckIndex(index);
-
-        T value = _items[index];
-
-        _items.RemoveAt(index);
-
-        return value;
-    }
-
-    public void Add(T value)
-    {
-        _items.Add(value);
-    }
-
-    public void ValidateRepresentation()
-    {
-        Contract.Invariant(
-            Count >= 0 &&
-            Count <= _items.Capacity,
-            "Invalid sequence state.");
-    }
-}
-```
-
-This implementation delegates storage management to `List<T>`. It does not claim to implement dynamic array internals from scratch.
-
-That distinction is important: we are learning the ADT contract first.
-
-## **11.7 Linear set implementation**
-
-`Collections/LinearSet.cs`
-
-```csharp
-using MiniDSA.Core.Contracts;
-
-namespace MiniDSA.Core.Collections;
-
-public sealed class LinearSet<T> :
-    ISetAdt<T>,
-    IRepresentationCheck
-{
-    private readonly List<T> _items = new();
-
-    private readonly IEqualityComparer<T> _equality;
-
-    public LinearSet(
-        IEqualityComparer<T>? equality = null)
-    {
-        _equality = equality ??
-            EqualityComparer<T>.Default;
-    }
-
-    public int Count => _items.Count;
-
-    private int Find(T value)
-    {
-        for (int i = 0; i < _items.Count; i++)
-        {
-            if (_equality.Equals(
-                _items[i], value))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    public bool Contains(T value)
-    {
-        return Find(value) >= 0;
-    }
-
-    public bool Add(T value)
-    {
-        if (Contains(value))
-            return false;
-
-        _items.Add(value);
-
-        return true;
-    }
-
-    public bool Remove(T value)
-    {
-        int index = Find(value);
-
-        if (index < 0)
-            return false;
-
-        _items.RemoveAt(index);
-
-        return true;
-    }
-
-    public void ValidateRepresentation()
-    {
-        for (int i = 0; i < Count; i++)
-        {
-            for (int j = i + 1; j < Count; j++)
-            {
-                Contract.Invariant(
-                    !_equality.Equals(
-                        _items[i],
-                        _items[j]),
-                    "Duplicate-equivalent elements.");
-            }
-        }
-    }
-}
-```
-
-### **Abstraction function**
-
-\\[ AF(items)=\\{items_i\mid0\leq i\<n\\} \\]
-
-### **Representation invariant**
-
-\\[ \forall i\<j,\quad items_i\not\sim items_j \\]
-
-The implementation uses linear membership search rather than hashing.
-
-This makes the equality contract and uniqueness invariant easy to inspect.
-
-## **11.8 Linear map implementation**
-
-`Collections/LinearMap.cs`
-
-```csharp
-using System.Diagnostics.CodeAnalysis;
-using MiniDSA.Core.Contracts;
-
-namespace MiniDSA.Core.Collections;
-
-public sealed class LinearMap<TKey, TValue> :
-    IMap<TKey, TValue>,
-    IRepresentationCheck
-    where TKey : notnull
-{
-    private readonly List<
-        KeyValuePair<TKey, TValue>> _entries = new();
-
-    private readonly IEqualityComparer<TKey>
-        _equality;
-
-    public LinearMap(
-        IEqualityComparer<TKey>? equality = null)
-    {
-        _equality = equality ??
-            EqualityComparer<TKey>.Default;
-    }
-
-    public int Count => _entries.Count;
-
-    private int Find(TKey key)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        for (int i = 0; i < Count; i++)
-        {
-            if (_equality.Equals(
-                _entries[i].Key, key))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    public bool Put(TKey key, TValue value)
-    {
-        int index = Find(key);
-
-        if (index >= 0)
-        {
-            // Preserve the existing key representative.
-            _entries[index] =
-                new KeyValuePair<TKey, TValue>(
-                    _entries[index].Key,
-                    value);
-
-            return false;
-        }
-
-        _entries.Add(
-            new KeyValuePair<TKey, TValue>(
-                key, value));
-
-        return true;
-    }
-
-    public bool ContainsKey(TKey key)
-    {
-        return Find(key) >= 0;
-    }
-
-    public bool TryGetValue(
-        TKey key,
-        [MaybeNullWhen(false)] out TValue value)
-    {
-        int index = Find(key);
-
-        if (index < 0)
-        {
-            value = default;
-            return false;
-        }
-
-        value = _entries[index].Value;
-
-        return true;
-    }
-
-    public TValue Get(TKey key)
-    {
-        if (!TryGetValue(key, out TValue? value))
-        {
-            throw new KeyNotFoundException();
-        }
-
-        return value!;
-    }
-
-    public bool Remove(TKey key)
-    {
-        int index = Find(key);
-
-        if (index < 0)
-            return false;
-
-        _entries.RemoveAt(index);
-
-        return true;
-    }
-
-    public void ValidateRepresentation()
-    {
-        for (int i = 0; i < Count; i++)
-        {
-            Contract.Invariant(
-                _entries[i].Key is not null,
-                "Null map key.");
-
-            for (int j = i + 1; j < Count; j++)
-            {
-                Contract.Invariant(
-                    !_equality.Equals(
-                        _entries[i].Key,
-                        _entries[j].Key),
-                    "Duplicate-equivalent map keys.");
-            }
-        }
-    }
-}
-```
-
-### **Important implementation decision**
-
-When an equivalent key already exists, `Put` preserves the original stored key representative and replaces only its associated value.
-
-For example, with a case-insensitive comparer, inserting `"ACCOUNT-A"` and subsequently updating `"account-a"` changes the value of the same abstract key.
-
-This is a deliberate contract choice.
-
-## **11.9 Implementation correctness summary**
-
-| Implementation | Representation invariant       | Abstraction function           |
-| -------------- | ------------------------------ | ------------------------------ |
-| Array stack    | Count within capacity          | Occupied array prefix          |
-| Linked stack   | Acyclic chain, correct count   | Reverse of top-to-bottom chain |
-| Circular queue | Valid head, count and capacity | Logical circular sequence      |
-| Array sequence | Valid underlying list          | Ordered list contents          |
-| Linear set     | No equivalent duplicates       | Finite set of elements         |
-| Linear map     | Unique non-null keys           | Finite key-value mapping       |
-
-The reference implementations assume stable element/key equality, valid comparers, single-threaded use and successful resource allocation.
-
-# **Section 12 — Instrumentation and deterministic ADT operation traces**
-
-## **12.1 Two different observation layers**
-
-Lesson 003 introduced source-level and domain-level execution tracing.
-
-For ADTs, we must distinguish two observation layers.
-
-**Abstract operation trace**
-
-Push(10), Push(20), Pop() → 20
-
-**Concrete implementation**
-
-Array stack or linked stack
-
-**Representation-level instrumentation**
-
-Element reads, writes, copies, allocations
-
-Abstract traces should be equivalent across behaviorally equivalent implementations.
-
-Representation-level operation counts may differ.
-
-## **12.2 Immutable ADT trace event**
-
-`Tracing/AdtTraceEvent.cs`
-
-```csharp
-namespace MiniDSA.Core.Tracing;
-
-public enum AdtOperation
-{
-    Push,
-    Pop,
-    Peek,
-    TryPop
-}
-
-public enum AdtOutcome
-{
-    Success,
-    Empty,
-    InvalidOperation
-}
-
-public readonly record struct AdtTraceEvent(
-    long Sequence,
-    AdtOperation Operation,
-    string? Argument,
-    string? Result,
-    int CountBefore,
-    int CountAfter,
-    AdtOutcome Outcome
-);
-```
-
-The trace stores scalar values and immutable strings rather than retaining arbitrary mutable element references.
-
-This preserves historical evidence even when the original objects change later.
-
-## **12.3 Deterministic value formatting**
-
-For generic ADTs, calling arbitrary `ToString()` methods is not necessarily deterministic.
-
-Possible problems include:
-
-- Culture-dependent numeric formatting.
-- Mutable object state.
-- Random or process-specific identifiers.
-- Unstable collection ordering.
-- Sensitive financial information.
-
-For an integer stack, use:
-
-```csharp
-using System.Globalization;
-
-Func<int, string> formatter =
-    value => value.ToString(
-        CultureInfo.InvariantCulture);
-```
-
-For banking records, use a deliberately selected immutable identifier or redacted projection.
-
-## **12.4 Tracing decorator**
-
-`Tracing/TracedStack.cs`
-
-```csharp
-using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
-using MiniDSA.Core.Contracts;
-
-namespace MiniDSA.Core.Tracing;
-
-public sealed class TracedStack<T> : IStack<T>
-{
-    private readonly IStack<T> _inner;
-
-    private readonly Func<T, string> _format;
-
-    private readonly TraceBuffer<AdtTraceEvent>
-        _trace;
-
-    private long _sequence;
-
-    public TracedStack(
-        IStack<T> inner,
-        Func<T, string> formatter,
-        int maxTraceEvents = 10_000)
-    {
-        ArgumentNullException.ThrowIfNull(inner);
-        ArgumentNullException.ThrowIfNull(formatter);
-
-        _inner = inner;
-        _format = formatter;
-
-        _trace =
-            new TraceBuffer<AdtTraceEvent>(
-                maxTraceEvents);
-    }
-
-    public int Count => _inner.Count;
-
-    public ImmutableArray<AdtTraceEvent>
-        Trace => _trace.Snapshot();
-
-    public long DroppedEvents =>
-        _trace.DroppedEvents;
-
-    private void Record(
-        AdtOperation operation,
-        string? argument,
-        string? result,
-        int before,
-        AdtOutcome outcome)
-    {
-        _trace.Add(new AdtTraceEvent(
-            Sequence: _sequence++,
-            Operation: operation,
-            Argument: argument,
-            Result: result,
-            CountBefore: before,
-            CountAfter: Count,
-            Outcome: outcome
-        ));
-    }
-
-    public void Push(T value)
-    {
-        int before = Count;
-
-        string argument = _format(value);
-
-        _inner.Push(value);
-
-        Record(
-            AdtOperation.Push,
-            argument,
-            null,
-            before,
-            AdtOutcome.Success);
+        return _head.Value;
     }
 
     public T Pop()
     {
-        int before = Count;
-
-        T value;
-
-        try
+        if (_head is null)
         {
-            value = _inner.Pop();
-        }
-        catch (InvalidOperationException)
-        {
-            Record(
-                AdtOperation.Pop,
-                null,
-                null,
-                before,
-                AdtOutcome.InvalidOperation);
-
-            throw;
+            throw new InvalidOperationException(
+                "Stack is empty.");
         }
 
-        Record(
-            AdtOperation.Pop,
-            null,
-            _format(value),
-            before,
-            AdtOutcome.Success);
+        Node node = _head;
 
-        return value;
+        _head = node.Next;
+
+        _count--;
+
+        return node.Value;
+    }
+}
+```
+
+The linked nodes are private. Clients cannot introduce cycles or directly modify the node chain.
+
+### **9.4 Circular queue implementation**
+
+```csharp
+public sealed class RingQueue<T> :
+    IBoundedQueue<T>
+{
+    private readonly T[] _items;
+
+    private int _head;
+
+    private int _count;
+
+    public RingQueue(int capacity)
+    {
+        if (capacity <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(capacity));
+        }
+
+        _items = new T[capacity];
+        _head = 0;
+        _count = 0;
+    }
+
+    public int Count => _count;
+
+    public int Capacity => _items.Length;
+
+    public void Enqueue(T value)
+    {
+        if (_count == Capacity)
+        {
+            throw new InvalidOperationException(
+                "Queue is full.");
+        }
+
+        // Wide intermediate arithmetic avoids
+        // overflow when adding two large indexes.
+        int tail = (int)(
+            ((long)_head + _count) % Capacity
+        );
+
+        _items[tail] = value;
+
+        _count++;
     }
 
     public T Peek()
     {
-        int before = Count;
-
-        T value;
-
-        try
+        if (_count == 0)
         {
-            value = _inner.Peek();
-        }
-        catch (InvalidOperationException)
-        {
-            Record(
-                AdtOperation.Peek,
-                null,
-                null,
-                before,
-                AdtOutcome.InvalidOperation);
-
-            throw;
+            throw new InvalidOperationException(
+                "Queue is empty.");
         }
 
-        Record(
-            AdtOperation.Peek,
-            null,
-            _format(value),
-            before,
-            AdtOutcome.Success);
+        return _items[_head];
+    }
+
+    public T Dequeue()
+    {
+        T value = Peek();
+
+        _items[_head] = default!;
+
+        _head = (_head + 1) % Capacity;
+
+        _count--;
 
         return value;
     }
+}
+```
 
-    public bool TryPop(
-        [MaybeNullWhen(false)] out T value)
+The implementation uses no built-in queue or stack algorithm.
+
+Its core storage operations are implemented explicitly.
+
+### **9.5 Representation-independent client code**
+
+The following client accepts the stack interface, rather than depending on either backing representation.
+
+```csharp
+public static class StackClient
+{
+    public static void Demonstrate(
+        IBoundedStack<int> stack)
     {
-        int before = Count;
+        stack.Push(10);
+        stack.Push(20);
+        stack.Push(30);
 
-        bool success = _inner.TryPop(out value);
+        Console.WriteLine(stack.Peek());
 
-        Record(
-            AdtOperation.TryPop,
-            null,
-            success ? _format(value!) : null,
-            before,
-            success
-                ? AdtOutcome.Success
-                : AdtOutcome.Empty);
+        Console.WriteLine(stack.Pop());
 
-        return success;
+        Console.WriteLine(stack.Pop());
+
+        Console.WriteLine(stack.Count);
     }
 }
 ```
 
-The decorator reuses `TraceBuffer<T>` from Lesson 003.
+Usage:
 
-The formatter must be deterministic, non-mutating and non-throwing for valid elements if the decorator is to preserve ordinary stack behavior. Trace allocation failures can still occur after an underlying mutation succeeds.
+```csharp
+StackClient.Demonstrate(
+    new ArrayStack<int>(5));
 
-Consequently, this educational decorator does not provide transactional or failure-atomic tracing.
+StackClient.Demonstrate(
+    new LinkedStack<int>(5));
+```
 
-The caller must also avoid mutating the underlying stack through another alias while tracing is active.
-
-## **12.5 Manual abstract trace**
-
-Consider the following sequence:
+Both implementations should produce:
 
 ```plaintext
-Push(100)
-Push(200)
-Peek()
-Pop()
-Pop()
-TryPop()
+30
+30
+20
+1
 ```
 
-| Sequence | Operation | Argument | Result | Before | After | Outcome |
-| -------- | --------- | -------- | ------ | ------ | ----- | ------- |
-| 0        | Push      | 100      | —      | 0      | 1     | Success |
-| 1        | Push      | 200      | —      | 1      | 2     | Success |
-| 2        | Peek      | —        | 200    | 2      | 2     | Success |
-| 3        | Pop       | —        | 200    | 2      | 1     | Success |
-| 4        | Pop       | —        | 100    | 1      | 0     | Success |
-| 5        | TryPop    | —        | —      | 0      | 0     | Empty   |
+The client code does not change when the internal representation changes.
 
-Both `ArrayStack<int>` and `LinkedStack<int>` should produce this same abstract trace.
+### **9.6 Deterministic contract validation**
 
-## **12.6 Programmatic trace laboratory**
+Append the following class to the preceding C# definitions to run a standalone console application.
 
 ```csharp
-using System.Globalization;
-using MiniDSA.Core.Collections;
-using MiniDSA.Core.Contracts;
-using MiniDSA.Core.Tracing;
-
-static TracedStack<int> Execute(
-    IStack<int> implementation)
+public static class Program
 {
-    var stack = new TracedStack<int>(
-        implementation,
-        x => x.ToString(
-            CultureInfo.InvariantCulture));
-
-    stack.Push(100);
-    stack.Push(200);
-    stack.Peek();
-    stack.Pop();
-    stack.Pop();
-    stack.TryPop(out _);
-
-    return stack;
-}
-
-var arrayTrace = Execute(
-    new ArrayStack<int>());
-
-var linkedTrace = Execute(
-    new LinkedStack<int>());
-
-bool equivalent = arrayTrace.Trace
-    .SequenceEqual(linkedTrace.Trace);
-
-Console.WriteLine(equivalent);
-```
-
-Expected output:
-
-```plaintext
-True
-```
-
-This is proposed C# execution behavior, not an observed .NET execution result.
-
-## **12.7 Trace continuity invariants**
-
-For every pair of consecutive events:
-
-\\[ CountAfter_i=CountBefore\_{i+1} \\]
-
-For a successful push:
-
-\\[ CountAfter=CountBefore+1 \\]
-
-For a successful pop:
-
-\\[ CountAfter=CountBefore-1 \\]
-
-For peek or failed `TryPop`:
-
-\\[ CountAfter=CountBefore \\]
-
-These properties can be checked automatically.
-
-However, count continuity alone cannot establish LIFO correctness. Returned values must also be verified against an independent abstract model.
-
-# **Section 13 — Complexity contracts and mathematical derivations**
-
-## **13.1 Complexity is part of engineering behavior**
-
-An ADT's mathematical semantics usually do not determine its implementation complexity.
-
-A stack can be implemented using an array, linked list, persistent linked structure or even an inefficient sequence representation.
-
-All may satisfy LIFO semantics.
-
-Their resource guarantees differ.
-
-A useful complexity contract specifies:
-
-| Dimension           | Meaning                                   |
-| ------------------- | ----------------------------------------- |
-| Worst-case time     | Maximum cost of an operation              |
-| Best-case time      | Minimum cost                              |
-| Expected time       | Expected cost under specified assumptions |
-| Amortized time      | Cost averaged over an operation sequence  |
-| Auxiliary space     | Additional working memory                 |
-| Retained space      | Memory retained by the structure          |
-| Allocation behavior | Whether operations allocate memory        |
-| Validation cost     | Additional invariant-checking work        |
-
-Amortized complexity is not the same as average-case complexity.
-
-Amortized analysis does not require a probability distribution over inputs.
-
-## **13.2 Dynamic array expansion**
-
-Suppose an array stack begins with capacity four and doubles whenever full.
-
-Its capacity sequence is:
-
-\\[ 4,8,16,32,64,\ldots \\]
-
-Each resize copies all currently occupied elements.
-
-Capacity 4Initial allocation
-
-Capacity 84 elements copied
-
-Capacity 168 elements copied
-
-Capacity 3216 elements copied
-
-Geometric growth introduces occasional expensive copies while providing spare capacity for future insertions.
-
-A push that does not resize costs:
-
-\\[ \Theta(1) \\]
-
-A push that triggers resizing at size \\(n\\) costs:
-
-\\[ \Theta(n) \\]
-
-Yet a sequence of pushes has constant amortized cost per operation.
-
-## **13.3 Aggregate amortized analysis**
-
-Let the initial capacity be \\(c_0>0\\).
-
-After \\(k\\) expansions:
-
-\\[ C=c_0 2^k \\]
-
-The total number of copied elements is:
-
-\\[ M=c_0+2c_0+4c_0+\cdots+c_0 2^{k-1} \\]
-
-Using the geometric-series identity:
-
-\\[ M=c_0(2^k-1) \\]
-
-Therefore:
-
-\\[ \boxed{M=C-c_0} \\]
-
-For \\(n>c_0\\), the final capacity satisfies:
-
-\\[ n\leq C<2n \\]
-
-Hence:
-
-\\[ M<2n-c_0 \\]
-
-Including the \\(n\\) original insertion writes:
-
-\\[ W=n+M<3n \\]
-
-Thus, the total insertion work is linear:
-
-\\[ T(n)=\Theta(n) \\]
-
-And the amortized insertion cost is:
-
-\\[ \boxed{\frac{T(n)}n=\Theta(1)} \\]
-
-This derivation assumes successful geometric growth without reaching the runtime capacity limit.
-
-## **13.4 Exact MiniDSA operation counts**
-
-Our instrumented `ArrayStack<T>` counts:
-
-- One write for every pushed element.
-- One read and one write for every copied element.
-- No count for initial zeroing, allocation or metadata updates.
-
-For \\(n\\) pushes from an empty stack:
-
-\\[ Reads=M \\]
-
-\\[ Writes=n+M \\]
-
-Therefore:
-
-\\[ \boxed{C\_{\text{push sequence}}=n+2M} \\]
-
-Substituting \\(M=C-c_0\\):
-
-\\[ \boxed{C\_{\text{push sequence}}=n+2(C-c_0)} \\]
-
-For \\(n\\) successful pops afterward:
-
-\\[ Reads\_{\text{pop}}=n \\]
-
-\\[ Writes\_{\text{pop}}=n \\]
-
-The combined push-and-pop workload costs:
-
-\\[ \boxed{C\_{\text{combined}}=3n+2(C-c_0)} \\]
-
-## **13.5 Interactive dynamic array cost analyzer**
-
-Number of pushes
-
-# **100**
-
-Initial capacity
-
-141664
-
-Final capacity
-
-# **128**
-
-Copied elements
-
-# **124**
-
-Selected reads + writes
-
-# **348**
-
-Average events per push
-
-# **3.480**
-
-Capacity utilization
-
-78.1%
-
-100 occupied · 28 unused slots
-
-Theoretical doubling model. Excludes array initialization, allocation overhead, garbage collection and runtime capacity limits.
-
-## **13.6 Potential method of amortized analysis**
-
-The potential method associates a nonnegative potential with the data structure's state.
-
-For an operation:
-
-\\[ \hat c_i=c_i+\Phi_i-\Phi\_{i-1} \\]
-
-Where:
-
-- \\(c_i\\) is the actual modeled cost.
-- \\(\hat c_i\\) is the amortized cost.
-- \\(\Phi_i\\) is the potential after operation \\(i\\).
-
-Summing over \\(n\\) operations:
-
-\\[ \sum\_{i=1}^{n}\hat c_i = \sum\_{i=1}^{n}c_i +\Phi_n-\Phi_0 \\]
-
-For an insertion-only doubling array, choose:
-
-\\[ \Phi(n,C)=\max(0,2n-C) \\]
-
-Use a simplified cost model of one unit for inserting an element and one unit for copying an element.
-
-### **Insertion without resizing**
-
-\\[ c_i=1 \\]
-
-The potential increases by at most two.
-
-Therefore:
-
-\\[ \hat c_i\leq3 \\]
-
-### **Insertion with resizing**
-
-Before insertion:
-
-\\[ n=C \\]
-
-\\[ \Phi\_{\text{before}}=C \\]
-
-After expansion and insertion:
-
-\\[ n'=C+1,\quad C'=2C \\]
-
-\\[ \Phi\_{\text{after}}=2 \\]
-
-The actual cost is:
-
-\\[ c_i=C+1 \\]
-
-Hence:
-
-\\[ \hat c_i=C+1+2-C=3 \\]
-
-Therefore:
-
-\\[ \boxed{\hat c_i\leq3} \\]
-
-The potential method formally explains how cheap operations accumulate enough analytical credit to account for occasional expensive operations.
-
-The unit-copy cost convention used here differs from the MiniDSA read-plus-write convention.
-
-## **13.7 Queue removal: shifting versus circular storage**
-
-A naive array queue removes its first element and shifts the remaining elements.
-
-```csharp
-T value = items[0];
-
-items.RemoveAt(0);
-```
-
-If the queue contains \\(n\\) elements, the removal moves:
-
-\\[ n-1 \\]
-
-elements.
-
-Draining the entire queue moves:
-
-\\[ M(n)=(n-1)+(n-2)+\cdots+1+0 \\]
-
-Therefore:
-
-\\[ \boxed{M(n)=\frac{n(n-1)}2} \\]
-
-For a circular queue, each removal advances the head index without shifting any remaining elements.
-
-\\[ M\_{\text{circular}}(n)=0 \\]
-
-Each successful dequeue still performs a read and a slot-clearing write.
-
-## **13.8 Actual movement-count comparison**
-
-The following movement counts were obtained by executing a Python list-draining experiment during this lesson.
-
-| Initial queue size | Shifting queue element movements | Circular queue theoretical shifts |
-| ------------------ | -------------------------------- | --------------------------------- |
-| 10                 | 45                               | 0                                 |
-| 100                | 4,950                            | 0                                 |
-| 1,000              | 499,500                          | 0                                 |
-| 10,000             | 49,995,000                       | 0                                 |
-
-The shifting counts were accumulated by adding the number of remaining elements before each front removal. They are logical movement counts, not hardware measurements.
-
-Shifting queueCircular queue
-
-015M30M45M60M102,5105,0107,51010000
-
-This is a dramatic example of identical ADT semantics with different representation costs.
-
-## **13.9 Linear set membership complexity**
-
-For a set containing \\(n\\) elements, an unsuccessful linear search performs exactly:
-
-\\[ C\_{\text{miss}}(n)=n \\]
-
-equality comparisons.
-
-For a successful search at zero-based index \\(i\\):
-
-\\[ C\_{\text{hit}}(i)=i+1 \\]
-
-Assuming the target is equally likely to occupy any position:
-
-\\[ E[C\_{\text{hit}}] = \frac{1}{n}\sum\_{i=1}^{n}i \\]
-
-\\[ \boxed{E[C\_{\text{hit}}]=\frac{n+1}{2}} \\]
-
-For a lookup hit probability \\(h\\):
-
-\\[ E[C] = h\frac{n+1}{2}+(1-h)n \\]
-
-This assumes equal-cost equality comparisons. Comparing variable-length strings, for example, may introduce another input-size dimension.
-
-## **13.10 Building a linear set of distinct elements**
-
-Insert \\(n\\) distinct elements into an initially empty linear set.
-
-Before inserting element \\(i\\), the implementation checks all \\(i\\) existing elements.
-
-\\[ C(n)=\sum\_{i=0}^{n-1}i \\]
-
-Therefore:
-
-\\[ \boxed{C(n)=\frac{n(n-1)}2} \\]
-
-Even though the backing list supports amortized constant-time append, the uniqueness check makes building the set quadratic.
-
-This motivates hash tables and balanced search trees.
-
-## **13.11 Complexity decision matrix**
-
-| Structure            | Lookup              | Insert                    | Remove          | Space            |
-| -------------------- | ------------------- | ------------------------- | --------------- | ---------------- |
-| Array stack          | Top Θ(1)            | Amortized Θ(1)            | Θ(1)            | O(capacity)      |
-| Linked stack         | Top Θ(1)            | Θ(1)                      | Θ(1)            | Θ(n)             |
-| Circular queue       | Front Θ(1)          | Amortized Θ(1)            | Θ(1)            | O(capacity)      |
-| Shifting queue       | Front Θ(1)          | Amortized Θ(1)            | Θ(n)            | O(capacity)      |
-| Dynamic array list   | Index Θ(1)          | Θ(n) worst case           | Θ(n) worst case | O(capacity)      |
-| Linear set           | Θ(n) worst case     | Θ(n) worst case           | Θ(n) worst case | O(capacity)      |
-| Linear map           | Θ(n) worst case     | Θ(n) worst case           | Θ(n) worst case | O(capacity)      |
-| Hash set/map         | Expected O(1)\*     | Expected amortized O(1)\* | Expected O(1)\* | Typically O(n)\* |
-| Balanced search tree | Θ(log n) worst case | Θ(log n)                  | Θ(log n)        | Θ(n)             |
-
-\*Hash-table guarantees depend on hash quality, collision handling, load factor and key-operation costs.
-
-The MiniDSA array-backed structures do not automatically shrink. Their retained capacity can therefore depend on historical maximum occupancy rather than current element count.
-
-## **13.12 Representation validation costs**
-
-| Validator                      | Time complexity on valid state |
-| ------------------------------ | ------------------------------ |
-| Array stack bounds             | Θ(1)                           |
-| Circular queue bounds          | Θ(1)                           |
-| Linked stack traversal         | Θ(n)                           |
-| Array sequence bounds          | Θ(1)                           |
-| Linear set pairwise uniqueness | Θ(n²)                          |
-| Linear map key uniqueness      | Θ(n²)                          |
-
-Calling a quadratic invariant validator after every insertion into a growing set produces:
-
-\\[ \sum\_{i=1}^{n}\frac{i(i-1)}2 \\]
-
-Using summation identities:
-
-\\[ \boxed{\frac{n(n-1)(n+1)}6} \\]
-
-Thus:
-
-\\[ T\_{\text{validation sequence}}(n)=\Theta(n^3) \\]
-
-This is why diagnostic validation must be separated from ordinary production complexity contracts.
-
-# **Section 14 — Enterprise banking scenarios and practical laboratories**
-
-## **14.1 Banking system ADT architecture**
-
-Different financial workflows require different abstract collection semantics.
-
-**Banking transaction processing**
-
-Queue
-
-Pending transaction processing
-
-Set
-
-Processed transaction identifiers
-
-Map
-
-Account-to-balance association
-
-List
-
-Ordered transaction history
-
-Stack
-
-Local reversible command history
-
-These are conceptual in-memory building blocks. Production financial systems additionally require durable storage, concurrency control, atomicity, authorization, reconciliation and recovery.
-
-## **14.2 Laboratory A — Pending transaction queue**
-
-```csharp
-public readonly record struct PendingTransfer(
-    long TransactionId,
-    string AccountId,
-    long AmountMinor);
-```
-
-Use the queue:
-
-```csharp
-IQueue<PendingTransfer> pending =
-    new CircularQueue<PendingTransfer>();
-
-pending.Enqueue(new(
-    1001, "ACC-A", 500));
-
-pending.Enqueue(new(
-    1002, "ACC-B", 700));
-
-pending.Enqueue(new(
-    1003, "ACC-A", 300));
-
-while (pending.TryDequeue(out var tx))
-{
-    Console.WriteLine(tx.TransactionId);
-}
-```
-
-Expected output:
-
-```plaintext
-1001
-1002
-1003
-```
-
-The queue preserves insertion order.
-
-It does not independently guarantee global transaction ordering, durable delivery or exactly-once processing.
-
-## **14.3 Laboratory B — Duplicate transaction detection**
-
-```csharp
-ISetAdt<long> processed =
-    new LinearSet<long>();
-
-long[] incoming =
-[
-    1001,
-    1002,
-    1001,
-    1003,
-    1002
-];
-
-foreach (long id in incoming)
-{
-    if (processed.Add(id))
+    private static void Check(bool condition)
     {
-        Console.WriteLine(
-            $"New transaction: {id}");
-    }
-    else
-    {
-        Console.WriteLine(
-            $"Duplicate: {id}");
-    }
-}
-```
-
-Expected output:
-
-```plaintext
-New transaction: 1001
-New transaction: 1002
-Duplicate: 1001
-New transaction: 1003
-Duplicate: 1002
-```
-
-The set's idempotent insertion law is directly useful for duplicate detection.
-
-However, a process-local set is not a durable idempotency mechanism. A production payment system generally needs persistent idempotency records coordinated with the financial state transition.
-
-## **14.4 Laboratory C — Account balance map**
-
-```csharp
-IMap<string, long> balances =
-    new LinearMap<string, long>(
-        StringComparer.Ordinal);
-
-balances.Put("ACC-A", 100_000);
-balances.Put("ACC-B", 50_000);
-
-long previous = balances.Get("ACC-A");
-
-balances.Put(
-    "ACC-A",
-    checked(previous + 5_000));
-```
-
-The resulting abstract map is:
-
-\\[ M= \\{ A\mapsto105000, B\mapsto50000 \\} \\]
-
-The map guarantees unique account keys.
-
-It does not guarantee that balances are consistent with a financial ledger.
-
-## **14.5 Laboratory D — Integrated transaction processing**
-
-We now combine queue, set, map and list contracts.
-
-The educational transaction processor handles single-currency positive transfers between distinct accounts.
-
-```csharp
-public readonly record struct Transfer(
-    long Id,
-    string From,
-    string To,
-    long AmountMinor);
-```
-
-```csharp
-public sealed class MiniBankProcessor
-{
-    private readonly IQueue<Transfer> _pending =
-        new CircularQueue<Transfer>();
-
-    private readonly ISetAdt<long> _processed =
-        new LinearSet<long>();
-
-    private readonly IMap<string, long> _balances =
-        new LinearMap<string, long>(
-            StringComparer.Ordinal);
-
-    private readonly ISequence<Transfer> _history =
-        new ArraySequence<Transfer>();
-
-    public void OpenAccount(
-        string account,
-        long initialBalance)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(account);
-
-        ArgumentOutOfRangeException
-            .ThrowIfNegative(initialBalance);
-
-        if (_balances.ContainsKey(account))
-            throw new InvalidOperationException(
-                "Account already exists.");
-
-        _balances.Put(account, initialBalance);
+        if (!condition)
+            throw new Exception("Contract check failed.");
     }
 
-    public void Submit(Transfer transfer)
+    private static void ExpectFailure(Action action)
     {
-        _pending.Enqueue(transfer);
-    }
-
-    public string ProcessNext()
-    {
-        if (!_pending.TryDequeue(out var tx))
-            return "Empty";
-
-        if (_processed.Contains(tx.Id))
-            return "Duplicate";
-
-        if (tx.AmountMinor <= 0 ||
-            tx.From == tx.To ||
-            string.IsNullOrEmpty(tx.From) ||
-            string.IsNullOrEmpty(tx.To))
+        try
         {
-            return "Invalid";
+            action();
+        }
+        catch (InvalidOperationException)
+        {
+            return;
         }
 
-        if (!_balances.TryGetValue(
-                tx.From, out long source) ||
-            !_balances.TryGetValue(
-                tx.To, out long destination))
-        {
-            return "UnknownAccount";
-        }
-
-        if (source < tx.AmountMinor)
-            return "InsufficientFunds";
-
-        long nextSource = checked(
-            source - tx.AmountMinor);
-
-        long nextDestination = checked(
-            destination + tx.AmountMinor);
-
-        _balances.Put(tx.From, nextSource);
-        _balances.Put(tx.To, nextDestination);
-
-        _processed.Add(tx.Id);
-        _history.Add(tx);
-
-        return "Accepted";
+        throw new Exception(
+            "Expected InvalidOperationException.");
     }
 
-    public long GetBalance(string account)
+    private static void TestStack(
+        IBoundedStack<int> stack)
     {
-        return _balances.Get(account);
-    }
+        Check(stack.Count == 0);
 
-    public int ProcessedCount =>
-        _processed.Count;
-}
-```
-
-### **Critical limitations**
-
-This is an educational composition of ADTs, not a production banking transaction engine.
-
-The updates to balances, processed identifiers and history are not atomic as a group. An allocation failure or exception between mutations can leave inconsistent state. A dequeued transaction may also be lost if processing fails unexpectedly.
-
-Furthermore, the duplicate policy checks identifiers only; it does not detect conflicting payloads associated with an existing identifier.
-
-These limitations must be addressed through durable transaction processing and explicit idempotency contracts in a real system.
-
-## **14.6 Banking conservation invariant**
-
-For a successful transfer of amount \\(x\\):
-
-\\[ A'=A-x \\]
-
-\\[ B'=B+x \\]
-
-Therefore:
-
-\\[ A'+B'=(A-x)+(B+x) \\]
-
-\\[ \boxed{A'+B'=A+B} \\]
-
-For a closed system without fees, deposits or withdrawals:
-
-\\[ \sum\_{i=1}^{m}Balance_i = \text{constant} \\]
-
-This is a domain-level invariant spanning multiple ADTs.
-
-It differs from a representation invariant, which governs the validity of one concrete data structure.
-
-## **14.7 Interactive banking ADT simulator**
-
-### **MiniBank — integrated ADT execution**
-
-All amounts are illustrative integer minor units.
-
-Account A
-
-# **1,000**
-
-Account B
-
-# **500**
-
-Account C
-
-# **200**
-
-Total balance
-
-## **1,700**
-
-**Pending queue and execution history**
-
-| 1001 | A → B | 200 | Next    |
-| ---- | ----- | --- | ------- |
-| 1002 | B → C | 100 | Pending |
-| 1001 | A → B | 200 | Pending |
-| 1003 | C → A | 500 | Pending |
-| 1004 | A → C | 300 | Pending |
-
-Processed identifier set
-
-**{}**
-
-Accepted history length: 0
-
-ResetBackProcess next
-
-Run entire batchInteractive abstract-state simulation, not an executed C# banking service.
-
-### **Manual execution result**
-
-| Step | Transfer       | Outcome            | A     | B   | C   |
-| ---- | -------------- | ------------------ | ----- | --- | --- |
-| 0    | Initial state  | —                  | 1,000 | 500 | 200 |
-| 1    | A → B: 200     | Accepted           | 800   | 700 | 200 |
-| 2    | B → C: 100     | Accepted           | 800   | 600 | 300 |
-| 3    | Duplicate 1001 | Rejected           | 800   | 600 | 300 |
-| 4    | C → A: 500     | Insufficient funds | 800   | 600 | 300 |
-| 5    | A → C: 300     | Accepted           | 500   | 600 | 600 |
-
-Final total:
-
-\\[ 500+600+600=1700 \\]
-
-The original total was also 1,700.
-
-The accepted identifier set is:
-
-\\[ \\{1001,1002,1004\\} \\]
-
-## **14.8 Laboratory E — Local reversible commands**
-
-A stack is appropriate for local undo history because the most recent operation is reversed first.
-
-```csharp
-public readonly record struct BalanceChange(
-    string Account,
-    long PreviousBalance,
-    long NewBalance);
-```
-
-```csharp
-IStack<BalanceChange> undo =
-    new ArrayStack<BalanceChange>();
-
-undo.Push(new(
-    "ACC-A", 1000, 1200));
-
-undo.Push(new(
-    "ACC-A", 1200, 1500));
-
-BalanceChange last = undo.Pop();
-```
-
-The last change restores the local model from 1,500 to 1,200.
-
-In real financial systems, committed ledger history should generally not be erased using an undo stack. Corrections are commonly represented through authorized compensating or reversal entries.
-
-## **14.9 Laboratory F — Database and distributed-system connections**
-
-| ADT            | Database or distributed-system application                |
-| -------------- | --------------------------------------------------------- |
-| Stack          | Expression evaluation, traversal, local undo history      |
-| Queue          | Work scheduling, message buffering                        |
-| List           | Ordered result collections, log-like sequences            |
-| Set            | Distinct keys, membership filters                         |
-| Map            | Buffer descriptors, transaction tables, key-value indexes |
-| Priority queue | Query scheduling, timer management                        |
-| Ordered map    | Range indexing, storage-engine key lookup                 |
-
-An SQL table is not automatically a List ADT because SQL result order is not guaranteed without an appropriate `ORDER BY`.
-
-A distributed queue is also not simply an in-memory FIFO queue. It must specify delivery, ordering scope, acknowledgement, redelivery, durability and failure semantics.
-
-# **Section 15 — Software testing, differential verification and reproducible experiments**
-
-## **15.1 Verification architecture**
-
-An ADT implementation should be verified at multiple levels.
-
-01
-
-Contract tests
-
-Verify documented behavior and exceptional cases.
-
-02
-
-Representation tests
-
-Verify concrete state remains valid.
-
-03
-
-Algebraic property tests
-
-Verify laws such as push-pop identity and set idempotence.
-
-04
-
-Differential tests
-
-Compare against an independent reference implementation.
-
-05
-
-Trace verification
-
-Verify deterministic histories and state continuity.
-
-06
-
-Complexity experiments
-
-Compare instrumented counts against mathematical derivations.
-
-07
-
-Regression tests
-
-Protect existing MiniDSA behavior from unintended changes.
-
-These are software verification activities, not learner knowledge assessments.
-
-## **15.2 Stack contract tests**
-
-The same contract tests should run against every implementation of `IStack<T>`.
-
-`tests/MiniDSA.Tests/StackContractTests.cs`
-
-```csharp
-using MiniDSA.Core.Collections;
-using MiniDSA.Core.Contracts;
-using Xunit;
-
-namespace MiniDSA.Tests;
-
-public class StackContractTests
-{
-    private static IStack<int> Create(
-        string implementation)
-    {
-        return implementation switch
-        {
-            "array" => new ArrayStack<int>(),
-            "linked" => new LinkedStack<int>(),
-            _ => throw new ArgumentException()
-        };
-    }
-
-    [Theory]
-    [InlineData("array")]
-    [InlineData("linked")]
-    public void NewStack_IsEmpty(string kind)
-    {
-        var stack = Create(kind);
-
-        Assert.Equal(0, stack.Count);
-        Assert.True(stack.IsEmpty);
-    }
-
-    [Theory]
-    [InlineData("array")]
-    [InlineData("linked")]
-    public void PushPop_PreservesLifo(string kind)
-    {
-        var stack = Create(kind);
+        ExpectFailure(() => stack.Pop());
 
         stack.Push(10);
         stack.Push(20);
         stack.Push(30);
 
-        Assert.Equal(30, stack.Pop());
-        Assert.Equal(20, stack.Pop());
-        Assert.Equal(10, stack.Pop());
+        Check(stack.Count == 3);
+        Check(stack.Peek() == 30);
+        Check(stack.Count == 3);
 
-        Assert.Equal(0, stack.Count);
+        // Full insertion must leave state unchanged.
+        ExpectFailure(() => stack.Push(40));
+
+        Check(stack.Count == 3);
+        Check(stack.Peek() == 30);
+
+        Check(stack.Pop() == 30);
+        Check(stack.Pop() == 20);
+        Check(stack.Pop() == 10);
+
+        Check(stack.Count == 0);
+
+        ExpectFailure(() => stack.Peek());
     }
 
-    [Theory]
-    [InlineData("array")]
-    [InlineData("linked")]
-    public void Peek_DoesNotMutate(string kind)
+    public static void Main()
     {
-        var stack = Create(kind);
+        TestStack(new ArrayStack<int>(3));
 
-        stack.Push(100);
+        TestStack(new LinkedStack<int>(3));
 
-        Assert.Equal(100, stack.Peek());
-        Assert.Equal(100, stack.Peek());
-        Assert.Equal(1, stack.Count);
-    }
+        var queue = new RingQueue<string>(3);
 
-    [Theory]
-    [InlineData("array")]
-    [InlineData("linked")]
-    public void EmptyPop_Throws(string kind)
-    {
-        var stack = Create(kind);
+        queue.Enqueue("A");
+        queue.Enqueue("B");
+        queue.Enqueue("C");
 
-        Assert.Throws<InvalidOperationException>(
-            () => stack.Pop());
+        Check(queue.Dequeue() == "A");
 
-        Assert.Equal(0, stack.Count);
-    }
+        queue.Enqueue("D");
 
-    [Theory]
-    [InlineData("array")]
-    [InlineData("linked")]
-    public void TryPop_EmptyReturnsFalse(
-        string kind)
-    {
-        var stack = Create(kind);
+        Check(queue.Dequeue() == "B");
+        Check(queue.Dequeue() == "C");
+        Check(queue.Dequeue() == "D");
 
-        Assert.False(stack.TryPop(out int value));
+        Check(queue.Count == 0);
 
-        Assert.Equal(default(int), value);
-        Assert.Equal(0, stack.Count);
-    }
+        // Legitimate null elements.
+        var nullable = new ArrayStack<string?>(1);
 
-    [Theory]
-    [InlineData("array")]
-    [InlineData("linked")]
-    public void Duplicates_AreAllowed(string kind)
-    {
-        var stack = Create(kind);
+        nullable.Push(null);
 
-        stack.Push(10);
-        stack.Push(10);
-
-        Assert.Equal(2, stack.Count);
-        Assert.Equal(10, stack.Pop());
-        Assert.Equal(10, stack.Pop());
-    }
-}
-```
-
-The shared test suite establishes that the two implementations are being evaluated against the same behavioral contract.
-
-## **15.3 Algebraic property testing**
-
-Recall the stack law:
-
-\\[ pop(push(s,x))=(s,x) \\]
-
-We can test this property across many generated values.
-
-```csharp
-[Theory]
-[InlineData("array")]
-[InlineData("linked")]
-public void PushThenPop_IsIdentity(string kind)
-{
-    var stack = Create(kind);
-
-    stack.Push(10);
-    stack.Push(20);
-
-    for (int value = -100; value <= 100; value++)
-    {
-        int before = stack.Count;
-
-        stack.Push(value);
-
-        Assert.Equal(value, stack.Pop());
-        Assert.Equal(before, stack.Count);
-        Assert.Equal(20, stack.Peek());
-    }
-
-    Assert.Equal(20, stack.Pop());
-    Assert.Equal(10, stack.Pop());
-    Assert.True(stack.IsEmpty);
-}
-```
-
-Unlike a single example test, this checks a general behavioral law over a range of concrete inputs.
-
-It still does not constitute a formal proof over every possible state.
-
-## **15.4 Queue contract and wraparound tests**
-
-`QueueContractTests.cs`
-
-```csharp
-using MiniDSA.Core.Collections;
-using Xunit;
-
-namespace MiniDSA.Tests;
-
-public class QueueContractTests
-{
-    [Fact]
-    public void Queue_PreservesFifo()
-    {
-        var queue = new CircularQueue<int>();
-
-        queue.Enqueue(10);
-        queue.Enqueue(20);
-        queue.Enqueue(30);
-
-        Assert.Equal(10, queue.Dequeue());
-        Assert.Equal(20, queue.Dequeue());
-        Assert.Equal(30, queue.Dequeue());
-
-        Assert.Equal(0, queue.Count);
-    }
-
-    [Fact]
-    public void Wraparound_PreservesOrder()
-    {
-        var queue = new CircularQueue<int>(4);
-
-        queue.Enqueue(1);
-        queue.Enqueue(2);
-        queue.Enqueue(3);
-        queue.Enqueue(4);
-
-        Assert.Equal(1, queue.Dequeue());
-        Assert.Equal(2, queue.Dequeue());
-
-        queue.Enqueue(5);
-        queue.Enqueue(6);
-
-        queue.ValidateRepresentation();
-
-        Assert.Equal(3, queue.Dequeue());
-        Assert.Equal(4, queue.Dequeue());
-        Assert.Equal(5, queue.Dequeue());
-        Assert.Equal(6, queue.Dequeue());
-    }
-
-    [Fact]
-    public void ResizeAfterWraparound_PreservesOrder()
-    {
-        var queue = new CircularQueue<int>(4);
-
-        for (int i = 1; i <= 4; i++)
-            queue.Enqueue(i);
-
-        queue.Dequeue();
-        queue.Dequeue();
-
-        queue.Enqueue(5);
-        queue.Enqueue(6);
-
-        // Full, wrapped queue.
-        // The next insertion triggers growth.
-        queue.Enqueue(7);
-
-        queue.ValidateRepresentation();
-
-        for (int expected = 3;
-             expected <= 7;
-             expected++)
-        {
-            Assert.Equal(
-                expected,
-                queue.Dequeue());
-        }
-
-        Assert.Equal(0, queue.Count);
-    }
-
-    [Fact]
-    public void EmptyQueue_DoesNotMutate()
-    {
-        var queue = new CircularQueue<int>();
-
-        Assert.False(queue.TryDequeue(out _));
-
-        Assert.Throws<InvalidOperationException>(
-            () => queue.Dequeue());
-
-        Assert.Equal(0, queue.Count);
-    }
-}
-```
-
-The resize-after-wraparound test is particularly important.
-
-An incorrect implementation that copies the physical array directly rather than its logical circular sequence would fail this test.
-
-## **15.5 List boundary tests**
-
-```csharp
-using MiniDSA.Core.Collections;
-using Xunit;
-
-public class SequenceContractTests
-{
-    [Fact]
-    public void InsertAndRemove_PreserveOrder()
-    {
-        var list = new ArraySequence<int>();
-
-        list.Add(10);
-        list.Add(30);
-
-        list.Insert(1, 20);
-
-        Assert.Equal(3, list.Count);
-        Assert.Equal(10, list.Get(0));
-        Assert.Equal(20, list.Get(1));
-        Assert.Equal(30, list.Get(2));
-
-        Assert.Equal(20, list.RemoveAt(1));
-
-        Assert.Equal(30, list.Get(1));
-        Assert.Equal(2, list.Count);
-    }
-
-    [Fact]
-    public void InsertAtCount_IsValid()
-    {
-        var list = new ArraySequence<int>();
-
-        list.Insert(0, 10);
-        list.Insert(list.Count, 20);
-
-        Assert.Equal(20, list.Get(1));
-    }
-
-    [Fact]
-    public void GetAtCount_IsInvalid()
-    {
-        var list = new ArraySequence<int>();
-
-        list.Add(10);
-
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => list.Get(list.Count));
-
-        Assert.Equal(1, list.Count);
-    }
-
-    [Fact]
-    public void NegativeIndex_IsRejected()
-    {
-        var list = new ArraySequence<int>();
-
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => list.Insert(-1, 100));
-
-        Assert.Equal(0, list.Count);
-    }
-}
-```
-
-## **15.6 Set and map algebraic tests**
-
-```csharp
-using MiniDSA.Core.Collections;
-using Xunit;
-
-public class SetMapContractTests
-{
-    [Fact]
-    public void SetInsertion_IsIdempotent()
-    {
-        var set = new LinearSet<int>();
-
-        Assert.True(set.Add(100));
-        Assert.False(set.Add(100));
-
-        Assert.Equal(1, set.Count);
-
-        set.ValidateRepresentation();
-    }
-
-    [Fact]
-    public void SetRemoval_IsIdempotent()
-    {
-        var set = new LinearSet<int>();
-
-        set.Add(100);
-
-        Assert.True(set.Remove(100));
-        Assert.False(set.Remove(100));
-
-        Assert.Equal(0, set.Count);
-    }
-
-    [Fact]
-    public void MapPut_ReplacesExistingValue()
-    {
-        var map = new LinearMap<string, int>();
-
-        Assert.True(map.Put("A", 100));
-        Assert.False(map.Put("A", 200));
-
-        Assert.Equal(200, map.Get("A"));
-        Assert.Equal(1, map.Count);
-
-        map.ValidateRepresentation();
-    }
-
-    [Fact]
-    public void Map_CustomEquality_IsRespected()
-    {
-        var map = new LinearMap<string, int>(
-            StringComparer.OrdinalIgnoreCase);
-
-        map.Put("ACCOUNT-A", 100);
-        map.Put("account-a", 200);
-
-        Assert.Equal(1, map.Count);
-        Assert.Equal(200, map.Get("Account-A"));
-    }
-
-    [Fact]
-    public void Map_MissingKey_IsDistinctFromZero()
-    {
-        var map = new LinearMap<string, int>();
-
-        map.Put("A", 0);
-
-        Assert.True(
-            map.TryGetValue("A", out int a));
-
-        Assert.False(
-            map.TryGetValue("B", out int b));
-
-        Assert.Equal(0, a);
-        Assert.Equal(0, b);
-    }
-}
-```
-
-The last test demonstrates why returning `default(TValue)` alone is insufficient to represent a missing key.
-
-The value zero may be a legitimate stored value.
-
-## **15.7 Differential testing architecture**
-
-Differential testing compares the system under test against an independent reference model.
-
-\#chatgpt-mermaid-\_r_3h8\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_3h8\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_3h8\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_3h8\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_3h8\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_3h8\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_3h8\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_3h8\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_3h8\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_3h8\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_3h8\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_3h8\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_3h8\_ p{margin:0;}#chatgpt-mermaid-\_r_3h8\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_3h8\_ .label text,#chatgpt-mermaid-\_r_3h8\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ .node rect,#chatgpt-mermaid-\_r_3h8\_ .node circle,#chatgpt-mermaid-\_r_3h8\_ .node ellipse,#chatgpt-mermaid-\_r_3h8\_ .node polygon,#chatgpt-mermaid-\_r_3h8\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .rough-node .label text,#chatgpt-mermaid-\_r_3h8\_ .node .label text,#chatgpt-mermaid-\_r_3h8\_ .image-shape .label,#chatgpt-mermaid-\_r_3h8\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_3h8\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .rough-node .label,#chatgpt-mermaid-\_r_3h8\_ .node .label,#chatgpt-mermaid-\_r_3h8\_ .image-shape .label,#chatgpt-mermaid-\_r_3h8\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_3h8\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_3h8\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_3h8\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_3h8\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_3h8\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_3h8\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_3h8\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_3h8\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_3h8\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_3h8\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_3h8\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_3h8\_ .icon-shape,#chatgpt-mermaid-\_r_3h8\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_3h8\_ .icon-shape p,#chatgpt-mermaid-\_r_3h8\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_3h8\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_3h8\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_3h8\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_3h8\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_3h8\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_3h8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_3h8\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_3h8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_3h8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3h8\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_3h8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_3h8\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_3h8\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_3h8\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_3h8\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_3h8\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .node rect,#chatgpt-mermaid-\_r_3h8\_ .node circle,#chatgpt-mermaid-\_r_3h8\_ .node ellipse,#chatgpt-mermaid-\_r_3h8\_ .node polygon,#chatgpt-mermaid-\_r_3h8\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_3h8\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_3h8\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_3h8\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_3h8\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_3h8\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Deterministic operationgeneratorOperation sequenceMiniDSA implementationReference implementationObserved result and stateExpected result and stateEquivalent?ContinueRecord failing seed andoperationYesNo
-
-For our current ADTs:
-
-| MiniDSA implementation   | Reference                      |
-| ------------------------ | ------------------------------ |
-| `ArrayStack<T>`          | .NET `Stack<T>`                |
-| `LinkedStack<T>`         | .NET `Stack<T>`                |
-| `CircularQueue<T>`       | .NET `Queue<T>`                |
-| `ArraySequence<T>`       | .NET `List<T>`                 |
-| `LinearSet<T>`           | .NET `HashSet<T>`              |
-| `LinearMap<TKey,TValue>` | .NET `Dictionary<TKey,TValue>` |
-
-For `ArraySequence<T>`, the reference is not fully independent at the storage level because both implementations use `List<T>`. Such tests primarily verify the adapter contract.
-
-## **15.8 Deterministic stack differential test**
-
-Reuse the Lesson 002 deterministic pseudorandom generator.
-
-```csharp
-using MiniDSA.Core.Collections;
-using MiniDSA.Core.Contracts;
-using MiniDSA.Core.Generation;
-using Xunit;
-
-public class StackDifferentialTests
-{
-    [Theory]
-    [InlineData(42)]
-    [InlineData(123)]
-    [InlineData(999)]
-    public void RandomOperations_MatchReference(
-        int seed)
-    {
-        var rng =
-            new DeterministicRandom((uint)seed);
-
-        IStack<int> array =
-            new ArrayStack<int>();
-
-        IStack<int> linked =
-            new LinkedStack<int>();
-
-        var reference = new Stack<int>();
-
-        for (int step = 0;
-             step < 10_000;
-             step++)
-        {
-            int operation = rng.NextInt(3);
-
-            if (operation == 0)
-            {
-                int value = rng.NextInt(1_000);
-
-                reference.Push(value);
-                array.Push(value);
-                linked.Push(value);
-            }
-            else if (operation == 1)
-            {
-                bool expected =
-                    reference.TryPop(out int e);
-
-                bool a = array.TryPop(out int x);
-                bool b = linked.TryPop(out int y);
-
-                Assert.Equal(expected, a);
-                Assert.Equal(expected, b);
-
-                if (expected)
-                {
-                    Assert.Equal(e, x);
-                    Assert.Equal(e, y);
-                }
-            }
-            else if (reference.Count > 0)
-            {
-                Assert.Equal(
-                    reference.Peek(),
-                    array.Peek());
-
-                Assert.Equal(
-                    reference.Peek(),
-                    linked.Peek());
-            }
-
-            Assert.Equal(
-                reference.Count,
-                array.Count);
-
-            Assert.Equal(
-                reference.Count,
-                linked.Count);
-
-            ((IRepresentationCheck)array)
-                .ValidateRepresentation();
-
-            ((IRepresentationCheck)linked)
-                .ValidateRepresentation();
-        }
-
-        while (reference.TryPop(out int expected))
-        {
-            Assert.Equal(expected, array.Pop());
-            Assert.Equal(expected, linked.Pop());
-        }
-
-        Assert.Equal(0, array.Count);
-        Assert.Equal(0, linked.Count);
-    }
-}
-```
-
-The seed makes the workload reproducible.
-
-If a failure occurs, the seed and failing operation index should be recorded to reproduce the exact history.
-
-## **15.9 Queue differential test**
-
-```csharp
-[Fact]
-public void RandomQueueOperations_MatchReference()
-{
-    var rng = new DeterministicRandom(42);
-
-    var actual = new CircularQueue<int>(4);
-    var reference = new Queue<int>();
-
-    for (int step = 0; step < 10_000; step++)
-    {
-        if (rng.NextInt(2) == 0)
-        {
-            int value = rng.NextInt(1_000);
-
-            actual.Enqueue(value);
-            reference.Enqueue(value);
-        }
-        else
-        {
-            bool expectedSuccess =
-                reference.TryDequeue(out int expected);
-
-            bool actualSuccess =
-                actual.TryDequeue(out int observed);
-
-            Assert.Equal(
-                expectedSuccess,
-                actualSuccess);
-
-            if (expectedSuccess)
-                Assert.Equal(expected, observed);
-        }
-
-        Assert.Equal(
-            reference.Count,
-            actual.Count);
-
-        actual.ValidateRepresentation();
-    }
-
-    while (reference.TryDequeue(out int expected))
-    {
-        Assert.Equal(expected, actual.Dequeue());
-    }
-
-    Assert.Equal(0, actual.Count);
-}
-```
-
-## **15.10 Deterministic trace equivalence test**
-
-```csharp
-using System.Globalization;
-using MiniDSA.Core.Collections;
-using MiniDSA.Core.Contracts;
-using MiniDSA.Core.Tracing;
-using Xunit;
-
-public class AdtTraceTests
-{
-    private static TracedStack<int> Run(
-        IStack<int> inner)
-    {
-        var stack = new TracedStack<int>(
-            inner,
-            x => x.ToString(
-                CultureInfo.InvariantCulture));
-
-        stack.Push(100);
-        stack.Push(200);
-        stack.Peek();
-        stack.Pop();
-        stack.Pop();
-        stack.TryPop(out _);
-
-        return stack;
-    }
-
-    [Fact]
-    public void EquivalentStacks_ProduceSameTrace()
-    {
-        var array = Run(
-            new ArrayStack<int>());
-
-        var linked = Run(
-            new LinkedStack<int>());
-
-        Assert.Equal(
-            array.Trace.ToArray(),
-            linked.Trace.ToArray());
-    }
-
-    [Fact]
-    public void TraceSnapshots_RemainUnchanged()
-    {
-        var stack = Run(
-            new ArrayStack<int>());
-
-        var snapshot = stack.Trace;
-
-        stack.Push(999);
-
-        Assert.Equal(6, snapshot.Length);
-        Assert.Equal(7, stack.Trace.Length);
-    }
-
-    [Fact]
-    public void Trace_CountsAreContinuous()
-    {
-        var trace = Run(
-            new ArrayStack<int>()).Trace;
-
-        for (int i = 1; i < trace.Length; i++)
-        {
-            Assert.Equal(
-                trace[i - 1].CountAfter,
-                trace[i].CountBefore);
-        }
-    }
-}
-```
-
-## **15.11 Instrumented complexity test**
-
-We now test the exact formula derived in Section 13.
-
-\\[ C(n)=n+2(Capacity-c_0) \\]
-
-```csharp
-using MiniDSA.Core.Collections;
-using MiniDSA.Core.Instrumentation;
-using Xunit;
-
-public class AdtComplexityTests
-{
-    [Theory]
-    [InlineData(10, 12)]
-    [InlineData(100, 124)]
-    [InlineData(1000, 1020)]
-    [InlineData(10000, 16380)]
-    public void StackGrowth_MatchesCopyModel(
-        int n,
-        int expectedCopies)
-    {
-        var counter = new OperationCounter();
-
-        var stack = new ArrayStack<int>(
-            capacity: 4,
-            counter: counter);
-
-        for (int i = 0; i < n; i++)
-        {
-            stack.Push(i);
-        }
-
-        var counts = counter.Snapshot();
-
-        Assert.Equal(
-            (long)expectedCopies,
-            counts.Reads);
-
-        Assert.Equal(
-            (long)n + expectedCopies,
-            counts.Writes);
-
-        Assert.Equal(
-            n + 2L * expectedCopies,
-            counts.PrimitiveTotal);
-
-        Assert.Equal(n, stack.Count);
-
-        stack.ValidateRepresentation();
-    }
-}
-```
-
-This protects the mathematical cost model from unintended implementation changes.
-
-For example, switching the growth policy from doubling to 1.5-times growth would require updating the corresponding complexity contract and expected copy counts.
-
-## **15.12 Actual executed reference experiments**
-
-I executed independent Python implementations of an array-backed stack and a resizable circular queue during this lesson.
-
-The reference experiment used a fixed random seed of 42 and compared the custom implementations against Python's list and `collections.deque`.
-
-The array stack and circular queue were subjected to 10,000 generated operation steps each, with their abstract contents compared against the reference collections after every step.
-
-Array stack differential steps
-
-# **10,000**
-
-&#x20;All comparisons passed
-
-Circular queue differential steps
-
-# **10,000**
-
-&#x20;All comparisons passed
-
-Actual reference-execution results:
-
-| Metric                           | Array stack | Circular queue |
-| -------------------------------- | ----------- | -------------- |
-| Generated operation steps        | 10,000      | 10,000         |
-| Final element count              | 38          | 16             |
-| Observed differential mismatches | 0           | 0              |
-| Reference execution              | Passed      | Passed         |
-
-The Python random generator is not the same as MiniDSA's Xorshift32 generator. Therefore, the seed does not imply that the proposed C# tests will generate an identical operation sequence.
-
-## **15.13 Actual dynamic array growth experiment**
-
-The executed Python array-stack reference implementation began with capacity four and doubled its capacity when full.
-
-| Pushes | Observed copied elements | Final capacity | Theoretical copies |
-| ------ | ------------------------ | -------------- | ------------------ |
-| 10     | 12                       | 16             | 12                 |
-| 100    | 124                      | 128            | 124                |
-| 1,000  | 1,020                    | 1,024          | 1,020              |
-| 10,000 | 16,380                   | 16,384         | 16,380             |
-
-All four observed copy counts match:
-
-\\[ M=C-4 \\]
-
-Using these observed copy counts, the proposed C# instrumentation totals can be derived.
-
-| Pushes | Modeled reads | Modeled writes | Total selected events |
-| ------ | ------------- | -------------- | --------------------- |
-| 10     | 12            | 22             | 34                    |
-| 100    | 124           | 224            | 348                   |
-| 1,000  | 1,020         | 2,020          | 3,040                 |
-| 10,000 | 16,380        | 26,380         | 42,760                |
-
-The copy counts were observed in the executed Python reference experiment. The read/write totals were calculated using the proposed C# counting convention.
-
-Modeled reads
-
-Modeled writes
-
-07K14K21K28K101001,00010,000
-
-## **15.14 Reproducible C# experiment runner**
-
-`labs/MiniDSA.Labs/AdtComplexityExperiments.cs`
-
-```csharp
-using MiniDSA.Core.Collections;
-using MiniDSA.Core.Instrumentation;
-
-public static class AdtComplexityExperiments
-{
-    public static void Run()
-    {
-        int[] sizes =
-        [
-            10,
-            100,
-            1_000,
-            10_000,
-            100_000
-        ];
+        Check(nullable.Count == 1);
+        Check(nullable.Pop() is null);
+        Check(nullable.Count == 0);
 
         Console.WriteLine(
-            "N,Capacity,Copies,Reads,Writes,Total");
-
-        foreach (int n in sizes)
-        {
-            var counter = new OperationCounter();
-
-            var stack = new ArrayStack<int>(
-                4, counter);
-
-            for (int i = 0; i < n; i++)
-                stack.Push(i);
-
-            long capacity = 4;
-
-            while (capacity < n)
-                capacity *= 2;
-
-            long expectedCopies = capacity - 4;
-
-            var counts = counter.Snapshot();
-
-            if (counts.Reads != expectedCopies ||
-                counts.Writes != n + expectedCopies)
-            {
-                throw new InvalidOperationException(
-                    "Complexity contract mismatch.");
-            }
-
-            Console.WriteLine(
-                $"{n}," +
-                $"{capacity}," +
-                $"{expectedCopies}," +
-                $"{counts.Reads}," +
-                $"{counts.Writes}," +
-                $"{counts.PrimitiveTotal}");
-        }
+            "All ADT software checks passed.");
     }
 }
 ```
 
-This runner should be integrated into the existing MiniDSA laboratory project.
+**Execution status:** The standalone C# source and its software checks are provided for a modern .NET console application. The available execution environment does not contain the .NET SDK, so actual compilation and execution have not been verified.
 
-The capacity field is independently derived from the doubling policy rather than read directly from the private backing array.
+## **10 — Implementation from scratch in Python**
 
-## **15.15 BenchmarkDotNet laboratory**
+### **10.1 Generic behavioral interfaces**
 
-Operation counts establish algorithmic work under a defined model.
+Python supports structural interfaces through `Protocol`.
 
-They do not establish actual execution latency.
+```python
+from typing import Protocol, TypeVar
 
-We can compare a shifting queue against the circular queue using BenchmarkDotNet.
+T = TypeVar("T")
+
+
+class BoundedStack(Protocol[T]):
+
+    @property
+    def count(self) -> int:
+        ...
+
+    @property
+    def capacity(self) -> int:
+        ...
+
+    def push(self, value: T) -> None:
+        ...
+
+    def pop(self) -> T:
+        ...
+
+    def peek(self) -> T:
+        ...
+
+
+class BoundedQueue(Protocol[T]):
+
+    @property
+    def count(self) -> int:
+        ...
+
+    @property
+    def capacity(self) -> int:
+        ...
+
+    def enqueue(self, value: T) -> None:
+        ...
+
+    def dequeue(self) -> T:
+        ...
+
+    def peek(self) -> T:
+        ...
+```
+
+Python classes do not need to explicitly inherit from a protocol to satisfy its structural type requirements.
+
+However, structural compatibility alone does not guarantee correct ADT semantics.
+
+### **10.2 Common validation**
+
+```python
+def check_capacity(capacity: int) -> None:
+
+    if type(capacity) is not int or capacity <= 0:
+
+        raise ValueError(
+            "capacity must be positive"
+        )
+```
+
+Our Python contract uses:
+
+- `ValueError` for invalid capacity.
+- `OverflowError` for insertion into a full structure.
+- `IndexError` for removal or peeking from an empty structure.
+
+These exception categories differ from the C# API but represent equivalent abstract failure conditions.
+
+### **10.3 Array stack**
+
+```python
+from typing import Generic, cast
+
+
+class ArrayStack(Generic[T]):
+
+    def __init__(self, capacity: int):
+
+        check_capacity(capacity)
+
+        self._items: list[T | None] = (
+            [None] * capacity
+        )
+
+        self._count = 0
+
+    @property
+    def count(self) -> int:
+        return self._count
+
+    @property
+    def capacity(self) -> int:
+        return len(self._items)
+
+    def push(self, value: T) -> None:
+
+        if self.count == self.capacity:
+            raise OverflowError("full")
+
+        self._items[self._count] = value
+
+        self._count += 1
+
+    def peek(self) -> T:
+
+        if not self.count:
+            raise IndexError("empty")
+
+        return cast(
+            T,
+            self._items[self._count - 1]
+        )
+
+    def pop(self) -> T:
+
+        value = self.peek()
+
+        self._count -= 1
+
+        self._items[self._count] = None
+
+        return value
+```
+
+Although the backing store is a Python list, it is used as a fixed-capacity indexed array. The core stack operations do not use the list's built-in `append()` or `pop()` methods.
+
+### **10.4 Linked stack**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class Node(Generic[T]):
+
+    value: T
+
+    next: "Node[T] | None"
+
+
+class LinkedStack(Generic[T]):
+
+    def __init__(self, capacity: int):
+
+        check_capacity(capacity)
+
+        self._capacity = capacity
+
+        self._count = 0
+
+        self._head: Node[T] | None = None
+
+    @property
+    def count(self) -> int:
+        return self._count
+
+    @property
+    def capacity(self) -> int:
+        return self._capacity
+
+    def push(self, value: T) -> None:
+
+        if self.count == self.capacity:
+            raise OverflowError("full")
+
+        self._head = Node(
+            value,
+            self._head
+        )
+
+        self._count += 1
+
+    def peek(self) -> T:
+
+        if self._head is None:
+            raise IndexError("empty")
+
+        return self._head.value
+
+    def pop(self) -> T:
+
+        if self._head is None:
+            raise IndexError("empty")
+
+        node = self._head
+
+        self._head = node.next
+
+        self._count -= 1
+
+        return node.value
+```
+
+Python's underscore-prefixed attributes indicate that they are internal implementation details by convention. Unlike C# private fields, this convention does not strictly prevent external mutation.
+
+### **10.5 Circular queue**
+
+```python
+class RingQueue(Generic[T]):
+
+    def __init__(self, capacity: int):
+
+        check_capacity(capacity)
+
+        self._items: list[T | None] = (
+            [None] * capacity
+        )
+
+        self._head = 0
+
+        self._count = 0
+
+    @property
+    def count(self) -> int:
+        return self._count
+
+    @property
+    def capacity(self) -> int:
+        return len(self._items)
+
+    def enqueue(self, value: T) -> None:
+
+        if self.count == self.capacity:
+            raise OverflowError("full")
+
+        tail = (
+            self._head + self._count
+        ) % self.capacity
+
+        self._items[tail] = value
+
+        self._count += 1
+
+    def peek(self) -> T:
+
+        if not self.count:
+            raise IndexError("empty")
+
+        return cast(
+            T,
+            self._items[self._head]
+        )
+
+    def dequeue(self) -> T:
+
+        value = self.peek()
+
+        self._items[self._head] = None
+
+        self._head = (
+            self._head + 1
+        ) % self.capacity
+
+        self._count -= 1
+
+        return value
+```
+
+Python's arbitrary-precision integers prevent numeric overflow in the index addition.
+
+### **10.6 Representation-independent client**
+
+```python
+def demonstrate(
+    stack: BoundedStack[int]
+) -> None:
+
+    stack.push(10)
+    stack.push(20)
+    stack.push(30)
+
+    print(stack.peek())
+    print(stack.pop())
+    print(stack.pop())
+    print(stack.count)
+
+
+demonstrate(ArrayStack(5))
+
+demonstrate(LinkedStack(5))
+```
+
+Expected output for each representation:
+
+```plaintext
+30
+30
+20
+1
+```
+
+### **10.7 Differential testing of equivalent implementations**
+
+Two stack implementations can be validated by applying identical operation sequences to both and comparing them with an independent reference model.
+
+Python's standard list provides a convenient stack oracle.
+
+```python
+import random
+
+
+def outcome(action):
+
+    try:
+        return ("ok", action())
+
+    except (IndexError, OverflowError) as error:
+
+        return (type(error).__name__, None)
+```
+
+Generate deterministic command sequences:
+
+```python
+rng = random.Random(42)
+
+for capacity in [1, 2, 7, 32]:
+
+    array_stack = ArrayStack(capacity)
+
+    linked_stack = LinkedStack(capacity)
+
+    reference = []
+
+    for _ in range(1000):
+
+        operation = rng.choice(
+            ["push", "pop", "peek"]
+        )
+
+        value = rng.choice(
+            [None, 0, 1, 2, 3]
+        )
+
+        if operation == "push":
+
+            if len(reference) == capacity:
+
+                expected = (
+                    "OverflowError", None
+                )
+
+            else:
+
+                reference.append(value)
+
+                expected = ("ok", None)
+
+            actual_a = outcome(
+                lambda: array_stack.push(value)
+            )
+
+            actual_b = outcome(
+                lambda: linked_stack.push(value)
+            )
+
+        else:
+
+            if not reference:
+
+                expected = ("IndexError", None)
+
+            elif operation == "pop":
+
+                expected = (
+                    "ok", reference.pop()
+                )
+
+            else:
+
+                expected = (
+                    "ok", reference[-1]
+                )
+
+            actual_a = outcome(
+                getattr(array_stack, operation)
+            )
+
+            actual_b = outcome(
+                getattr(linked_stack, operation)
+            )
+
+        assert actual_a == expected
+
+        assert actual_b == expected
+
+        assert array_stack.count == len(reference)
+
+        assert linked_stack.count == len(reference)
+
+        expected_top = (
+            ("ok", reference[-1])
+            if reference
+            else ("IndexError", None)
+        )
+
+        assert outcome(array_stack.peek) == expected_top
+
+        assert outcome(linked_stack.peek) == expected_top
+```
+
+This validates returned values, count consistency, empty and full-state behavior, and the observable top after each operation.
+
+### **10.8 Queue differential testing**
+
+Python's `collections.deque` provides an independent queue reference.
+
+```python
+from collections import deque
+
+for capacity in [1, 2, 7, 32]:
+
+    queue = RingQueue(capacity)
+
+    reference = deque()
+
+    for _ in range(1000):
+
+        operation = rng.choice(
+            ["enqueue", "dequeue", "peek"]
+        )
+
+        value = rng.choice(
+            [None, 0, 1, 2, 3]
+        )
+
+        if operation == "enqueue":
+
+            if len(reference) == capacity:
+
+                expected = (
+                    "OverflowError", None
+                )
+
+            else:
+
+                reference.append(value)
+
+                expected = ("ok", None)
+
+            actual = outcome(
+                lambda: queue.enqueue(value)
+            )
+
+        else:
+
+            if not reference:
+
+                expected = ("IndexError", None)
+
+            elif operation == "dequeue":
+
+                expected = (
+                    "ok", reference.popleft()
+                )
+
+            else:
+
+                expected = (
+                    "ok", reference[0]
+                )
+
+            actual = outcome(
+                getattr(queue, operation)
+            )
+
+        assert actual == expected
+
+        assert queue.count == len(reference)
+
+        expected_front = (
+            ("ok", reference[0])
+            if reference
+            else ("IndexError", None)
+        )
+
+        assert outcome(queue.peek) == expected_front
+```
+
+The bounded capacity policy is implemented explicitly around the reference deque.
+
+### **10.9 Actual execution results**
+
+I executed the Python implementations and randomized command-sequence validation during this lesson.
+
+| Software validation                         | Actual result                    |
+| ------------------------------------------- | -------------------------------- |
+| Array stack versus linked stack versus list | 4,000 randomized commands passed |
+| Circular queue versus reference deque       | 4,000 randomized commands passed |
+| Invalid capacity validation                 | 9 checks passed                  |
+| Explicit circular wraparound fixture        | Passed                           |
+| Empty and full operation behavior           | Passed within randomized traces  |
+| Null and duplicate elements                 | Included in randomized traces    |
+| Runtime                                     | CPython 3.12.16                  |
+
+The stack command sequences were applied to both implementations, producing 8,000 implementation-command executions against the same reference.
+
+These tests provide empirical contract-validation evidence. They are not a substitute for the mathematical correctness proof.
+
+## **11 — Standard library and source-code investigation**
+
+### **11.1 Standard-library ADTs and interfaces**
+
+| ADT              | C# / .NET                           | Python                              |
+| ---------------- | ----------------------------------- | ----------------------------------- |
+| Sequence         | `IList<T>`, `IReadOnlyList<T>`      | `Sequence[T]`, `MutableSequence[T]` |
+| Set              | `ISet<T>`, `HashSet<T>`             | `set`, `collections.abc.Set`        |
+| Map              | `IDictionary<K,V>`                  | `dict`, `Mapping`                   |
+| Stack            | `Stack<T>`                          | `list` or `deque`                   |
+| Queue            | `Queue<T>`                          | `collections.deque`                 |
+| Concurrent queue | `ConcurrentQueue<T>`                | `queue.Queue`                       |
+| Priority queue   | `PriorityQueue<TElement,TPriority>` | `heapq`                             |
+
+### **11.2 Standard-library stack in C#**
 
 ```csharp
-using BenchmarkDotNet.Attributes;
-using MiniDSA.Core.Collections;
+var stack = new Stack<int>();
 
-[MemoryDiagnoser]
-public class QueueBenchmarks
-{
-    [Params(100, 1_000, 10_000)]
-    public int N { get; set; }
+stack.Push(10);
+stack.Push(20);
+stack.Push(30);
 
-    [Benchmark(Baseline = true)]
-    public long ShiftingQueue()
-    {
-        var items = new List<int>(N);
-
-        for (int i = 0; i < N; i++)
-            items.Add(i);
-
-        long total = 0;
-
-        while (items.Count > 0)
-        {
-            total += items[0];
-            items.RemoveAt(0);
-        }
-
-        return total;
-    }
-
-    [Benchmark]
-    public long CircularQueue()
-    {
-        var queue =
-            new CircularQueue<int>(N);
-
-        for (int i = 0; i < N; i++)
-            queue.Enqueue(i);
-
-        long total = 0;
-
-        while (queue.TryDequeue(out int value))
-            total += value;
-
-        return total;
-    }
-}
+Console.WriteLine(stack.Pop());
 ```
 
-Both benchmarks include collection construction, filling and draining.
+Expected output:
 
-Preallocating capacity avoids geometric resizing during the measured workload.
+```plaintext
+30
+```
 
-The common expected result is:
+The .NET stack is a dynamically sized collection. Its capacity behavior differs from our bounded-stack contract.
 
-\\[ \sum\_{i=0}^{n-1}i=\frac{n(n-1)}2 \\]
+Do not substitute it directly for a bounded stack without implementing the required capacity policy.
 
-Expected benchmark fields:
+### **11.3 Standard-library queue in Python**
 
-| Metric             | Purpose                                          |
-| ------------------ | ------------------------------------------------ |
-| Mean               | Average measured workload duration               |
-| Error              | Uncertainty estimate reported by BenchmarkDotNet |
-| Standard deviation | Measurement variation                            |
-| Ratio              | Relative performance                             |
-| Allocated          | Managed memory allocation                        |
-| GC statistics      | Garbage-collection behavior                      |
+```python
+from collections import deque
 
-No benchmark timing values are reported because these C# benchmarks have not been executed.
+queue = deque()
 
-## **15.16 Verification status and limitations**
+queue.append("A")
+queue.append("B")
+queue.append("C")
 
-### **Lesson 004 engineering evidence**
+print(queue.popleft())
+```
 
-Mathematical ADT specifications
+Expected output:
 
-Completed
+```plaintext
+A
+```
 
-Representation invariant reasoning
+A particularly important contract difference concerns `maxlen`.
 
-Completed
+```python
+queue = deque(maxlen=2)
 
-Six C# reference implementations
+queue.append("A")
+queue.append("B")
+queue.append("C")
+```
 
-Provided inline
+The bounded deque retains:
 
-Generic interfaces and contracts
+```plaintext
+["B", "C"]
+```
 
-Provided inline
+The oldest item is discarded on this append.
 
-Immutable stack tracing decorator
+By contrast, our bounded queue rejects insertion when full.
 
-Provided inline
+Both structures have a capacity limit, but they do not have the same overflow semantics.
 
-Python stack differential experiment
+### **11.4 Source-code investigation targets**
 
-Executed
+| Implementation  | Official runtime source location                |
+| --------------- | ----------------------------------------------- |
+| .NET stack      | `System.Collections.Generic/Stack.cs`           |
+| .NET queue      | `System.Collections.Generic/Queue.cs`           |
+| .NET interfaces | `System.Private.CoreLib` collections interfaces |
+| CPython list    | `Objects/listobject.c`                          |
+| CPython deque   | `Modules/_collectionsmodule.c`                  |
 
-Python circular queue differential experiment
+Official repositories:
 
-Executed
+- [.NET Runtime](https://github.com/dotnet/runtime?utm_source=chatgpt.com)
+- [CPython](https://github.com/python/cpython?utm_source=chatgpt.com)
 
-Dynamic array copy experiment
+The detailed pinned-runtime implementations were not inspected during this lesson. These paths identify the appropriate source-code investigation targets for future stack, queue and deque lessons.
 
-Executed
+## **12 — Performance benchmarking and optimization**
 
-Shifting queue movement experiment
+### **12.1 Benchmark objective**
 
-Executed
+We want to compare the actual execution behavior of:
 
-C# compilation
+- A bounded array stack.
+- A bounded linked stack.
+- A circular queue.
 
-Not executed
+The two stack implementations offer equivalent ADT semantics.
 
-xUnit contract and differential tests
+The queue experiment uses an analogous insertion-and-removal workload but produces FIFO rather than LIFO ordering. It is not an interchangeable implementation of the stack ADT.
 
-Not executed
+### **12.2 Benchmark implementation**
 
-Complete MiniDSA regression suite
+```python
+import time
+import statistics
 
-Not executed
 
-BenchmarkDotNet measurements
+def workload(collection_type, n):
 
-Not measured
+    collection = collection_type(n)
 
-I checked the execution environment, and the .NET CLI remains unavailable.
+    if collection_type is RingQueue:
+        insert = collection.enqueue
+        remove = collection.dequeue
 
-Consequently:
+    else:
+        insert = collection.push
+        remove = collection.pop
 
-- The C# implementations and xUnit tests are proposed source-level extensions.
-- The Python reference experiments were actually executed.
-- The previous complete MiniDSA repository was not modified.
-- C# API compatibility, compilation and full regression testing remain unverified.
-- No empirical C# performance measurements have been invented.
+    for i in range(n):
 
-This preserves our distinction between mathematical evidence, executed reference results and proposed implementation behavior.
+        insert(i)
 
-# **Section 16 — Engineering summary, references and next lesson**
+    total = 0
 
-## **16.1 Master concept summary**
+    for _ in range(n):
 
-| Concept                  | Essential understanding                             |
-| ------------------------ | --------------------------------------------------- |
-| Abstract data type       | Mathematical specification of values and operations |
-| Concrete representation  | Actual memory and storage organization              |
-| Abstraction function     | Maps concrete state to abstract meaning             |
-| Representation invariant | Defines valid concrete states                       |
-| Precondition             | Caller obligation                                   |
-| Postcondition            | Implementation guarantee                            |
-| Frame condition          | Specifies what remains unchanged                    |
-| Exception safety         | State guarantees when operations fail               |
-| Encapsulation            | Restricts direct access to internal state           |
-| Information hiding       | Conceals implementation decisions                   |
-| Aliasing                 | Multiple references to shared state                 |
-| Ownership                | Responsibility for access and mutation              |
-| Immutability             | State cannot change after construction              |
-| Persistence              | Previous abstract versions remain available         |
-| Behavioral equivalence   | Same permitted observable behavior                  |
-| Substitutability         | Implementations preserve abstraction contracts      |
-| Stack                    | Last-in, first-out sequence                         |
-| Queue                    | First-in, first-out sequence                        |
-| List                     | Positionally accessible sequence                    |
-| Set                      | Unique elements under an equality relation          |
-| Map                      | Unique keys associated with values                  |
-| Amortized analysis       | Cost guarantee over an operation sequence           |
-| Differential testing     | Comparison against a reference model                |
-| Contract testing         | Verification of specified behavior                  |
-| Trace equivalence        | Comparison of observable execution histories        |
+        total += remove()
 
-## **16.2 Essential mathematical formulas**
+    assert collection.count == 0
 
-ADT mathematical model
+    assert total == n * (n - 1) // 2
 
-\\[ \mathcal{A}=(D,O,\Sigma) \\]
 
-Abstraction function
+def benchmark(collection_type, n):
 
-\\[ AF:R\_{\text{valid}}\rightarrow A \\]
+    for _ in range(3):
 
-Representation invariant
+        workload(collection_type, n)
 
-\\[ RI:R\rightarrow\\{true,false\\} \\]
+    samples = []
 
-Data refinement correctness — state component
+    for _ in range(7):
 
-\\[ AF(op_R(r,x))=op_A(AF(r),x) \\]
+        start = time.perf_counter_ns()
 
-Design by contract
+        workload(collection_type, n)
 
-\\[ \\{RI\land P\\}\ op\ \\{RI'\land Q\\} \\]
+        samples.append(
+            time.perf_counter_ns() - start
+        )
 
-Stack push-pop law
+    return statistics.median(samples), samples
 
-\\[ pop(push(s,x))=(s,x) \\]
 
-Circular queue insertion position
+for n in (1000, 10000, 100000):
 
-\\[ tail=(head+count)\bmod C \\]
+    for implementation in (
+        ArrayStack,
+        LinkedStack,
+        RingQueue
+    ):
 
-Array insertion movement count
+        median, samples = benchmark(
+            implementation, n
+        )
 
-\\[ M(n,i)=n-i \\]
+        print(
+            n,
+            implementation.__name__,
+            median,
+            samples
+        )
+```
 
-Set insertion idempotence
+The benchmark timing includes:
 
-\\[ add(add(S,x),x)=add(S,x) \\]
+- Collection construction.
+- Insertion of \\(n\\) values.
+- Removal of \\(n\\) values.
+- Accumulation and result verification.
 
-Map replacement law
+Therefore, it measures a complete bounded collection lifecycle rather than isolated instruction-level push or pop latency.
 
-\\[ get(put(M,k,v),k)=v \\]
+### **12.3 Actual benchmark environment**
 
-Geometric resizing copy count
+| Parameter                  | Configuration                                        |
+| -------------------------- | ---------------------------------------------------- |
+| Runtime                    | CPython 3.12.16                                      |
+| Operating system           | Linux                                                |
+| Architecture               | x86-64                                               |
+| Processor reported by host | AMD EPYC 9V74                                        |
+| Workload                   | Insert integers 0 through \\(n-1\\), then remove all |
+| Warmups                    | 3 per implementation and size                        |
+| Measured samples           | 7 per implementation and size                        |
 
-\\[ M=C-c_0 \\]
+### **12.4 Actual measured results**
 
-MiniDSA selected push-sequence events
+| Elements | Array stack | Linked stack | Circular queue |
+| -------- | ----------- | ------------ | -------------- |
+| 1,000    | 0.353 ms    | 0.341 ms     | 0.427 ms       |
+| 10,000   | 3.337 ms    | 3.931 ms     | 4.562 ms       |
+| 100,000  | 34.969 ms   | 44.225 ms    | 47.581 ms      |
 
-\\[ C\_{\text{events}}=n+2(C-c_0) \\]
-
-Potential method
-
-\\[ \hat c_i=c_i+\Phi_i-\Phi\_{i-1} \\]
-
-Shifting queue total movements
-
-\\[ M(n)=\frac{n(n-1)}2 \\]
-
-Banking conservation invariant
-
-\\[ \sum\_{i=1}^{m}Balance_i=\text{constant} \\]
-
-## **16.3 Common engineering misconceptions**
-
-| Misconception                                                  | Correct understanding                                     |
-| -------------------------------------------------------------- | --------------------------------------------------------- |
-| An ADT is a data structure                                     | An ADT specifies behavior; a data structure represents it |
-| A C# interface fully defines behavior                          | Signatures alone cannot express every semantic guarantee  |
-| Private fields guarantee correctness                           | Operations must still preserve invariants                 |
-| Private fields guarantee thread safety                         | Synchronization is a separate requirement                 |
-| `readonly` means immutable                                     | It may only prevent reassignment                          |
-| Read-only interfaces guarantee stable state                    | Other aliases may still mutate the object                 |
-| All stack implementations have identical costs                 | Representations have different resource guarantees        |
-| Amortized O(1) means every operation is O(1)                   | Individual operations may be expensive                    |
-| Amortized analysis requires random inputs                      | It can establish deterministic sequence-wide bounds       |
-| Queue removal requires shifting                                | Circular storage avoids shifting                          |
-| Sets must use hash tables                                      | Linear and tree-based sets are also valid                 |
-| Map values must be unique                                      | Only keys must be unique                                  |
-| Returning zero means a map key is missing                      | Zero may be a legitimate value                            |
-| Equivalent outputs prove complete equivalence                  | Exceptions, histories and other observations may differ   |
-| Passing differential tests proves correctness                  | Testing supplies evidence, not a universal proof          |
-| In-memory duplicate detection provides exactly-once processing | Durable coordination is additionally required             |
-| A representation invariant is a financial invariant            | They govern different abstraction levels                  |
-
-## **16.4 Engineering decisions made in Lesson 004**
-
-| Decision                                         | Rationale                               |
-| ------------------------------------------------ | --------------------------------------- |
-| Generic interfaces separate from implementations | Preserve abstraction boundaries         |
-| Two independent stack representations            | Demonstrate substitutability            |
-| Circular queue                                   | Avoid quadratic front-removal workloads |
-| Geometric capacity growth                        | Demonstrate amortized analysis          |
-| `List<T>`-backed reference sequence              | Prioritize contract semantics           |
-| Linear set and map                               | Make equality and uniqueness explicit   |
-| Explicit invariant validators                    | Avoid hidden validation overhead        |
-| Checked financial arithmetic                     | Prevent silent numeric overflow         |
-| Immutable scalar trace records                   | Preserve historical observations        |
-| Tracing decorator                                | Separate instrumentation from storage   |
-| Stable key equality assumption                   | Preserve set/map semantics              |
-| Single-threaded implementations                  | Keep introductory contracts precise     |
-
-The full custom dynamic array, hash table, linked collection and balanced-tree implementations will be developed in their dedicated roadmap lessons.
-
-## **16.5 Official and academic references**
-
-### **Mathematical foundations and ADT theory**
-
-| Reference                                                                                                                                                          | Recommended coverage                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| [MIT 6.031 — Abstract Data Types](https://web.mit.edu/6.031/www/sp21/classes/10-abstract-data-types/?utm_source=chatgpt.com)                                       | ADT operation categories and abstraction      |
-| [MIT 6.031 — Abstraction Functions and Rep Invariants](https://web.mit.edu/6.031/www/sp21/classes/11-abstraction-functions-rep-invariants/?utm_source=chatgpt.com) | Representation correctness                    |
-| [MIT 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/?utm_source=chatgpt.com)                         | Data structures and complexity                |
-| [MIT 6.046J — Design and Analysis of Algorithms](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/?utm_source=chatgpt.com)         | Amortized analysis                            |
-| [Open Data Structures](https://opendatastructures.org/?utm_source=chatgpt.com)                                                                                     | Array and linked representations              |
-| [Princeton Algorithms](https://algs4.cs.princeton.edu/?utm_source=chatgpt.com)                                                                                     | Stack, queue and symbol-table implementations |
-
-### **C# and .NET engineering**
-
-| Reference                                                                                                                                                          | Recommended coverage                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| [C# interfaces](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces?utm_source=chatgpt.com)                                              | Interface contracts                  |
-| [C# generics](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics?utm_source=chatgpt.com)                                                  | Generic type design                  |
-| [Covariance and contravariance](https://learn.microsoft.com/en-us/dotnet/standard/generics/covariance-and-contravariance?utm_source=chatgpt.com)                   | Generic variance                     |
-| [Constraints on type parameters](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters?utm_source=chatgpt.com) | Generic constraints                  |
-| [Collections and data structures](https://learn.microsoft.com/en-us/dotnet/standard/collections/?utm_source=chatgpt.com)                                           | .NET collection architecture         |
-| [EqualityComparer\<T>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.equalitycomparer-1?utm_source=chatgpt.com)                          | Generic equality                     |
-| [Immutable collections](https://learn.microsoft.com/en-us/dotnet/api/system.collections.immutable?utm_source=chatgpt.com)                                          | Persistent and immutable collections |
-| [xUnit](https://xunit.net/?utm_source=chatgpt.com)                                                                                                                 | Software verification                |
-| [BenchmarkDotNet](https://benchmarkdotnet.org/?utm_source=chatgpt.com)                                                                                             | Performance measurement              |
-
-### **Runtime source-code investigation**
-
-| Source                                                                                                                                                                | Investigation target                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| [Stack.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Collections/src/System/Collections/Generic/Stack.cs?utm_source=chatgpt.com)               | Array storage, growth and slot clearing |
-| [Queue.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/Queue.cs?utm_source=chatgpt.com)           | Circular buffer architecture            |
-| [List.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/List.cs?utm_source=chatgpt.com)             | Capacity growth and element shifting    |
-| [HashSet.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/HashSet.cs?utm_source=chatgpt.com)       | Equality and uniqueness                 |
-| [Dictionary.cs](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/Dictionary.cs?utm_source=chatgpt.com) | Key lookup and internal storage         |
-
-These links are study references. The current runtime source revisions were not fetched or independently inspected during this lesson.
-
-### **Recommended textbooks**
-
-**Introduction to Algorithms**
-
-Elementary data structures, mathematical correctness and amortized analysis.
-
-**Program Development in Java: Abstraction, Specification, and Object-Oriented Design**
-
-Abstract data types, specifications, abstraction functions and representation invariants. The concepts transfer directly to C#.
-
-**Object-Oriented Software Construction**
-
-Design by contract, encapsulation, preconditions, postconditions and invariants.
-
-**Purely Functional Data Structures**
-
-Persistent data structures, structural sharing and amortized analysis.
-
-**Algorithms**
-
-Practical data structure implementations and algorithm engineering.
-
-## **16.6 MiniDSA cumulative implementation progress**
-
-### **MiniDSA engineering tracker**
-
-17/20
-
-Operation counter infrastructure
-
-Lesson 002
-
-Deterministic input generators
-
-Lesson 002
-
-Immutable execution trace events
-
-Lesson 003
-
-Bounded trace buffer
-
-Lesson 003
-
-Instrumented traversal and transaction filter
-
-Lesson 003
-
-Generic ADT interfaces
-
-Lesson 004
-
-Contract validation helper
-
-Lesson 004
-
-Array-backed stack
-
-Lesson 004
+Array stack
 
 Linked stack
 
-Lesson 004
-
 Circular queue
 
-Lesson 004
+0 ms15 ms30 ms45 ms60 ms1,00010,000100,000
 
-Array sequence
+For the 100,000-element workload, the array-backed stack had a lower measured median than the linked stack.
 
-Lesson 004
+At 1,000 elements, the linked stack had a slightly lower median.
 
-Linear set
+This illustrates that performance relationships can vary with workload size and measurement variability.
 
-Lesson 004
+### **12.5 Raw measurement samples**
 
-Linear map
+All times are in nanoseconds.
 
-Lesson 004
+| Elements | Structure    | Seven measured samples                                               |
+| -------- | ------------ | -------------------------------------------------------------------- |
+| 1,000    | Array stack  | 685281, 325700, 352681, 323367, 390206, 376546, 321935               |
+| 1,000    | Linked stack | 756247, 340853, 356877, 338159, 337498, 347874, 336106               |
+| 1,000    | Ring queue   | 440149, 427120, 437786, 425728, 437505, 426550, 426029               |
+| 10,000   | Array stack  | 3333622, 3337266, 3358408, 3391477, 3318178, 3299190, 3676167        |
+| 10,000   | Linked stack | 3930523, 4087975, 3684449, 3634095, 5368065, 3622488, 4108425        |
+| 10,000   | Ring queue   | 4492222, 4931870, 4467615, 4662122, 4562135, 4820687, 4477610        |
+| 100,000  | Array stack  | 34431749, 35281544, 35305349, 34657403, 34968703, 35613845, 34407584 |
+| 100,000  | Linked stack | 45380012, 44277905, 44085530, 43530552, 44362790, 44224716, 43457293 |
+| 100,000  | Ring queue   | 47503407, 47150065, 47580740, 47887384, 50067292, 49138761, 47005982 |
 
-Representation invariant validators
+### **12.6 Interpretation of results**
 
-Lesson 004
+Both stack implementations perform:
 
-Deterministic stack tracing decorator
+\\[ n\text{ pushes}+n\text{ pops} \\]
 
-Lesson 004
+Therefore, the dominant operation count is:
 
-Banking ADT composition laboratory
+\\[ 2n \\]
 
-Lesson 004
+Nevertheless, their measured runtimes differ because of factors potentially including:
 
-Executed independent reference experiments
+- Node allocation.
+- Reference manipulation.
+- Indexed slot access.
+- Memory-management behavior.
+- Python attribute and method-call overhead.
+- Cache locality.
 
-Lesson 004
+Individual allocation sizes, cache misses and garbage collection effects were not independently measured. Consequently, these factors are possible explanations, not experimentally isolated causes.
 
-C# compilation and unit tests
+### **12.7 Optimization alternatives**
 
-Pending
+| Optimization              | Potential benefit                 | Trade-off                         |
+| ------------------------- | --------------------------------- | --------------------------------- |
+| Preallocated arrays       | Avoid resizing during insertion   | Upfront memory requirement        |
+| Geometric resizing        | Flexible capacity                 | Occasional expensive resize       |
+| Linked nodes              | Incremental storage allocation    | Per-node allocation overhead      |
+| Object pooling            | Reduce some allocation costs      | Ownership and lifetime complexity |
+| Circular indexing         | Avoid shifting elements           | Additional index arithmetic       |
+| Specialized value storage | Improve locality and memory usage | Less generic implementation       |
 
-Complete regression testing
+Optimization should not change observable ADT behavior unless the interface contract explicitly permits the change.
 
-Pending
+## **13 — Problem-solving patterns and algorithm selection**
 
-Empirical .NET benchmarks
+### **13.1 Behavioral substitutability**
 
-Pending
+Behavioral substitutability means that one implementation can replace another without violating the expectations established by the interface contract.
 
-Completed source deliverables mean code or design has been supplied. They do not imply successful compilation or production readiness.
+This is closely related to the Liskov Substitution Principle.
 
-## **16.7 Learning progress checklist**
+A replacement implementation should not:
 
-### **Lesson 004 study tracker**
+- Require stronger input preconditions than the existing contract.
+- Provide weaker successful-result guarantees.
+- Introduce incompatible failure semantics.
+- Violate required state invariants.
+- Break promised ordering or mutation behavior.
 
-0/20
+Consider:
 
-Mathematical specification of abstract data types
+```csharp
+IBoundedStack<int> stack =
+    new ArrayStack<int>(10);
+```
 
-ADT versus data structure versus algorithm
+Replacing the implementation with:
 
-Abstraction functions and concrete representations
+```csharp
+IBoundedStack<int> stack =
+    new LinkedStack<int>(10);
+```
 
-Representation invariants and data refinement
+should preserve the specified abstract behavior.
 
-Preconditions, postconditions and frame conditions
+### **13.2 Counterexample: syntactically compatible but behaviorally incorrect**
 
-Exception-safety contracts
+Suppose a class implements `IBoundedStack<T>` but removes the oldest element.
 
-Encapsulation and representation exposure
+```plaintext
+Push(10)
+Push(20)
+Push(30)
+Pop() → 10
+```
 
-Aliasing, ownership and defensive copying
+It has the required method signatures but violates:
 
-Mutability, immutability and structural sharing
+\\[ Pop(Push(S,x)).value=x \\]
 
-Behavioral equivalence and substitutability
+Therefore, it is not a valid stack implementation.
 
-Generic C# interfaces and equality comparers
+### **13.3 Exception contracts and substitutability**
 
-Stack and queue mathematical contracts
+Suppose two queue implementations behave differently when full:
 
-Circular queue wraparound and resizing
+| Implementation | Full insertion behavior                   |
+| -------------- | ----------------------------------------- |
+| A              | Throw an exception; preserve state        |
+| B              | Remove oldest element; insert new element |
+| C              | Wait until capacity becomes available     |
+| D              | Return an unsuccessful status             |
 
-List insertion and removal complexity
+These represent different behavioral contracts.
 
-Set and map algebraic laws
+They may share similar method names, but a client must not treat them as interchangeable without accounting for their different guarantees.
 
-Aggregate and potential-method amortized analysis
+### **13.4 Minimal interface design**
 
-MiniDSA reference implementations
+Prefer exposing only the operations necessary for the abstraction.
 
-Deterministic ADT execution traces
+For example:
 
-Contract and differential software testing
+```csharp
+public interface IPaymentQueue<T>
+{
+    void Enqueue(T value);
+    T Dequeue();
+}
+```
 
-Enterprise banking ADT composition
+Exposing implementation-specific methods such as:
 
-Study progress tracking only. No knowledge assessment.
+```csharp
+T[] GetInternalBuffer();
+```
 
-## **16.8 Master roadmap progress**
+can weaken representation independence.
 
-Lessons delivered
+It may allow clients to:
 
-# **4 / 150**
+- Depend on physical storage layout.
+- Mutate hidden state.
+- Retain references beyond their intended lifetime.
+- Violate representation invariants.
 
-Curriculum coverage
+### **13.5 Generics and variance**
 
-# **2.67%**
+Generic interfaces allow the same ADT to operate over different element types.
 
-Current phase
+For example:
 
-# **01 / 20**
+```csharp
+IBoundedStack<int>
+IBoundedStack<string>
+IBoundedStack<PaymentRequest>
+```
 
-001
+A mutable stack both consumes and produces values of type `T`.
 
-Introduction to Data Structures, Algorithms & Computational Thinking
+Therefore, treating a mutable stack as freely covariant is generally unsafe.
 
-002
+If an `IBoundedStack<Dog>` could be treated as an `IBoundedStack<Animal>`, a caller might push a cat into a structure intended to contain only dogs.
 
-Problem Specification & Computational Models
+8 In C#, a producer-only interface can instead be covariant where appropriate:
 
-003
+```csharp
+public interface IReadableValue<out T>
+{
+    T Read();
+}
+```
 
-Pseudocode, Control Flow & Tracing
+A consumer-only interface can be contravariant:
 
-004
+```csharp
+public interface IWritableValue<in T>
+{
+    void Write(T value);
+}
+```
 
-Abstract Data Types & Interface Contracts
+The complete mutable stack interface remains invariant because it uses `T` in both input and output positions.
 
-005
+### **13.6 Mutable versus immutable ADTs**
 
-Algorithm Correctness & Invariants
+A mutable stack updates its existing state.
 
-Next
+```plaintext
+S = [10, 20]
 
-Progress represents delivered curriculum content rather than assessed mastery.
+Push(S, 30)
 
-# **Next lesson — Lesson 005**
+S = [10, 20, 30]
+```
 
-## **Algorithm Correctness & Invariants**
+An immutable stack produces a new state while preserving the previous state.
 
-Lesson 003 introduced computational state transitions.
+```plaintext
+S1 = [10, 20]
 
-Lesson 004 established abstract state, representation invariants and operation contracts.
+S2 = Push(S1, 30)
 
-Lesson 005 will unify these concepts into a systematic framework for proving algorithm correctness.
+S1 = [10, 20]
+S2 = [10, 20, 30]
+```
 
-| Topic                  | Planned coverage                                       |
-| ---------------------- | ------------------------------------------------------ |
-| Formal specification   | Preconditions, postconditions and logical predicates   |
-| Propositional logic    | Implication, equivalence and quantifiers               |
-| Mathematical induction | Weak and strong induction                              |
-| Hoare logic            | Assignment, composition, selection and iteration rules |
-| Weakest preconditions  | Deriving requirements from desired results             |
-| Loop invariants        | Initialization, maintenance and termination            |
-| Loop variants          | Well-founded termination arguments                     |
-| Recursive correctness  | Inductive reasoning over recursive calls               |
-| Data refinement        | Concrete versus abstract correctness                   |
-| Safety and liveness    | Correct state and eventual progress                    |
-| Counterexamples        | Identifying defective specifications                   |
-| Financial invariants   | Conservation, uniqueness and consistency               |
-| Property-based testing | Generating reproducible correctness evidence           |
-| MiniDSA                | Invariant-aware algorithm verification infrastructure  |
+A persistent linked-stack representation can create a new top node while sharing the old immutable node chain.
 
-## **Reusable Lesson 005 prompt**
+This differs from copying an entire array or tuple when producing a new version.
 
-Start Lesson 005 — Algorithm Correctness & Invariants.\
-\
-Follow our DSA Engineering Master Roadmap v1.0 and established 16-section learning standard.\
-\
-Teach me in full technical detail, including formal specifications, propositional and predicate logic, mathematical induction, strong induction, Hoare logic, weakest preconditions, preconditions, postconditions, frame conditions, partial correctness, total correctness, loop invariants, loop variants, well-founded termination, recursive correctness, data refinement, safety and liveness, counterexamples, mathematical proofs, internal architecture, execution diagrams, worked examples, complexity analysis, C# implementations, enterprise banking scenarios and practical laboratories.\
-\
-Extend MiniDSA from Lesson 004 with reusable contract and invariant verification infrastructure, invariant-aware algorithms, deterministic counterexample generation, property-based software tests, differential testing and reproducible correctness experiments.\
-\
-Reuse the generic ADT interfaces, reference implementations, operation counters, deterministic input generators and immutable execution traces from previous lessons where applicable.\
-\
-Include formal correctness proofs and programmatic verification of traversal, conditional accumulation, stack and queue operations, binary search and financial conservation invariants.\
-\
-Distinguish formal proofs, actual executed results and proposed implementation behavior. Preserve existing MiniDSA contracts and clearly report compilation and regression-testing limitations.\
-\
-Prioritize deep DSA fundamentals before LeetCode problem solving. No knowledge assessment.
+### **13.7 Standalone immutable-stack illustration**
 
-&#x20;Copy Lesson 005 prompt
+```python
+from dataclasses import dataclass
+from typing import Generic, TypeVar
 
-## **The central principle of Lesson 004**
+T = TypeVar("T")
 
-**A data structure is not defined by its memory layout. It is defined by the abstract behavior that its implementation must correctly preserve.**
 
-**Mathematical specification**
+@dataclass(frozen=True, slots=True)
+class ImmutableNode(Generic[T]):
 
-Defines the intended abstract behavior
+    value: T
 
-**Interface contract**
+    next: "ImmutableNode[T] | None" = None
 
-Defines permitted operations and guarantees
 
-**Concrete representation**
+def push_immutable(head, value):
 
-Stores and organizes computational state
+    return ImmutableNode(value, head)
 
-**Representation invariant**
 
-Constrains valid concrete states
+def pop_immutable(head):
 
-**Correct implementation**
+    if head is None:
+        raise IndexError("empty")
 
-Preserves abstract semantics and invariants
+    return head.value, head.next
+```
 
-**Software verification**
+Example:
 
-Supplies reproducible implementation evidence
+```python
+s1 = push_immutable(None, 10)
 
-Once we understand this separation, learning advanced data structures becomes considerably more systematic. Instead of memorizing implementations, we can derive them from mathematical specifications, prove that their representations preserve the required behavior, analyze their resource costs and verify their correctness through reproducible software experiments.
+s2 = push_immutable(s1, 20)
+
+value, s3 = pop_immutable(s2)
+```
+
+Expected semantics:
+
+```plaintext
+value = 20
+s1 represents [10]
+s2 represents [10,20]
+s3 represents [10]
+```
+
+The `s1` and `s3` references can identify the same immutable node.
+
+This illustrative implementation was not part of the executed benchmark.
+
+### **13.8 Ownership and aliasing**
+
+An immutable data structure is not necessarily deeply immutable.
+
+For example:
+
+```python
+payment = {"amount": 100}
+
+stack = ArrayStack(2)
+
+stack.push(payment)
+
+payment["amount"] = 999
+```
+
+The stack still contains the same stored object reference, but the object's internal state changed.
+
+Contracts must distinguish between:
+
+- Immutable container structure.
+- Immutable element references.
+- Deeply immutable elements.
+- Copy-on-insertion behavior.
+- Ownership transfer.
+
+This distinction matters in banking software where queued instructions or audit records may need to remain stable after submission.
+
+### **13.9 ADT selection matrix**
+
+| Requirement                              | Appropriate abstraction           |
+| ---------------------------------------- | --------------------------------- |
+| Most recent event processed first        | Stack                             |
+| Earliest submitted event processed first | Queue                             |
+| Both ends require insertion and removal  | Deque                             |
+| Highest-priority eligible task first     | Priority queue                    |
+| Unique customer identifiers              | Set                               |
+| Account identifier to account record     | Map                               |
+| Indexed transaction access               | Sequence                          |
+| Persistent historical versions           | Immutable or persistent structure |
+
+The abstraction should be chosen from business semantics before selecting its internal representation.
+
+## **14 — Guided LeetCode solutions**
+
+No LeetCode problems are assigned to this lesson.
+
+Lesson 004 remains within the dedicated fundamentals phase.
+
+Before applying stack and queue patterns to interview problems, we first establish:
+
+- The mathematical ADT.
+- Its interface contract.
+- Its representation invariant.
+- Its abstraction function.
+- The correctness of basic operations.
+- The trade-offs between alternative representations.
+
+We will return to more advanced stack, queue and deque implementations in Phase 05.
+
+## **15 — Practical engineering laboratories and applications**
+
+### **Laboratory 1 — Replace one implementation without changing the client**
+
+The objective is to demonstrate representation independence.
+
+Consider a synthetic application that stores recently completed actions in reverse chronological processing order.
+
+```python
+def process_recent_actions(stack):
+
+    stack.push("Validate account")
+
+    stack.push("Validate payment amount")
+
+    stack.push("Prepare settlement request")
+
+    return [
+        stack.pop(),
+        stack.pop(),
+        stack.pop()
+    ]
+```
+
+Use either implementation:
+
+```python
+array_result = process_recent_actions(
+    ArrayStack(3)
+)
+
+linked_result = process_recent_actions(
+    LinkedStack(3)
+)
+```
+
+Expected result for both:
+
+```plaintext
+[
+    "Prepare settlement request",
+    "Validate payment amount",
+    "Validate account"
+]
+```
+
+The application depends on LIFO semantics, not on the specific memory representation.
+
+The randomized software tests executed earlier establish equivalent behavior across many additional operation sequences.
+
+### **Laboratory 2 — Banking payment-processing queue**
+
+A fictional payment-processing service receives instructions:
+
+| Request | Arrival order | Amount       |
+| ------- | ------------- | ------------ |
+| P1001   | 1             | 15,000 cents |
+| P1002   | 2             | 25,000 cents |
+| P1003   | 3             | 10,000 cents |
+| P1004   | 4             | 30,000 cents |
+
+For a strict FIFO queue:
+
+```plaintext
+Enqueue(P1001)
+Enqueue(P1002)
+Enqueue(P1003)
+Enqueue(P1004)
+```
+
+The required dequeue order is:
+
+```plaintext
+P1001, P1002, P1003, P1004
+```
+
+**Validated payment instructions**
+
+**Bounded FIFO queue**
+
+**Payment-processing worker**
+
+**Processing outcome and durable accounting records**
+
+This architecture is illustrative. The implemented queue is a local, in-memory, single-threaded collection, not a durable or distributed payment queue.
+
+### **Laboratory 3 — Capacity and backpressure**
+
+Suppose a queue has capacity 100,000 and currently contains 90,000 requests.
+
+Then:
+
+\\[ FreeCapacity=100,000-90,000=10,000 \\]
+
+Assume a constant arrival rate \\(\lambda\\) and processing rate \\(\mu\\).
+
+When:
+
+\\[ \lambda>\mu \\]
+
+the queue grows at approximately:
+
+\\[ \lambda-\mu \\]
+
+requests per second.
+
+The estimated time to reach capacity is:
+
+\\[ T\_{full}= \frac{Capacity-Occupancy}{\lambda-\mu} \\]
+
+### **Bounded queue capacity simulator**
+
+Queue capacity
+
+Current occupancy
+
+Arrivals per second
+
+Process rate per second
+
+Current queue utilization
+
+**90.0%**
+
+Free slots
+
+# **10,000**
+
+Net growth per second
+
+# **500**
+
+Estimated time to capacity
+
+# **20 seconds**
+
+Constant-rate fluid approximation. Real queues have bursty arrivals, variable service times and additional resource constraints.
+
+When capacity is reached, the queue's overflow contract becomes a business and system-design decision.
+
+Possible policies include rejection, blocking, backpressure, persistent spillover or dropping selected records. Financial transaction workloads generally require explicit handling that avoids silent loss of accepted instructions.
+
+### **Laboratory 4 — Invariant violation through representation exposure**
+
+Consider an incorrectly designed stack:
+
+```python
+class UnsafeStack:
+
+    def __init__(self):
+
+        self.items = []
+
+        self.count = 0
+
+    def push(self, value):
+
+        self.items.append(value)
+
+        self.count += 1
+```
+
+A client can mutate its internal collection directly:
+
+```python
+stack = UnsafeStack()
+
+stack.push(10)
+
+stack.items.append(999)
+```
+
+Now:
+
+```plaintext
+Logical count = 1
+Actual list length = 2
+```
+
+The representation invariant:
+
+\\[ count=Length(items) \\]
+
+is violated.
+
+A later operation could behave incorrectly because different fields no longer describe the same abstract state.
+
+This is an important motivation for encapsulation and controlled mutation.
+
+### **Laboratory 5 — Distinguishing functional and nonfunctional contracts**
+
+Suppose the following two queues preserve FIFO order:
+
+| Requirement              | In-memory circular queue | Durable distributed queue              |
+| ------------------------ | ------------------------ | -------------------------------------- |
+| FIFO behavior            | Yes, locally             | Depends on ordering scope and protocol |
+| Survives process crash   | No                       | Possible with configured durability    |
+| Cross-process access     | No                       | Yes                                    |
+| Local \\(O(1)\\) dequeue | Under stated assumptions | Not an appropriate complete cost model |
+| Retry handling           | Not provided             | May be supported                       |
+| Idempotency              | Not provided             | Requires explicit guarantees           |
+| Acknowledgment semantics | Not provided             | Protocol-dependent                     |
+
+Even if two systems share an abstract queue-like behavior, they may not satisfy the same durability, delivery, concurrency or performance contracts.
+
+This is especially important when designing banking systems and distributed transaction-processing services.
+
+## **16 — Technical summary, official references and next lesson**
+
+### **16.1 Core concepts**
+
+| Concept                     | Engineering meaning                                        |
+| --------------------------- | ---------------------------------------------------------- |
+| ADT                         | Mathematical model of data and behavior                    |
+| Interface                   | Callable operations exposed to clients                     |
+| Abstract state              | Logical representation independent of storage              |
+| Concrete representation     | Actual internal fields, arrays and nodes                   |
+| Abstraction function        | Mapping from valid concrete state to abstract state        |
+| Representation invariant    | Required property of a concrete representation             |
+| Precondition                | Requirement for valid successful operation                 |
+| Postcondition               | Guarantee after successful operation                       |
+| Frame condition             | State that must remain unchanged                           |
+| Algebraic specification     | Behavioral laws expressed mathematically                   |
+| Encapsulation               | Controlled access to internal state                        |
+| Representation independence | Client behavior does not depend on hidden storage          |
+| Behavioral substitutability | Replacement preserves the required contract                |
+| Structural sharing          | Reusing immutable representation components between states |
+| Exception contract          | Defined behavior when operations cannot succeed            |
+
+### **16.2 Complexity summary**
+
+| Data structure                   | Insert               | Remove               | Peek       | Additional storage               |
+| -------------------------------- | -------------------- | -------------------- | ---------- | -------------------------------- |
+| Bounded array stack              | \\(O(1)\\)           | \\(O(1)\\)           | \\(O(1)\\) | \\(O(C)\\) slots                 |
+| Bounded linked stack             | \\(O(1)\\)\*         | \\(O(1)\\)\*         | \\(O(1)\\) | \\(O(n)\\) nodes                 |
+| Circular queue                   | \\(O(1)\\)           | \\(O(1)\\)           | \\(O(1)\\) | \\(O(C)\\) slots                 |
+| Shifting array queue             | \\(O(1)\\)\*\*       | \\(O(n)\\)           | \\(O(1)\\) | Arrival/storage-policy dependent |
+| Dynamically resizing array stack | Amortized \\(O(1)\\) | Typically \\(O(1)\\) | \\(O(1)\\) | Capacity-dependent               |
+| Persistent linked stack          | \\(O(1)\\)\*         | \\(O(1)\\)           | \\(O(1)\\) | One new node per push            |
+
+\* Under ordinary unit-cost allocation and reference-manipulation assumptions.
+
+\*\* When sufficient insertion capacity is already available.
+
+### **16.3 Essential engineering principles**
+
+1. Define the abstract behavior before selecting a representation.
+2. An interface declaration is not a complete behavioral specification.
+3. Use abstraction functions to connect concrete storage with logical state.
+4. Preserve representation invariants during every mutating operation.
+5. Specify exceptional behavior as carefully as successful behavior.
+6. Keep internal storage inaccessible to callers.
+7. Distinguish container immutability from deep element immutability.
+8. Use generic interfaces to separate element types from storage mechanisms.
+9. Validate different implementations against an independent reference model.
+10. Use profiling and workload measurements to choose between equivalent representations.
+
+The Python implementations passed 8,000 randomized stack and queue command sequences, including comparison against independent reference models. Their standalone performance experiments were executed and recorded. The C# implementations remain uncompiled in the available environment, and detailed pinned-runtime source inspection was not performed.
+
+### **16.4 Official and academic references**
+
+| Reference                                                                                                                                   | Relevant topics                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [Open Data Structures — Pat Morin](https://opendatastructures.org/?utm_source=chatgpt.com)                                                  | ADTs and concrete data structure implementations |
+| [MIT 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/?utm_source=chatgpt.com)  | Abstract data structures and algorithm analysis  |
+| [Princeton — Algorithms](https://algs4.cs.princeton.edu/home/?utm_source=chatgpt.com)                                                       | Fundamental stack, queue and collection concepts |
+| [Microsoft — C# Interfaces](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces?utm_source=chatgpt.com)           | Interface design                                 |
+| [Microsoft — C# Collections](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/collections?utm_source=chatgpt.com) | Standard collection abstractions                 |
+| [Microsoft — Stack of T](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.stack-1?utm_source=chatgpt.com)            | Standard-library stack                           |
+| [Microsoft — Queue of T](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.queue-1?utm_source=chatgpt.com)            | Standard-library queue                           |
+| [Python — Data Structures](https://docs.python.org/3/tutorial/datastructures.html?utm_source=chatgpt.com)                                   | Lists, stacks, queues, sets and dictionaries     |
+| [Python — typing](https://docs.python.org/3/library/typing.html?utm_source=chatgpt.com)                                                     | Protocols and generic type abstractions          |
+| [Python — collections](https://docs.python.org/3/library/collections.html?utm_source=chatgpt.com)                                           | Deque and specialized collections                |
+
+## **Next lesson prompt**
+
+## **Lesson 005 — Algorithm Correctness & Invariants**
+
+Start Lesson 005 — Algorithm Correctness & Invariants.
+
+Follow our updated DSA Engineering Master Roadmap and established 16-section lesson standard.
+
+Teach me in full technical detail, including mathematical correctness, predicates, preconditions, postconditions, partial correctness, total correctness, Hoare logic, Hoare triples, weakest preconditions, frame conditions, loop invariants, representation invariants, abstraction functions, mathematical induction, structural induction, well-ordering principle, well-founded relations, ranking functions, termination proofs, initialization, maintenance, safety and liveness properties, counterexample construction and executable assertions.
+
+Include internal diagrams, mathematical derivations, worked execution traces, formal correctness proofs, standalone C# and Python implementations of minimum-finding algorithms, invariant verification, exhaustive small-state validation, deterministic software tests, boundary-error injection, synthetic banking ledger conservation, performance analysis and practical engineering laboratories.
+
+No cumulative projects, ZIP files, introductory metadata cards, LeetCode assignments or knowledge assessment.
+
+Start Lesson 005&#x20;

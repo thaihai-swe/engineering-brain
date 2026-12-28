@@ -1,4233 +1,3849 @@
-# **Lesson 005 — Algorithm Correctness & Invariants**
-
-**DSA Engineering Master Roadmap v1.0**
-
+Lesson 005 — Algorithm Correctness & Invariants
 Phase 01 — Computer Science & Algorithm Fundamentals
+01 — Learning objectives and prerequisites
+An algorithm is not correct simply because it produces the expected output for several example inputs.
 
-Current lesson
+An algorithm is correct when its behavior satisfies its specification for every valid input, under the assumptions of its computational model.
 
-# **005 / 150**
+This distinction separates writing code that appears to work from engineering software whose behavior can be mathematically justified.
 
-Phase progress
+Consider the following minimum-finding algorithm:
+def find_minimum(values):
+    minimum = 0
 
-# **5 / 8**
+    for value in values:
+        if value < minimum:
+            minimum = value
 
-Curriculum coverage
+    return minimum
 
-# **3.33%**
 
-Primary language
+For the input:
+[-5, 3, -2, 8]
 
-**C# / .NET**
 
-Engineering project
+It returns -5, which is correct.
 
-**MiniDSA — Correctness Layer**
+However, for:
+[5, 3, 8, 2]
 
-Learning approach
 
-Fundamentals first
+It returns 0, which is incorrect.
 
-Estimated study time
+The algorithm terminates, compiles or interprets successfully, and passes some inputs. Nevertheless, it violates its specification.
 
-10–14 hours
+The problem is not its computational complexity. The problem is its correctness.
+1.1 Learning objectives
+By the end of this lesson, we will have covered the following technical foundations.
+Area	Concepts
+Formal specifications	Input domains, predicates, preconditions, postconditions
+Mathematical logic	Quantifiers, implication, conjunction, negation
+Program correctness	Partial correctness, total correctness
+Formal verification	Hoare logic, weakest preconditions, frame conditions
+Invariants	Loop, representation, class and system invariants
+Proof techniques	Mathematical induction, structural induction, contradiction
+Termination	Well-ordering, well-founded relations, ranking functions
+System properties	Safety, liveness, conservation
+Implementation	Standalone C# and Python algorithms
+Software validation	Exhaustive testing, differential testing, counterexamples
+Enterprise engineering	Banking ledger invariants and atomic state transitions
+1.2 Prerequisite knowledge
+This lesson builds on the preceding four lessons, particularly:
+- Problem specifications and computational models.
+- Pseudocode, control flow and execution tracing.
+- Abstract Data Types and interface contracts.
+- Abstract states, abstraction functions and representation invariants.
+We will use elementary set theory, mathematical logic, sequences and basic arithmetic.
+1.3 Why correctness matters in enterprise engineering
+System	Correctness requirement
+Database engine	Committed transactions preserve integrity constraints
+B+ tree	Search ordering remains valid after insertion and deletion
+Query optimizer	Rewritten queries preserve relational semantics
+Distributed database	Replicas obey their consistency contract
+Memory allocator	Allocated memory regions do not overlap
+Payment system	Funds cannot be created accidentally
+Task scheduler	Tasks obey the specified scheduling policy
+Authentication system	Unauthorized access is rejected
+A highly optimized incorrect algorithm remains incorrect.
 
-## **Lesson overview**
+Correctness is the foundation upon which performance engineering must be built.
+02 — Fundamental concepts and terminology
+2.1 What is algorithm correctness?
+An algorithm \(A\) is correct with respect to specification \(Spec\) if, for every input in its valid domain, it terminates and produces an output satisfying that specification.
 
-In Lesson 002, we studied computational models and operation counting. In Lesson 003, we introduced pseudocode, control flow, computational states and deterministic execution traces. In Lesson 004, we studied abstract data types, interface contracts, abstraction functions and representation invariants.
+Let:
+\[
+D=\text{valid input domain}
+\]
 
-Lesson 005 brings these concepts together into a formal engineering discipline: **establishing that an algorithm produces the correct result for every valid input and terminates when required.**
+\[
+R(x,y)=\text{required relationship between input and output}
+\]
 
-An algorithm that produces the correct answer for one million test cases may still contain a correctness defect. An algorithm that is mathematically correct may still be implemented incorrectly because of integer overflow, invalid memory access, mutable aliases or concurrency.
+Then total correctness requires:
+\[
+\forall x\in D:
+A(x)\downarrow\land R(x,A(x))
+\]
 
-We must understand both mathematical correctness and implementation correctness.
+The symbol \(\downarrow\) means that the computation terminates.
 
-**Problem specification**
+Correctness is always relative to a specification.
 
-What must the algorithm accomplish?
+Without a specification, there is no precise mathematical definition of what constitutes a correct result.
+2.2 Correctness verification pipeline
+Problem specification
 
-**Mathematical model**
+What behavior is required?
 
-What states, inputs and outputs are permitted?
+Formal contract
 
-**Algorithm design**
+Preconditions · Postconditions · Invariants
 
-How does the computation transform state?
+Algorithm and implementation
 
-**Correctness proof**
+Mathematical proof
+All valid inputs under the model
 
-Why does every valid execution satisfy the specification?
+Software validation
+Actual implementation behavior
 
-**Concrete implementation**
 
-Does the C# implementation preserve the mathematical model?
+Justified correctness claim
 
-**Software verification**
+Within explicitly stated assumptions
 
-What reproducible evidence supports the implementation?
 
-# **Section 01 — Learning objectives and prerequisites**
+Mathematical proofs and software tests serve complementary purposes.
 
-## **1.1 Learning objectives**
+A proof may establish correctness of the algorithm's mathematical model, while software tests can detect discrepancies between that model and its implementation.
+2.3 Preconditions
+A precondition is a predicate that must hold before an operation begins for its normal-success contract to apply.
 
-By the end of this lesson, you should understand the engineering principles behind:
+For a minimum-finding algorithm:
+\[
+P(A)\equiv A\ne null\land |A|>0
+\]
 
-| Domain                | Learning objective                                           |
-| --------------------- | ------------------------------------------------------------ |
-| Formal specification  | Express required behavior using mathematical predicates      |
-| Mathematical logic    | Reason about implication, equivalence and quantifiers        |
-| Induction             | Prove properties over arbitrary input sizes                  |
-| Hoare logic           | Reason formally about imperative programs                    |
-| Weakest preconditions | Derive sufficient input conditions from required outputs     |
-| Loop invariants       | Establish correctness throughout iterative execution         |
-| Loop variants         | Prove termination                                            |
-| Recursive correctness | Prove base cases and recursive steps                         |
-| Data refinement       | Connect abstract specifications to concrete implementations  |
-| Safety and liveness   | Distinguish valid behavior from eventual progress            |
-| Counterexamples       | Discover and reproduce incorrect behavior                    |
-| C# engineering        | Implement reusable verification infrastructure               |
-| Banking systems       | Preserve financial and transaction invariants                |
-| Software testing      | Apply deterministic, property-based and differential testing |
+The input must be a nonempty sequence.
 
-## **1.2 Prerequisites**
+For binary search:
+\[
+P(A)\equiv
+\forall i,\ 0\le i<|A|-1:
+A[i]\le A[i+1]
+\]
 
-| Previous lesson | Required knowledge                                                   |
-| --------------- | -------------------------------------------------------------------- |
-| Lesson 001      | Algorithms, data structures and computational thinking               |
-| Lesson 002      | Problem specification, computational models and operation counters   |
-| Lesson 003      | Program state, control flow and immutable execution traces           |
-| Lesson 004      | ADTs, contracts, abstraction functions and representation invariants |
+The sequence must be sorted.
 
-No advanced data structure knowledge is required.
+If an algorithm relies on sorted input but receives an unsorted sequence, its normal correctness proof does not apply.
 
-Binary search will be introduced as a correctness case study rather than as an interview problem. Its full algorithmic treatment belongs to a later phase.
+A robust API should also document its behavior when a precondition is violated.
+2.4 Postconditions
+A postcondition describes what must be true after an operation completes successfully.
 
-## **1.3 Lesson structure**
+For a minimum-finding algorithm returning \(m\):
+\[
+Q(A,m)\equiv
+m\in A
+\land
+\forall x\in A:m\le x
+\]
 
-We will follow the established 16-section learning standard, emphasizing mathematical foundations, internal execution mechanics, formal proofs, C# implementation, practical experiments and enterprise engineering applications.
+This requires two independent properties:
+Property	Meaning
+Membership	The returned minimum is an actual input element
+Lower bound	The returned minimum is no greater than any input element
+Both properties are necessary.
 
-No LeetCode exercises or learner knowledge assessments are included. Software tests are used exclusively to verify implementations.
+Returning negative infinity would satisfy the lower-bound property for ordinary integers but violate membership.
 
-# **Section 02 — Fundamental concepts and terminology**
+Returning the first element would satisfy membership but might violate the lower-bound property.
+2.5 Invariants
+An invariant is a property that remains true at specified points during a computation or throughout a sequence of valid state transitions.
 
-## **2.1 What is algorithm correctness?**
+Common invariant categories:
+Invariant	Example
+Loop invariant	Current minimum is the minimum of the processed prefix
+Representation invariant	Stack count does not exceed capacity
+Class invariant	Account balance satisfies its permitted range
+Structural invariant	Binary search tree ordering
+System invariant	Sum of balances is conserved during internal transfers
+Protocol invariant	A consensus term never decreases locally
+An invariant need not hold at every individual machine instruction.
 
-Let an algorithm be represented by:
+For example, a class invariant may temporarily be false during a private, isolated mutation, provided it is restored before the state becomes observable.
+2.6 Partial correctness
+Partial correctness establishes:
+If the precondition holds and the algorithm terminates normally, its postcondition holds.
 
-\\[ A:D\rightarrow R \\]
+Formally:
+\[
+P(s)\land A(s)\downarrow
+\Rightarrow Q(A(s))
+\]
 
-Where:
-
-- \\(D\\) is the domain of valid inputs.
-- \\(R\\) is the domain of possible results.
-- \\(S(x,y)\\) is a specification relating input \\(x\\) to acceptable output \\(y\\).
-
-An algorithm is totally correct when, for every valid input, it terminates and returns a result satisfying the specification.
-
-\\[ \boxed{\forall x\in D,\quad S(x,A(x))} \\]
-
-This notation assumes \\(A(x)\\) terminates and is defined for every \\(x\in D\\).
-
-For stateful algorithms, the specification must additionally describe changes to computational state.
-
-## **2.2 Algorithm versus specification**
-
-Consider finding the maximum element of a nonempty integer array.
-
-The specification is:
-
-\\[ m\in A \\]
-
-\\[ \forall i\in[0,n),\quad A[i]\leq m \\]
-
-These conditions establish that:
-
-1. The result is an actual element of the array.
-2. No array element is greater than the result.
-
-The specification does not prescribe an implementation.
-
-Possible implementations include:
-
-| Implementation                         | Time complexity                                                   |
-| -------------------------------------- | ----------------------------------------------------------------- |
-| Sequential traversal                   | \\(\Theta(n)\\)                                                   |
-| Sorting and selecting the last element | Typically \\(\Theta(n\log n)\\) with comparison sorting           |
-| Divide-and-conquer maximum             | \\(\Theta(n)\\)                                                   |
-| Parallel reduction                     | \\(\Theta(n)\\) total work, potentially \\(\Theta(\log n)\\) span |
-
-All can satisfy the same functional specification while exhibiting different resource behavior.
-
-## **2.3 Partial correctness**
-
-Partial correctness means:
-
-> If the algorithm starts in a valid state and terminates normally, its result satisfies the postcondition.
-
-It does not independently establish termination.
+It does not establish termination.
 
 Consider:
+def algorithm():
+    while True:
+        pass
 
-```csharp
-public static int ReturnZero(int n)
-{
-    while (n != 0)
-    {
-        // No state modification.
-    }
 
-    return 0;
+This algorithm never returns.
+
+A partial-correctness assertion about its normal return value can hold vacuously because no normal return occurs.
+2.7 Total correctness
+Total correctness requires both:
+\[
+\boxed{
+\text{Total correctness}
+=
+\text{Partial correctness}
++
+\text{Termination}
 }
-```
+\]
 
-Postcondition:
+Partial correctness
+Termination is not established.
 
-\\[ result=0 \\]
+Total correctness
+Termination and output correctness established.
 
-Whenever the function returns normally, its result is zero.
 
-However, for any nonzero input, the loop does not terminate.
+2.8 Soundness and completeness
+These terms appear frequently in formal verification, logic and algorithm design.
 
-The function is partially correct with respect to this postcondition, but not totally correct over all integers.
+For an algorithm that decides whether an input satisfies property \(P\):
 
-## **2.4 Total correctness**
+Soundness:
+\[
+Accept(x)\Rightarrow P(x)
+\]
 
-Total correctness requires:
+Completeness:
+\[
+P(x)\Rightarrow Accept(x)
+\]
 
-\\[ \boxed{ \text{Total correctness} = \text{Partial correctness} + \text{Termination} } \\]
+A sound and complete decision algorithm accepts exactly the inputs satisfying the property, assuming it terminates on all relevant inputs.
 
-**Partial correctness**
+For example, a duplicate-detection algorithm should:
+- Never report a duplicate when none exists.
+- Detect a duplicate whenever one exists.
+2.9 Determinism versus correctness
+A deterministic algorithm produces the same result for the same input and initial state, under a fixed execution model.
 
-Valid input
+Determinism does not imply correctness.
 
-Algorithm
+Similarly, nondeterministic or randomized algorithms can be correct.
 
-Correct result, if it returns
-
-Termination is not guaranteed.
-
-**Total correctness**
-
-Valid input
-
-Algorithm
-
-Guaranteed termination with correct result
-
-Both obligations are established.
-
-## **2.5 Functional and nonfunctional correctness**
-
-| Correctness dimension      | Example requirement                                |
-| -------------------------- | -------------------------------------------------- |
-| Functional                 | Binary search returns a valid matching index       |
-| Memory safety              | No invalid array access                            |
-| Arithmetic safety          | No unintended integer overflow                     |
-| Representation correctness | Queue head and count remain valid                  |
-| Resource correctness       | Memory usage remains within a specified bound      |
-| Concurrent correctness     | Operations preserve permitted concurrent histories |
-| Financial correctness      | A transfer conserves total funds                   |
-| Security correctness       | Unauthorized operations cannot modify state        |
-
-A proof is always relative to a specification and a computational model.
-
-Proving one property does not automatically prove every other property.
-
-## **2.6 Verification versus validation**
-
-Verification asks whether the implementation satisfies its specification.
-
-Validation asks whether the specification itself captures the actual requirements.
-
-For example, a banking transfer algorithm may correctly implement:
-
-\\[ B'=B-x \\]
-
-But if the specification omitted the prohibition against unauthorized overdrafts, the implementation may satisfy an inadequate specification.
-
-This is a specification defect rather than necessarily an algorithm implementation defect.
-
-# **Section 03 — Mathematical logic and formal specifications**
-
-## **3.1 Propositional logic**
-
-A proposition is a statement that evaluates to either true or false.
-
-Examples:
-
-\\[ P:n\geq0 \\]
-
-\\[ Q:i\<n \\]
-
-\\[ R:A[i]=target \\]
-
-Propositions are the building blocks of program specifications.
-
-\| Operator | Meaning | C# equivalent |\
-\|---|---|---|\
-\| \\(\neg P\\) | Negation | `!p` |\
-\| \\(P\land Q\\) | Conjunction | `p && q` |\
-\| \\(P\lor Q\\) | Disjunction | `p || q` |\
-\| \\(P\Rightarrow Q\\) | Implication | `!p || q` |\
-\| \\(P\Leftrightarrow Q\\) | Equivalence | `p == q` for booleans |
-
-## **3.2 Truth tables**
-
-| P     | Q     | P ∧ Q | P ∨ Q | P ⇒ Q | P ⇔ Q |
-| ----- | ----- | ----- | ----- | ----- | ----- |
-| True  | True  | True  | True  | True  | True  |
-| True  | False | False | True  | False | False |
-| False | True  | False | True  | True  | False |
-| False | False | False | False | True  | True  |
-
-Implication is especially important for conditional guarantees.
-
-\\[ balance\geq amount \Rightarrow balance-amount\geq0 \\]
-
-An implication is false only when its premise is true and its conclusion is false.
-
-### **Interactive propositional logic laboratory**
-
-Proposition P is true
-
-Proposition Q is true
-
-\\(¬P\\)
-
-False
-
-\\(P ∧ Q\\)
-
-False
-
-\\(P ∨ Q\\)
-
-True
-
-\\(P ⇒ Q\\)
-
-False
-
-\\(P ⇔ Q\\)
-
-False
-
-Change either proposition to observe how logical expressions behave.
-
-## **3.3 De Morgan's laws**
-
-Two important logical identities are:
-
-\\[ \neg(P\land Q)\equiv\neg P\lor\neg Q \\]
-
-\\[ \neg(P\lor Q)\equiv\neg P\land\neg Q \\]
-
-Consider the valid array index condition:
-
-\\[ 0\leq i\land i\<n \\]
-
-Its negation is:
-
-\\[ i<0\lor i\geq n \\]
-
-C# implementation:
-
-```csharp
-if (index < 0 || index >= items.Length)
-{
-    throw new ArgumentOutOfRangeException(
-        nameof(index));
-}
-```
-
-The exception guard is derived directly from the negation of the valid-input predicate.
-
-## **3.4 Predicate logic**
-
-A predicate is a proposition parameterized by one or more variables.
-
-For example:
-
-\\[ P(x):x\geq0 \\]
-
-Unlike a fixed proposition, its truth depends on the supplied value.
-
-For a collection:
-
-\\[ P(A,i):A[i]\geq0 \\]
-
-This predicate is meaningful only when \\(i\\) is a valid index.
-
-Domain restrictions are therefore part of rigorous reasoning.
-
-## **3.5 Universal quantification**
-
-The universal quantifier means that a property holds for every member of a domain.
-
-\\[ \forall i\in[0,n),\quad A[i]\geq0 \\]
-
-C# equivalent:
-
-```csharp
-bool AllNonNegative(int[] values)
-{
-    foreach (int value in values)
-    {
-        if (value < 0)
-            return false;
-    }
-
-    return true;
-}
-```
-
-LINQ equivalent:
-
-```csharp
-bool valid = values.All(x => x >= 0);
-```
-
-The universal predicate over an empty collection is true. This is known as vacuous truth.
-
-## **3.6 Existential quantification**
-
-The existential quantifier means that at least one member satisfies a property.
-
-\\[ \exists i\in[0,n),\quad A[i]=target \\]
-
-C# equivalent:
-
-```csharp
-bool exists = values.Any(x => x == target);
-```
-
-An existential predicate over an empty collection is false.
-
-## **3.7 Negating quantified expressions**
-
-\\[ \neg\forall x,\ P(x) \equiv \exists x,\ \neg P(x) \\]
-
-\\[ \neg\exists x,\ P(x) \equiv \forall x,\ \neg P(x) \\]
-
-This provides the mathematical foundation for counterexample generation.
-
-To disprove:
-
-\\[ \forall x\in D,\ P(x) \\]
-
-we need only find one valid input:
-
-\\[ x_0\in D \\]
-
-such that:
-
-\\[ \neg P(x_0) \\]
-
-## **3.8 Quantifier ordering**
-
-Quantifier order matters.
-
-\\[ \forall x\in\mathbb Z,\ \exists y\in\mathbb Z: y>x \\]
-
-This is true because for every integer \\(x\\), we can choose \\(y=x+1\\).
-
-However:
-
-\\[ \exists y\in\mathbb Z,\ \forall x\in\mathbb Z: y>x \\]
-
-is false because no single integer exceeds every integer.
-
-Incorrect quantifier ordering can produce specifications that are impossible to implement.
-
-## **3.9 Mathematical specification of sortedness**
-
-An array is nondecreasing when:
-
-\\[ \forall i\in[0,n-1),\quad A[i]\leq A[i+1] \\]
-
-Equivalently:
-
-\\[ \forall i,j: 0\leq i\<j\<n \Rightarrow A[i]\leq A[j] \\]
-
-The first formulation checks adjacent pairs.
-
-The second formulation checks every ordered pair.
-
-For ordinary integer ordering, transitivity establishes their equivalence.
-
-| Validation strategy | Comparisons for valid array |
-| ------------------- | --------------------------- |
-| Adjacent pairs      | \\(n-1\\), for \\(n\geq1\\) |
-| All pairs           | \\(n(n-1)/2\\)              |
-
-This illustrates how mathematical equivalence can lead to a more efficient verification algorithm.
-
-## **3.10 Preconditions, postconditions and frame conditions**
-
-A complete operation contract can contain:
-
-| Contract component         | Purpose                           |
-| -------------------------- | --------------------------------- |
-| Preconditions              | Required initial state            |
-| Postconditions             | Guaranteed final state            |
-| Frame conditions           | State that must remain unchanged  |
-| Exceptional postconditions | Guarantees on failure             |
-| Representation invariants  | Validity of concrete object state |
-| Termination guarantees     | Whether completion is required    |
-| Complexity guarantees      | Resource bounds                   |
-
-Consider a function that sums an array.
-
-Precondition:
-
-\\[ A\neq null \\]
-
-Postcondition:
-
-\\[ result=\sum\_{i=0}^{n-1}A\_{\text{old}}[i] \\]
-
-Frame condition:
-
-\\[ A\_{\text{new}}=A\_{\text{old}} \\]
-
-The `old` notation refers to the state at function entry.
-
-This prevents an implementation from modifying the input array while computing the sum.
-
-# **Section 04 — Mathematical induction and proof techniques**
-
-## **4.1 Direct proof**
-
-A direct proof starts from known premises and derives the desired conclusion.
-
-Suppose:
-
-\\[ a\geq b\geq0 \\]
-
-Subtracting \\(b\\) from both sides of \\(a\geq b\\):
-
-\\[ a-b\geq0 \\]
-
-This proves that an authorized debit cannot create a negative balance when the amount is nonnegative and does not exceed the available balance.
-
-The proof assumes exact arithmetic. Machine integer arithmetic requires separate overflow reasoning.
-
-## **4.2 Proof by contradiction**
-
-To prove a statement \\(P\\), assume \\(\neg P\\) and derive a contradiction.
-
-For example, suppose a nonempty finite integer array has two different maximum values \\(a\\) and \\(b\\).
-
-By the definition of maximum:
-
-\\[ a\geq b \\]
-
-\\[ b\geq a \\]
-
-By antisymmetry:
-
-\\[ a=b \\]
-
-This contradicts the assumption that they are different.
-
-The maximum value is therefore unique, although its array index need not be unique.
-
-## **4.3 Mathematical induction**
-
-Mathematical induction establishes a property for all natural numbers.
-
-To prove:
-
-\\[ \forall n\geq0,\ P(n) \\]
-
-we establish:
-
-**Base case**
-
-\\[ P(0) \\]
-
-**Inductive step**
-
-\\[ P(k)\Rightarrow P(k+1) \\]
-
-Together, these imply that the property holds for every nonnegative integer.
-
-## **4.4 Worked proof — sum of the first n integers**
-
-We want to prove:
-
-\\[ \sum\_{i=1}^{n}i=\frac{n(n+1)}2 \\]
-
-### **Base case: n = 0**
-
-\\[ \sum\_{i=1}^{0}i=0 \\]
-
-\\[ \frac{0(0+1)}2=0 \\]
-
-Therefore, the base case holds.
-
-### **Inductive hypothesis**
-
-Assume:
-
-\\[ \sum\_{i=1}^{k}i=\frac{k(k+1)}2 \\]
-
-### **Inductive step**
-
-\\[ \sum\_{i=1}^{k+1}i = \sum\_{i=1}^{k}i+(k+1) \\]
-
-Substitute the inductive hypothesis:
-
-\\[ =\frac{k(k+1)}2+(k+1) \\]
-
-Factor:
-
-\\[ =\frac{(k+1)(k+2)}2 \\]
-
-This is precisely the required formula for \\(k+1\\).
-
-Therefore:
-
-\\[ \boxed{\forall n\geq0,\quad \sum\_{i=1}^{n}i=\frac{n(n+1)}2} \\]
-
-## **4.5 Strong induction**
-
-Strong induction permits the inductive step to assume every smaller case.
-
-\\[ \left(\forall j\<k,\ P(j)\right) \Rightarrow P(k) \\]
-
-This is especially useful for:
-
-- Divide-and-conquer algorithms.
-- Recursive tree algorithms.
-- Recursive binary search.
-- Algorithms with multiple smaller recursive subproblems.
-- Structural data type proofs.
-
-Ordinary induction and strong induction are logically equivalent over the natural numbers, but strong induction often produces a more natural proof.
-
-## **4.6 Structural induction**
-
-Structural induction establishes properties over recursively defined objects.
-
-A binary tree is defined recursively as either:
-
-\\[ Tree=Empty \\]
-
-or:
-
-\\[ Tree=Node(value,left,right) \\]
-
-Suppose we define:
-
-\\[ size(Empty)=0 \\]
-
-\\[ size(Node)=1+size(left)+size(right) \\]
-
-To prove the size function counts all nodes correctly:
-
-- Establish correctness for the empty tree.
-- Assume correctness for both child trees.
-- Show that adding one counts the root exactly once.
-
-This proof assumes a finite tree without cycles or shared nodes counted under a different identity-based interpretation.
-
-## **4.7 Mathematical proof versus empirical evidence**
-
-| Method                    | What it establishes                                          |
-| ------------------------- | ------------------------------------------------------------ |
-| Direct proof              | Logical consequence of stated assumptions                    |
-| Induction                 | Property across arbitrary valid inductive cases              |
-| Exhaustive finite testing | Correctness over a completely enumerated finite domain       |
-| Randomized testing        | Evidence from sampled executions                             |
-| Differential testing      | Agreement with a selected reference                          |
-| Runtime assertions        | Selected predicates hold at observed execution points        |
-| Formal verification       | Proof obligations discharged within a specified formal model |
-
-Testing and proofs are complementary rather than interchangeable.
-
-# **Section 05 — Hoare logic and weakest preconditions**
-
-## **5.1 The Hoare triple**
-
-Hoare logic provides a formal system for reasoning about imperative programs.
-
-\\[ \boxed{\\{P\\}\ C\ \\{Q\\}} \\]
-
-Where:
-
-- \\(P\\) is the precondition.
-- \\(C\\) is a command or program.
-- \\(Q\\) is the postcondition.
-
-The ordinary partial-correctness interpretation is:
-
-If \\(P\\) holds before executing \\(C\\), and \\(C\\) terminates normally, then \\(Q\\) holds afterward.
-
-**Precondition P**
-
-\\(x\geq0\\)
-
-**Command C**\
-`x = x + 1`
-
-**Postcondition Q**
-
-\\(x\geq1\\)
-
-Valid over mathematical integers. Fixed-width machine integers require overflow constraints.
-
-## **5.2 Assignment axiom**
-
-For assignment:
-
-\\[ x:=E \\]
-
-The assignment rule is:
-
-\\[ \boxed{\\{Q[E/x]\\}\ x:=E\ \\{Q\\}} \\]
-
-The notation \\(Q[E/x]\\) means substitute expression \\(E\\) for the free occurrences of \\(x\\) in \\(Q\\).
-
-Suppose the required postcondition is:
-
-\\[ x>10 \\]
-
-And the command is:
-
-\\[ x:=x+3 \\]
-
-Substitute:
-
-\\[ x+3>10 \\]
-
-Simplify:
-
-\\[ x>7 \\]
-
-Therefore:
-
-\\[ \\{x>7\\}\ x:=x+3\ \\{x>10\\} \\]
-
-## **5.3 Sequential composition**
-
-If:
-
-\\[ \\{P\\}\ C_1\ \\{R\\} \\]
-
-and:
-
-\\[ \\{R\\}\ C_2\ \\{Q\\} \\]
-
-then:
-
-\\[ \boxed{\\{P\\}\ C_1;C_2\ \\{Q\\}} \\]
-
-The intermediate assertion \\(R\\) connects the two commands.
-
-Example:
-
-```plaintext
-x = x + 2
-x = x * 3
-```
-
-Desired postcondition:
-
-\\[ x\geq15 \\]
-
-Work backward through the multiplication:
-
-\\[ 3x\geq15 \\]
-
-\\[ x\geq5 \\]
-
-Work backward through the addition:
-
-\\[ x+2\geq5 \\]
-
-\\[ x\geq3 \\]
-
-The weakest precondition over mathematical integers is \\(x\geq3\\).
-
-## **5.4 Conditional rule**
-
-For a conditional command:
-
-```plaintext
-if B:
-    C1
-else:
-    C2
-```
-
-We establish:
-
-\\[ \\{P\land B\\}\ C_1\ \\{Q\\} \\]
-
-\\[ \\{P\land\neg B\\}\ C_2\ \\{Q\\} \\]
-
-Both branches must establish the required postcondition.
-
-### **Worked example — absolute value**
-
-```csharp
-long AbsInt32(int x)
-{
-    long value = x;
-
-    if (value < 0)
-        value = -value;
-
-    return value;
-}
-```
-
-Postcondition:
-
-\\[ result\geq0 \land result=|x| \\]
-
-If \\(x<0\\), the first branch negates the value.
-
-If \\(x\geq0\\), the value remains unchanged.
-
-Using `long` permits the absolute value of `int.MinValue`:
-
-\\[ |-2147483648|=2147483648 \\]
-
-This result cannot be represented by an `int`.
-
-The choice of representation is part of implementation correctness.
-
-## **5.5 Rule of consequence**
-
-Suppose:
-
-\\[ P'\Rightarrow P \\]
-
-\\[ \\{P\\}\ C\ \\{Q\\} \\]
-
-\\[ Q\Rightarrow Q' \\]
-
-Then:
-
-\\[ \\{P'\\}\ C\ \\{Q'\\} \\]
-
-This permits strengthening preconditions and weakening postconditions when constructing a proof.
-
-Be careful: behavioral subtyping has a different requirement. A substitutable implementation must not strengthen the caller's required precondition or weaken its promised postcondition relative to the base contract.
-
-## **5.6 Weakest preconditions**
-
-The weakest precondition, written \\(wp(C,Q)\\), characterizes the initial states from which command \\(C\\) is guaranteed to terminate and establish \\(Q\\).
-
-For partial correctness, the related concept is the weakest liberal precondition, \\(wlp(C,Q)\\).
-
-For terminating mathematical assignments, they coincide.
-
-| Command       | Weakest precondition rule                                        |
-| ------------- | ---------------------------------------------------------------- |
-| `skip`        | \\(Q\\)                                                          |
-| \\(x:=E\\)    | \\(Q[E/x]\\)                                                     |
-| \\(C_1;C_2\\) | \\(wp(C_1,wp(C_2,Q))\\)                                          |
-| Conditional   | \\((B\Rightarrow wp(C_1,Q))\land(\neg B\Rightarrow wp(C_2,Q))\\) |
-
-These rules assume the expressions and guards themselves are well-defined and terminate.
-
-## **5.7 Worked example — safe financial debit**
-
-Consider:
-
-```csharp
-balance = checked(balance - amount);
-```
-
-Desired postcondition:
-
-\\[ balance'\geq0 \\]
-
-Substitute:
-
-\\[ balance-amount\geq0 \\]
-
-Rearrange:
-
-\\[ balance\geq amount \\]
-
-The financial domain additionally requires:
-
-\\[ amount>0 \\]
-
-If both variables are nonnegative `long` values and:
-
-\\[ 0\<amount\leq balance\leq long.MaxValue \\]
-
-then subtraction is representable and the resulting balance is nonnegative.
-
-Thus, the complete domain-aware precondition is:
-
-\\[ \boxed{0\<amount\leq balance\leq long.MaxValue} \\]
-
-## **5.8 Weakest preconditions and array safety**
-
-Consider:
-
-```csharp
-int value = array[index];
-```
-
-The expression is defined only when:
-
-\\[ array\neq null \\]
-
-\\[ 0\leq index\<array.Length \\]
-
-To establish:
-
-\\[ value\geq0 \\]
-
-the required precondition includes:
-
-\\[ array[index]\geq0 \\]
-
-The complete precondition is therefore:
-
-\\[ array\neq null \land 0\leq index\<n \land array[index]\geq0 \\]
-
-Formal reasoning must account for both functional requirements and expression safety.
-
-# **Section 06 — Loop invariants and iterative correctness**
-
-## **6.1 What is a loop invariant?**
-
-A loop invariant is a mathematical predicate that remains true at designated points during every iteration of a loop.
-
-Consider:
-
-```csharp
-long sum = 0;
-int i = 0;
-
-while (i < values.Length)
-{
-    sum += values[i];
-    i++;
-}
-```
-
-The important question is not merely what `sum` contains at the end.
-
-We want to describe what `sum` means at every intermediate execution state.
-
-The invariant is:
-
-\\[ I(i,sum): \quad 0\leq i\leq n \land sum=\sum\_{k=0}^{i-1}A[k] \\]
-
-In other words:
-
-> At the beginning of every iteration, `sum` equals the sum of all elements processed so far, and `i` identifies the next unprocessed element.
-
-This establishes a mathematical relationship between computational state and algorithmic progress.
-
-## **6.2 Anatomy of a loop correctness proof**
-
-Loop correctness requires initialization, maintenance and exit reasoning. Total correctness additionally requires termination.
-
-The three partial-correctness obligations are:
-
-**Initialization**
-
-\\[ P\Rightarrow I \\]
-
-More precisely, the initialization commands must establish \\(I\\) from \\(P\\).
-
-**Maintenance**
-
-\\[ \\{I\land B\\}\ C\ \\{I\\} \\]
-
-**Exit**
-
-\\[ I\land\neg B\Rightarrow Q \\]
-
-Where \\(B\\) is the loop guard and \\(C\\) is the loop body.
-
-## **6.3 Formal proof — sequential array summation**
-
-### **Specification**
-
-Precondition:
-
-\\[ A\neq null \\]
-
-Postcondition:
-
-\\[ result=\sum\_{k=0}^{n-1}A[k] \\]
-
-Frame condition:
-
-\\[ A'=A \\]
-
-### **Initialization**
-
-Initially:
-
-\\[ i=0,\qquad sum=0 \\]
-
-The empty sum is defined as zero:
-
-\\[ \sum\_{k=0}^{-1}A[k]=0 \\]
-
-Therefore, the invariant holds before the first iteration.
-
-### **Maintenance**
-
-Assume the invariant holds:
-
-\\[ sum=\sum\_{k=0}^{i-1}A[k] \\]
-
-The loop guard guarantees:
-
-\\[ i\<n \\]
-
-Therefore, accessing \\(A[i]\\) is valid.
-
-Execute:
-
-\\[ sum'=sum+A[i] \\]
-
-Substitute the invariant:
-
-\\[ sum'=\sum\_{k=0}^{i-1}A[k]+A[i] \\]
-
-\\[ sum'=\sum\_{k=0}^{i}A[k] \\]
-
-The index becomes:
-
-\\[ i'=i+1 \\]
-
-Hence:
-
-\\[ sum'=\sum\_{k=0}^{i'-1}A[k] \\]
-
-The invariant is preserved.
-
-### **Exit**
-
-At loop exit:
-
-\\[ i\geq n \\]
-
-The invariant also guarantees:
-
-\\[ i\leq n \\]
-
-Therefore:
-
-\\[ i=n \\]
-
-Substituting into the invariant:
-
-\\[ \boxed{sum=\sum\_{k=0}^{n-1}A[k]} \\]
-
-The postcondition follows.
-
-## **6.4 Interactive loop invariant execution**
-
-### **Array traversal — prefix invariant**
-
-0
-
-## **4**
-
-Next
-
-1
-
-## **-2**
-
-Waiting
-
-2
-
-## **7**
-
-Waiting
-
-3
-
-## **0**
-
-Waiting
-
-4
-
-## **3**
-
-Waiting
-
-Index i
-
-# **0**
-
-Accumulator
-
-# **0**
-
-Remaining
-
-# **5**
-
-Invariant at current loop boundary
-
-\\[ sum=\sum\_{k=0}^{0-1}A[k]=0 \\]
-
-&#x20;Invariant holds
-
-ResetPreviousNext iteration
-
-Mathematical state simulation. Green cells are processed; the blue cell is the next element.
-
-## **6.5 Worked execution trace**
+A minimum-finding algorithm returning an index of a minimum element may have several valid outputs when duplicate minimum values exist.
 
 For:
-
-\\[ A=[4,-2,7,0,3] \\]
-
-| Loop boundary | i | sum | Processed prefix | Invariant |
-| ------------- | - | --- | ---------------- | --------- |
-| 0             | 0 | 0   | []               | True      |
-| 1             | 1 | 4   | [4]              | True      |
-| 2             | 2 | 2   | [4,-2]           | True      |
-| 3             | 3 | 9   | [4,-2,7]         | True      |
-| 4             | 4 | 9   | [4,-2,7,0]       | True      |
-| 5             | 5 | 12  | [4,-2,7,0,3]     | True      |
-
-The invariant is not simply `sum >= 0`. Such a predicate would be false for many valid arrays containing negative numbers.
-
-A useful invariant must capture the algorithm's intended mathematical meaning.
-
-## **6.6 Strong versus weak invariants**
-
-Consider these candidate invariants:
-
-| Candidate                       | Assessment                                           |
-| ------------------------------- | ---------------------------------------------------- |
-| `true`                          | Always preserved, but useless for proving the result |
-| \\(i\geq0\\)                    | Useful but insufficient                              |
-| \\(0\leq i\leq n\\)             | Establishes index bounds                             |
-| \\(sum=\sum\_{k=0}^{i-1}A[k]\\) | Captures accumulated result                          |
-| Both bounds and prefix sum      | Sufficient for the correctness proof                 |
-
-An invariant must be strong enough to derive the postcondition at loop exit, but weak enough to be established initially and preserved by every iteration.
-
-## **6.7 Loop invariants versus representation invariants**
-
-| Loop invariant                       | Representation invariant             |
-| ------------------------------------ | ------------------------------------ |
-| Describes algorithmic progress       | Describes valid data structure state |
-| Holds at specified loop boundaries   | Holds at required object boundaries  |
-| Often depends on iteration variables | Depends on object representation     |
-| Usually temporary                    | Usually persists across operations   |
-| Proves algorithm correctness         | Proves representation validity       |
-
-An algorithm manipulating a data structure may need both simultaneously.
-
-For example, resizing a circular queue requires maintaining a loop invariant describing copied elements while ensuring that the final queue representation satisfies its representation invariant.
-
-# **Section 07 — Loop variants and termination proofs**
-
-## **7.1 Why invariants do not prove termination**
-
-Consider:
-
-```csharp
-int i = 0;
-
-while (i < n)
-{
-    // i never changes
-}
-```
-
-The invariant:
-
-\\[ 0\leq i\leq n \\]
-
-may remain true indefinitely.
-
-However, for positive \\(n\\), the algorithm never terminates.
-
-A loop invariant establishes preservation of correctness properties. A loop variant establishes progress toward termination.
-
-## **7.2 Loop variant**
-
-A loop variant is a measure of remaining computational work that strictly decreases in a well-founded domain.
-
-For sequential traversal:
-
-\\[ \boxed{V=n-i} \\]
-
-We must prove:
-
-\\[ V\geq0 \\]
-
-and, whenever the loop body executes:
-
-\\[ V'\<V \\]
-
-For the traversal:
-
-\\[ i'=i+1 \\]
-
-Therefore:
-
-\\[ V'=n-(i+1) \\]
-
-\\[ V'=V-1 \\]
-
-A nonnegative integer cannot decrease strictly forever.
-
-The loop terminates.
-
-## **7.3 Well-founded ordering**
-
-An ordering is well-founded when it admits no infinite descending chain.
-
-| Domain                   | Ordering               | Well-founded? |
-| ------------------------ | ---------------------- | ------------- |
-| Natural numbers          | Strict decrease        | Yes           |
-| All integers             | Strict decrease        | No            |
-| Positive real numbers    | Strict decrease        | No            |
-| Finite set cardinalities | Strict decrease        | Yes           |
-| Finite tree heights      | Strict decrease        | Yes           |
-| Natural-number tuples    | Lexicographic decrease | Yes           |
-
-For example:
-
-\\[ 1,\frac12,\frac14,\frac18,\ldots \\]
-
-is an infinite strictly decreasing sequence of positive real numbers.
-
-Therefore, demonstrating that a positive real-valued quantity decreases is not sufficient by itself to establish termination.
-
-## **7.4 Total correctness rule for loops**
-
-For a natural-number-valued variant \\(V\\), the proof obligations are:
-
-\\[ P\Rightarrow I \\]
-
-\\[ I\land B\Rightarrow V>0 \\]
-
-\\[ \\{I\land B\land V=v\\}\ C\ \\{I\land0\leq V\<v\\} \\]
-
-\\[ I\land\neg B\Rightarrow Q \\]
-
-The loop body must itself terminate.
-
-Together, these establish total correctness.
-
-## **7.5 Nested loops and lexicographic variants**
-
-Consider:
-
-```csharp
-for (int i = 0; i < rows; i++)
-{
-    for (int j = 0; j < columns; j++)
-    {
-        Process(i, j);
-    }
-}
-```
-
-A suitable lexicographic variant for the flattened control state is:
-
-\\[ V=(rows-i,\ columns-j) \\]
-
-Within an inner loop, the second component decreases.
-
-When the outer loop advances, the first component decreases, even though the inner index resets.
-
-Lexicographic comparison prioritizes the first component.
-
-For example:
-
-\\[ (3,0)>(2,5) \\]
-
-This permits termination proofs for computations in which one measure temporarily increases while a more significant measure decreases.
-
-## **7.6 Termination and complexity**
-
-A decreasing variant can sometimes establish an iteration bound.
-
+[5, 2, 7, 2]
+
+
+Both index 1 and index 3 are valid unless the specification requires the first occurrence.
+2.10 Counterexamples
+A counterexample is a valid input or execution that violates a claimed property.
+
+To disprove:
+\[
+\forall x\in D:P(x)
+\]
+
+it is sufficient to establish:
+\[
+\exists x\in D:\neg P(x)
+\]
+
+One valid counterexample can disprove a universal correctness claim.
+
+One million successful tests cannot generally prove that claim over an infinite or unexamined input domain.
+03 — Mathematical foundations
+3.1 Propositional logic
+Propositions are statements with truth values.
+Symbol	Operation	Meaning
+\(\neg P\)	Negation	Not P
+\(P\land Q\)	Conjunction	P and Q
+\(P\lor Q\)	Disjunction	P or Q
+\(P\Rightarrow Q\)	Implication	If P, then Q
+\(P\Leftrightarrow Q\)	Equivalence	P if and only if Q
+The implication truth table is particularly important in correctness reasoning.
+P	Q	\(P\Rightarrow Q\)
+True	True	True
+True	False	False
+False	True	True
+False	False	True
+An implication is false only when its premise is true and its conclusion is false.
+
+This explains why partial correctness does not automatically imply termination.
+3.2 Predicate logic and quantifiers
+A predicate is a proposition parameterized by one or more values.
+\[
+P(x)\equiv x\ge0
+\]
+
+Universal quantification:
+\[
+\forall x\in D:P(x)
+\]
+
+Existential quantification:
+\[
+\exists x\in D:P(x)
+\]
+
+For a sequence \(A\), the sortedness predicate is:
+\[
+Sorted(A)\equiv
+\forall i\in[0,n-2]:
+A[i]\le A[i+1]
+\]
+
+The duplicate predicate is:
+\[
+HasDuplicate(A)\equiv
+\exists i,j:
+0\le i<j<n
+\land A[i]=A[j]
+\]
+
+3.3 Negation of quantified properties
+De Morgan's laws extend to quantifiers:
+\[
+\neg(\forall x:P(x))
+\equiv
+\exists x:\neg P(x)
+\]
+
+\[
+\neg(\exists x:P(x))
+\equiv
+\forall x:\neg P(x)
+\]
+
+For a minimum candidate \(m\):
+\[
+\neg(\forall x\in A:m\le x)
+\]
+
+is equivalent to:
+\[
+\exists x\in A:x<m
+\]
+
+Therefore, finding any element smaller than the returned minimum disproves its lower-bound property.
+3.4 Program state
+A program state is a mapping from variables to values, together with relevant memory and external state.
+
+For the minimum algorithm:
+\[
+\sigma=(A,n,i,m)
+\]
+
+Where:
+- \(A\) is the input sequence.
+- \(n\) is its length.
+- \(i\) is the next index to process.
+- \(m\) is the current minimum.
+A statement transforms one state into another:
+\[
+\sigma\xrightarrow{C}\sigma'
+\]
+
+A program can therefore be modeled as a sequence of state transitions.
+\[
+\sigma_0\rightarrow\sigma_1
+\rightarrow\cdots\rightarrow\sigma_k
+\]
+
+Correctness reasoning establishes properties over these states and transitions.
+3.5 Hoare logic
+Hoare logic provides a formal system for reasoning about imperative programs.
+
+A Hoare triple is written:
+\[
+\{P\}\ C\ \{Q\}
+\]
+
+Where:
+- \(P\) is the precondition.
+- \(C\) is a program command.
+- \(Q\) is the postcondition.
+Under the conventional partial-correctness interpretation, if execution starts in a state satisfying \(P\) and terminates normally, the resulting state satisfies \(Q\).
+
+Example:
+\[
+\{x=5\}
+\quad x:=x+1
+\quad\{x=6\}
+\]
+
+3.6 Assignment axiom
+The assignment rule is:
+\[
+\{Q[E/x]\}
+\quad x:=E
+\quad\{Q\}
+\]
+
+The expression \(Q[E/x]\) means substituting expression \(E\) for the free occurrences of \(x\) in \(Q\).
+
+Suppose:
+x ← x + 3
+
+
+Desired postcondition:
+\[
+x\ge10
+\]
+
+Substitute \(x+3\) for \(x\):
+\[
+x+3\ge10
+\]
+
+Simplify:
+\[
+x\ge7
+\]
+
+Thus:
+\[
+\{x\ge7\}
+\quad x:=x+3
+\quad\{x\ge10\}
+\]
+
+This assumes mathematical integer arithmetic. Fixed-width integer overflow requires additional reasoning.
+3.7 Sequential composition rule
 If:
+\[
+\{P\}\ C_1\ \{R\}
+\]
 
-\\[ V_0=n \\]
-
-and each iteration decreases the variant by at least one:
-
-\\[ Iterations\leq n \\]
-
-If each iteration reduces the remaining measure by at least half:
-
-\\[ V\_{k+1}\leq\left\lfloor\frac{V_k}{2}\right\rfloor \\]
+and:
+\[
+\{R\}\ C_2\ \{Q\}
+\]
 
 then:
+\[
+\{P\}\ C_1;C_2\ \{Q\}
+\]
 
-\\[ V_k\leq\left\lfloor\frac{n}{2^k}\right\rfloor \\]
+Example:
+x ← x + 2
+x ← x × 3
 
-This leads to logarithmic iteration bounds.
 
-Termination proofs can therefore contribute directly to complexity analysis.
+Initial state:
+\[
+x=4
+\]
 
-However, the number of iterations alone does not determine total runtime. The cost of each iteration must also be considered.
+Intermediate assertion:
+\[
+x=6
+\]
 
-# **Section 08 — Recursive correctness and inductive reasoning**
+Final assertion:
+\[
+x=18
+\]
 
-## **8.1 Recursive algorithm structure**
+The intermediate assertion connects the two correctness proofs.
+3.8 Conditional rule
+For:
+IF B:
+    C1
+ELSE:
+    C2
 
-A recursive algorithm generally requires:
 
-- A base case.
-- One or more recursive cases.
-- A measure demonstrating that recursive arguments become smaller.
-- A rule for combining recursive results.
+We must establish:
+\[
+\{P\land B\}\ C_1\ \{Q\}
+\]
 
-Consider recursive summation:
+and:
+\[
+\{P\land\neg B\}\ C_2\ \{Q\}
+\]
 
-```csharp
-public static long SumRecursive(
-    int[] values,
-    int length)
-{
-    ArgumentNullException.ThrowIfNull(values);
+Then:
+\[
+\{P\}
+\quad
+IF\ B\ THEN\ C_1\ ELSE\ C_2
+\quad
+\{Q\}
+\]
 
-    if (length < 0 || length > values.Length)
-        throw new ArgumentOutOfRangeException(
-            nameof(length));
+Both possible branches must satisfy the required postcondition.
+3.9 While-loop rule
+Let \(I\) be a loop invariant and \(B\) the loop condition.
 
-    if (length == 0)
-        return 0;
+If:
+\[
+\{I\land B\}\ C\ \{I\}
+\]
 
-    return checked(
-        SumRecursive(values, length - 1)
-        + values[length - 1]);
-}
-```
+then:
+\[
+\{I\}
+\quad WHILE\ B\ DO\ C
+\quad
+\{I\land\neg B\}
+\]
 
-The mathematical specification is:
+This is a partial-correctness rule.
 
-\\[ Sum(A,n)=\sum\_{i=0}^{n-1}A[i] \\]
+To establish total correctness, we additionally need a termination argument.
+3.10 Rule of consequence
+Suppose:
+\[
+P'\Rightarrow P
+\]
 
-## **8.2 Recursive execution architecture**
+\[
+\{P\}\ C\ \{Q\}
+\]
 
-Recursive summation of [1,2,3,4]. Each call reduces the remaining length.
+\[
+Q\Rightarrow Q'
+\]
 
-## **8.3 Formal recursive correctness proof**
+Then:
+\[
+\{P'\}\ C\ \{Q'\}
+\]
 
-Define:
+This allows a stronger precondition or weaker postcondition to be used when composing proofs.
+3.11 Weakest preconditions
+The weakest precondition \(wp(C,Q)\) describes the largest set of initial states from which command \(C\) is guaranteed to terminate successfully in a state satisfying \(Q\).
 
-\\[ P(n): Sum(A,n)=\sum\_{i=0}^{n-1}A[i] \\]
+For a simple assignment:
+\[
+wp(x:=E,Q)=Q[E/x]
+\]
+
+For sequential commands:
+\[
+wp(C_1;C_2,Q)
+=
+wp(C_1,wp(C_2,Q))
+\]
+
+Consider:
+x ← x + 2
+x ← x × 3
+
+
+Desired postcondition:
+\[
+x\ge30
+\]
+
+Work backward through the second statement:
+\[
+3x\ge30
+\]
+
+\[
+x\ge10
+\]
+
+Now work backward through the first statement:
+\[
+x+2\ge10
+\]
+
+\[
+x\ge8
+\]
+
+Therefore:
+\[
+wp(C,x\ge30)=x\ge8
+\]
+
+Weakest liberal preconditions, commonly denoted \(wlp\), concern partial correctness without requiring termination.
+3.12 Interactive weakest-precondition derivation
+Backward program reasoning
+Addition constant: 2
+Positive multiplier: 3
+
+Required final lower bound: 30Required postcondition\(x\ge 30\)x ← x × 3
+\(x\ge 10\)x ← x + 2
+Weakest integer precondition\(x\ge 8\)
+
+Test initial value: 8\(8\rightarrow 10\rightarrow 30\)Postcondition holds
+
+Assumes mathematical integers and a positive multiplier.
+3.13 Frame conditions
+A frame condition specifies which parts of the state may change and which must remain unchanged.
+
+For a read-only minimum-finding algorithm:
+\[
+A'=A
+\]
+
+The input sequence must remain unchanged.
+
+For an account transfer between accounts \(a\) and \(b\):
+\[
+\forall k\notin\{a,b\}:
+Balance'(k)=Balance(k)
+\]
+
+A conservation invariant alone is insufficient. The algorithm must also preserve unrelated account balances.
+3.14 Mathematical induction
+To prove property \(P(n)\) for every natural number \(n\):
+
+Base case:
+\[
+P(0)
+\]
+
+Inductive step:
+\[
+\forall k\ge0:
+P(k)\Rightarrow P(k+1)
+\]
+
+Conclusion:
+\[
+\forall n\ge0:P(n)
+\]
+
+Loop invariant proofs use a similar structure.
+
+The base case establishes the invariant before the first iteration.
+
+The inductive step establishes that each valid iteration preserves it.
+3.15 Worked induction proof
+Prove:
+\[
+\sum_{i=1}^{n}i=\frac{n(n+1)}2
+\]
+
+Base case \(n=0\):
+\[
+0=\frac{0(1)}2
+\]
+
+Assume:
+\[
+\sum_{i=1}^{k}i=\frac{k(k+1)}2
+\]
+
+Then:
+\[
+\sum_{i=1}^{k+1}i
+=
+\frac{k(k+1)}2+(k+1)
+\]
+
+\[
+=
+\frac{(k+1)(k+2)}2
+\]
+
+This establishes the formula for \(k+1\).
+
+Therefore, it holds for every natural number \(n\).
+3.16 Structural induction
+Structural induction proves properties of recursively defined objects, such as trees, lists and expressions.
+
+Consider a binary tree defined as:
+\[
+Tree=Empty\mid Node(Tree,Value,Tree)
+\]
+
+Define its size:
+\[
+Size(Empty)=0
+\]
+
+\[
+Size(Node(L,v,R))
+=
+1+Size(L)+Size(R)
+\]
+
+To prove a recursive traversal visits exactly Size(Tree) nodes:
+- Base case: an empty tree visits zero nodes.
+- Inductive hypothesis: the traversal visits exactly the correct number of nodes in each subtree.
+- Inductive step: visiting the left subtree, root and right subtree visits \(Size(L)+1+Size(R)\) nodes.
+This assumes a finite, acyclic tree with disjoint subtrees.
+
+Structural induction will become especially important when studying recursive algorithms, trees and graph representations.
+3.17 Well-ordering principle
+Every nonempty subset of the natural numbers has a least element.
+
+Consequently, an infinite strictly decreasing sequence of natural numbers cannot exist.
+\[
+v_0>v_1>v_2>\cdots
+\]
+
+If every loop iteration strictly decreases a nonnegative integer, the loop cannot continue indefinitely.
+3.18 Well-founded relations
+A relation \(\prec\) is well-founded if every nonempty subset has a minimal element.
+
+In the usual program-termination setting, this rules out infinite descending chains.
+
+Examples of useful ranking domains include:
+Domain	Example ranking
+Natural numbers	Remaining elements
+Finite sets ordered by strict inclusion	Unprocessed vertices
+Lexicographic natural-number tuples	Nested loop progress
+Finite tree structures	Remaining subtree size
+A termination proof does not necessarily require a single integer counter.
+
+For nested computations, a lexicographic pair may be more natural.
+3.19 Ranking functions
+A ranking function maps a program state to a well-founded domain.
+\[
+V:\Sigma\rightarrow\mathbb N
+\]
+
+A sufficient termination argument for a loop establishes:
+\[
+I\land B\Rightarrow V\ge0
+\]
+
+and:
+\[
+V(\sigma')<V(\sigma)
+\]
+
+for every completed loop-body transition.
+
+The body itself must also terminate.
+
+For the minimum-finding algorithm:
+\[
+V=n-i
+\]
+
+Each iteration increments \(i\), so:
+\[
+V'=n-(i+1)=V-1
+\]
+
+The remaining work decreases strictly until the loop exits.
+3.20 Safety and liveness
+Safety describes properties stating that something bad never happens.
+
+Liveness describes properties stating that something desirable eventually happens.
+System	Safety	Liveness
+Banking ledger	Internal transfers conserve funds	Accepted transfers eventually reach a terminal outcome
+Queue	No item is removed from an empty queue successfully	Eligible queued items eventually receive service
+Lock manager	Incompatible exclusive ownership is prevented	Waiting transactions eventually progress under stated conditions
+Algorithm	No invalid memory access	Computation eventually terminates
+Liveness often requires environmental assumptions, such as fair scheduling, available resources or eventual communication.
+
+A system can satisfy safety while making no progress.
+04 — Internal architecture and memory layout
+For this theory-focused lesson, the relevant architecture is the program state and its transitions, rather than a particular physical data structure.
+4.1 Minimum-finding algorithm state
+Consider:
+A = [8, 3, 6, 2, 5]
+
+
+The algorithm maintains:
+n = 5
+i = next unprocessed index
+m = minimum of processed prefix
+
+
+At an intermediate state:
+i = 3
+m = 3
+
+
+The input array is not modified.
+
+Only the local variables i and m change.
+4.2 Loop invariant as a state predicate
+The invariant is:
+\[
+I(A,i,m)\equiv
+1\le i\le n
+\land
+m\in A[0:i]
+\land
+\forall j<i:m\le A[j]
+\]
+
+Here, \(A[0:i]\) denotes the half-open prefix containing indices \(0\) through \(i-1\).
+
+The invariant captures three independent requirements:
+Component	Purpose
+Index bounds	Establishes valid processing progress
+Membership	Prevents invented minimum values
+Lower-bound property	Establishes correctness over processed elements
+4.3 Valid and invalid program states
+For:
+A = [8, 3, 6, 2, 5]
+
+
+i	m	Valid invariant?	Reason
+1	8	Yes	Minimum of [8]
+2	3	Yes	Minimum of [8,3]
+3	3	Yes	Minimum of [8,3,6]
+3	6	No	Processed element 3 is smaller
+3	0	No	0 is not in the processed prefix
+4	2	Yes	Minimum of [8,3,6,2]
+6	2	No	Index exceeds length
+An invariant characterizes the valid states at the chosen observation points.
+4.4 State-transition architecture
+Each transition preserves the invariant while reducing the remaining work.
+4.5 Runtime representation considerations
+In C#:
+int[] values;
+int index;
+int minimum;
+
+
+The array contains fixed-width Int32 elements.
+
+In Python:
+values: list[int]
+index: int
+minimum: int
+
+
+A CPython list stores references to Python objects, and Python integers support arbitrary precision.
+
+These runtime differences affect memory consumption and operation costs.
+
+They do not change the mathematical minimum-finding invariant, provided the input values have a consistent total ordering.
+05 — Algorithm mechanics and execution diagrams
+5.1 Designing a correct minimum-finding algorithm
+Before writing code, establish the specification.
+
+Input: A nonempty, finite sequence of integers.
+
+Output: The smallest integer appearing in the sequence.
+
+Restrictions: The input must not be modified.
+
+Failure behavior: Reject an empty input.
+
+Computational assumption: The input remains stable during execution.
+
+From this specification, we derive the algorithm:
+FIND-MINIMUM(A)
+
+    n ← LENGTH(A)
+
+    IF n = 0:
+        RAISE InvalidInput
+
+    minimum ← A[0]
+
+    index ← 1
+
+    WHILE index < n:
+
+        IF A[index] < minimum:
+
+            minimum ← A[index]
+
+        index ← index + 1
+
+    RETURN minimum
+
+
+The important design decision is initializing minimum using an actual element from the input.
+
+This establishes the membership property immediately.
+5.2 Control-flow graph
+The loop invariant must hold whenever execution reaches the loop-condition evaluation.
+5.3 Initialization, maintenance and termination
+The standard invariant-proof methodology consists of three correctness obligations and one additional termination obligation.
+Initialization
+
+Establish that the invariant holds before the first iteration.
+\(P\Rightarrow I_{initial}\)
+
+Maintenance
+
+Show that executing the loop body preserves the invariant.
+\(\{I\land B\}\ C\ \{I\}\)
+
+Exit correctness
+
+Combine the invariant with the false loop condition to establish the postcondition.
+\(I\land\neg B\Rightarrow Q\)
+
+Termination
+
+Establish that the loop cannot execute indefinitely.
+\(0\le V' < V\)
+
+
+The first three obligations establish partial correctness. The final obligation establishes termination.
+
+Together, they establish total correctness.
+5.4 Interactive execution simulator
+Minimum-finding invariant simulator
+Mixed valuesIndex i1
+
+Minimum m8
+
+Variant n − i4
+
+
+Loop invariant
+Holds
+
+\(m=\min(8)=8\)Next comparison: 3 against 8. Update the minimum.
+
+ PreviousNext iteration Reset
+
+Observe that the minimum can change several times or never change at all.
+
+The invariant holds in either case.
+
+The termination argument depends on the index progressing, not on the minimum decreasing.
+06 — Step-by-step worked examples
+6.1 Typical mixed input
+Consider:
+\[
+A=\langle8,3,6,2,5\rangle
+\]
+
+Initialization:
+\[
+m=8,\quad i=1,\quad n=5
+\]
+
+Iteration	Compared value	Old minimum	New minimum	New i	Variant \(n-i\)
+Initial	—	—	8	1	4
+1	3	8	3	2	3
+2	6	3	3	3	2
+3	2	3	2	4	1
+4	5	2	2	5	0
+Final result:
+\[
+m=2
+\]
+
+Total element comparisons:
+\[
+n-1=4
+\]
+
+Total minimum updates after initialization:
+\[
+2
+\]
+
+6.2 Ascending input
+[1, 2, 3, 4, 5]
+
+
+Processed prefix	Minimum
+[1]	1
+[1,2]	1
+[1,2,3]	1
+[1,2,3,4]	1
+[1,2,3,4,5]	1
+The algorithm performs four comparisons but no minimum updates after initialization.
+6.3 Descending input
+[5, 4, 3, 2, 1]
+
+
+Processed prefix	Minimum
+[5]	5
+[5,4]	4
+[5,4,3]	3
+[5,4,3,2]	2
+[5,4,3,2,1]	1
+The algorithm performs four comparisons and four minimum updates.
+
+The comparison count is unchanged, but the number of assignments differs.
+6.4 Duplicate minimum values
+[7, 2, 5, 2, 9]
+
+
+The minimum value is 2.
+
+If we also return its index, the specification must define whether the first or last minimum is required.
+
+Using:
+if values[i] < values[best_index]:
+    best_index = i
+
+
+preserves the first minimum.
+
+Using:
+if values[i] <= values[best_index]:
+    best_index = i
+
+
+preserves the last minimum.
+Comparison operator	Returned minimum index
+Strictly smaller <	1
+Smaller or equal <=	3
+Both algorithms return the correct minimum value. They implement different index-selection contracts.
+6.5 Single-element input
+[42]
+
+
+Initialization:
+\[
+m=42,\quad i=1,\quad n=1
+\]
+
+The loop condition is immediately false.
+
+The algorithm returns 42 without performing any element comparisons.
+
+The invariant is established during initialization, and the postcondition follows immediately.
+6.6 Empty input
+[]
+
+
+There is no minimum element belonging to the empty sequence.
+
+The expression:
+\[
+\min(\emptyset)
+\]
+
+is undefined under our ordinary minimum-element contract.
+
+The implementation must reject the input before attempting to access index zero.
+
+Returning zero would introduce an undocumented result that is not a member of the input.
+6.7 Counterexample: incorrect initialization
+def incorrect_minimum(values):
+
+    minimum = 0
+
+    for value in values:
+
+        if value < minimum:
+            minimum = value
+
+    return minimum
+
+
+For:
+[5, 8, 2]
+
+
+The trace is:
+Processed value	Minimum
+Initial	0
+5	0
+8	0
+2	0
+The returned value satisfies:
+\[
+0\le5,\quad0\le8,\quad0\le2
+\]
+
+But:
+\[
+0\notin A
+\]
+
+The membership component of the postcondition fails.
+6.8 Counterexample: off-by-one boundary
+def incorrect_minimum(values):
+
+    minimum = values[0]
+
+    for i in range(1, len(values) - 1):
+
+        if values[i] < minimum:
+            minimum = values[i]
+
+    return minimum
+
+
+For:
+[8, 6, 1]
+
+
+Only index 1 is examined.
+
+The algorithm returns 6 rather than 1.
+
+The invariant may correctly describe the processed prefix, but the algorithm exits before processing the entire input.
+
+This is an example of an incorrect exit condition rather than incorrect maintenance.
+6.9 Counterexample: missing progress
+def incorrect_minimum(values):
+
+    minimum = values[0]
+    i = 1
+
+    while i < len(values):
+
+        if values[i] < minimum:
+
+            minimum = values[i]
+            i += 1
+
+    return minimum
+
+
+For:
+[1, 2]
+
+
+The condition:
+2 < 1
+
+
+is false.
+
+The index never advances.
+
+The state repeats indefinitely:
+\[
+(i,m)=(1,1)
+\]
+
+The ranking function does not decrease.
+
+This algorithm may preserve its loop invariant while violating total correctness.
+6.10 Comparing failure categories
+Defect	Failed proof obligation
+Initialize minimum to zero	Initialization
+Incorrect comparison operator	Maintenance
+Skip the last element	Exit correctness
+Increment only when minimum changes	Termination
+Access index zero on empty input	Precondition handling
+Modify the input unexpectedly	Frame condition
+Return last duplicate when first is required	Tie-breaking postcondition
+This classification helps identify where to investigate a correctness defect.
+07 — Correctness proofs and invariants
+7.1 Formal specification
+Let:
+\[
+A=\langle a_0,a_1,\ldots,a_{n-1}\rangle
+\]
+
+with:
+\[
+n\ge1
+\]
+
+Assume the elements belong to a totally ordered domain and the sequence is not modified during execution.
+
+Precondition:
+\[
+P\equiv n=|A|\land n\ge1
+\]
+
+Postcondition:
+\[
+Q\equiv
+m\in A
+\land
+\forall j\in[0,n-1]:m\le a_j
+\]
+
+Frame condition:
+\[
+A'=A
+\]
+
+7.2 Define the loop invariant
+At the beginning of each iteration:
+\[
+I\equiv
+1\le i\le n
+\land
+m\in A[0:i]
+\land
+\forall j\in[0,i-1]:m\le a_j
+\]
+
+Equivalently:
+\[
+I\equiv
+1\le i\le n
+\land
+m=\min(A[0:i])
+\]
+
+The expanded form is useful because it exposes membership and ordering as independent proof obligations.
+7.3 Initialization proof
+The algorithm initializes:
+\[
+i=1,\quad m=a_0
+\]
+
+Because \(n\ge1\):
+\[
+1\le i\le n
+\]
+
+The processed prefix contains exactly one element:
+\[
+A[0:1]=\langle a_0\rangle
+\]
+
+Therefore:
+\[
+m=a_0\in A[0:1]
+\]
+
+Also:
+\[
+m\le a_0
+\]
+
+because \(m=a_0\).
+
+Thus:
+\[
+P\Rightarrow I
+\]
+
+The invariant holds before the first iteration.
+7.4 Maintenance proof
+Assume the invariant holds at the start of an iteration and the loop condition is true:
+\[
+I\land i<n
+\]
+
+The algorithm examines \(a_i\).
+
+There are two possible cases.
+
+Case 1 — The new element is smaller than the current minimum
+\[
+a_i<m
+\]
+
+The algorithm assigns:
+\[
+m'=a_i
+\]
+
+From the old invariant:
+\[
+\forall j<i:m\le a_j
+\]
+
+By transitivity:
+\[
+m'=a_i<m\le a_j
+\]
+
+Therefore:
+\[
+\forall j<i:m'\le a_j
+\]
+
+The new minimum also satisfies:
+\[
+m'\le a_i
+\]
+
+because \(m'=a_i\).
+
+Furthermore:
+\[
+m'\in A[0:i+1]
+\]
+
+Hence the new minimum is a member and lower bound of the extended prefix.
+
+Case 2 — The new element is not smaller
+\[
+a_i\ge m
+\]
+
+The algorithm leaves the minimum unchanged:
+\[
+m'=m
+\]
+
+The old invariant guarantees:
+\[
+\forall j<i:m'\le a_j
+\]
+
+The branch condition guarantees:
+\[
+m'\le a_i
+\]
+
+The old minimum remains a member of the extended prefix.
+
+Therefore:
+\[
+m'=\min(A[0:i+1])
+\]
+
+In both cases, the algorithm increments:
+\[
+i'=i+1
+\]
+
+Since \(i<n\):
+\[
+1\le i'\le n
+\]
+
+Consequently:
+\[
+I(A,i',m')
+\]
+
+The invariant is preserved.
+7.5 Exit correctness proof
+When the loop terminates, its condition is false:
+\[
+\neg(i<n)
+\]
+
+Therefore:
+\[
+i\ge n
+\]
+
+The invariant guarantees:
+\[
+i\le n
+\]
+
+Combining these gives:
+\[
+i=n
+\]
+
+Substitute this into the invariant:
+\[
+m=\min(A[0:n])
+\]
+
+Since:
+\[
+A[0:n]=A
+\]
+
+we obtain:
+\[
+m=\min(A)
+\]
+
+Thus:
+\[
+I\land\neg B\Rightarrow Q
+\]
+
+Partial correctness is established.
+7.6 Termination proof
+Define the ranking function:
+\[
+V=n-i
+\]
+
+At loop entry:
+\[
+1\le i\le n
+\]
+
+Therefore:
+\[
+V\ge0
+\]
+
+Whenever the loop body executes:
+\[
+i<n
+\]
+
+so:
+\[
+V>0
+\]
+
+After the body:
+\[
+i'=i+1
+\]
+
+Consequently:
+\[
+V'=n-i'
+\]
+
+\[
+=n-i-1
+\]
+
+\[
+=V-1
+\]
+
+Thus:
+\[
+0\le V'<V
+\]
+
+Because natural numbers do not admit infinite strictly decreasing chains, the loop must terminate.
+
+The loop body contains only terminating comparisons, assignments and index arithmetic under the stated model.
+7.7 Frame-condition proof
+The algorithm reads array elements but never assigns to them.
+
+Its mutation set is:
+\[
+Modifies=\{i,m\}
+\]
+
+The input sequence is outside this mutation set.
+
+Therefore:
+\[
+A'=A
+\]
+
+This assumes no concurrent mutation by another execution context.
+7.8 Total correctness theorem
+We have established:
+\[
+P\Rightarrow I_{initial}
+\]
+
+\[
+\{I\land B\}\ C\ \{I\}
+\]
+
+\[
+I\land\neg B\Rightarrow Q
+\]
+
+and:
+\[
+V\in\mathbb N\land V'<V
+\]
+
+Therefore, the minimum-finding algorithm terminates and returns the minimum element for every valid finite input.
+
+This is a mathematical proof of the stated algorithm under the specified assumptions.
+
+It is not merely an inference from test results.
+7.9 Proving the first-minimum-index variant
+Suppose the algorithm returns index \(b\), rather than the minimum value.
+
+A stronger invariant is required:
+\[
+0\le b<i\le n
+\]
+
+\[
+\forall j<i:A[b]\le A[j]
+\]
+
+\[
+\forall j<b:A[j]>A[b]
+\]
+
+The final component establishes that no earlier index contains an equal minimum.
+
+If the algorithm updates \(b\) only when a strictly smaller value is encountered, this property is preserved.
+
+At termination:
+\[
+b=\min\left(
+\arg\min_{0\le j<n}A[j]
+\right)
+\]
+
+The algorithm returns the earliest occurrence of the minimum.
+7.10 Strong versus weak invariants
+Consider three candidate invariants:
+Invariant	Assessment
+\(i\ge0\)	Too weak to establish minimum correctness
+\(m\in A[0:i]\)	Establishes membership but not minimality
+\(m=\min(A[0:i])\land1\le i\le n\)	Sufficient for the proof
+A useful invariant must be:
+- Established by initialization.
+- Preserved by every valid iteration.
+- Strong enough to imply the postcondition when the loop exits.
+An invariant that is true but insufficient for the final proof must be strengthened.
+7.11 Invariant discovery from the postcondition
+A practical derivation technique is to generalize the final postcondition.
+
+Desired final property:
+\[
+m=\min(A[0:n])
+\]
+
+Replace the completed input boundary \(n\) with the progress variable \(i\):
+\[
+m=\min(A[0:i])
+\]
+
+Add the necessary boundary constraints:
+\[
+1\le i\le n
+\]
+
+The resulting invariant expresses partial progress toward the final result.
+
+This technique is widely applicable to searching, counting, accumulation, sorting and partitioning algorithms.
+7.12 Recursive minimum and structural induction
+Consider a recursively defined nonempty sequence:
+\[
+Min(\langle x\rangle)=x
+\]
+
+\[
+Min(\langle x\rangle\mathbin{\|}R)
+=
+\min(x,Min(R))
+\]
+
+where \(R\) is nonempty in the recursive case.
 
 Base case:
 
-\\[ Sum(A,0)=0 \\]
-
-The empty sum is zero, so \\(P(0)\\) holds.
+A sequence of length one has its only element as its minimum.
 
 Inductive hypothesis:
 
-\\[ Sum(A,k)=\sum\_{i=0}^{k-1}A[i] \\]
+Assume the recursive call correctly returns the minimum of the shorter sequence \(R\).
 
 Inductive step:
 
-\\[ Sum(A,k+1)=Sum(A,k)+A[k] \\]
+The smaller of \(x\) and \(Min(R)\) is a member of the original sequence and no greater than any element in it.
 
-Substituting the hypothesis:
+Termination:
 
-\\[ Sum(A,k+1)= \sum\_{i=0}^{k-1}A[i]+A[k] \\]
+The recursive argument decreases in length by one.
 
-\\[ =\sum\_{i=0}^{k}A[i] \\]
+The recursive algorithm is therefore totally correct under a model allowing the required recursion depth.
 
-Therefore, \\(P(k+1)\\) holds.
+In actual C# and Python runtimes, finite call-stack limits must also be considered.
+08 — Time and space complexity
+8.1 Exact comparison count
+For an input containing \(n\ge1\) elements:
+- Initialization examines the first element.
+- Each remaining element is compared once with the current minimum.
+Therefore:
+\[
+C(n)=n-1
+\]
 
-Termination follows because the argument decreases from \\(n\\) to zero.
+This is an exact comparison count, not merely an asymptotic estimate.
+8.2 Time complexity
+Under the unit-cost RAM model:
+\[
+T(n)=c_0+c_1(n-1)+c_2u
+\]
 
-## **8.4 Recursive complexity**
+Where:
+- \(c_0\): initialization and final-return cost.
+- \(c_1\): per-iteration overhead and comparison cost.
+- \(c_2\): additional minimum-update cost.
+- \(u\): number of successful minimum updates.
+Since:
+\[
+0\le u\le n-1
+\]
 
-The recurrence is:
+we obtain:
+\[
+T(n)=\Theta(n)
+\]
 
-\\[ T(n)=T(n-1)+\Theta(1) \\]
+Input distribution	Comparisons	Minimum updates
+Ascending	\(n-1\)	0
+Descending	\(n-1\)	\(n-1\)
+All equal	\(n-1\)	0
+Arbitrary	\(n-1\)	Between 0 and \(n-1\)
+Best-case and worst-case time complexity are both linear.
+8.3 Expected number of minimum updates
+Assume the input consists of \(n\) distinct values arranged in a uniformly random permutation.
 
-Expanding:
+The probability that the \(k\)-th element is smaller than every preceding element is:
+\[
+Pr(Update_k)=\frac1k
+\]
 
-\\[ T(n)=T(n-2)+2\Theta(1) \\]
+Define an indicator variable:
+\[
+X_k=
+\begin{cases}
+1,&\text{if element }k\text{ establishes a new minimum}\\
+0,&\text{otherwise}
+\end{cases}
+\]
 
-Eventually:
+The expected number of updates after initialization is:
+\[
+E[U_n]
+=
+\sum_{k=2}^{n}E[X_k]
+\]
 
-\\[ T(n)=T(0)+n\Theta(1) \\]
-
-Thus:
-
-\\[ T(n)=\Theta(n) \\]
-
-Auxiliary call-stack space:
-
-\\[ S(n)=\Theta(n) \\]
-
-The iterative equivalent uses constant auxiliary space.
-
-## **8.5 Mathematical termination versus runtime completion**
-
-The recursive algorithm terminates in the abstract computational model.
-
-Nevertheless, the C# implementation may exhaust the available call stack for a sufficiently large input.
-
-| Mathematical model                    | Concrete .NET execution                                 |
-| ------------------------------------- | ------------------------------------------------------- |
-| Unbounded recursion resources assumed | Finite thread stack                                     |
-| Exact arithmetic                      | Fixed-width integer arithmetic                          |
-| Valid memory assumed                  | Allocation and runtime failures possible                |
-| Recursive termination proved          | Successful completion additionally depends on resources |
-
-The mathematical proof is not a guarantee against `StackOverflowException` or environmental failure.
-
-For large sequential workloads, an iterative implementation is generally more appropriate.
-
-# **Section 09 — Data refinement and ADT correctness**
-
-Lesson 004 introduced the abstraction function and representation invariant. We now use them to construct formal correctness arguments.
-
-## **9.1 The data refinement diagram**
-
-Let:
-
-\\[ AF:R\_{\text{valid}}\rightarrow A \\]
-
-For a concrete operation producing new state \\(r'\\) and output \\(y\\), correctness requires:
-
-\\[ RI(r') \\]
-
-and:
-
-\\[ (AF(r'),y)=op_A(AF(r),x) \\]
-
-This formulation verifies both the abstract state transition and the returned result.
-
-## **9.2 Formal proof — array stack push**
-
-Concrete representation:
-
-\\[ r=(buffer,count) \\]
-
-Representation invariant:
-
-\\[ 0\leq count\leq capacity \\]
-
-Abstraction function:
-
-\\[ AF(r)=buffer[0:count] \\]
-
-Abstract push:
-
-\\[ push(S,x)=S\mathbin{\\|}[x] \\]
-
-Where \\(\\|\\) denotes sequence concatenation.
-
-Concrete operation:
-
-```csharp
-if (_count == _buffer.Length)
-    Grow();
-
-_buffer[_count] = value;
-_count++;
-```
-
-### **Case A — sufficient capacity**
-
-The old count is \\(n\\).
-
-After the write:
-
-\\[ buffer'[n]=x \\]
-
-After increment:
-
-\\[ count'=n+1 \\]
-
-The abstraction function becomes:
-
-\\[ AF(r')=buffer'[0:n+1] \\]
-
-Since the previous occupied prefix is unchanged:
-
-\\[ AF(r')=AF(r)\mathbin{\\|}[x] \\]
-
-The abstract push specification is satisfied.
-
-### **Case B — insufficient capacity**
-
-The resize operation copies every occupied element to the same logical position.
+By linearity of expectation:
+\[
+E[U_n]
+=
+\sum_{k=2}^{n}\frac1k
+\]
 
 Therefore:
-
-\\[ AF(r\_{\text{resized}})=AF(r) \\]
-
-After resizing, Case A applies.
-
-Thus, push is correct in both cases, assuming successful allocation and copying.
-
-## **9.3 Formal proof — array stack pop**
-
-Precondition:
-
-\\[ count>0 \\]
-
-Abstract state:
-
-\\[ S=[s_0,\ldots,s\_{n-1}] \\]
-
-Concrete implementation:
-
-```csharp
-_count--;
-
-T value = _buffer[_count];
-
-_buffer[_count] = default!;
-
-return value;
-```
-
-After decrement:
-
-\\[ count'=n-1 \\]
-
-Returned value:
-
-\\[ result=buffer[n-1]=s\_{n-1} \\]
-
-New abstract state:
-
-\\[ AF(r')=[s_0,\ldots,s\_{n-2}] \\]
-
-Therefore:
-
-\\[ \boxed{pop(S)= ([s_0,\ldots,s\_{n-2}],s\_{n-1})} \\]
-
-Clearing the unused slot does not change the abstract stack.
-
-It can, however, affect garbage-collection behavior by releasing a retained reference.
-
-## **9.4 Formal proof — circular queue enqueue**
-
-Concrete representation:
-
-\\[ r=(buffer,head,count,C) \\]
-
-Abstraction function:
-
-\\[ AF(r)\_i=buffer[(head+i)\bmod C] \\]
-
-For:
-
-\\[ 0\leq i\<count \\]
-
-The insertion index is:
-
-\\[ tail=(head+count)\bmod C \\]
-
-When:
-
-\\[ count\<C \\]
-
-the tail is not occupied by any logical queue element.
-
-Suppose otherwise:
-
-\\[ (head+count)\bmod C=(head+i)\bmod C \\]
-
-for some \\(0\leq i\<count\\).
-
-Then:
-
-\\[ count-i\equiv0\pmod C \\]
-
-But:
-
-\\[ 0\<count-i\<C \\]
-
-No positive integer strictly smaller than \\(C\\) is divisible by \\(C\\).
-
-Contradiction.
-
-Therefore, the insertion slot is free.
-
-Writing the new value and increasing the count establishes:
-
-\\[ AF(r')=AF(r)\mathbin{\\|}[x] \\]
-
-## **9.5 Formal proof — circular queue dequeue**
-
-Suppose:
-
-\\[ Q=[q_0,q_1,\ldots,q\_{n-1}] \\]
-
-The implementation reads:
-
-\\[ result=buffer[head]=q_0 \\]
-
-Then updates:
-
-\\[ head'=(head+1)\bmod C \\]
-
-\\[ count'=n-1 \\]
-
-For every valid new logical index \\(i\\):
-
-\\[ AF(r')\_i= buffer[(head'+i)\bmod C] \\]
-
-Substituting:
-
-\\[ AF(r')\_i= buffer[(head+1+i)\bmod C] \\]
-
-Therefore:
-
-\\[ AF(r')\_i=Q\_{i+1} \\]
-
-Hence:
-
-\\[ \boxed{AF(r')=[q_1,\ldots,q\_{n-1}]} \\]
-
-The implementation preserves FIFO semantics.
-
-## **9.6 Circular queue resize loop invariant**
-
-During resizing, let `next` be the new backing array.
-
-A suitable copy-loop invariant is:
-
-\\[ 0\leq i\leq count \\]
-
-\\[ \forall k\<i,\quad next[k]=buffer[(head+k)\bmod C] \\]
-
-At termination:
-
-\\[ i=count \\]
-
-Therefore, every logical element has been copied in the correct order.
-
-Setting the new head to zero preserves the abstract queue.
-
-Old circular representation — head = 3, count = 4
-
-0
-
-30
-
-1
-
-40
-
-2
-
-—
-
-3
-
-10
-
-4
-
-20
-
-Logical copy order: index 3 → 4 → 0 → 1New representation — head = 0
-
-10
-
-0
-
-20
-
-1
-
-30
-
-2
-
-40
-
-3
-
-—
-
-4
-
-—
-
-5
-
-—
-
-6
-
-—
-
-7
-
-—
-
-8
-
-—
-
-9
-
-\\[ AF(r\_{old})=AF(r\_{new})=[10,20,30,40] \\]
-
-The resize changes the concrete representation without changing the abstract state.
-
-# **Section 10 — MiniDSA correctness infrastructure**
-
-## **10.1 Engineering extension**
-
-We will add a correctness-verification layer without changing the existing Lesson 004 ADT interfaces.
-
-The previous interfaces remain:
-
-```csharp
-IStack<T>
-IQueue<T>
-ISequence<T>
-ISetAdt<T>
-IMap<TKey, TValue>
-IRepresentationCheck
-```
-
-The new infrastructure will support:
-
-| Component                | Responsibility                                |
-| ------------------------ | --------------------------------------------- |
-| Verification context     | Runtime assertion evaluation                  |
-| Verification event       | Immutable verification evidence               |
-| Loop variant monitor     | Detect nondecreasing progress measures        |
-| Algorithm specifications | Reusable mathematical predicates              |
-| Verified algorithms      | Algorithms with optional runtime verification |
-| Counterexample generator | Deterministic failing-input discovery         |
-| Property runner          | Reproducible software property testing        |
-| Differential verifier    | Compare implementations with reference models |
-
-## **10.2 Proposed internal architecture**
-
-\#chatgpt-mermaid-\_r_29s\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_29s\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_29s\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_29s\_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-\_r_29s\_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_29s\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_29s\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_29s\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_29s\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_29s\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_29s\_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_29s\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_29s\_ p{margin:0;}#chatgpt-mermaid-\_r_29s\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_29s\_ .label text,#chatgpt-mermaid-\_r_29s\_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ .node rect,#chatgpt-mermaid-\_r_29s\_ .node circle,#chatgpt-mermaid-\_r_29s\_ .node ellipse,#chatgpt-mermaid-\_r_29s\_ .node polygon,#chatgpt-mermaid-\_r_29s\_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .rough-node .label text,#chatgpt-mermaid-\_r_29s\_ .node .label text,#chatgpt-mermaid-\_r_29s\_ .image-shape .label,#chatgpt-mermaid-\_r_29s\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_29s\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .rough-node .label,#chatgpt-mermaid-\_r_29s\_ .node .label,#chatgpt-mermaid-\_r_29s\_ .image-shape .label,#chatgpt-mermaid-\_r_29s\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_29s\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_29s\_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_29s\_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_29s\_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-\_r_29s\_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_29s\_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_29s\_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_29s\_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-\_r_29s\_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_29s\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_29s\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_29s\_ .icon-shape,#chatgpt-mermaid-\_r_29s\_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_29s\_ .icon-shape p,#chatgpt-mermaid-\_r_29s\_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-\_r_29s\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_29s\_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_29s\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_29s\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_29s\_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_29s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_29s\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_29s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_29s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_29s\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_29s\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_29s\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_29s\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_29s\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_29s\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_29s\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .node rect,#chatgpt-mermaid-\_r_29s\_ .node circle,#chatgpt-mermaid-\_r_29s\_ .node ellipse,#chatgpt-mermaid-\_r_29s\_ .node polygon,#chatgpt-mermaid-\_r_29s\_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_29s\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_29s\_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_29s\_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_29s\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_29s\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Algorithm specificationPreconditionsPostconditionsFrame conditionsLoop invariantsTermination variantsVerification contextMiniDSA algorithmsOperation counterImmutable verification eventsExisting trace bufferDeterministic generatorProperty and differentialtestsReference implementationCounterexample report
-
-## **10.3 Repository extension**
-
-```plaintext
-MiniDSA/
-├── src/MiniDSA.Core/
-│   ├── Contracts/                 # Lesson 004
-│   ├── Collections/               # Lesson 004
-│   ├── Instrumentation/           # Lesson 002
-│   ├── Generation/                # Lesson 002
-│   ├── Tracing/                   # Lesson 003
-│   ├── Verification/
-│   │   ├── VerificationKind.cs
-│   │   ├── VerificationEvent.cs
-│   │   ├── VerificationException.cs
-│   │   ├── VerificationContext.cs
-│   │   ├── LoopVariantMonitor.cs
-│   │   └── AlgorithmSpecifications.cs
-│   └── Algorithms/
-│       ├── VerifiedTraversal.cs
-│       ├── VerifiedBinarySearch.cs
-│       └── VerifiedTransfer.cs
-├── tests/MiniDSA.Tests/
-│   ├── VerificationTests.cs
-│   ├── TraversalPropertyTests.cs
-│   ├── BinarySearchPropertyTests.cs
-│   ├── AdtRefinementTests.cs
-│   └── FinancialInvariantTests.cs
-└── labs/MiniDSA.Labs/
-    ├── CounterexampleLab.cs
-    └── CorrectnessExperiments.cs
-```
-
-This is an additive source-level extension. The preceding lessons supplied inline C# code rather than a compiled repository, so the directory structure represents the intended integration.
-
-## **10.4 Verification event**
-
-`Verification/VerificationEvent.cs`
-
-```csharp
-namespace MiniDSA.Core.Verification;
-
-public enum VerificationKind
-{
-    Precondition,
-    Postcondition,
-    FrameCondition,
-    LoopInvariant,
-    RepresentationInvariant,
-    TerminationVariant
-}
-
-public readonly record struct VerificationEvent(
-    long Sequence,
-    VerificationKind Kind,
-    string Name,
-    bool Passed
-);
-```
-
-Each event contains immutable scalar data.
-
-The event does not retain references to mutable collections.
-
-## **10.5 Verification exception**
-
-```csharp
-namespace MiniDSA.Core.Verification;
-
-public sealed class VerificationException
-    : Exception
-{
-    public VerificationKind Kind { get; }
-
-    public string PredicateName { get; }
-
-    public VerificationException(
-        VerificationKind kind,
-        string predicateName)
-        : base(
-            $"{kind} failed: {predicateName}")
-    {
-        Kind = kind;
-        PredicateName = predicateName;
-    }
-}
-```
-
-The exception identifies which verification obligation failed.
-
-## **10.6 Verification context**
-
-```csharp
-using System.Collections.Immutable;
-using MiniDSA.Core.Tracing;
-
-namespace MiniDSA.Core.Verification;
-
-public sealed class VerificationContext
-{
-    private readonly TraceBuffer<VerificationEvent>
-        _events;
-
-    private long _sequence;
-
-    public bool Enabled { get; }
-
-    public VerificationContext(
-        bool enabled = true,
-        int maxEvents = 100_000)
-    {
-        Enabled = enabled;
-
-        _events =
-            new TraceBuffer<VerificationEvent>(
-                maxEvents);
-    }
-
-    public ImmutableArray<VerificationEvent>
-        Events => _events.Snapshot();
-
-    public long DroppedEvents =>
-        _events.DroppedEvents;
-
-    public void Check(
-        VerificationKind kind,
-        string name,
-        Func<bool> predicate)
-    {
-        if (!Enabled)
-            return;
-
-        ArgumentNullException.ThrowIfNull(predicate);
-
-        bool passed = predicate();
-
-        _events.Add(new VerificationEvent(
-            _sequence++,
-            kind,
-            name,
-            passed));
-
-        if (!passed)
-        {
-            throw new VerificationException(
-                kind,
-                name);
-        }
-    }
-
-    public void Invariant(
-        string name,
-        Func<bool> predicate)
-    {
-        Check(
-            VerificationKind.LoopInvariant,
-            name,
-            predicate);
-    }
-
-    public void Postcondition(
-        string name,
-        Func<bool> predicate)
-    {
-        Check(
-            VerificationKind.Postcondition,
-            name,
-            predicate);
-    }
-}
-```
-
-### **Why use&#x20;**`Func<bool>`**?**
-
-Consider:
-
-```csharp
-verification.Check(
-    kind,
-    name,
-    ExpensivePredicate());
-```
-
-If the predicate is evaluated before entering `Check`, disabling verification does not eliminate its computational cost.
+\[
+E[U_n]=H_n-1
+\]
+
+Where \(H_n\) is the \(n\)-th harmonic number.
 
 Using:
+\[
+H_n\approx\ln n+\gamma
+\]
 
-```csharp
-() => ExpensivePredicate()
-```
+we obtain:
+\[
+E[U_n]\approx\ln n+\gamma-1
+\]
 
-defers predicate evaluation until the verification context decides whether to execute it.
+where:
+\[
+\gamma\approx0.57721566
+\]
 
-Delegate construction and invocation may still introduce overhead.
+Element comparisonsExpected minimum updates
 
-Mandatory public argument validation must remain active even when optional diagnostics are disabled.
+03K6K9K12K101001,00010,000
 
-## **10.7 Loop variant monitor**
 
-```csharp
-namespace MiniDSA.Core.Verification;
 
-public sealed class LoopVariantMonitor
+
+
+
+
+
+
+
+
+
+
+For 10,000 distinct randomly ordered elements:
+\[
+C(n)=9,999
+\]
+
+But:
+\[
+E[U_n]\approx8.788
+\]
+
+The algorithm must still examine every element, even though the minimum is expected to change relatively few times.
+8.4 Lower-bound proof
+Can a general comparison-based algorithm find the minimum using fewer than \(n-1\) comparisons in the worst case?
+
+No.
+
+Initially, all \(n\) elements are potential minimum candidates.
+
+A comparison between two distinct elements can eliminate at most one candidate: the larger element.
+
+To identify a unique minimum among \(n\) distinct elements, the algorithm must eliminate \(n-1\) candidates.
+
+Therefore:
+\[
+C(n)\ge n-1
+\]
+
+Our algorithm achieves:
+\[
+C(n)=n-1
+\]
+
+It is comparison-optimal for the general minimum-finding problem.
+8.5 Auxiliary space complexity
+The iterative implementation stores a constant number of local variables:
+n
+i
+minimum
+
+
+Therefore:
+\[
+S_{aux}(n)=\Theta(1)
+\]
+
+The input itself requires storage proportional to its length.
+\[
+S_{input}(n)=\Theta(n)
+\]
+
+For the recursive implementation using indices rather than copied slices:
+\[
+S_{aux}(n)=\Theta(n)
+\]
+
+because of the recursive call stack.
+8.6 Complexity of executable invariant checking
+Suppose we validate the complete invariant at every iteration by scanning the processed prefix.
+
+At iteration \(i\), verification requires:
+\[
+\Theta(i)
+\]
+
+work.
+
+Total verification work:
+\[
+W(n)=\sum_{i=1}^{n}i
+\]
+
+\[
+W(n)=\frac{n(n+1)}2
+\]
+
+Therefore:
+\[
+T_{checked}(n)=\Theta(n^2)
+\]
+
+Cost of repeatedly checking a full invariant
+Input length1,000
+
+Algorithm element comparisons999
+
+Full-prefix lower-bound checks500,500
+
+
+Analytical operation counts. Membership checks, temporary allocations and interpreter overhead are additional costs.
+This illustrates an important distinction between proving an invariant mathematically and evaluating it repeatedly at runtime.
+
+The proof does not add runtime complexity to the algorithm.
+
+A full executable invariant checker can.
+8.7 Bit complexity considerations
+For C# int, comparison is a fixed-width operation.
+
+For Python integers, comparison may require inspecting multiple internal digits when values are sufficiently large.
+
+If the maximum integer bit length is \(b\), a conservative worst-case bound for the comparison work is:
+\[
+O(nb)
+\]
+
+rather than assuming every arbitrary-precision comparison is constant time.
+
+Similarly, index arithmetic may have nonconstant bit cost in an unbounded theoretical model.
+
+The conventional linear-time result assumes unit-cost operations over the relevant machine-word values.
+09 — Implementation from scratch in C#
+We will implement the minimum-finding algorithm, an executable invariant checker, a first-minimum-index algorithm and deterministic software validation.
+
+The implementation is standalone and does not depend on any previous lesson's code.
+9.1 Interface contract
+public static int FindMinimum(
+    ReadOnlySpan<int> values);
+
+
+Contract	Requirement
+Input	Read-only sequence of Int32 values
+Empty input	Throw ArgumentException
+Output	Minimum value appearing in the sequence
+Duplicate values	Supported
+Negative values	Supported
+Integer boundaries	Supported
+Input mutation	Not performed
+Time complexity	\(O(n)\)
+Auxiliary space	\(O(1)\)
+ReadOnlySpan<int> provides a read-only view over contiguous elements.
+
+It prevents mutation through that view, but does not guarantee that another reference or thread cannot modify the underlying storage.
+9.2 Complete algorithm implementation
+using System;
+
+public static class MinimumAlgorithms
 {
-    private long _previous;
-
-    private readonly VerificationContext _context;
-
-    public LoopVariantMonitor(
-        long initial,
-        VerificationContext context)
+    public static int FindMinimum(
+        ReadOnlySpan<int> values)
     {
-        ArgumentNullException.ThrowIfNull(context);
-
-        _context = context;
-        _previous = initial;
-
-        _context.Check(
-            VerificationKind.TerminationVariant,
-            "Initial variant is nonnegative",
-            () => initial >= 0);
-    }
-
-    public void Observe(long current)
-    {
-        _context.Check(
-            VerificationKind.TerminationVariant,
-            "Variant strictly decreases",
-            () => current >= 0 &&
-                  current < _previous);
-
-        _previous = current;
-    }
-}
-```
-
-This monitor detects observed violations of a selected termination measure.
-
-It does not automatically prove that every possible execution decreases the measure. It also cannot detect a loop that becomes stuck before calling `Observe`.
-
-## **10.8 Verification policy**
-
-| Check type                             | Production policy             |
-| -------------------------------------- | ----------------------------- |
-| Null argument validation               | Always enabled                |
-| Array bounds validation                | Always enabled                |
-| Financial amount validation            | Always enabled                |
-| Checked arithmetic                     | Always enabled where required |
-| Expensive loop invariant recomputation | Diagnostic                    |
-| Full input frame comparison            | Diagnostic                    |
-| Representation validation              | According to risk and cost    |
-| Immutable execution traces             | Configurable and bounded      |
-| Exhaustive finite-domain tests         | Development or CI             |
-
-Correctness-critical business guards must never depend exclusively on optional debug assertions.
-
-# **Section 11 — Verified C# algorithms**
-
-## **11.1 Reusable specification functions**
-
-`Verification/AlgorithmSpecifications.cs`
-
-```csharp
-namespace MiniDSA.Core.Verification;
-
-public static class AlgorithmSpecifications
-{
-    public static long PrefixSum(
-        int[] values,
-        int length)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-
-        if (length < 0 || length > values.Length)
-            throw new ArgumentOutOfRangeException(
-                nameof(length));
-
-        long sum = 0;
-
-        for (int i = 0; i < length; i++)
+        if (values.IsEmpty)
         {
-            sum = checked(sum + values[i]);
+            throw new ArgumentException(
+                "Input must not be empty.",
+                nameof(values));
         }
 
-        return sum;
-    }
-
-    public static long PositivePrefixSum(
-        int[] values,
-        int length)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-
-        if (length < 0 || length > values.Length)
-            throw new ArgumentOutOfRangeException(
-                nameof(length));
-
-        long sum = 0;
-
-        for (int i = 0; i < length; i++)
-        {
-            if (values[i] > 0)
-                sum = checked(sum + values[i]);
-        }
-
-        return sum;
-    }
-
-    public static bool IsSorted(int[] values)
-    {
-        ArgumentNullException.ThrowIfNull(values);
+        int minimum = values[0];
 
         for (int i = 1; i < values.Length; i++)
         {
-            if (values[i - 1] > values[i])
-                return false;
+            if (values[i] < minimum)
+            {
+                minimum = values[i];
+            }
         }
 
-        return true;
+        return minimum;
+    }
+
+    public static int FindFirstMinimumIndex(
+        ReadOnlySpan<int> values)
+    {
+        if (values.IsEmpty)
+        {
+            throw new ArgumentException(
+                "Input must not be empty.",
+                nameof(values));
+        }
+
+        int bestIndex = 0;
+
+        for (int i = 1; i < values.Length; i++)
+        {
+            if (values[i] < values[bestIndex])
+            {
+                bestIndex = i;
+            }
+        }
+
+        return bestIndex;
     }
 }
-```
 
-These functions favor specification clarity rather than sophisticated optimization.
 
-## **11.2 Invariant-aware array traversal**
+Neither algorithm uses LINQ or an equivalent standard-library minimum operation.
 
-`Algorithms/VerifiedTraversal.cs`
-
-```csharp
-using MiniDSA.Core.Instrumentation;
-using MiniDSA.Core.Verification;
-
-namespace MiniDSA.Core.Algorithms;
-
-public static class VerifiedTraversal
+The core comparison and state-transition logic is implemented explicitly.
+9.3 Executable invariant verification
+A complete invariant checker must validate:
+1. The processed-prefix boundary.
+2. Membership of the current minimum.
+3. The lower-bound property.
+public static class InvariantVerifier
 {
-    public static long Sum(
-        int[] values,
-        VerificationContext? verification = null,
-        OperationCounter? counter = null)
+    public static void VerifyMinimumInvariant(
+        ReadOnlySpan<int> values,
+        int processed,
+        int minimum)
     {
-        ArgumentNullException.ThrowIfNull(values);
-
-        int n = values.Length;
-        int i = 0;
-
-        long sum = 0;
-
-        int[]? original =
-            verification?.Enabled == true
-                ? (int[])values.Clone()
-                : null;
-
-        LoopVariantMonitor? variant =
-            verification?.Enabled == true
-                ? new LoopVariantMonitor(
-                    n, verification)
-                : null;
-
-        void CheckInvariant()
+        if (processed < 1 ||
+            processed > values.Length)
         {
-            verification?.Invariant(
-                "Valid traversal prefix",
-                () =>
-                    i >= 0 &&
-                    i <= n &&
-                    sum ==
-                    AlgorithmSpecifications
-                        .PrefixSum(values, i));
+            throw new InvalidOperationException(
+                "Processed boundary is invalid.");
         }
 
-        CheckInvariant();
+        bool foundMinimum = false;
+
+        for (int i = 0; i < processed; i++)
+        {
+            if (values[i] == minimum)
+            {
+                foundMinimum = true;
+            }
+
+            if (values[i] < minimum)
+            {
+                throw new InvalidOperationException(
+                    "Lower-bound invariant violated.");
+            }
+        }
+
+        if (!foundMinimum)
+        {
+            throw new InvalidOperationException(
+                "Membership invariant violated.");
+        }
+    }
+}
+
+
+This checker is independent of the main algorithm's minimum-update decision.
+
+It verifies the entire processed prefix.
+9.4 Instrumented algorithm
+public static class VerifiedMinimum
+{
+    public static int FindMinimum(
+        ReadOnlySpan<int> values)
+    {
+        if (values.IsEmpty)
+        {
+            throw new ArgumentException(
+                "Input must not be empty.",
+                nameof(values));
+        }
+
+        int n = values.Length;
+        int i = 1;
+        int minimum = values[0];
+
+        InvariantVerifier.VerifyMinimumInvariant(
+            values,
+            i,
+            minimum);
 
         while (i < n)
         {
-            int value = values[i];
+            int previousVariant = n - i;
 
-            counter?.Read();
-
-            sum = checked(sum + value);
+            if (values[i] < minimum)
+            {
+                minimum = values[i];
+            }
 
             i++;
 
-            variant?.Observe(n - i);
+            int currentVariant = n - i;
 
-            CheckInvariant();
-        }
-
-        verification?.Postcondition(
-            "Complete array sum",
-            () => sum ==
-                AlgorithmSpecifications
-                    .PrefixSum(values, n));
-
-        verification?.Check(
-            VerificationKind.FrameCondition,
-            "Input array unchanged",
-            () => original is not null &&
-                  values.AsSpan()
-                      .SequenceEqual(original));
-
-        return sum;
-    }
-}
-```
-
-This implementation assumes that another thread or external alias does not mutate the input during execution.
-
-The frame snapshot can detect some violations, but it is not a synchronization mechanism.
-
-## **11.3 Arithmetic correctness**
-
-Why use `long` rather than `int`?
-
-An array of `int` values may contain:
-
-\\[ int.MaxValue=2^{31}-1 \\]
-
-Summing only two such values gives:
-
-\\[ 2(2^{31}-1)=4294967294 \\]
-
-This exceeds `int.MaxValue`.
-
-For a one-dimensional `int[]` with length bounded by `int.MaxValue`, even the largest possible positive sum is bounded by:
-
-\\[ (2^{31}-1)^2 \\]
-
-\\[ =4611686014132420609 \\]
-
-This is smaller than:
-
-\\[ long.MaxValue=9223372036854775807 \\]
-
-The corresponding negative bound also fits within `long`.
-
-Therefore, `long` is sufficient for exact summation of such an `int[]`.
-
-This reasoning would not automatically apply to a `long[]`.
-
-## **11.4 Conditional accumulation**
-
-Consider the requirement:
-
-> Sum only positive transaction amounts.
-
-Specification:
-
-\\[ result=\sum\_{k=0}^{n-1} \begin{cases} A[k],&A[k]>0\\\ 0,&A[k]\leq0 \end{cases} \\]
-
-The loop invariant is:
-
-\\[ sum=\sum\_{\substack{0\leq k\<i\\\A[k]>0}}A[k] \\]
-
-C# implementation:
-
-```csharp
-public static long SumPositive(
-    int[] values,
-    VerificationContext? verification = null,
-    OperationCounter? counter = null)
-{
-    ArgumentNullException.ThrowIfNull(values);
-
-    int i = 0;
-    long sum = 0;
-
-    int[]? original =
-        verification?.Enabled == true
-            ? (int[])values.Clone()
-            : null;
-
-    void CheckInvariant()
-    {
-        verification?.Invariant(
-            "Positive prefix accumulation",
-            () =>
-                i >= 0 &&
-                i <= values.Length &&
-                sum ==
-                AlgorithmSpecifications
-                    .PositivePrefixSum(values, i));
-    }
-
-    CheckInvariant();
-
-    while (i < values.Length)
-    {
-        int value = values[i];
-
-        counter?.Read();
-
-        if (value > 0)
-            sum = checked(sum + value);
-
-        i++;
-
-        CheckInvariant();
-    }
-
-    verification?.Postcondition(
-        "All positive elements accumulated",
-        () => sum ==
-            AlgorithmSpecifications
-                .PositivePrefixSum(
-                    values,
-                    values.Length));
-
-    verification?.Check(
-        VerificationKind.FrameCondition,
-        "Input unchanged",
-        () => original is not null &&
-              values.AsSpan()
-                  .SequenceEqual(original));
-
-    return sum;
-}
-```
-
-## **11.5 Conditional accumulation correctness proof**
-
-Assume the invariant holds at iteration \\(i\\).
-
-There are two cases.
-
-### **Case A — positive element**
-
-\\[ A[i]>0 \\]
-
-The algorithm adds the current element:
-
-\\[ sum'=sum+A[i] \\]
-
-Therefore, the positive-prefix specification remains satisfied.
-
-### **Case B — nonpositive element**
-
-\\[ A[i]\leq0 \\]
-
-The accumulator remains unchanged:
-
-\\[ sum'=sum \\]
-
-Since the current element contributes zero to the specified result, the invariant remains satisfied.
-
-In both cases:
-
-\\[ i'=i+1 \\]
-
-The variant:
-
-\\[ V=n-i \\]
-
-decreases by one.
-
-Thus, the algorithm is totally correct under its stated execution assumptions.
-
-## **11.6 Worked banking accumulation**
-
-Suppose transaction amounts are:
-
-\\[ [120,-50,0,300,-20,80] \\]
-
-| Index | Amount | Include? | Positive accumulator |
-| ----- | ------ | -------- | -------------------- |
-| 0     | 120    | Yes      | 120                  |
-| 1     | -50    | No       | 120                  |
-| 2     | 0      | No       | 120                  |
-| 3     | 300    | Yes      | 420                  |
-| 4     | -20    | No       | 420                  |
-| 5     | 80     | Yes      | 500                  |
-
-The final positive accumulation is 500.
-
-The ordinary signed sum is 430.
-
-Both results are correct for their respective specifications.
-
-This illustrates why a precise problem specification must precede algorithm implementation.
-
-# **Section 12 — Binary search correctness masterclass**
-
-## **12.1 Why binary search is a valuable proof case**
-
-Binary search is conceptually simple, but incorrect implementations frequently contain:
-
-- Off-by-one errors.
-- Invalid midpoint calculations.
-- Incorrect boundary updates.
-- Nonterminating loops.
-- Incorrect duplicate handling.
-- Unspecified behavior on empty inputs.
-- Missing sortedness assumptions.
-
-We will implement the lower-bound form because its specification is particularly precise.
-
-## **12.2 Lower-bound mathematical specification**
-
-Given a nondecreasing array \\(A\\) and target \\(t\\), return an index \\(p\\) such that:
-
-\\[ 0\leq p\leq n \\]
-
-\\[ \forall i\<p,\quad A[i]\<t \\]
-
-\\[ \forall i\in[p,n),\quad A[i]\geq t \\]
-
-The returned index is the first position whose value is at least the target, or \\(n\\) if no such position exists.
-
-Examples:
-
-| Array       | Target | Lower bound |
-| ----------- | ------ | ----------- |
-| [1,3,3,3,7] | 3      | 1           |
-| [1,3,3,3,7] | 4      | 4           |
-| [1,3,3,3,7] | 8      | 5           |
-| [1,3,3,3,7] | 0      | 0           |
-| []          | 3      | 0           |
-
-## **12.3 Half-open search interval**
-
-The search maintains:
-
-\\[ [lo,hi) \\]
-
-The loop invariant is:
-
-\\[ 0\leq lo\leq hi\leq n \\]
-
-\\[ \forall i\<lo,\quad A[i]\<t \\]
-
-\\[ \forall i\geq hi,\ i\<n \Rightarrow A[i]\geq t \\]
-
-The unresolved elements lie in the interval between the established left and right partitions.
-
-The answer position lies in the inclusive boundary range \\([lo,hi]\\).
-
-## **12.4 Interactive binary search invariant simulator**
-
-### **Lower-bound binary search**
-
-Target
-
-# **9**
-
-0
-
-2
-
-1
-
-4
-
-2
-
-4
-
-3
-
-7
-
-4
-
-9
-
-mid
-
-5
-
-12
-
-6
-
-15
-
-7
-
-18
-
-8
-
-21
-
-Known less than target
-
-Unresolved
-
-Known at least target
-
-lo
-
-# **0**
-
-hi
-
-# **9**
-
-Variant hi − lo
-
-# **9**
-
-**Next state transition**\
-\\(A[4]=9\geq9\\)Set `hi` to 4.
-
-ResetBackNext iteration
-
-Each step preserves the partition invariant and strictly decreases the unresolved interval.
-
-## **12.5 C# implementation**
-
-`Algorithms/VerifiedBinarySearch.cs`
-
-```csharp
-using MiniDSA.Core.Instrumentation;
-using MiniDSA.Core.Verification;
-
-namespace MiniDSA.Core.Algorithms;
-
-public static class VerifiedBinarySearch
-{
-    public static int LowerBound(
-        int[] values,
-        int target,
-        VerificationContext? verification = null,
-        OperationCounter? counter = null)
-    {
-        ArgumentNullException.ThrowIfNull(values);
-
-        int lo = 0;
-        int hi = values.Length;
-
-        verification?.Check(
-            VerificationKind.Precondition,
-            "Input is nondecreasing",
-            () => AlgorithmSpecifications
-                .IsSorted(values));
-
-        int[]? original =
-            verification?.Enabled == true
-                ? (int[])values.Clone()
-                : null;
-
-        LoopVariantMonitor? variant =
-            verification?.Enabled == true
-                ? new LoopVariantMonitor(
-                    hi - lo, verification)
-                : null;
-
-        void CheckInvariant()
-        {
-            verification?.Invariant(
-                "Valid search interval",
-                () => PartitionInvariant(
-                    values, target, lo, hi));
-        }
-
-        CheckInvariant();
-
-        while (lo < hi)
-        {
-            int mid = lo + (hi - lo) / 2;
-
-            int value = values[mid];
-
-            counter?.Read();
-
-            if (value < target)
-                lo = mid + 1;
-            else
-                hi = mid;
-
-            variant?.Observe(hi - lo);
-
-            CheckInvariant();
-        }
-
-        verification?.Postcondition(
-            "Lower-bound partition established",
-            () => PartitionInvariant(
-                values, target, lo, lo));
-
-        verification?.Check(
-            VerificationKind.FrameCondition,
-            "Input array unchanged",
-            () => original is not null &&
-                  values.AsSpan()
-                      .SequenceEqual(original));
-
-        return lo;
-    }
-
-    private static bool PartitionInvariant(
-        int[] values,
-        int target,
-        int lo,
-        int hi)
-    {
-        if (lo < 0 ||
-            lo > hi ||
-            hi > values.Length)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < lo; i++)
-        {
-            if (values[i] >= target)
-                return false;
-        }
-
-        for (int i = hi; i < values.Length; i++)
-        {
-            if (values[i] < target)
-                return false;
-        }
-
-        return true;
-    }
-}
-```
-
-The sortedness requirement remains a caller precondition when diagnostics are disabled.
-
-Validating sortedness unconditionally would require linear time and eliminate the logarithmic end-to-end complexity of a single search.
-
-An alternative production design is to construct a validated immutable sorted collection once and perform multiple searches over it.
-
-## **12.6 Formal initialization proof**
-
-Initially:
-
-\\[ lo=0,\qquad hi=n \\]
-
-The left excluded region is empty.
-
-The right excluded region is empty.
-
-Both universal predicates hold vacuously.
-
-Therefore, the invariant holds.
-
-## **12.7 Formal maintenance proof**
-
-The midpoint is:
-
-\\[ mid=lo+\left\lfloor\frac{hi-lo}{2}\right\rfloor \\]
-
-Because:
-
-\\[ lo\<hi \\]
-
-we obtain:
-
-\\[ lo\leq mid\<hi \\]
-
-### **Case A — midpoint value is smaller than target**
-
-\\[ A[mid]\<t \\]
-
-Sortedness guarantees:
-
-\\[ \forall i\leq mid,\quad A[i]\leq A[mid]\<t \\]
-
-Therefore, setting:
-
-\\[ lo'=mid+1 \\]
-
-preserves the left partition invariant.
-
-The right partition remains unchanged.
-
-### **Case B — midpoint value is at least target**
-
-\\[ A[mid]\geq t \\]
-
-Sortedness guarantees:
-
-\\[ \forall i\geq mid,\quad A[i]\geq A[mid]\geq t \\]
-
-Therefore, setting:
-
-\\[ hi'=mid \\]
-
-preserves the right partition invariant.
-
-The left partition remains unchanged.
-
-Thus, both branches preserve the complete invariant.
-
-## **12.8 Formal termination proof**
-
-Define:
-
-\\[ V=hi-lo \\]
-
-The invariant guarantees:
-
-\\[ V\geq0 \\]
-
-When the loop executes:
-
-\\[ V>0 \\]
-
-In Case A:
-
-\\[ V'=hi-(mid+1)\<V \\]
-
-In Case B:
-
-\\[ V'=mid-lo\<V \\]
-
-In both cases:
-
-\\[ 0\leq V'\<V \\]
-
-Therefore, termination follows.
-
-## **12.9 Exit proof**
-
-At exit:
-
-\\[ lo\geq hi \\]
-
-The invariant guarantees:
-
-\\[ lo\leq hi \\]
-
-Hence:
-
-\\[ lo=hi=p \\]
-
-Substitute into the partition invariant:
-
-\\[ \forall i\<p,\quad A[i]\<t \\]
-
-\\[ \forall i\geq p,\ i\<n \Rightarrow A[i]\geq t \\]
-
-This is precisely the lower-bound specification.
-
-## **12.10 Exact search using lower bound**
-
-```csharp
-public static int FindFirst(
-    int[] values,
-    int target,
-    VerificationContext? verification = null)
-{
-    int index = VerifiedBinarySearch.LowerBound(
-        values,
-        target,
-        verification);
-
-    if (index < values.Length &&
-        values[index] == target)
-    {
-        return index;
-    }
-
-    return -1;
-}
-```
-
-This returns the first occurrence when duplicates exist.
-
-The additional equality check distinguishes a matching element from a valid insertion position.
-
-## **12.11 Midpoint overflow reasoning**
-
-An unsafe midpoint calculation is:
-
-```csharp
-int mid = (lo + hi) / 2;
-```
-
-For:
-
-\\[ lo=1,500,000,000 \\]
-
-\\[ hi=2,000,000,000 \\]
-
-the intermediate sum is:
-
-\\[ 3,500,000,000 \\]
-
-This exceeds `int.MaxValue`.
-
-The safer expression is:
-
-```csharp
-int mid = lo + (hi - lo) / 2;
-```
-
-Under the invariant:
-
-\\[ 0\leq lo\leq hi\leq int.MaxValue \\]
-
-both subtraction and final addition are representable.
-
-The mathematical invariant therefore contributes directly to machine arithmetic safety.
-
-# **Section 13 — Complexity of algorithms and verification**
-
-## **13.1 Traversal without verification**
-
-For an array of length \\(n\\), the traversal performs:
-
-\\[ n \\]
-
-element reads.
-
-Under the selected operation-counting convention:
-
-\\[ Reads(n)=n \\]
-
-Time:
-
-\\[ T(n)=\Theta(n) \\]
-
-Auxiliary space:
-
-\\[ S(n)=\Theta(1) \\]
-
-This excludes optional diagnostic snapshots and traces.
-
-## **13.2 Traversal with full invariant verification**
-
-The invariant recomputes the prefix sum after each iteration.
-
-At loop boundary \\(i\\), recomputation reads \\(i\\) elements.
-
-Total invariant reads:
-
-\\[ R(n)=\sum\_{i=0}^{n}i \\]
-
-\\[ \boxed{R(n)=\frac{n(n+1)}2} \\]
-
-The final postcondition recomputes another \\(n\\) elements.
-
-Including the main traversal:
-
-\\[ R\_{\text{total}}(n) = \frac{n(n+1)}2+2n \\]
-
-This excludes frame comparisons and snapshot copying.
-
-Therefore:
-
-\\[ T\_{\text{verified}}(n)=\Theta(n^2) \\]
-
-The mathematical algorithm remains linear. The fully instrumented diagnostic execution becomes quadratic.
-
-## **13.3 Interactive verification cost analyzer**
-
-Input elements
-
-# **1,000**
-
-Core algorithm reads
-
-# **1,000**
-
-Invariant recomputation reads
-
-# **500,500**
-
-Additional reads per core read
-
-# **501.5×**
-
-Combined selected reads
-
-# **502,500**
-
-Theoretical counts for full prefix verification and final postcondition checking. Excludes snapshot, frame-checking and trace costs.
-
-## **13.4 Binary search complexity derivation**
-
-Let the current unresolved interval length be:
-
-\\[ m=hi-lo \\]
-
-Each iteration establishes:
-
-\\[ m'\leq\left\lfloor\frac m2\right\rfloor \\]
-
-After \\(k\\) iterations:
-
-\\[ m_k\leq\left\lfloor\frac n{2^k}\right\rfloor \\]
-
-To guarantee an empty interval:
-
-\\[ 2^k>n \\]
-
-For positive \\(n\\), the maximum iteration count is:
-
-\\[ \boxed{k\_{\max}=\lfloor\log_2n\rfloor+1} \\]
-
-Equivalently, including the empty-array case:
-
-\\[ k\_{\max}=\lceil\log_2(n+1)\rceil \\]
-
-Thus:
-
-\\[ T(n)=\Theta(\log n) \\]
-
-for nonempty arrays in the worst case.
-
-Linear traversal readsBinary search maximum reads
-
-01.5K3K4.5K116642561,0244,096
-
-| Array size    | Maximum binary search iterations |
-| ------------- | -------------------------------- |
-| 10            | 4                                |
-| 100           | 7                                |
-| 1,000         | 10                               |
-| 10,000        | 14                               |
-| 100,000       | 17                               |
-| 1,000,000     | 20                               |
-| 1,000,000,000 | 30                               |
-
-## **13.5 Binary search with invariant verification**
-
-The full partition validator may examine up to \\(n\\) elements at each loop boundary.
-
-There are \\(O(\log n)\\) boundaries.
-
-Therefore, worst-case diagnostic time is:
-
-\\[ O(n\log n) \\]
-
-Additionally:
-
-- Sortedness validation costs \\(O(n)\\).
-- Frame snapshots require \\(O(n)\\) memory.
-- Frame comparison costs \\(O(n)\\).
-- Trace storage depends on the configured event limit.
-
-## **13.6 Complexity comparison**
-
-| Algorithm              | Normal time         | Full diagnostic time       | Normal auxiliary space |
-| ---------------------- | ------------------- | -------------------------- | ---------------------- |
-| Sequential sum         | Θ(n)                | Θ(n²)                      | Θ(1)                   |
-| Positive accumulation  | Θ(n)                | Θ(n²)                      | Θ(1)                   |
-| Recursive sum          | Θ(n)                | Depends on checks          | Θ(n)                   |
-| Lower-bound search     | Θ(log n) worst case | O(n log n)                 | Θ(1)                   |
-| Array stack push       | Amortized Θ(1)      | Depends on validation      | Θ(1), except growth    |
-| Circular queue dequeue | Θ(1)                | Θ(1) for bounds validation | Θ(1)                   |
-
-For a fair benchmark, verification overhead and core algorithm work must be measured separately.
-
-# **Section 14 — Safety, liveness and enterprise banking correctness**
-
-## **14.1 Safety properties**
-
-A safety property states that something undesirable never happens.
-
-Examples:
-
-\\[ balance\geq0 \\]
-
-\\[ 0\leq count\leq capacity \\]
-
-\\[ \text{A committed transaction ID is not applied twice} \\]
-
-A safety violation can be demonstrated by a finite execution prefix containing the invalid state.
-
-## **14.2 Liveness properties**
-
-A liveness property states that something desirable eventually happens.
-
-Examples:
-
-- Every accepted request eventually receives a response.
-- Every eligible queued transaction eventually completes.
-- A terminating algorithm eventually returns.
-- A recovery process eventually restores service.
-
-**Safety**
-
-No forbidden state is reached.
-
-**Liveness**
-
-Required progress eventually occurs.
-
-A banking service that rejects every transaction might preserve balance safety but fail its service liveness requirements.
-
-## **14.3 Financial conservation invariant**
-
-For a closed two-account transfer:
-
-\\[ A'=A-x \\]
-
-\\[ B'=B+x \\]
-
-Adding:
-
-\\[ A'+B'=A-x+B+x \\]
-
-Therefore:
-
-\\[ \boxed{A'+B'=A+B} \\]
-
-For multiple accounts:
-
-\\[ \sum\_{i=1}^{m}Balance_i' = \sum\_{i=1}^{m}Balance_i \\]
-
-This assumes no deposits, withdrawals, fees, interest or currency conversion.
-
-Those operations require an expanded accounting model.
-
-## **14.4 Financial transfer preconditions**
-
-For a transfer of amount \\(x\\):
-
-\\[ A\geq0 \\]
-
-\\[ B\geq0 \\]
-
-\\[ x>0 \\]
-
-\\[ A\geq x \\]
-
-\\[ B\leq long.MaxValue-x \\]
-
-The last condition prevents destination balance overflow.
-
-## **14.5 Pure verified transfer implementation**
-
-A useful engineering improvement over the Lesson 004 mutable processor is to separate financial calculation from state publication.
-
-```csharp
-using System.Numerics;
-using MiniDSA.Core.Verification;
-
-namespace MiniDSA.Core.Algorithms;
-
-public readonly record struct BalancePair(
-    long Source,
-    long Destination);
-
-public static class VerifiedTransfer
-{
-    public static bool TryTransfer(
-        BalancePair before,
-        long amount,
-        out BalancePair after,
-        VerificationContext? verification = null)
-    {
-        after = before;
-
-        if (before.Source < 0 ||
-            before.Destination < 0 ||
-            amount <= 0 ||
-            before.Source < amount)
-        {
-            return false;
-        }
-
-        if (before.Destination >
-            long.MaxValue - amount)
-        {
-            return false;
-        }
-
-        long source = checked(
-            before.Source - amount);
-
-        long destination = checked(
-            before.Destination + amount);
-
-        var candidate = new BalancePair(
-            source,
-            destination);
-
-        verification?.Postcondition(
-            "Nonnegative balances",
-            () => candidate.Source >= 0 &&
-                  candidate.Destination >= 0);
-
-        verification?.Postcondition(
-            "Conservation of funds",
-            () =>
-                (BigInteger)before.Source +
-                before.Destination
-                ==
-                (BigInteger)candidate.Source +
-                candidate.Destination);
-
-        verification?.Postcondition(
-            "Exact transfer amount",
-            () =>
-                before.Source - candidate.Source
-                    == amount &&
-                candidate.Destination -
-                    before.Destination
-                    == amount);
-
-        after = candidate;
-
-        return true;
-    }
-}
-```
-
-`BigInteger` is used in the diagnostic conservation predicate because the combined balance of two valid `long` accounts may exceed `long.MaxValue`.
-
-Each individual balance is representable, but their total need not be.
-
-## **14.6 Failure-state contract**
-
-For a rejected transfer:
-
-\\[ success=false \Rightarrow after=before \\]
-
-For an accepted transfer:
-
-\\[ success=true \Rightarrow after.Source=before.Source-x \\]
-
-\\[ after.Destination=before.Destination+x \\]
-
-This pure operation returns a proposed new state without directly mutating an external account store.
-
-That makes correctness reasoning simpler.
-
-## **14.7 Interactive financial invariant laboratory**
-
-### **Verified financial state transition**
-
-Source balance
-
-1,000
-
-Destination balance
-
-500
-
-Transfer amount
-
-300
-
-Source after
-
-# **700**
-
-Change: -300
-
-Destination after
-
-# **800**
-
-Change: +300
-
-Operation outcome
-
-Accepted
-
-Total before1,500
-
-Total after1,500
-
-Conservation invariant preserved
-
-Nonnegative balance invariant preserved
-
-Illustrative integer minor units. Rejected operations leave both balances unchanged.
-
-## **14.8 Why local correctness is insufficient in concurrent banking systems**
-
-Suppose an account contains 100 units.
-
-Two concurrent transactions each attempt to debit 80.
-
-| Step | Transaction T1      | Transaction T2      |
-| ---- | ------------------- | ------------------- |
-| 1    | Reads balance = 100 |                     |
-| 2    |                     | Reads balance = 100 |
-| 3    | Validates 100 ≥ 80  |                     |
-| 4    |                     | Validates 100 ≥ 80  |
-| 5    | Writes balance = 20 |                     |
-| 6    |                     | Writes balance = 20 |
-
-Each transaction independently satisfies its local calculation.
-
-Nevertheless, both debits may be accepted while only one debit is reflected in the final balance.
-
-This is a lost-update anomaly.
-
-If both destinations are credited, financial conservation can be violated.
-
-The problem is not the subtraction algorithm. It is the absence of an appropriate atomic concurrency protocol.
-
-## **14.9 Production banking correctness architecture**
-
-\#chatgpt-mermaid-\_r_2cc\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_2cc\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_2cc\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_2cc\_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-\_r_2cc\_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_2cc\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_2cc\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_2cc\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_2cc\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_2cc\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_2cc\_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_2cc\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_2cc\_ p{margin:0;}#chatgpt-mermaid-\_r_2cc\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_2cc\_ .label text,#chatgpt-mermaid-\_r_2cc\_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ .node rect,#chatgpt-mermaid-\_r_2cc\_ .node circle,#chatgpt-mermaid-\_r_2cc\_ .node ellipse,#chatgpt-mermaid-\_r_2cc\_ .node polygon,#chatgpt-mermaid-\_r_2cc\_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .rough-node .label text,#chatgpt-mermaid-\_r_2cc\_ .node .label text,#chatgpt-mermaid-\_r_2cc\_ .image-shape .label,#chatgpt-mermaid-\_r_2cc\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_2cc\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .rough-node .label,#chatgpt-mermaid-\_r_2cc\_ .node .label,#chatgpt-mermaid-\_r_2cc\_ .image-shape .label,#chatgpt-mermaid-\_r_2cc\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_2cc\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_2cc\_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_2cc\_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_2cc\_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-\_r_2cc\_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_2cc\_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_2cc\_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_2cc\_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-\_r_2cc\_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_2cc\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-\_r_2cc\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_2cc\_ .icon-shape,#chatgpt-mermaid-\_r_2cc\_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-\_r_2cc\_ .icon-shape p,#chatgpt-mermaid-\_r_2cc\_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-\_r_2cc\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_2cc\_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-\_r_2cc\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_2cc\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_2cc\_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_2cc\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_2cc\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_2cc\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_2cc\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2cc\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_2cc\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2cc\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_2cc\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-\_r_2cc\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_2cc\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_2cc\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .node rect,#chatgpt-mermaid-\_r_2cc\_ .node circle,#chatgpt-mermaid-\_r_2cc\_ .node ellipse,#chatgpt-mermaid-\_r_2cc\_ .node polygon,#chatgpt-mermaid-\_r_2cc\_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_2cc\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_2cc\_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_2cc\_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_2cc\_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-\_r_2cc\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Transfer requestAuthorization and inputvalidationBegin database transactionIdempotency andconcurrency controlRead consistent accountstateVerified financial calculationPersist debit and creditentriesValidate accountinginvariantsAtomic commitDurable audit andreconciliation
-
-The in-memory MiniDSA implementation models the calculation layer.
-
-It does not implement database atomicity, isolation, crash recovery, durable idempotency or distributed transaction coordination.
-
-Those guarantees must be established at their respective system layers.
-
-# **Section 15 — Counterexamples, software tests and executed experiments**
-
-## **15.1 Counterexample-driven engineering**
-
-A counterexample is a valid input or execution history that violates a claimed property.
-
-Suppose an algorithm claims:
-
-\\[ \forall A,\quad Sum(A)\geq0 \\]
-
-A minimal counterexample is:
-
-\\[ A=[-1] \\]
-
-The result is:
-
-\\[ Sum(A)=-1 \\]
-
-Therefore, the claimed property is false.
-
-Counterexamples help identify whether the defect lies in:
-
-| Defect type    | Example                                            |
-| -------------- | -------------------------------------------------- |
-| Specification  | Incorrect assumption that every sum is nonnegative |
-| Implementation | Incorrect loop boundary                            |
-| Representation | Queue count exceeds capacity                       |
-| Arithmetic     | Overflow during accumulation                       |
-| Termination    | Search interval fails to shrink                    |
-| Concurrency    | Lost update                                        |
-| Test oracle    | Reference implementation contains the same defect  |
-
-## **15.2 Common defective algorithms**
-
-| Defect                                | Counterexample                | Consequence                   |
-| ------------------------------------- | ----------------------------- | ----------------------------- |
-| Sum starts at index 1                 | [5]                           | Returns 0 instead of 5        |
-| Sum uses `i <= Length`                | []                            | Invalid array access          |
-| Maximum starts at zero                | [-5,-2]                       | Returns nonexistent maximum 0 |
-| Positive sum includes negatives       | [-1,2]                        | Returns 1 instead of 2        |
-| Binary search uses `lo = mid`         | [1], target 2                 | Interval does not decrease    |
-| Lower bound uses `<= target`          | [2,2], target 2               | Returns upper bound instead   |
-| Queue copies physical order           | Wrapped queue                 | FIFO order corrupted          |
-| Transfer ignores destination overflow | Destination = `long.MaxValue` | Overflow or invalid balance   |
-
-## **15.3 Deterministic counterexample generation**
-
-Instead of depending entirely on random inputs, enumerate all short arrays over a small finite alphabet.
-
-Let:
-
-\\[ \Sigma=\\{-1,0,1\\} \\]
-
-The number of arrays of length \\(k\\) is:
-
-\\[ |\Sigma|^k=3^k \\]
-
-For maximum length \\(m\\):
-
-\\[ N=\sum\_{k=0}^{m}3^k \\]
-
-Using the geometric-series identity:
-
-\\[ \boxed{N=\frac{3^{m+1}-1}{2}} \\]
-
-For \\(m=7\\):
-
-\\[ N=\frac{3^8-1}{2}=3280 \\]
-
-This permits exhaustive testing over a meaningful finite domain.
-
-## **15.4 C# exhaustive input generator**
-
-```csharp
-namespace MiniDSA.Core.Generation;
-
-public static class ExhaustiveArrays
-{
-    public static IEnumerable<int[]> Generate(
-        int[] alphabet,
-        int maxLength)
-    {
-        ArgumentNullException.ThrowIfNull(alphabet);
-
-        if (alphabet.Length == 0)
-            throw new ArgumentException(
-                "Alphabet cannot be empty.");
-
-        if (maxLength < 0 || maxLength > 10)
-            throw new ArgumentOutOfRangeException(
-                nameof(maxLength));
-
-        int[] symbols = (int[])alphabet.Clone();
-
-        for (int length = 0;
-             length <= maxLength;
-             length++)
-        {
-            var buffer = new int[length];
-
-            foreach (var result in Expand(
-                symbols, buffer, 0))
+            if (currentVariant < 0 ||
+                currentVariant >= previousVariant)
             {
-                yield return result;
+                throw new InvalidOperationException(
+                    "Termination variant did not decrease.");
             }
+
+            InvariantVerifier.VerifyMinimumInvariant(
+                values,
+                i,
+                minimum);
+        }
+
+        return minimum;
+    }
+}
+
+
+This version verifies both the loop invariant and the ranking-function decrease.
+
+Its runtime complexity is quadratic because it rescans the entire processed prefix after each iteration.
+9.5 Instrumentation architecture
+Production algorithm
+Linear scan\(\Theta(n)\)
+
+Instrumented algorithm
+Linear scan + prefix verification\(\Theta(n^2)\)
+
+
+Same functional specification
+
+Return an actual minimum element.
+
+
+Instrumentation changes the cost of the implementation, not its intended functional contract.
+9.6 Deterministic software tests
+using System;
+using System.Linq;
+
+public static class Program
+{
+    private static void Require(
+        bool condition,
+        string message)
+    {
+        if (!condition)
+        {
+            throw new Exception(message);
         }
     }
 
-    private static IEnumerable<int[]> Expand(
-        int[] alphabet,
-        int[] buffer,
-        int index)
+    private static void CheckMinimum(
+        int[] input,
+        int expected)
     {
-        if (index == buffer.Length)
-        {
-            yield return (int[])buffer.Clone();
+        int[] original = (int[])input.Clone();
 
-            yield break;
+        int actual =
+            MinimumAlgorithms.FindMinimum(input);
+
+        int verified =
+            VerifiedMinimum.FindMinimum(input);
+
+        Require(
+            actual == expected,
+            "Incorrect minimum.");
+
+        Require(
+            verified == expected,
+            "Verified algorithm returned wrong result.");
+
+        Require(
+            input.SequenceEqual(original),
+            "Input was modified.");
+    }
+
+    private static void CheckEmptyInput()
+    {
+        try
+        {
+            MinimumAlgorithms.FindMinimum(
+                Array.Empty<int>());
         }
-
-        foreach (int value in alphabet)
+        catch (ArgumentException)
         {
-            buffer[index] = value;
-
-            foreach (var result in Expand(
-                alphabet,
-                buffer,
-                index + 1))
-            {
-                yield return result;
-            }
-        }
-    }
-}
-```
-
-Cloning is essential because otherwise the generator would expose a repeatedly mutated backing buffer.
-
-The maximum-length restriction is an educational resource guard. A large alphabet can still produce an impractically large workload.
-
-## **15.5 Counterexample finder**
-
-```csharp
-using System.Collections.Immutable;
-
-public readonly record struct Counterexample(
-    ImmutableArray<int> Input,
-    string Property,
-    string Details);
-
-public static class CounterexampleFinder
-{
-    public static Counterexample? Find(
-        IEnumerable<int[]> inputs,
-        string propertyName,
-        Func<int[], bool> property)
-    {
-        foreach (int[] input in inputs)
-        {
-            var snapshot = input.ToImmutableArray();
-
-            try
-            {
-                if (!property((int[])input.Clone()))
-                {
-                    return new Counterexample(
-                        snapshot,
-                        propertyName,
-                        "Predicate returned false.");
-                }
-            }
-            catch (Exception ex)
-            {
-                return new Counterexample(
-                    snapshot,
-                    propertyName,
-                    ex.GetType().Name);
-            }
-        }
-
-        return null;
-    }
-}
-```
-
-The finder returns the first observed failure in enumeration order.
-
-If arrays are generated by increasing length, the first failure is length-minimal within the enumerated domain.
-
-It is not necessarily globally minimal under every possible definition of input simplicity.
-
-The broad exception handler is suitable for this educational test harness, but a production runner should distinguish implementation failures from infrastructure failures and cancellation.
-
-## **15.6 Laboratory — discovering a defective sum**
-
-```csharp
-static long BuggySum(int[] values)
-{
-    long sum = 0;
-
-    for (int i = 1; i < values.Length; i++)
-        sum += values[i];
-
-    return sum;
-}
-```
-
-Run:
-
-```csharp
-var failure = CounterexampleFinder.Find(
-    ExhaustiveArrays.Generate(
-        [-1, 0, 1], 7),
-    "Sum equals reference",
-    values =>
-        BuggySum(values) ==
-        values.Sum(x => (long)x));
-```
-
-Expected first counterexample:
-
-```plaintext
-Input: [-1]
-Expected: -1
-Actual: 0
-```
-
-This result follows from the specified enumeration order. The C# harness itself has not been executed.
-
-## **15.7 Exhaustive traversal software test**
-
-```csharp
-using MiniDSA.Core.Algorithms;
-using MiniDSA.Core.Generation;
-using MiniDSA.Core.Verification;
-using Xunit;
-
-public class TraversalPropertyTests
-{
-    [Fact]
-    public void ExhaustiveArrays_MatchReference()
-    {
-        foreach (var values in
-            ExhaustiveArrays.Generate(
-                [-1, 0, 1], 7))
-        {
-            var verification =
-                new VerificationContext();
-
-            long expected =
-                values.Sum(x => (long)x);
-
-            long actual =
-                VerifiedTraversal.Sum(
-                    values,
-                    verification);
-
-            Assert.Equal(expected, actual);
-
-            Assert.All(
-                verification.Events,
-                e => Assert.True(e.Passed));
-
-            Assert.Equal(
-                0L,
-                verification.DroppedEvents);
-        }
-    }
-
-    [Fact]
-    public void ExtremeIntegers_AreHandled()
-    {
-        int[] values =
-        [
-            int.MaxValue,
-            int.MaxValue,
-            int.MinValue
-        ];
-
-        long expected =
-            values.Sum(x => (long)x);
-
-        Assert.Equal(
-            expected,
-            VerifiedTraversal.Sum(values));
-    }
-}
-```
-
-## **15.8 Metamorphic properties**
-
-Sometimes an independent reference implementation is expensive or unavailable.
-
-Metamorphic testing verifies relationships between multiple executions.
-
-For summation:
-
-\\[ Sum(A\mathbin{\\|}B)=Sum(A)+Sum(B) \\]
-
-For permutation:
-
-\\[ Sum(Permute(A))=Sum(A) \\]
-
-For adding zero:
-
-\\[ Sum(A\mathbin{\\|}[0])=Sum(A) \\]
-
-For positive accumulation:
-
-\\[ PositiveSum(A)\geq0 \\]
-
-\\[ PositiveSum(A)\geq Sum(A) \\]
-
-These properties are useful, but no single one fully characterizes the intended algorithm.
-
-For example, an implementation that always returns zero satisfies permutation invariance.
-
-Multiple complementary properties and independent reference comparisons are preferable.
-
-## **15.9 Deterministic property-based test**
-
-Reuse the Lesson 002 `DeterministicRandom` generator.
-
-```csharp
-[Theory]
-[InlineData(42)]
-[InlineData(123)]
-[InlineData(999)]
-public void SumConcatenationLaw(int seed)
-{
-    var rng =
-        new DeterministicRandom((uint)seed);
-
-    for (int trial = 0;
-         trial < 1000;
-         trial++)
-    {
-        int[] a = Enumerable
-            .Range(0, rng.NextInt(100))
-            .Select(_ => rng.NextInt(201) - 100)
-            .ToArray();
-
-        int[] b = Enumerable
-            .Range(0, rng.NextInt(100))
-            .Select(_ => rng.NextInt(201) - 100)
-            .ToArray();
-
-        long combined =
-            VerifiedTraversal.Sum(
-                a.Concat(b).ToArray());
-
-        long separate =
-            VerifiedTraversal.Sum(a) +
-            VerifiedTraversal.Sum(b);
-
-        Assert.Equal(separate, combined);
-    }
-}
-```
-
-The seed and trial index permit reproducibility.
-
-A complete property-testing framework should also retain the generated input and support counterexample shrinking.
-
-## **15.10 Binary search differential testing**
-
-```csharp
-public class BinarySearchPropertyTests
-{
-    private static int ReferenceLowerBound(
-        int[] values,
-        int target)
-    {
-        int i = 0;
-
-        while (i < values.Length &&
-               values[i] < target)
-        {
-            i++;
-        }
-
-        return i;
-    }
-
-    [Fact]
-    public void ExhaustiveSearch_MatchesLinearOracle()
-    {
-        foreach (int[] values in
-            ExhaustiveArrays.Generate(
-                [-1, 0, 1], 7))
-        {
-            Array.Sort(values);
-
-            for (int target = -2;
-                 target <= 2;
-                 target++)
-            {
-                var verification =
-                    new VerificationContext();
-
-                int expected =
-                    ReferenceLowerBound(
-                        values, target);
-
-                int actual =
-                    VerifiedBinarySearch.LowerBound(
-                        values,
-                        target,
-                        verification);
-
-                Assert.Equal(expected, actual);
-            }
-        }
-    }
-}
-```
-
-The reference implementation uses linear traversal rather than binary search.
-
-This reduces the risk of duplicating the same boundary-update defect in both implementations.
-
-The workload contains:
-
-\\[ 3280\times5=16400 \\]
-
-search cases, including repeated sorted arrays arising from different original permutations.
-
-## **15.11 Stack and queue refinement testing**
-
-The previous Lesson 004 contract tests remain applicable.
-
-We now explicitly check the abstract refinement laws.
-
-```csharp
-[Fact]
-public void Stack_PushPop_RefinementLaw()
-{
-    IStack<int> stack =
-        new ArrayStack<int>();
-
-    stack.Push(10);
-    stack.Push(20);
-
-    int oldCount = stack.Count;
-
-    stack.Push(30);
-
-    Assert.Equal(30, stack.Pop());
-    Assert.Equal(oldCount, stack.Count);
-    Assert.Equal(20, stack.Peek());
-
-    ((IRepresentationCheck)stack)
-        .ValidateRepresentation();
-}
-```
-
-Queue refinement:
-
-```csharp
-[Fact]
-public void Queue_EnqueueDequeue_PreservesFifo()
-{
-    var queue = new CircularQueue<int>(4);
-
-    queue.Enqueue(10);
-    queue.Enqueue(20);
-
-    queue.Enqueue(30);
-
-    Assert.Equal(10, queue.Dequeue());
-    Assert.Equal(20, queue.Dequeue());
-    Assert.Equal(30, queue.Dequeue());
-
-    Assert.Equal(0, queue.Count);
-
-    queue.ValidateRepresentation();
-}
-```
-
-These tests should be combined with the previous randomized operation histories and wraparound-resize tests.
-
-## **15.12 Financial property tests**
-
-```csharp
-using System.Numerics;
-using Xunit;
-
-public class FinancialInvariantTests
-{
-    [Theory]
-    [InlineData(1000L, 500L, 300L)]
-    [InlineData(1000L, 0L, 1000L)]
-    [InlineData(1000L, 500L, 1001L)]
-    [InlineData(1000L, 500L, -1L)]
-    [InlineData(1L, long.MaxValue, 1L)]
-    public void Transfer_PreservesContract(
-        long source,
-        long destination,
-        long amount)
-    {
-        var before = new BalancePair(
-            source,
-            destination);
-
-        bool success =
-            VerifiedTransfer.TryTransfer(
-                before,
-                amount,
-                out var after,
-                new VerificationContext());
-
-        if (!success)
-        {
-            Assert.Equal(before, after);
             return;
         }
 
-        Assert.True(after.Source >= 0);
-        Assert.True(after.Destination >= 0);
+        throw new Exception(
+            "Expected ArgumentException.");
+    }
 
-        BigInteger oldTotal =
-            (BigInteger)before.Source +
-            before.Destination;
+    public static void Main()
+    {
+        CheckMinimum(
+            new[] { 8, 3, 6, 2, 5 },
+            2);
 
-        BigInteger newTotal =
-            (BigInteger)after.Source +
-            after.Destination;
+        CheckMinimum(
+            new[] { 1, 2, 3, 4 },
+            1);
 
-        Assert.Equal(oldTotal, newTotal);
+        CheckMinimum(
+            new[] { 4, 3, 2, 1 },
+            1);
 
-        Assert.Equal(
-            amount,
-            before.Source - after.Source);
+        CheckMinimum(
+            new[] { 7, 7, 7 },
+            7);
 
-        Assert.Equal(
-            amount,
-            after.Destination -
-                before.Destination);
+        CheckMinimum(
+            new[] { -5, -9, -2 },
+            -9);
+
+        CheckMinimum(
+            new[] { 42 },
+            42);
+
+        CheckMinimum(
+            new[] { int.MaxValue, int.MinValue },
+            int.MinValue);
+
+        CheckEmptyInput();
+
+        int firstMinimumIndex =
+            MinimumAlgorithms.FindFirstMinimumIndex(
+                new[] { 7, 2, 5, 2, 9 });
+
+        Require(
+            firstMinimumIndex == 1,
+            "Incorrect duplicate tie-breaking.");
+
+        Console.WriteLine(
+            "Deterministic software checks passed.");
     }
 }
-```
 
-For stronger verification, the test should additionally calculate whether each request ought to succeed and compare that expected decision with the returned Boolean. Otherwise, an implementation that rejects every request could pass these particular conditional assertions.
 
-## **15.13 Actual executed correctness experiments**
+LINQ is used only to verify that the input remains unchanged, not to implement the core algorithm.
+9.7 Exhaustive small-state validation
+For small finite domains, we can enumerate every possible input.
 
-I executed independent Python reference experiments during this lesson, rather than reporting the proposed C# tests as executed.
+Choose:
+\[
+D=\{-2,-1,0,1,2\}
+\]
 
-Executed reference experiment workload
+For arrays of length \(k\), there are:
+\[
+|D|^k=5^k
+\]
 
-## **79,680**
+possible arrays.
 
-Total generated cases and operation steps
+The following C# implementation generates them recursively.
+public static class ExhaustiveValidator
+{
+    public static long Run(int maxLength)
+    {
+        long checkedInputs = 0;
 
-Exhaustive traversal inputs
+        int[] domain = { -2, -1, 0, 1, 2 };
 
-3,280
+        for (int length = 1;
+             length <= maxLength;
+             length++)
+        {
+            int[] values = new int[length];
 
-Lower-bound search cases
+            Enumerate(
+                values,
+                domain,
+                0,
+                ref checkedInputs);
+        }
 
-16,400
+        return checkedInputs;
+    }
 
-Stack and circular queue operation steps
+    private static void Enumerate(
+        int[] values,
+        int[] domain,
+        int position,
+        ref long checkedInputs)
+    {
+        if (position == values.Length)
+        {
+            int expected = values.Min();
 
-30,000
+            int actual =
+                MinimumAlgorithms.FindMinimum(values);
 
-Financial transfer attempts
+            int verified =
+                VerifiedMinimum.FindMinimum(values);
 
-30,000
+            if (actual != expected ||
+                verified != expected)
+            {
+                throw new Exception(
+                    "Exhaustive validation failed.");
+            }
 
-All executed assertions passed
+            checkedInputs++;
 
-### **Experiment methodology**
+            return;
+        }
 
-| Experiment             | Executed methodology                                                       | Result                 |
-| ---------------------- | -------------------------------------------------------------------------- | ---------------------- |
-| Traversal              | All arrays of lengths 0–7 over 1; ordinary and positive prefix invariants  | 3,280 inputs passed    |
-| Binary search          | Sorted generated arrays, targets -2 through 2, compared with `bisect_left` | 16,400 cases passed    |
-| Stack and queue        | Three deterministic seeds; 10,000 generated steps per seed                 | 30,000 steps passed    |
-| Financial conservation | Three deterministic seeds; 10,000 transfer attempts per seed               | 30,000 attempts passed |
+        foreach (int value in domain)
+        {
+            values[position] = value;
 
-The stack experiment compared a Python list stack against a separate reversed-sequence model.
+            Enumerate(
+                values,
+                domain,
+                position + 1,
+                ref checkedInputs);
+        }
+    }
+}
 
-The circular queue experiment used a custom circular backing array and compared its logical contents against `collections.deque` after every generated step.
 
-The financial experiment checked conservation of an initial total of 3,000 units and nonnegative balances after every attempted transfer.
+Add this invocation to Main():
+long count = ExhaustiveValidator.Run(7);
 
-## **15.14 Reproducible Python experiment source**
+Console.WriteLine(
+    $"Exhaustively checked {count:N0} inputs.");
 
-The following reproduces the core exhaustive traversal and binary search experiments.
 
-```python
-from itertools import product
-from bisect import bisect_left
+Expected number of inputs:
+\[
+N=\sum_{k=1}^{7}5^k
+\]
 
-traversal_cases = 0
-search_cases = 0
+\[
+N=\frac{5^8-5}{4}
+\]
 
-for n in range(8):
-    for values in product((-1, 0, 1), repeat=n):
+\[
+N=97,655
+\]
 
-        total = 0
-        positive = 0
+9.8 Running the standalone C# implementation
+Create a local console application:
+dotnet new console -n AlgorithmCorrectness
+cd AlgorithmCorrectness
 
-        for i, value in enumerate(values):
-            assert total == sum(values[:i])
 
-            assert positive == sum(
-                x for x in values[:i]
-                if x > 0
-            )
+Combine the classes into Program.cs, placing the using directives at the top of the file.
 
-            total += value
-            positive += max(value, 0)
+Then execute:
+dotnet run -c Release
 
-        assert total == sum(values)
 
-        assert positive == sum(
-            x for x in values if x > 0
+Expected output:
+Deterministic software checks passed.
+Exhaustively checked 97,655 inputs.
+
+
+Execution status: The .NET SDK is not installed in the available execution environment. The C# implementation is supplied but has not been compiled or executed here. Its output is expected rather than measured.
+10 — Implementation from scratch in Python
+10.1 Minimum-finding implementation
+from collections.abc import Sequence
+
+
+def find_minimum(values: Sequence[int]) -> int:
+
+    if not values:
+        raise ValueError(
+            "Input must not be empty"
         )
 
-        traversal_cases += 1
+    minimum = values[0]
 
-        ordered = sorted(values)
+    for i in range(1, len(values)):
 
-        for target in range(-2, 3):
-            lo, hi = 0, n
+        if values[i] < minimum:
 
-            while lo < hi:
-                assert all(
-                    x < target
-                    for x in ordered[:lo]
-                )
+            minimum = values[i]
 
-                assert all(
-                    x >= target
-                    for x in ordered[hi:]
-                )
+    return minimum
 
-                mid = lo + (hi - lo) // 2
 
-                if ordered[mid] < target:
-                    lo = mid + 1
-                else:
-                    hi = mid
+The implementation assumes an ordinary stable sequence of integers with constant-time indexing, such as a list or tuple.
 
-            assert lo == bisect_left(
-                ordered, target
+A custom Sequence implementation could have different indexing complexity.
+10.2 First-minimum-index implementation
+def find_first_minimum_index(
+    values: Sequence[int]
+) -> int:
+
+    if not values:
+        raise ValueError(
+            "Input must not be empty"
+        )
+
+    best_index = 0
+
+    for i in range(1, len(values)):
+
+        if values[i] < values[best_index]:
+
+            best_index = i
+
+    return best_index
+
+
+Example:
+values = [7, 2, 5, 2, 9]
+
+index = find_first_minimum_index(values)
+
+print(index)
+print(values[index])
+
+
+Expected output:
+1
+2
+
+
+10.3 Executable invariant checker
+def verify_minimum_invariant(
+    values: Sequence[int],
+    processed: int,
+    minimum: int
+) -> None:
+
+    assert 1 <= processed <= len(values), (
+        "Invalid processed boundary"
+    )
+
+    assert minimum in values[:processed], (
+        "Membership invariant violated"
+    )
+
+    assert all(
+        minimum <= values[j]
+        for j in range(processed)
+    ), (
+        "Lower-bound invariant violated"
+    )
+
+
+The membership check and the lower-bound check correspond directly to the mathematical invariant.
+
+The slice:
+values[:processed]
+
+
+creates a temporary copy for ordinary lists and tuples in general, contributing additional allocation overhead.
+10.4 Instrumented minimum algorithm
+def find_minimum_verified(
+    values: Sequence[int]
+) -> int:
+
+    if not values:
+        raise ValueError(
+            "Input must not be empty"
+        )
+
+    n = len(values)
+
+    minimum = values[0]
+
+    i = 1
+
+    while True:
+
+        verify_minimum_invariant(
+            values,
+            i,
+            minimum
+        )
+
+        if i == n:
+
+            return minimum
+
+        previous_variant = n - i
+
+        if values[i] < minimum:
+
+            minimum = values[i]
+
+        i += 1
+
+        current_variant = n - i
+
+        assert (
+            0 <= current_variant
+            < previous_variant
+        ), "Termination variant violated"
+
+
+This version checks:
+- Initialization.
+- Maintenance.
+- Valid processed boundaries.
+- Membership.
+- The lower-bound property.
+- Strict decrease of the ranking function.
+10.5 Assertions versus production validation
+Python assertions can be removed when running with optimization enabled:
+python -O program.py
+
+
+Therefore:
+assert balance >= 0
+
+
+should not be the only mechanism enforcing a critical production banking rule.
+
+Use explicit validation for mandatory business constraints:
+if balance < 0:
+
+    raise ValueError(
+        "Balance cannot be negative"
+    )
+
+
+Assertions are particularly useful for development-time verification of assumptions and internal invariants.
+
+Mandatory security, financial and integrity checks should not disappear when optimization settings change.
+10.6 Deterministic software validation
+def run_deterministic_tests() -> None:
+
+    cases = [
+        ([8, 3, 6, 2, 5], 2),
+        ([1, 2, 3, 4], 1),
+        ([4, 3, 2, 1], 1),
+        ([7, 7, 7], 7),
+        ([-5, -9, -2], -9),
+        ([42], 42),
+        ([10**100, -(10**100)], -(10**100))
+    ]
+
+    for values, expected in cases:
+
+        original = values.copy()
+
+        assert find_minimum(values) == expected
+
+        assert (
+            find_minimum_verified(values)
+            == expected
+        )
+
+        assert values == original
+
+    assert find_first_minimum_index(
+        [7, 2, 5, 2, 9]
+    ) == 1
+
+    try:
+
+        find_minimum([])
+
+    except ValueError:
+
+        pass
+
+    else:
+
+        raise AssertionError(
+            "Expected ValueError"
+        )
+
+    print("Deterministic checks passed")
+
+
+10.7 Exhaustive testing
+from itertools import product
+
+
+def exhaustive_validation(
+    max_length: int = 7
+) -> int:
+
+    domain = (-2, -1, 0, 1, 2)
+
+    checked = 0
+
+    for length in range(1, max_length + 1):
+
+        for values in product(
+            domain,
+            repeat=length
+        ):
+
+            expected = min(values)
+
+            actual = find_minimum(values)
+
+            verified = find_minimum_verified(
+                values
             )
 
-            search_cases += 1
+            assert actual == expected
 
-print(traversal_cases)
-print(search_cases)
-```
+            assert verified == expected
 
-Actual output from the executed experiment:
+            checked += 1
 
-```plaintext
-3280
-16400
-```
+    return checked
 
-The randomized experiments used Python's `random.Random` with seeds 42, 123 and 999.
 
-These are not identical to the MiniDSA Xorshift32 workloads.
+The standard-library min() function serves as an independent reference oracle.
 
-## **15.15 Evidence interpretation**
+It is not used to implement the custom algorithm.
+10.8 Randomized differential testing
+import random
 
-The executed results establish that the tested Python reference algorithms satisfied their assertions over the tested domain and sampled operation histories.
 
-They do not establish:
+def randomized_validation(
+    trials: int = 1000,
+    seed: int = 42
+) -> None:
 
-- Successful compilation of the proposed C# implementation.
-- Correct integration with every previous MiniDSA component.
-- Correctness for every possible C# input.
-- Correctness under concurrent execution.
-- Correctness of financial persistence or transaction recovery.
-- Empirical .NET performance characteristics.
+    rng = random.Random(seed)
 
-The formal proofs establish general properties under their explicitly stated mathematical assumptions. The experiments provide additional implementation evidence within their tested scope.
+    for _ in range(trials):
 
-## **15.16 MiniDSA verification status**
+        length = rng.randint(1, 100)
 
-| Engineering deliverable           | Status                |
-| --------------------------------- | --------------------- |
-| Mathematical correctness proofs   | Completed             |
-| Loop invariant derivations        | Completed             |
-| Termination proofs                | Completed             |
-| Stack and queue refinement proofs | Completed             |
-| C# verification infrastructure    | Source provided       |
-| C# invariant-aware traversal      | Source provided       |
-| C# verified binary search         | Source provided       |
-| C# financial transfer model       | Source provided       |
-| Counterexample generator          | Source provided       |
-| C# software property tests        | Source provided       |
-| Python reference experiments      | Executed successfully |
-| C# compilation                    | Not executed          |
-| Full xUnit regression suite       | Not executed          |
-| BenchmarkDotNet measurements      | Not executed          |
+        values = [
+            rng.randint(-10000, 10000)
+            for _ in range(length)
+        ]
 
-**Execution limitation:** I checked the available environment, and the .NET CLI is unavailable. Therefore, the C# source remains an uncompiled additive proposal, consistent with the limitations reported in Lesson 004.
+        expected = min(values)
 
-No C# test results or benchmark timings have been fabricated.
+        actual = find_minimum(values)
 
-# **Section 16 — Engineering summary, references and next lesson**
+        assert actual == expected
 
-## **16.1 Master concept summary**
 
-| Concept                    | Essential understanding                                    |
-| -------------------------- | ---------------------------------------------------------- |
-| Specification              | Defines acceptable algorithm behavior                      |
-| Precondition               | Required initial state                                     |
-| Postcondition              | Required final state                                       |
-| Frame condition            | Defines what must remain unchanged                         |
-| Partial correctness        | Correct result if normal termination occurs                |
-| Total correctness          | Partial correctness plus termination                       |
-| Propositional logic        | Reasoning about Boolean propositions                       |
-| Predicate logic            | Reasoning about parameterized properties                   |
-| Universal quantification   | Property holds for every domain member                     |
-| Existential quantification | Property holds for at least one member                     |
-| Induction                  | Establishes properties over arbitrary natural numbers      |
-| Strong induction           | Uses all smaller cases                                     |
-| Hoare logic                | Formal reasoning about imperative commands                 |
-| Weakest precondition       | Weakest sufficient initial condition for total correctness |
-| Loop invariant             | Property preserved at loop boundaries                      |
-| Loop variant               | Well-founded measure of remaining work                     |
-| Data refinement            | Concrete implementation preserves abstract behavior        |
-| Safety                     | Forbidden behavior never occurs                            |
-| Liveness                   | Required progress eventually occurs                        |
-| Counterexample             | Valid case that disproves a claim                          |
-| Differential testing       | Comparison with an independent reference                   |
-| Metamorphic testing        | Verification of relationships between executions           |
+Using a deterministic seed makes the generated test sequence reproducible under the corresponding runtime and random-generation behavior.
+10.9 Actual Python execution results
+I executed the core minimum scan, a full-prefix invariant-checking variant and differential validation in the available Python environment.
+Exhaustive input cases97,655
+All passed
 
-## **16.2 Essential mathematical formula reference**
+Randomized input cases1,000
+All passed
 
-Total correctness
 
-\\[ Total=Partial+Termination \\]
+Validation	Actual result
+Exhaustive domain	Integers from −2 through 2
+Exhaustive lengths	1 through 7
+Basic algorithm versus min()	97,655 passed
+Prefix-checked algorithm versus min()	97,655 passed
+Randomized basic algorithm validation	1,000 passed
+Random seed	42
+Python runtime	3.13.5
+Architecture	x86-64
+The executed checked variant validated the prefix invariant at every iteration. The expanded diagnostic implementation shown above additionally checks the termination variant explicitly; that exact expanded listing was not separately executed.
 
-Hoare triple
+The first-minimum-index and deterministic test harness listings are also supplied without claiming separate execution.
+10.10 Exhaustive coverage growth
+Maximum length	Cumulative input cases
+1	5
+2	30
+3	155
+4	780
+5	3,905
+6	19,530
+7	97,655
+8	488,280
+9	2,441,405
+10	12,207,030
+03.5M7M10.5M14M12345678910
 
-\\[ \\{P\\}\ C\ \\{Q\\} \\]
 
-Assignment axiom
 
-\\[ \\{Q[E/x]\\}\ x:=E\ \\{Q\\} \\]
 
-Weakest precondition composition
 
-\\[ wp(C_1;C_2,Q)=wp(C_1,wp(C_2,Q)) \\]
 
-Mathematical induction
 
-\\[ P(0)\land \forall k(P(k)\Rightarrow P(k+1)) \\]
 
-Loop maintenance
 
-\\[ \\{I\land B\\}\ C\ \\{I\\} \\]
 
-Loop exit obligation
 
-\\[ I\land\neg B\Rightarrow Q \\]
 
-Termination variant
 
-\\[ 0\leq V'\<V \\]
+Exhaustive testing is powerful for small domains, but the state space grows exponentially.
 
-Prefix sum invariant
+Mathematical proofs avoid the need to enumerate every possible input.
+11 — Standard library and source-code investigation
+11.1 Standard-library minimum operations
+C#:
+using System.Linq;
 
-\\[ sum=\sum\_{k=0}^{i-1}A[k] \\]
+int[] values = { 8, 3, 6, 2, 5 };
 
-Binary search midpoint
+int minimum = values.Min();
 
-\\[ mid=lo+\left\lfloor\frac{hi-lo}{2}\right\rfloor \\]
 
-Binary search maximum iterations
+Python:
+values = [8, 3, 6, 2, 5]
+
+minimum = min(values)
+
+
+Both return 2 for this input.
+
+In production software, standard-library operations are generally preferable when their contracts match the requirements.
+
+Our custom implementations exist to study their algorithmic and mathematical foundations.
+11.2 Comparing API contracts
+Behavior	Custom C# algorithm	LINQ Min() for integers	Python min()
+Nonempty integers	Minimum	Minimum	Minimum
+Empty input	ArgumentException	InvalidOperationException	ValueError without default
+Input mutation	No	No intrinsic mutation	No intrinsic mutation
+Custom comparison key	Not supported	Available through relevant overloads or related APIs	Supported
+Streaming iterable	Not supported	Supported	Supported
+First minimum object	Value only	Use appropriate API	First encountered minimal item
+Standard-library behavior can be more general than our intentionally narrow integer-sequence contract.
+11.3 Python's default-value contract
+Python supports:
+minimum = min([], default=0)
+
+
+This returns 0.
+
+The operation now implements a different specification:
+\[
+Result(A,d)=
+\begin{cases}
+d,&A=\emptyset\\
+\min(A),&A\ne\emptyset
+\end{cases}
+\]
 
-\\[ k\_{\max}=\lceil\log_2(n+1)\rceil \\]
+The membership property is conditional on the input being nonempty.
 
-Exhaustive finite input count
+This is an example of how an API extension changes its formal postcondition.
+11.4 Comparison keys
+payments = [
+    {"id": "P1001", "amount": 500},
+    {"id": "P1002", "amount": 200},
+    {"id": "P1003", "amount": 800}
+]
 
-\\[ N=\frac{3^{m+1}-1}{2} \\]
+result = min(
+    payments,
+    key=lambda p: p["amount"]
+)
 
-Financial conservation
 
-\\[ \sum_i Balance_i'=\sum_i Balance_i \\]
+The result is the original payment object whose comparison key is minimal.
 
-## **16.3 Common engineering mistakes**
+The generalized postcondition becomes:
+\[
+r\in A
+\land
+\forall x\in A:
+Key(r)\le Key(x)
+\]
 
-| Mistake                                                         | Correct engineering principle                              |
-| --------------------------------------------------------------- | ---------------------------------------------------------- |
-| Testing only the final output                                   | Verify intermediate invariants                             |
-| Assuming invariant preservation proves termination              | Establish a decreasing variant                             |
-| Assuming every decreasing number proves termination             | Require a well-founded domain                              |
-| Using mathematical integers without considering overflow        | Prove machine representability                             |
-| Treating passing tests as a universal proof                     | Separate empirical and mathematical evidence               |
-| Using a reference with the same algorithm                       | Prefer independent implementations                         |
-| Disabling mandatory validation for performance                  | Separate business guards from diagnostics                  |
-| Ignoring frame conditions                                       | Specify and verify permitted mutations                     |
-| Measuring instrumented execution as ordinary performance        | Separate algorithm and verification costs                  |
-| Assuming local financial correctness implies global consistency | Establish atomicity and concurrency guarantees             |
-| Checking only successful transfers                              | Verify expected success and failure behavior               |
-| Treating conservation as complete financial correctness         | Also verify authorization, uniqueness and accounting rules |
+Correctness now depends on assumptions about the key function.
 
-## **16.4 Official and academic references**
+For example, a key function that changes its output unpredictably between calls may invalidate ordinary ordering assumptions.
+11.5 Floating-point NaN and ordering assumptions
+Our minimum proof assumes a total ordering.
 
-### **Mathematical foundations**
+IEEE floating-point NaN complicates this assumption.
+nan = float("nan")
 
-| Reference                                                                                                                                                          | Recommended coverage                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| [MIT 6.042J — Mathematics for Computer Science](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/?utm_source=chatgpt.com)           | Logic, induction, proofs and invariants            |
-| [MIT 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/?utm_source=chatgpt.com)                         | Algorithm correctness and complexity               |
-| [MIT 6.031 — Specifications](https://web.mit.edu/6.031/www/sp21/classes/06-specifications/?utm_source=chatgpt.com)                                                 | Preconditions, postconditions and contracts        |
-| [MIT 6.031 — Abstraction Functions and Rep Invariants](https://web.mit.edu/6.031/www/sp21/classes/11-abstraction-functions-rep-invariants/?utm_source=chatgpt.com) | Data refinement                                    |
-| [Software Foundations](https://softwarefoundations.cis.upenn.edu/?utm_source=chatgpt.com)                                                                          | Machine-checked proofs and Hoare logic             |
-| [Dafny Documentation](https://dafny.org/latest/DafnyRef/DafnyRef?utm_source=chatgpt.com)                                                                           | Automated verification, invariants and termination |
+print(nan < 5)
+print(nan > 5)
+print(nan == nan)
 
-### **C# and software engineering**
 
-| Reference                                                                                                                                                         | Recommended coverage                 |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| [C# checked and unchecked statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/checked-and-unchecked?utm_source=chatgpt.com) | Arithmetic correctness               |
-| [.NET BigInteger](https://learn.microsoft.com/en-us/dotnet/api/system.numerics.biginteger?utm_source=chatgpt.com)                                                 | Arbitrary-precision arithmetic       |
-| [.NET unit testing](https://learn.microsoft.com/en-us/dotnet/core/testing/?utm_source=chatgpt.com)                                                                | Software verification infrastructure |
-| [FsCheck](https://fscheck.github.io/FsCheck/?utm_source=chatgpt.com)                                                                                              | Property-based testing for .NET      |
-| [xUnit](https://xunit.net/?utm_source=chatgpt.com)                                                                                                                | Deterministic software tests         |
-| [BenchmarkDotNet](https://benchmarkdotnet.org/?utm_source=chatgpt.com)                                                                                            | Reproducible performance measurement |
-| [TLA+](https://lamport.azurewebsites.net/tla/tla.html?utm_source=chatgpt.com)                                                                                     | State machines, safety and liveness  |
+Expected output:
+False
+False
+False
 
-These are established study references; their current revisions were not independently fetched during this lesson.
 
-## **16.5 Recommended textbooks**
+Consequently, the logical implication:
+\[
+\neg(a<b)\Rightarrow a\ge b
+\]
 
-**Introduction to Algorithms**
+does not generally hold when NaN is involved.
 
-Loop invariants, correctness proofs, algorithm design and mathematical analysis.
+The maintenance proof used this implication.
 
-**A Discipline of Programming**
+A floating-point minimum algorithm must therefore specify a NaN policy, such as rejection, propagation or ignoring NaN values.
+11.6 Runtime source investigation targets
+Runtime	Relevant source
+CPython	Python/bltinmodule.c
+.NET	System.Linq/src/System/Linq/Min.cs
+.NET	System.Private.CoreLib span and comparison implementations
+Reference source links:
+- CPython 3.13.5 — built-in functions
+- .NET 10 — LINQ minimum implementation
+- Python built-in functions
+- .NET Enumerable.Min documentation
+These are source-investigation targets. I have not retrieved and inspected the pinned source files during this lesson, so no claims about their exact internal optimization paths are presented as verified source findings.
+12 — Performance benchmarking and optimization
+12.1 Benchmark objective
+Compare three implementations of the same minimum-value operation:
+Implementation	Expected complexity
+Custom iterative minimum	\(O(n)\)
+Minimum with full-prefix invariant checks	\(O(n^2)\)
+Python built-in min()	\(O(n)\) for ordinary integer lists
+The purpose is to demonstrate the practical cost of repeatedly evaluating a mathematical invariant.
+12.2 Reproducible benchmark harness
+import random
+import statistics
+import time
 
-Predicate transformers, weakest preconditions and deriving programs from specifications.
 
-**The Science of Programming**
+def benchmark(function, values):
 
-Formal reasoning about imperative programs and systematic correctness derivation.
+    function(values)
 
-**How to Prove It**
+    samples = []
 
-Mathematical logic, quantifiers, induction and proof construction.
+    for _ in range(5):
 
-**Specifying Systems**
+        start = time.perf_counter_ns()
+
+        function(values)
+
+        elapsed = (
+            time.perf_counter_ns() - start
+        )
+
+        samples.append(
+            elapsed / 1_000_000
+        )
+
+    return {
+        "median_ms": statistics.median(samples),
+        "samples_ms": samples
+    }
+
+
+rng = random.Random(42)
+
+# Reproduce the RNG advancement used
+# by the preceding randomized validation.
+for _ in range(1000):
+
+    length = rng.randint(1, 100)
+
+    for _ in range(length):
+
+        rng.randint(-10000, 10000)
+
+
+for n in (100, 1000, 5000):
+
+    values = [
+        rng.randrange(100000)
+        for _ in range(n)
+    ]
+
+    for function in (
+        find_minimum,
+        find_minimum_verified,
+        min
+    ):
+
+        result = benchmark(
+            function,
+            values
+        )
+
+        print(
+            n,
+            function.__name__,
+            result
+        )
+
+
+The actual benchmark used the equivalent prefix-checked core with inline assertions, rather than the expanded diagnostic function and explicit ranking check shown in Section 10.
+
+The expanded harness can be used to investigate the additional diagnostic overhead separately.
+12.3 Actual benchmark environment
+Parameter	Configuration
+Runtime	CPython 3.13.5
+Architecture	x86-64
+Processor reported by host	AMD EPYC 9V74
+Input	Random integers from 0 through 99,999
+Input sizes	100, 1,000, 5,000
+Seed	42
+Warmup	One invocation per implementation and size
+Measured repetitions	Five
+Timer	time.perf_counter_ns()
+Timing scope	Minimum operation, excluding input generation
+Allocation profiling	Not performed
+12.4 Actual measured results
+All values are median execution times in milliseconds.
+Elements	Custom scan	Prefix-checked scan	Built-in min()
+100	0.0025	0.1808	0.0010
+1,000	0.0233	15.9176	0.0085
+5,000	0.1192	404.2583	0.0397
+Measured runtime at 5,000 elements
+Built-in min()
+
+0.0397 ms
+
+Custom scan
+
+0.1192 ms
+
+Prefix-checked scan
+
+404.2583 ms
+
+Logarithmic bar lengths are used to make the large runtime differences visible.
+12.5 Raw benchmark samples
+All samples are in milliseconds.
+Elements	Implementation	Five measured samples
+100	Custom	0.0036, 0.0030, 0.0025, 0.0024, 0.0023
+100	Checked	0.1807, 0.1804, 0.1808, 0.1812, 0.1963
+100	Built-in	0.0011, 0.0010, 0.0010, 0.0011, 0.0010
+1,000	Custom	0.0239, 0.0236, 0.0233, 0.0233, 0.0233
+1,000	Checked	15.9176, 15.8860, 15.9089, 16.0346, 16.0753
+1,000	Built-in	0.0086, 0.0086, 0.0085, 0.0083, 0.0081
+5,000	Custom	0.1195, 0.1449, 0.1192, 0.1181, 0.1185
+5,000	Checked	401.2286, 406.4155, 403.6074, 404.2583, 408.5390
+5,000	Built-in	0.0406, 0.0403, 0.0397, 0.0397, 0.0397
+12.6 Measured scaling behavior
+From 1,000 to 5,000 elements, the input size increases by a factor of five.
 
-State-based specifications, temporal logic, safety and liveness in concurrent systems.
+For the custom scan:
+\[
+\frac{0.1192}{0.0233}\approx5.12
+\]
 
-## **16.6 MiniDSA cumulative engineering progress**
+For the prefix-checked scan:
+\[
+\frac{404.2583}{15.9176}\approx25.40
+\]
+
+The theoretical growth factors are:
+\[
+\frac{5n}{n}=5
+\]
+
+and:
+\[
+\frac{(5n)^2}{n^2}=25
+\]
+
+Linear scan measured growth5.12×
+Theoretical growth: 5×
 
-### **MiniDSA implementation tracker**
+Checked scan measured growth25.40×
+Theoretical growth: 25×
+
+
+The observed scaling is consistent with the mathematical complexity analysis.
+
+It does not independently prove the asymptotic bounds.
+12.7 Invariant-checking optimization
+Full invariant verification is not the only validation strategy.
+Strategy	Runtime cost	Limitation
+Full prefix check every iteration	\(O(n^2)\)	Expensive
+Final postcondition check	\(O(n)\)	Does not identify the first invalid intermediate state
+Check local transition properties	\(O(n)\) total	Relies on the inductive argument and previous state validity
+Sample selected iterations	Depends on sampling	May miss violations
+Mathematical proof	No algorithm runtime overhead	Requires accurate model and implementation correspondence
+Static formal verification	Tool-dependent	Requires specifications and supported verification model
+A local transition check can establish that:
+\[
+m'=\min(m,A[i])
+\]
+
+\[
+i'=i+1
+\]
+
+This is constant work per iteration.
+
+If initialization is correct and every transition satisfies these properties, induction establishes the full prefix invariant.
+12.8 Benchmark limitations
+The recorded results are real measurements, but they are not universal performance guarantees.
+
+The experiment used only five samples per workload, one warmup, a shared execution environment and one input distribution per size.
+
+CPU affinity, garbage collection, allocation volume, cache misses and hardware counters were not independently controlled or measured.
+
+A production-grade benchmark should additionally use repeated batches, more warmup, multiple input distributions and runtime-specific profiling.
+13 — Problem-solving patterns and algorithm selection
+13.1 The processed-prefix pattern
+The minimum algorithm is an instance of a general pattern:
+Initialize summary state
+
+FOR each unprocessed element:
+
+    Update summary state
+
+RETURN summary state
+
+
+The invariant describes the summary of the processed prefix.
+Algorithm	Prefix invariant
+Minimum	\(m=\min(A[0:i])\)
+Maximum	\(m=\max(A[0:i])\)
+Sum	\(s=\sum_{j<i}A[j]\)
+Count	Number of matching elements in prefix
+Linear search	No match in the examined prefix, until found
+Duplicate detection	Set represents previously examined elements
+This is one of the most reusable invariant-discovery patterns in algorithm engineering.
+13.2 Accumulator pattern
+Consider summation:
+def sum_values(values):
+
+    total = 0
+
+    for value in values:
+
+        total += value
+
+    return total
+
+
+Invariant:
+\[
+total=\sum_{j=0}^{i-1}A[j]
+\]
+
+Initialization:
+\[
+total=0
+\]
+
+The sum of an empty prefix is zero.
+
+Maintenance:
+\[
+total'=total+A[i]
+\]
+
+Termination:
+\[
+i=n
+\]
 
-17 / 20
+Therefore:
+\[
+total=\sum_{j=0}^{n-1}A[j]
+\]
 
-Computational models and operation counters
+Unlike minimum, summation has a natural identity element.
 
-Lesson 002
+This explains why zero is a correct initial accumulator for summation but not for minimum over arbitrary integers.
+13.3 Identity elements and initialization
+Operation	Identity element
+Addition	0
+Multiplication	1
+Boolean conjunction	True
+Boolean disjunction	False
+Set union	Empty set
+Minimum over extended real numbers	Positive infinity
+Maximum over extended real numbers	Negative infinity
+The identity must belong to the chosen mathematical model.
 
-Deterministic input generation
+For an ordinary integer minimum API requiring an actual input element, initializing from the first element is simpler and avoids introducing a sentinel that might escape on empty input.
+13.4 Search-space invariant pattern
+Binary search uses a different kind of invariant.
 
-Lesson 002
+Instead of maintaining a summary of the processed prefix, it maintains a candidate interval.
 
-Immutable execution traces
+For a sorted array and target \(x\):
+\[
+x\in A
+\Rightarrow
+x\in A[low:high+1]
+\]
 
-Lesson 003
+The invariant states that if the target exists, it remains inside the candidate interval.
 
-Generic ADT interfaces
+The termination variant can be:
+\[
+V=high-low+1
+\]
 
-Lesson 004
+Each iteration eliminates a portion of the candidate interval.
 
-Stack and queue reference implementations
+The diagram illustrates narrowing the search interval for target 23.
+
+Binary search correctness and boundary conventions will be investigated more deeply in the searching lessons.
+13.5 Partition invariant pattern
+A partitioning algorithm may maintain several logical regions:
+
+Possible invariant:
+\[
+\forall i<L:A[i]<pivot
+\]
+
+\[
+\forall i\ge R:A[i]\ge pivot
+\]
+
+The unclassified region shrinks until every element belongs to a classified region.
 
-Lesson 004
+A complete proof must also establish preservation of the original multiset of elements.
 
-List, set and map reference implementations
+Ordering alone is insufficient: an algorithm that replaces every element with a convenient value could satisfy the ordering property while corrupting the input.
+13.6 Conservation invariant pattern
+Conservation invariants describe quantities that must remain unchanged during valid state transitions.
 
-Lesson 004
+Examples:
+System	Conserved quantity
+In-place sorting	Multiset of input elements
+Queue transfer	Items across source and destination
+Internal funds transfer	Total balance
+Resource allocator	Allocated plus available capacity
+Inventory movement	Total stock across relevant locations
+For a sorting algorithm:
+\[
+Multiset(A')=Multiset(A)
+\]
 
-Representation invariant validators
+For an internal funds transfer:
+\[
+\sum_i Balance'_i=\sum_i Balance_i
+\]
 
-Lesson 004
+These invariants help detect corruption that may not be visible from local output checks.
+13.7 Lexicographic termination
+Consider nested loops:
+i = 0
+j = 0
 
-Verification context and events
+while i < n:
 
-Lesson 005
+    if j < m:
 
-Loop variant monitor
+        j += 1
 
-Lesson 005
+    else:
 
-Reusable algorithm specifications
+        i += 1
 
-Lesson 005
+        j = 0
 
-Invariant-aware traversal
 
-Lesson 005
+Assume \(n,m\ge0\).
 
-Conditional accumulation
+A single ranking function based only on j fails because j periodically resets.
 
-Lesson 005
+Instead, define:
+\[
+V=(n-i,m-j)
+\]
 
-Verified lower-bound binary search
+using lexicographic ordering.
 
-Lesson 005
+During an inner iteration:
+\[
+n-i=\text{unchanged}
+\]
 
-Financial conservation model
+\[
+m-j' < m-j
+\]
 
-Lesson 005
+During an outer transition:
+\[
+n-i'<n-i
+\]
 
-Exhaustive counterexample generation
+The first component decreases even though the second component increases.
 
-Lesson 005
+The lexicographic pair decreases strictly during every iteration.
 
-Property and differential test source
+This establishes termination.
+13.8 Selecting a proof technique
+Algorithm structure	Appropriate proof approach
+Linear scan	Prefix invariant
+Nested loops	Multiple invariants and lexicographic variants
+Recursive algorithm	Mathematical or structural induction
+Binary search	Candidate-region invariant
+Sorting	Ordering and permutation invariants
+Greedy algorithm	Exchange argument or stays-ahead proof
+Dynamic programming	Induction over dependency order
+Graph traversal	Reachability and frontier invariants
+Concurrent object	State invariants and linearizability reasoning
+Distributed protocol	Inductive safety and conditional liveness proofs
+Later phases will develop these techniques in detail.
+14 — Guided LeetCode solutions
+No LeetCode assignments or platform problems are included in this lesson.
 
-Lesson 005
+The focus remains on foundational engineering knowledge: deriving formal specifications, constructing invariants, proving termination and validating standalone implementations.
+15 — Practical engineering laboratories and applications
+Laboratory 1 — Counterexample construction and boundary-error injection
+The objective is to demonstrate how software validation can expose defects in an algorithm's proof obligations.
 
-Executed reference correctness experiments
+Consider three intentionally incorrect algorithms.
+def mutant_zero_initialization(values):
 
-Lesson 005
+    minimum = 0
 
-Integrated C# compilation
+    for value in values:
 
-Pending
+        if value < minimum:
 
-Complete regression test execution
+            minimum = value
 
-Pending
+    return minimum
 
-Empirical .NET benchmarks
 
-Pending
+def mutant_skip_last(values):
 
-Source delivery and mathematical design are tracked separately from successful compilation and executed regression testing.
+    minimum = values[0]
 
-## **16.7 Lesson 005 study progress**
+    for i in range(1, len(values) - 1):
 
-### **Lesson 005 learning tracker**
+        if values[i] < minimum:
 
-0 / 22
+            minimum = values[i]
 
-Formal specifications and computational correctness
+    return minimum
 
-Partial and total correctness
 
-Propositional and predicate logic
+def mutant_wrong_comparison(values):
 
-Quantifiers and logical equivalence
+    minimum = values[0]
 
-Mathematical and strong induction
+    for i in range(1, len(values)):
 
-Hoare logic and assignment axioms
+        if values[i] > minimum:
 
-Weakest preconditions
+            minimum = values[i]
 
-Frame and exceptional conditions
+    return minimum
 
-Loop invariant construction
 
-Initialization, maintenance and exit proofs
+We can systematically search for a counterexample using exhaustive enumeration.
+from itertools import product
 
-Loop variants and well-founded termination
 
-Recursive correctness
+def find_counterexample(
+    algorithm,
+    max_length=3
+):
 
-Stack and queue data refinement
+    domain = (-2, -1, 0, 1, 2)
 
-Invariant-aware C# traversal
+    for length in range(1, max_length + 1):
 
-Conditional accumulation proofs
+        for values in product(
+            domain,
+            repeat=length
+        ):
 
-Binary search partition invariants
+            expected = min(values)
 
-Arithmetic overflow correctness
+            actual = algorithm(values)
 
-Safety and liveness
+            if actual != expected:
 
-Financial conservation invariants
+                return {
+                    "input": values,
+                    "expected": expected,
+                    "actual": actual
+                }
 
-Counterexample generation
+    return None
 
-Property-based and differential testing
 
-Verification complexity overhead
+Usage:
+for algorithm in (
+    mutant_zero_initialization,
+    mutant_skip_last,
+    mutant_wrong_comparison
+):
 
-Personal study tracking only. No knowledge assessment.
+    print(
+        algorithm.__name__,
+        find_counterexample(algorithm)
+    )
 
-## **16.8 Master roadmap progress**
 
-Lessons delivered
+Actual counterexample-search results
+I executed an equivalent exhaustive search using the three mutant behaviors.
+Defect	First counterexample	Expected	Actual
+Zero initialization	[1]	1	0
+Skip last element	[-1,-2]	−2	−1
+Reversed comparison	[-2,-1]	−2	−1
+These are shortest-length counterexamples under the selected enumeration order.
+Why counterexample minimization matters
+Large failing input[8, 4, 7, 9, 2, 6]
 
-# **5 / 150**
+Minimal failing input[1]
 
-Overall coverage
 
-# **3.33%**
+A smaller counterexample isolates the initialization defect without introducing unnecessary loop behavior.
 
-Phase 01
+This technique is closely related to shrinking in property-based testing and mutation testing.
+Laboratory 2 — Banking ledger conservation invariant
+Consider a fictional banking ledger containing three accounts.
+Account	Initial balance
+A	$1,000
+B	$500
+C	$300
+Total	$1,800
+An internal transfer moves $200 from account A to account B.
 
-# **62.5%**
+Required postconditions:
+\[
+A'=A-200
+\]
 
-001
+\[
+B'=B+200
+\]
 
-Introduction to Data Structures, Algorithms & Computational Thinking
+\[
+C'=C
+\]
 
-002
+The total balance must remain unchanged:
+\[
+A'+B'+C'=A+B+C
+\]
 
-Problem Specification & Computational Models
+15.1 Formal ledger specification
+Represent the ledger as:
+\[
+L:AccountId\rightarrow\mathbb N
+\]
 
-003
+For this simplified model, balances are nonnegative integer cents.
 
-Pseudocode, Control Flow & Tracing
+Let:
+- \(s\): source account.
+- \(d\): destination account.
+- \(x\): transfer amount.
+Precondition:
+\[
+s\in dom(L)
+\]
 
-004
+\[
+d\in dom(L)
+\]
 
-Abstract Data Types & Interface Contracts
+\[
+s\ne d
+\]
 
-005
+\[
+x>0
+\]
 
-Algorithm Correctness & Invariants
+\[
+L(s)\ge x
+\]
 
-Progress measures delivered curriculum, not assessed mastery.
+Postconditions:
+\[
+L'(s)=L(s)-x
+\]
 
-# **Next lesson — Lesson 006**
+\[
+L'(d)=L(d)+x
+\]
 
-## **Problem Decomposition & Algorithm Design Fundamentals**
+Frame condition:
+\[
+\forall k\notin\{s,d\}:
+L'(k)=L(k)
+\]
 
-Having established formal specifications and correctness reasoning, the natural next step is learning how to derive algorithms systematically from complex requirements.
+Conservation invariant:
+\[
+\sum_{k\in dom(L)}L'(k)
+=
+\sum_{k\in dom(L)}L(k)
+\]
 
-The following is the proposed continuation of Phase 01.
+Nonnegative balance invariant:
+\[
+\forall k\in dom(L):L'(k)\ge0
+\]
 
-| Topic                    | Planned coverage                                         |
-| ------------------------ | -------------------------------------------------------- |
-| Problem decomposition    | Breaking complex requirements into smaller problems      |
-| Abstraction              | Selecting relevant state and ignoring irrelevant details |
-| Functional decomposition | Designing reusable computational components              |
-| Top-down design          | Refining high-level specifications into executable steps |
-| Bottom-up design         | Composing verified primitives                            |
-| Stepwise refinement      | Transforming specifications into algorithms              |
-| State-space modeling     | States, transitions and reachable configurations         |
-| Dependency graphs        | Ordering dependent computational tasks                   |
-| Algorithm composition    | Preserving correctness across components                 |
-| Contract composition     | Connecting preconditions and postconditions              |
-| Brute-force design       | Establishing a correct baseline                          |
-| Incremental optimization | Improving algorithms without changing semantics          |
-| MiniDSA                  | Composable algorithm execution infrastructure            |
-| Banking laboratory       | Decomposing transaction-processing workflows             |
+15.2 Conservation proof
+Let the initial source and destination balances be \(a\) and \(b\).
 
-## **Reusable Lesson 006 prompt**
+After transfer:
+\[
+a'=a-x
+\]
 
-Start Lesson 006 — Problem Decomposition & Algorithm Design Fundamentals.\
-\
-Follow our DSA Engineering Master Roadmap v1.0 and established 16-section learning standard.\
-\
-Teach me in full technical detail, including problem decomposition, abstraction, functional decomposition, top-down design, bottom-up design, stepwise refinement, state-space modeling, dependency graphs, algorithm composition, contract composition, brute-force reference algorithms, incremental optimization, modular correctness proofs, mathematical derivations, internal architecture, execution diagrams, complexity analysis, worked examples, C# implementations, enterprise banking scenarios and practical laboratories.\
-\
-Extend MiniDSA from Lesson 005 with reusable composable algorithm components, explicit input/output contracts, deterministic execution pipelines, dependency-aware execution, intermediate state validation, immutable operation traces, property-based software tests, differential testing and reproducible experiments.\
-\
-Reuse the existing generic ADT interfaces, operation counters, deterministic input generators, immutable trace infrastructure, verification context, loop invariant checks and termination monitors where applicable.\
-\
-Include an integrated banking transaction-processing laboratory that decomposes input validation, duplicate detection, account lookup, financial calculation, invariant verification and result publication into independently specified components.\
-\
-Distinguish mathematical proofs, actual executed results and proposed implementation behavior. Preserve existing MiniDSA contracts and clearly report compilation and regression-testing limitations.\
-\
-Prioritize deep DSA fundamentals before LeetCode problem solving. No knowledge assessment.
+\[
+b'=b+x
+\]
 
-&#x20;Copy Lesson 006 promptStart Lesson 006
+Therefore:
+\[
+a'+b'
+=
+(a-x)+(b+x)
+\]
 
-## **The central principle of Lesson 005**
+\[
+=a+b
+\]
 
-**Do not merely write an algorithm and hope that it works. Derive it from a specification, establish its invariants, prove its termination and verify its implementation.**
+Since all unrelated accounts remain unchanged:
+\[
+\sum L'=\sum L
+\]
 
-**Specification**
+Nonnegative source balance follows from:
+\[
+a\ge x
+\]
 
-What must be true?
+Thus:
+\[
+a-x\ge0
+\]
 
-**Precondition**
+The destination balance remains nonnegative because:
+\[
+b\ge0\land x>0
+\]
 
-What assumptions are permitted?
+This proves conservation and nonnegative balances for the specified mathematical transition.
+15.3 Interactive ledger invariant simulator
+Banking ledger conservation simulator
+Account A
+$1,000.00
 
-**Invariant**
+Account B
+$500.00
 
-What must remain true during execution?
+Account C
+$300.00
 
-**Variant**
+Total balance$1,800.00
 
-Why must execution terminate?
+Conservation invariant
+Preserved
 
-**Postcondition**
+Source accountAccount A
+Destination accountAccount B
 
-Why is the final result correct?
+Transfer amount ($)
+Execute transferInitial ledger is valid.
 
-**Implementation**
+Reset ledgerFictional in-memory simulation. Amounts are rounded to integer cents. No actual financial transactions are performed.
+15.4 Standalone C# ledger implementation
+The following implementation creates a new ledger state rather than mutating the original.
+using System;
+using System.Numerics;
 
-Does concrete execution preserve the proof assumptions?
+public static class Ledger
+{
+    public static long[] Transfer(
+        ReadOnlySpan<long> balances,
+        int source,
+        int destination,
+        long amount)
+    {
+        if (source < 0 ||
+            source >= balances.Length ||
+            destination < 0 ||
+            destination >= balances.Length)
+        {
+            throw new ArgumentOutOfRangeException(
+                "Account index is invalid.");
+        }
 
-**Verification**
+        if (source == destination)
+        {
+            throw new ArgumentException(
+                "Accounts must differ.");
+        }
 
-What reproducible evidence supports the implementation?
+        if (amount <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(amount));
+        }
 
-This reasoning framework will remain fundamental throughout the remaining 145 lessons. Whether we implement sorting algorithms, hash tables, balanced trees, graph traversal, dynamic programming or advanced data structures, correctness will be derived from specifications and invariants rather than memorized from existing solutions.
+        foreach (long balance in balances)
+        {
+            if (balance < 0)
+            {
+                throw new ArgumentException(
+                    "Invalid initial ledger.");
+            }
+        }
+
+        if (balances[source] < amount)
+        {
+            throw new InvalidOperationException(
+                "Insufficient funds.");
+        }
+
+        long newSource = checked(
+            balances[source] - amount);
+
+        long newDestination = checked(
+            balances[destination] + amount);
+
+        long[] result = balances.ToArray();
+
+        result[source] = newSource;
+
+        result[destination] = newDestination;
+
+        return result;
+    }
+
+    public static BigInteger Total(
+        ReadOnlySpan<long> balances)
+    {
+        BigInteger total = BigInteger.Zero;
+
+        foreach (long balance in balances)
+        {
+            total += balance;
+        }
+
+        return total;
+    }
+}
+
+
+Important implementation decisions:
+- long represents integer cents.
+- checked arithmetic rejects destination overflow.
+- BigInteger allows total-balance verification without overflowing a fixed-width sum.
+- The original input is not modified.
+- The complete resulting state is returned only after successful validation and calculation.
+This is a pure state-transition model from the caller's perspective, assuming stable input. It is not a durable database transaction.
+15.5 Standalone Python ledger implementation
+from collections.abc import Sequence
+
+
+def transfer(
+    balances: Sequence[int],
+    source: int,
+    destination: int,
+    amount: int
+) -> tuple[int, ...]:
+
+    if any(
+        type(balance) is not int
+        or balance < 0
+        for balance in balances
+    ):
+
+        raise ValueError(
+            "Invalid initial ledger"
+        )
+
+    if not (
+        0 <= source < len(balances)
+        and 0 <= destination < len(balances)
+    ):
+
+        raise ValueError(
+            "Invalid account index"
+        )
+
+    if source == destination:
+
+        raise ValueError(
+            "Accounts must differ"
+        )
+
+    if type(amount) is not int or amount <= 0:
+
+        raise ValueError(
+            "Amount must be positive integer cents"
+        )
+
+    if balances[source] < amount:
+
+        raise ValueError(
+            "Insufficient funds"
+        )
+
+    result = list(balances)
+
+    result[source] -= amount
+
+    result[destination] += amount
+
+    return tuple(result)
+
+
+Example:
+original = (100000, 50000, 30000)
+
+updated = transfer(
+    original,
+    source=0,
+    destination=1,
+    amount=20000
+)
+
+assert original == (
+    100000, 50000, 30000
+)
+
+assert updated == (
+    80000, 70000, 30000
+)
+
+assert sum(original) == sum(updated)
+
+assert all(
+    balance >= 0
+    for balance in updated
+)
+
+
+15.6 Exhaustive ledger-state validation
+Choose a small finite model:
+\[
+Balances=\{0,1,2,3\}
+\]
+
+Three accounts produce:
+\[
+4^3=64
+\]
+
+possible initial states.
+
+Source and destination indices each have three possible values.
+
+Transfer amounts:
+\[
+Amounts=\{-1,0,1,2,3,4\}
+\]
+
+Therefore:
+\[
+64\times3\times3\times6=3456
+\]
+
+possible state-operation combinations.
+from itertools import product
+
+
+def validate_ledger():
+
+    successful = 0
+    rejected = 0
+
+    for balances in product(
+        range(4),
+        repeat=3
+    ):
+
+        for source, destination, amount in product(
+            range(3),
+            range(3),
+            range(-1, 5)
+        ):
+
+            valid = (
+                source != destination
+                and amount > 0
+                and balances[source] >= amount
+            )
+
+            try:
+
+                result = transfer(
+                    balances,
+                    source,
+                    destination,
+                    amount
+                )
+
+            except ValueError:
+
+                assert not valid
+
+                rejected += 1
+
+                continue
+
+            assert valid
+
+            assert sum(result) == sum(balances)
+
+            assert min(result) >= 0
+
+            assert result[source] == (
+                balances[source] - amount
+            )
+
+            assert result[destination] == (
+                balances[destination] + amount
+            )
+
+            for k in range(3):
+
+                if k not in (
+                    source,
+                    destination
+                ):
+
+                    assert (
+                        result[k] == balances[k]
+                    )
+
+            successful += 1
+
+    return successful, rejected
+
+
+15.7 Actual ledger validation results
+I executed the core transfer state transition against all 3,456 combinations in the specified finite model.
+Total combinations3,456
+
+Valid transfers576
+
+Correct rejections2,880
+
+
+Correct rejection
+Valid transfer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Every successful transfer preserved:
+- Total balance.
+- Nonnegative balances.
+- Exact source debit.
+- Exact destination credit.
+- Unchanged unrelated accounts.
+The executed model used the core transfer rules on valid nonnegative integer initial states. The expanded Python listing adds explicit input-type and initial-ledger validation, which was not separately exercised.
+15.8 Why conservation alone is insufficient
+Suppose a transfer should debit account A by $200 and credit account B by $200.
+
+A defective implementation instead credits account C.
+A: -200
+B: unchanged
+C: +200
+
+
+The total balance is still conserved.
+
+However, the destination postcondition and frame condition are violated.
+
+Therefore:
+\[
+Conservation\not\Rightarrow CorrectTransfer
+\]
+
+A robust specification requires several independent properties.
+15.9 Atomicity and observable state
+Consider an unsafe mutable implementation:
+Debit source
+
+Credit destination
+
+
+Between these operations, the total balance is temporarily lower.
+
+If another thread observes the intermediate state, or the process crashes after the debit, the invariant may be externally violated.
+
+The standalone pure-transition implementations avoid exposing an intermediate result through their return values.
+
+A real banking system additionally requires appropriate transaction isolation, atomic commit, durable logging, concurrency control, idempotency and reconciliation.
+
+Those guarantees are outside the scope of this local algorithm implementation.
+Laboratory 3 — Detecting a termination defect safely
+Consider the faulty loop that increments its index only when a new minimum is found.
+
+We can use a bounded execution harness rather than allowing the faulty algorithm to hang indefinitely.
+def minimum_with_step_budget(
+    values,
+    budget=100
+):
+
+    if not values:
+
+        raise ValueError("Empty input")
+
+    minimum = values[0]
+
+    i = 1
+
+    steps = 0
+
+    while i < len(values):
+
+        if steps >= budget:
+
+            raise RuntimeError(
+                "Step budget exhausted"
+            )
+
+        old_variant = len(values) - i
+
+        # Intentionally faulty transition.
+        if values[i] < minimum:
+
+            minimum = values[i]
+
+            i += 1
+
+        new_variant = len(values) - i
+
+        if new_variant >= old_variant:
+
+            raise RuntimeError(
+                "Ranking function did not decrease"
+            )
+
+        steps += 1
+
+    return minimum
+
+
+For input:
+[1, 2]
+
+
+Expected diagnostic:
+RuntimeError:
+Ranking function did not decrease
+
+
+The ranking check identifies the failure immediately.
+
+A timeout or step budget is useful empirical protection, but exhausting a budget does not generally prove nontermination. A correct algorithm might simply require more steps.
+
+For this particular mutant, the repeated unchanged state establishes the defect mathematically.
+Laboratory 4 — Formal verification with Dafny
+Dafny is a verification-aware programming language that supports contracts, loop invariants and termination annotations.
+
+An illustrative minimum specification is:
+method FindMinimum(a: array<int>)
+    returns (m: int)
+
+    requires a.Length > 0
+
+    ensures exists k ::
+        0 <= k < a.Length &&
+        m == a[k]
+
+    ensures forall k ::
+        0 <= k < a.Length ==>
+        m <= a[k]
+{
+    m := a[0];
+
+    var i := 1;
+
+    while i < a.Length
+
+        invariant 1 <= i <= a.Length
+
+        invariant exists k ::
+            0 <= k < i &&
+            m == a[k]
+
+        invariant forall k ::
+            0 <= k < i ==>
+            m <= a[k]
+
+        decreases a.Length - i
+    {
+        if a[i] < m
+        {
+            m := a[i];
+        }
+
+        i := i + 1;
+    }
+}
+
+
+The annotations correspond directly to our mathematical proof.
+Dafny annotation	Formal concept
+requires	Precondition
+ensures	Postcondition
+invariant	Loop invariant
+decreases	Termination ranking
+modifies	Permitted heap mutation
+Verification tools generate proof obligations and attempt to discharge them automatically.
+
+The Dafny example is illustrative and has not been submitted to a verifier during this lesson.
+15.10 Testing versus formal verification
+Technique	Main purpose	Coverage
+Unit testing	Check selected behavior	Specific cases
+Boundary testing	Detect edge-condition defects	Selected boundaries
+Differential testing	Compare implementations	Generated cases
+Exhaustive finite testing	Enumerate a bounded domain	Complete within that domain
+Property-based testing	Check general properties over generated inputs	Sampled cases
+Mutation testing	Evaluate defect-detection ability	Selected artificial defects
+Runtime assertions	Detect invalid execution states	Observed executions
+Formal verification	Establish mathematical proof obligations	All modeled executions
+The strongest engineering approach combines appropriate techniques rather than treating any single technique as sufficient for every system.
+16 — Technical summary, official references and next lesson
+16.1 Mathematical summary
+Concept	Formal expression
+Precondition	\(P\)
+Postcondition	\(Q\)
+Hoare triple	\(\{P\}C\{Q\}\)
+Loop invariant	\(I\)
+Initialization	\(P\Rightarrow I_{initial}\)
+Maintenance	\(\{I\land B\}C\{I\}\)
+Exit correctness	\(I\land\neg B\Rightarrow Q\)
+Ranking function	\(V:\Sigma\rightarrow\mathbb N\)
+Termination	\(0\le V'<V\)
+Frame condition	Unmodified state remains unchanged
+Weakest precondition	\(wp(C,Q)\)
+Total correctness	Partial correctness plus termination
+16.2 Minimum algorithm proof summary
+Precondition\[
+n=|A|\ge1
+\]
+
+
+Loop invariant\[
+1\le i\le n\land m=\min(A[0:i])
+\]
+
+
+Termination variant\[
+V=n-i,\qquad V'=V-1
+\]
+
+
+Postcondition\[
+m\in A\land\forall x\in A:m\le x
+\]
+
+
+Frame condition\[
+A'=A
+\]
+
+
+
+16.3 Complexity summary
+Algorithm	Time	Auxiliary space
+Iterative minimum	\(\Theta(n)\)	\(\Theta(1)\)
+First-minimum index	\(\Theta(n)\)	\(\Theta(1)\)
+Recursive minimum using indices	\(\Theta(n)\)	\(\Theta(n)\)
+Full-prefix checked minimum, without slicing	\(\Theta(n^2)\)	\(\Theta(1)\)
+Full-prefix checked minimum, with slicing	\(\Theta(n^2)\)	\(\Theta(n)\) peak
+Local transition verification	\(\Theta(n)\)	\(\Theta(1)\)
+Exhaustive validation through length \(n\), alphabet size \(d>1\)	\(\Theta(nd^n)\)*	\(O(n)\)*
+Copy-based ledger transfer	\(\Theta(n)\)	\(\Theta(n)\)
+* Assuming linear validation per generated input and streaming enumeration. Using the quadratic prefix checker changes exhaustive-validation time to \(\Theta(n^2d^n)\).
+16.4 Implementation and execution evidence
+Deliverable	Status
+Python iterative minimum	Tested
+Python prefix-checked minimum core	Tested
+Exhaustive minimum validation	97,655 input cases passed
+Randomized minimum validation	1,000 input cases passed
+Counterexample search	Three defective behaviors detected
+Ledger core exhaustive validation	3,456 combinations passed
+Python benchmark	Nine workload configurations measured
+Expanded Python diagnostics	Supplied, not separately executed
+C# standalone implementations	Supplied, not compiled
+Dafny verification example	Illustrative, not verified
+Pinned runtime source inspection	Not performed
+No cumulative project, ZIP file or downloadable package was created.
+
+The integer minimum and immutable-result ledger models were selected as standalone examples. They deliberately exclude concurrency, floating-point ordering complications, durable transactions and external failures unless explicitly discussed.
+16.5 Official and academic references
+Reference	Relevant subject
+MIT 6.006 — Introduction to Algorithms	Algorithm design and correctness
+MIT — Mathematics for Computer Science	Logic, induction and mathematical proofs
+Software Foundations	Formal logic and program verification
+Dafny Documentation	Contracts, invariants and termination
+TLA+	State-transition systems, safety and liveness
+Open Data Structures	Data structure correctness
+Microsoft — Checked and unchecked arithmetic	Integer overflow
+Python — Assert statement	Executable assertions
+Python — itertools	Exhaustive input generation
+Python — time	Performance measurement
+Algorithms reference — tamnd	Supplementary algorithm reference
+Recommended academic books include Introduction to Algorithms by Cormen, Leiserson, Rivest and Stein; A Discipline of Programming by Edsger W. Dijkstra; and The Science of Programming by David Gries.
+16.6 Engineering knowledge to retain
+The most important principle from this lesson is that an algorithm should be derived from its specification, rather than implemented first and justified afterward.
+
+A reliable design workflow is:
+Define the valid input domain
+            ↓
+Specify the required output
+            ↓
+Identify state variables
+            ↓
+Derive the invariant
+            ↓
+Design valid state transitions
+            ↓
+Establish termination
+            ↓
+Prove the postcondition
+            ↓
+Implement the algorithm
+            ↓
+Validate the actual implementation
+            ↓
+Measure and optimize performance
+
+
+This workflow applies to simple array algorithms, database internals, concurrent data structures, financial transaction systems and distributed protocols.
+Next lesson prompt
+Lesson 006 — Algorithm Complexity & Asymptotic Analysis
+Proposed next lesson title; the exact canonical title in the latest roadmap has not been independently confirmed here.Start Lesson 006 — Algorithm Complexity & Asymptotic Analysis.
+
+Follow our updated DSA Engineering Master Roadmap and established 16-section lesson standard.
+
+Teach me in full technical detail, including computational cost models, input-size definitions, primitive operation counting, time complexity, space complexity, auxiliary space, best-case, worst-case and average-case analysis, asymptotic upper and lower bounds, Big O, Big Omega, Big Theta, little o, little omega, formal definitions using constants and thresholds, growth-rate comparisons, logarithmic, linear, linearithmic, polynomial, exponential and factorial complexity, summation analysis, sequential and nested loops, dependent loop boundaries, triangular loops, geometric progression, logarithmic loops, multivariable complexity, bit complexity, output-sensitive complexity, asymptotic dominance, constant factors and practical crossover points.
+
+Include mathematical derivations, internal execution diagrams, interactive complexity visualizations, worked traces, formal asymptotic proofs, standalone C# and Python implementations, operation-count instrumentation, deterministic software validation, reproducible performance benchmarks, raw measurement samples, enterprise banking workload scenarios and practical engineering laboratories.
+
+Distinguish mathematical operation counts from measured execution times, and actual implementation results from illustrative or proposed designs.
+
+No cumulative projects, ZIP files, introductory metadata cards, LeetCode assignments or knowledge assessment.
+Start Lesson 006
