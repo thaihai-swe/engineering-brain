@@ -1,1687 +1,2097 @@
-# **Lesson 012 — Latency, Response Time, Service Time and Waiting Time**
+# **Lesson 013 — Throughput, Goodput, Bandwidth, RPS, QPS, TPS and IOPS**
 
 ## **Phase 02 — Performance, Mathematics and Measurement Fundamentals**
 
 # **1. Lesson Context and Engineering Motivation**
 
-In Lesson 011, we established the mathematical foundations of performance engineering: time units, CPU cycles, monotonic clocks, data sizes, bandwidth, resource estimation and numerical correctness.
+In Lesson 011, we established the foundations of engineering calculations, including time, data sizes, bandwidth and unit conversions.
 
-We now move from measuring time to understanding **where time is spent inside a system**.
+In Lesson 012, we investigated latency, response time, service time, queueing delay, critical paths and resource contention.
 
-Consider a customer initiating a banking transfer. The customer presses the confirmation button and receives a successful response 350 milliseconds later.
+We now investigate the other fundamental dimension of performance engineering:
 
-What happened during those 350 milliseconds?
+**How much useful work can a system complete per unit of time?**
 
-- Did the application consume 350 ms of CPU time?
-- Did the database execute a query for 350 ms?
-- Was the request waiting for a database connection?
-- Was the transaction blocked by another transaction?
-- Was the database waiting for durable transaction-log storage?
-- Was the network responsible for most of the delay?
+Consider an enterprise banking platform with the following operational metrics.
 
-These are fundamentally different performance problems requiring different engineering solutions.
+| Metric                               | Observed value — illustrative |
+| ------------------------------------ | ----------------------------- |
+| Incoming API requests                | 10,000 RPS                    |
+| Successful API responses             | 9,500 RPS                     |
+| Database queries                     | 45,000 QPS                    |
+| Database transactions                | 3,000 TPS                     |
+| Unique committed financial transfers | 2,500 TPS                     |
+| Journal entries inserted             | 5,000 rows/s                  |
+| Storage operations                   | 18,000 IOPS                   |
+| Transaction-log generation           | 24 MB/s                       |
+| Network traffic                      | 400 Mbit/s                    |
+| Published events                     | 7,500 events/s                |
 
-\#chatgpt-mermaid-\_r_c8l\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_c8l\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_c8l\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_c8l\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_c8l\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_c8l\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_c8l\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_c8l\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_c8l\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_c8l\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c8l\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c8l\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_c8l\_ p{margin:0;}#chatgpt-mermaid-\_r_c8l\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_c8l\_ .label text,#chatgpt-mermaid-\_r_c8l\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ .node rect,#chatgpt-mermaid-\_r_c8l\_ .node circle,#chatgpt-mermaid-\_r_c8l\_ .node ellipse,#chatgpt-mermaid-\_r_c8l\_ .node polygon,#chatgpt-mermaid-\_r_c8l\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .rough-node .label text,#chatgpt-mermaid-\_r_c8l\_ .node .label text,#chatgpt-mermaid-\_r_c8l\_ .image-shape .label,#chatgpt-mermaid-\_r_c8l\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_c8l\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .rough-node .label,#chatgpt-mermaid-\_r_c8l\_ .node .label,#chatgpt-mermaid-\_r_c8l\_ .image-shape .label,#chatgpt-mermaid-\_r_c8l\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_c8l\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_c8l\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c8l\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c8l\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_c8l\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_c8l\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c8l\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c8l\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_c8l\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_c8l\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c8l\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_c8l\_ .icon-shape,#chatgpt-mermaid-\_r_c8l\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_c8l\_ .icon-shape p,#chatgpt-mermaid-\_r_c8l\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_c8l\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_c8l\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c8l\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_c8l\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_c8l\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_c8l\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_c8l\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_c8l\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_c8l\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c8l\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_c8l\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c8l\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_c8l\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_c8l\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_c8l\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_c8l\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .node rect,#chatgpt-mermaid-\_r_c8l\_ .node circle,#chatgpt-mermaid-\_r_c8l\_ .node ellipse,#chatgpt-mermaid-\_r_c8l\_ .node polygon,#chatgpt-mermaid-\_r_c8l\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_c8l\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_c8l\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_c8l\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_c8l\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c8l\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}CustomerNetworkAPI GatewayApplicationConnection PoolDatabaseTransaction LogStorageReplica
+All these metrics describe throughput, but they measure fundamentally different kinds of work.
 
-Every component can introduce processing time, waiting time or communication delay.
+A banking platform processing 45,000 database queries per second is not necessarily processing 45,000 financial transactions per second.
 
-A senior performance engineer must understand not only how long a request takes, but also:
+A system generating 10,000 HTTP responses per second may still complete very few successful business operations if most responses are errors, retries or duplicate requests.
 
-- Where the measurement begins and ends.
-- Which resources are actively performing work.
-- Which resources are saturated.
-- Which operations are waiting.
-- Which operations execute concurrently.
-- Which operations determine the critical path.
-- Whether an optimization improves customer-visible performance.
+Incoming API requestsAPI GatewayApplication ServicesDatabase QueriesFinancial TransactionsDurable Journal EntriesTransaction LogBusiness EventsStorageReplication
 
-**The fundamental principle of this lesson is that response time is not equivalent to execution time, and execution time is not necessarily equivalent to CPU time.**
+Each architectural layer has its own:
+
+- Unit of work.
+- Arrival rate.
+- Completion rate.
+- Service capacity.
+- Resource consumption.
+- Throughput limitations.
+- Definition of successful completion.
+
+A performance engineer must understand how these measurements relate to one another.
+
+The ultimate objective is not to maximize CPU utilization, network traffic, database QPS or even HTTP RPS.
+
+**The objective is to maximize sustainable useful business throughput while preserving correctness, latency, reliability, security and cost requirements.**
 
 # **2. Prerequisites and Learning Objectives**
 
 ## **2.1. Prerequisites**
 
-| Previous lesson                   | Relevant foundation                             |
-| --------------------------------- | ----------------------------------------------- |
-| 004 — Non-Functional Requirements | Performance requirements and quality attributes |
-| 005 — Client-Server Architecture  | Request lifecycle and communication             |
-| 006 — State and Persistence       | Cache, sessions and durable storage             |
-| 007 — Correctness and Invariants  | Transaction correctness                         |
-| 009 — HLD and LLD                 | Component and interaction diagrams              |
-| 010 — Engineering Trade-offs      | Architecture optimization                       |
-| 011 — Engineering Calculations    | Time, clocks, units and bandwidth               |
+| Previous lesson                   | Relevant foundation                          |
+| --------------------------------- | -------------------------------------------- |
+| 004 — Non-Functional Requirements | Performance and scalability requirements     |
+| 005 — Client-Server Architecture  | Request processing and connection models     |
+| 007 — Correctness and Invariants  | Definition of successful business operations |
+| 010 — Engineering Trade-offs      | Capacity and architecture decisions          |
+| 011 — Engineering Calculations    | Units, bandwidth and data volumes            |
+| 012 — Latency and Response Time   | Service time, waiting time and queueing      |
 
 ## **2.2. Learning objectives**
 
-After this lesson, you should be able to:
+By the end of this lesson, you should be able to calculate resource capacity from service demand, translate business workloads into infrastructure workloads, identify system bottlenecks, distinguish peak throughput from sustainable throughput, analyze throughput saturation and collapse, and design controlled throughput experiments.
 
-- Define latency, response time, service time and waiting time precisely.
-- Decompose end-to-end latency across architectural boundaries.
-- Calculate network propagation and transmission delays.
-- Analyze serial and parallel request execution.
-- Identify critical paths in dependency graphs.
-- Construct latency budgets and propagate deadlines.
-- Understand latency amplification and tail latency.
-- Explain why resource saturation produces nonlinear waiting times.
-- Interpret distributed traces without double-counting durations.
-- Instrument C#/.NET applications using monotonic clocks and activities.
-- Design controlled Python timing and concurrency experiments.
-- Diagnose enterprise banking transaction latency systematically.
+You will also learn to apply operational performance laws to CPU, memory, storage, networks, connection pools, database transactions, replication and messaging infrastructure.
 
 # **3. Terminology and Foundational Concepts**
 
-## **3.1. Core performance terminology**
+## **3.1. Core throughput terminology**
 
-Performance terminology is not completely standardized across operating systems, networking, databases and queueing theory.
+| Term             | Definition                                                         | Typical unit                 |
+| ---------------- | ------------------------------------------------------------------ | ---------------------------- |
+| Throughput       | Work completed across a defined boundary per unit time             | Operations/s                 |
+| Goodput          | Useful, successfully delivered work per unit time                  | Useful operations/s or bit/s |
+| Bandwidth        | Data-transfer capacity of a communication or storage path          | bit/s or B/s                 |
+| Arrival rate     | Rate at which work arrives at a boundary                           | Requests/s                   |
+| Offered load     | Work presented to a system, including work it may reject           | Requests/s                   |
+| Admitted load    | Work accepted into the system                                      | Requests/s                   |
+| Completion rate  | Rate at which admitted operations terminate                        | Operations/s                 |
+| RPS              | Requests per second                                                | Requests/s                   |
+| QPS              | Queries per second                                                 | Queries/s                    |
+| TPS              | Transactions per second                                            | Transactions/s               |
+| MPS              | Messages per second                                                | Messages/s                   |
+| EPS              | Events per second                                                  | Events/s                     |
+| IOPS             | Input/output operations per second                                 | I/O operations/s             |
+| Service demand   | Resource occupancy required per completed operation                | Resource-seconds/operation   |
+| Service capacity | Maximum work rate supported by a resource under defined conditions | Operations/s                 |
 
-We will use the following explicit definitions throughout this lesson.
+Bandwidth can also refer to a frequency range in signal processing. Throughout this lesson, we use its data-transfer meaning.
 
-| Term               | Definition                                                                   |
-| ------------------ | ---------------------------------------------------------------------------- |
-| Latency            | Time between a defined initiating event and corresponding observed event     |
-| Response time      | Time from request submission to the defined response-completion boundary     |
-| Service time       | Time during which a modeled service facility is occupied servicing a request |
-| Waiting time       | Time spent waiting for a required resource or service opportunity            |
-| Queueing delay     | Time spent waiting in a queue before service                                 |
-| Processing time    | Time spent performing a defined processing stage                             |
-| Execution time     | Elapsed duration of a defined execution interval                             |
-| CPU time           | Time attributed to execution on CPU resources                                |
-| Turnaround time    | Time from job submission until job completion                                |
-| Network latency    | Delay across a defined network communication boundary                        |
-| End-to-end latency | Duration across the complete user-visible operation                          |
-| Component latency  | Duration measured across one component's boundary                            |
-| Jitter             | Variation in delay, under a specified measurement definition                 |
+## **3.2. Throughput formula**
 
-Service time is particularly dependent on the resource being modeled.
+Let:
 
-For example, a database connection can remain occupied while its associated query waits for storage I/O. From the connection pool's perspective, that interval is service time. From the CPU's perspective, much of it is waiting time.
+- \\(N\\): number of completed operations.
+- \\(T\\): measurement interval.
 
-## **3.2. Basic request timeline**
+Then:
 
-For a simple single-queue service facility:
+\\[ \boxed{X=\frac{N}{T}} \\]
 
-\\[ R=W_q+S \\]
+Suppose an application completes 600,000 requests during a 60-second interval.
 
-Where:
+\\[ X=\frac{600000}{60} \\]
 
-- \\(R\\): response time.
-- \\(W_q\\): queueing time.
-- \\(S\\): service time.
+\\[ X=10000\ RPS \\]
 
-Example:
+This is the average completion throughput during that interval.
 
-\\[ R=40+70=110\ ms \\]
+It does not establish that the system maintained exactly 10,000 RPS throughout the interval.
 
-This equation is foundational, but complex systems may contain multiple queues, nested services and overlapping execution intervals.
+## **3.3. Arrival rate versus completion rate**
 
-## **3.3. CPU time versus service time**
+Arrival rate:
 
-Suppose an application holds a database connection for 100 ms.
+\\[ \lambda=\frac{N\_{arrived}}{T} \\]
 
-| Activity               | Duration |
-| ---------------------- | -------- |
-| Query preparation      | 5 ms     |
-| Database CPU execution | 15 ms    |
-| Lock waiting           | 30 ms    |
-| Storage waiting        | 40 ms    |
-| Result processing      | 10 ms    |
-| Total                  | 100 ms   |
+Completion rate:
 
-The connection is occupied for 100 ms, but the database CPU execution portion is only 15 ms.
+\\[ X=\frac{N\_{completed}}{T} \\]
 
-Optimizing database CPU instructions cannot eliminate the 70 ms spent waiting for locks and storage.
+These quantities may differ significantly during overload, startup, shutdown or workload bursts.
 
-## **3.4. Time to first byte versus time to last byte**
+Suppose a service receives 1,200 requests per second but completes only 1,000 requests per second.
 
-HTTP performance can be measured using different completion boundaries.
+If every request is admitted and none are cancelled or dropped:
 
-TTFB includes all activities between the selected starting boundary and receipt of the first response byte.
+\\[ \frac{dQ}{dt}=\lambda-X \\]
 
-A streaming API may have excellent TTFB but take several seconds to complete the full response.
+\\[ \frac{dQ}{dt}=200\ requests/s \\]
 
-Similarly, an HTTP `202 Accepted` response may be fast even though the associated business operation remains incomplete.
+After 30 seconds:
+
+\\[ Q=200\times30=6000 \\]
+
+The system accumulates 6,000 additional outstanding requests.
+
+## **3.4. Offered load, admitted load and goodput**
+
+Illustrative steady-state workload. Rejected requests, failures and duplicate successful attempts reduce useful throughput.
+
+In this example:
+
+\\[ X\_{offered}=12000 \\]
+
+\\[ X\_{admitted}=10000 \\]
+
+\\[ X\_{successful}=9500 \\]
+
+\\[ X\_{goodput}=8000 \\]
+
+Business efficiency relative to offered load:
+
+\\[ \eta\_{business}=\frac{8000}{12000}=66.67\\% \\]
+
+A dashboard showing only 10,000 completed requests per second would hide substantial wasted work.
+
+## **3.5. RPS versus QPS versus TPS**
+
+Consider a transfer API that performs:
+
+1. One idempotency lookup.
+2. Two account reads.
+3. Two account updates.
+4. One transfer insert.
+5. Two journal inserts.
+6. One outbox insert.
+
+This produces nine SQL statements per successful transfer in our simplified implementation.
+
+If the platform completes 1,000 transfers per second:
+
+\\[ QPS=1000\times9=9000 \\]
+
+Assuming each transfer uses one database transaction:
+
+\\[ TPS=1000 \\]
+
+Journal throughput:
+
+\\[ X\_{journal}=1000\times2=2000\ rows/s \\]
+
+These calculations depend on implementation boundaries. A stored procedure may execute nine internal statements while requiring only one application-to-database command.
+
+Therefore, always specify whether QPS counts:
+
+- Database commands.
+- SQL statements.
+- Stored-procedure invocations.
+- Read queries only.
+- All read and write statements.
+
+## **3.6. Transaction terminology**
+
+A transaction can mean different things at different layers.
+
+| Transaction type        | Completion boundary                               |
+| ----------------------- | ------------------------------------------------- |
+| HTTP transaction        | Request-response exchange completed               |
+| Database transaction    | Commit or rollback completed                      |
+| Financial transaction   | Defined financial business outcome completed      |
+| Distributed transaction | Required distributed atomicity protocol completed |
+| Business workflow       | All required business stages completed            |
+
+A single business transfer may involve multiple database transactions and multiple HTTP requests.
+
+Never assume these TPS measurements are interchangeable.
 
 # **4. Conceptual Mental Models**
 
-## **4.1. Latency as a journey through resources**
+## **4.1. A system as a production pipeline**
 
-A request is not continuously executing.
+Imagine a banking system as a factory.
 
-It moves through a network of resources, queues and service facilities.
+Gateway: 15,000 RPSApplication: 12,000 RPSDatabase: 8,000 RPSequivalentDurability: 10,000 RPSequivalentCompleted operations
 
-\#chatgpt-mermaid-\_r_c92\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_c92\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_c92\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_c92\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_c92\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_c92\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_c92\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_c92\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_c92\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_c92\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c92\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c92\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_c92\_ p{margin:0;}#chatgpt-mermaid-\_r_c92\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_c92\_ .label text,#chatgpt-mermaid-\_r_c92\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ .node rect,#chatgpt-mermaid-\_r_c92\_ .node circle,#chatgpt-mermaid-\_r_c92\_ .node ellipse,#chatgpt-mermaid-\_r_c92\_ .node polygon,#chatgpt-mermaid-\_r_c92\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .rough-node .label text,#chatgpt-mermaid-\_r_c92\_ .node .label text,#chatgpt-mermaid-\_r_c92\_ .image-shape .label,#chatgpt-mermaid-\_r_c92\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_c92\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .rough-node .label,#chatgpt-mermaid-\_r_c92\_ .node .label,#chatgpt-mermaid-\_r_c92\_ .image-shape .label,#chatgpt-mermaid-\_r_c92\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_c92\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_c92\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c92\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c92\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_c92\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_c92\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c92\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c92\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_c92\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_c92\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c92\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_c92\_ .icon-shape,#chatgpt-mermaid-\_r_c92\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_c92\_ .icon-shape p,#chatgpt-mermaid-\_r_c92\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_c92\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_c92\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c92\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_c92\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_c92\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_c92\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_c92\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_c92\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_c92\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c92\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_c92\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c92\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_c92\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_c92\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_c92\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_c92\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .node rect,#chatgpt-mermaid-\_r_c92\_ .node circle,#chatgpt-mermaid-\_r_c92\_ .node ellipse,#chatgpt-mermaid-\_r_c92\_ .node polygon,#chatgpt-mermaid-\_r_c92\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_c92\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_c92\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_c92\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_c92\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c92\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Request arrivalCPU queueApplication CPUConnection queueDatabase connectionLock queueDatabase executionStorage queueDurable writeResponse
+After normalizing every stage to the same unit of work, the slowest required stage limits the system's theoretical throughput.
 
-At different moments, the request may be:
+\\[ X\_{max}\leq\min(15000,12000,8000,10000) \\]
 
-- Running on a CPU.
-- Ready to run but waiting for CPU scheduling.
-- Waiting for a database connection.
-- Waiting for a transaction lock.
-- Waiting for network data.
-- Waiting for storage completion.
-- Suspended as an asynchronous continuation.
-- Waiting for a downstream service.
+\\[ X\_{max}\leq8000\ RPS \\]
 
-## **4.2. Three fundamental sources of latency**
+Adding application servers cannot eliminate the database bottleneck.
 
-Most latency components can be categorized into three broad groups.
+It may simply cause more requests to wait for database resources.
 
-**Processing**
+## **4.2. Throughput is a flow, concurrency is a stock**
 
-CPU execution, parsing, encryption, query operators and serialization.
+Throughput is measured in operations per second.
 
-**Waiting**
+Concurrency is measured in operations.
 
-Queues, scheduling, locks, connection pools and resource contention.
+Latency is measured in seconds per operation.
 
-**Communication**
+Their relationship is central to performance engineering:
 
-Propagation, transmission, protocol exchanges and remote dependencies.
+\\[ Concurrency\approx Throughput\times Latency \\]
 
-The categories must be defined without overlapping intervals when constructing an additive latency model.
+This is Little's Law under appropriate stable-system and measurement-boundary conditions.
 
-## **4.3. Latency is boundary-dependent**
+## **4.3. Resource occupancy versus useful work**
 
-Consider the following measurements for one request.
+A system can have:
 
-| Measurement boundary | Observed duration |
-| -------------------- | ----------------- |
-| Database query       | 12 ms             |
-| Repository method    | 35 ms             |
-| Application handler  | 75 ms             |
-| API gateway          | 110 ms            |
-| Customer device      | 180 ms            |
+- High CPU utilization but low business goodput.
+- High database QPS caused by inefficient queries.
+- High network throughput caused by retransmissions.
+- High storage IOPS caused by write amplification.
+- High message throughput caused by duplicate delivery.
+- High HTTP RPS caused by retries.
 
-All five measurements may be correct.
+These are examples of resource consumption that may not translate into additional useful business outcomes.
 
-The mistake would be to add them:
+## **4.4. Three distinct capacity concepts**
 
-\\[ 12+35+75+110+180=412\ ms \\]
+| Capacity concept     | Meaning                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| Theoretical maximum  | Upper bound derived from resource demand and capacity                                             |
+| Observed peak        | Highest throughput observed during a specified experiment                                         |
+| Sustainable capacity | Throughput maintainable while satisfying latency, errors, correctness and operational constraints |
 
-These are nested measurements, not five independent sequential operations.
+A system that briefly reaches 20,000 RPS but violates its latency SLO above 12,000 RPS should not automatically be provisioned on the assumption that 20,000 RPS is its sustainable capacity.
 
-The actual customer-visible response time remains 180 ms.
+# **5. Mathematical Foundations and Operational Performance Laws**
 
-## **4.4. Latency versus throughput**
+Operational analysis derives useful performance relationships from measurable system quantities, without necessarily requiring exponential service-time or Poisson-arrival assumptions.
 
-Latency measures time per operation.
+## **5.1. Fundamental notation**
 
-Throughput measures completed operations per unit of time.
+| Symbol    | Meaning                                               |
+| --------- | ----------------------------------------------------- |
+| \\(T\\)   | Observation duration                                  |
+| \\(A\\)   | Number of arrivals                                    |
+| \\(C\\)   | Number of completions                                 |
+| \\(B_k\\) | Busy time at resource \\(k\\)                         |
+| \\(C_k\\) | Completions or visits at resource \\(k\\)             |
+| \\(X\\)   | System throughput                                     |
+| \\(X_k\\) | Resource throughput                                   |
+| \\(V_k\\) | Mean visits to resource \\(k\\) per system completion |
+| \\(S_k\\) | Mean service time per resource visit                  |
+| \\(D_k\\) | Mean resource demand per system completion            |
+| \\(U_k\\) | Resource utilization                                  |
+| \\(m_k\\) | Number of equivalent parallel resource units          |
+| \\(N\\)   | Mean population or closed-system concurrency          |
+| \\(R\\)   | Mean response time                                    |
+| \\(Z\\)   | Mean client think time                                |
 
-A system may process requests concurrently.
+## **5.2. Utilization law**
 
-Suppose 100 requests are completed together after 100 ms.
+For a single resource:
 
-\\[ Throughput=\frac{100}{0.1}=1000\ RPS \\]
+\\[ U_k=\frac{B_k}{T} \\]
 
-Each request still experiences approximately 100 ms of latency.
+Mean service time:
 
-High throughput does not automatically imply low latency.
+\\[ S_k=\frac{B_k}{C_k} \\]
 
-Lesson 013 will investigate this distinction in greater depth.
+Resource throughput:
 
-# **5. Mathematical Foundations and Formal Definitions**
+\\[ X_k=\frac{C_k}{T} \\]
 
-## **5.1. Arrival, start and completion timestamps**
+Substituting:
 
-For request \\(i\\), define:
-
-\\[ a_i=ArrivalTime \\]
-
-\\[ b_i=ServiceStartTime \\]
-
-\\[ c_i=CompletionTime \\]
-
-Then:
-
-\\[ W_i=b_i-a_i \\]
-
-\\[ S_i=c_i-b_i \\]
-
-\\[ R_i=c_i-a_i \\]
-
-Substitution gives:
-
-\\[ R_i=(b_i-a_i)+(c_i-b_i) \\]
+\\[ U_k= \frac{C_k}{T} \frac{B_k}{C_k} \\]
 
 Therefore:
 
-\\[ \boxed{R_i=W_i+S_i} \\]
+\\[ \boxed{U_k=X_kS_k} \\]
 
-This identity assumes one contiguous service interval.
+Example:
 
-For a request that repeatedly releases and reacquires resources, a more detailed timeline is required.
+A single CPU core processes 200 operations per second, each requiring 3 ms of CPU time.
 
-## **5.2. Single-server FIFO queue recurrence**
+\\[ U=200\times0.003=0.6 \\]
 
-For requests arriving in order, with service durations \\(S_i\\):
+\\[ U=60\\% \\]
 
-\\[ b_i=\max(a_i,c\_{i-1}) \\]
+This is an operational relationship for consistently measured quantities. Finite observation windows may require accounting for partially completed work.
 
-\\[ c_i=b_i+S_i \\]
+## **5.3. Forced-flow law**
 
-Therefore:
+Suppose each business operation visits a database resource \\(V_k\\) times on average.
 
-\\[ W_i=\max(0,c\_{i-1}-a_i) \\]
-
-Suppose four requests arrive at 0, 3, 7 and 15 ms, each requiring 5 ms of service.
-
-| Request | Arrival | Service starts | Completion | Waiting | Response |
-| ------- | ------- | -------------- | ---------- | ------- | -------- |
-| A       | 0       | 0              | 5          | 0       | 5        |
-| B       | 3       | 5              | 10         | 2       | 7        |
-| C       | 7       | 10             | 15         | 3       | 8        |
-| D       | 15      | 15             | 20         | 0       | 5        |
-
-Waiting
-
-Service
-
-The service time remains constant at 5 ms. Response time changes because of queueing.
-
-## **5.3. Serial latency composition**
-
-For \\(n\\) strictly sequential operations:
-
-\\[ T\_{serial}=\sum\_{i=1}^{n}T_i \\]
-
-For three downstream operations:
-
-\\[ T_A=20\ ms \\]
-
-\\[ T_B=40\ ms \\]
-
-\\[ T_C=30\ ms \\]
+\\[ V_k=\frac{C_k}{C} \\]
 
 Then:
 
-\\[ T\_{serial}=90\ ms \\]
+\\[ X_k=\frac{C_k}{T} \\]
 
-## **5.4. Parallel latency composition**
-
-For independent operations starting simultaneously, where all must complete:
-
-\\[ T\_{parallel}=\max(T_1,T_2,\ldots,T_n) \\]
+\\[ X_k=\frac{C}{T}\frac{C_k}{C} \\]
 
 Therefore:
 
-\\[ T\_{parallel}=\max(20,40,30)=40\ ms \\]
+\\[ \boxed{X_k=V_kX} \\]
 
-The theoretical reduction is:
+Example:
 
-\\[ 90-40=50\ ms \\]
+\\[ X=2500\ transfers/s \\]
 
-The theoretical speedup is:
+\\[ V\_{DB}=9\ statements/transfer \\]
 
-\\[ Speedup=\frac{90}{40}=2.25 \\]
+\\[ X\_{DB}=2500\times9=22500\ statements/s \\]
 
-This excludes scheduling overhead, shared-resource contention and fan-in processing.
+The forced-flow law is fundamental to translating business throughput into infrastructure workloads.
 
-## **5.5. Critical-path model**
+## **5.4. Service demand law**
 
-Represent the execution plan as a directed acyclic graph:
+Service demand is the total resource service required per completed system operation.
 
-\\[ G=(V,E) \\]
+\\[ D_k=V_kS_k \\]
 
-Each vertex \\(v\\) has duration \\(d(v)\\).
+Substituting the forced-flow law into the utilization law:
 
-The earliest completion time is:
+\\[ U_k=X_kS_k \\]
 
-\\[ F(v)=d(v)+\max\_{u\in Pred(v)}F(u) \\]
+\\[ U_k=XV_kS_k \\]
 
-For a source vertex:
+Therefore:
 
-\\[ F(v)=d(v) \\]
+\\[ \boxed{U_k=XD_k} \\]
 
-The total completion time is:
+For a resource with \\(m_k\\) equivalent parallel units, average utilization per unit is:
 
-\\[ T\_{critical}=\max\_{v\in Sinks(G)}F(v) \\]
+\\[ \boxed{U_k=\frac{XD_k}{m_k}} \\]
 
-The critical path is the longest duration-dependent path through the graph.
+Here \\(D_k\\) is aggregate resource-seconds consumed per operation.
 
-\#chatgpt-mermaid-\_r_c9k\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_c9k\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_c9k\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_c9k\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_c9k\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_c9k\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_c9k\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_c9k\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_c9k\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_c9k\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c9k\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c9k\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_c9k\_ p{margin:0;}#chatgpt-mermaid-\_r_c9k\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_c9k\_ .label text,#chatgpt-mermaid-\_r_c9k\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ .node rect,#chatgpt-mermaid-\_r_c9k\_ .node circle,#chatgpt-mermaid-\_r_c9k\_ .node ellipse,#chatgpt-mermaid-\_r_c9k\_ .node polygon,#chatgpt-mermaid-\_r_c9k\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .rough-node .label text,#chatgpt-mermaid-\_r_c9k\_ .node .label text,#chatgpt-mermaid-\_r_c9k\_ .image-shape .label,#chatgpt-mermaid-\_r_c9k\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_c9k\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .rough-node .label,#chatgpt-mermaid-\_r_c9k\_ .node .label,#chatgpt-mermaid-\_r_c9k\_ .image-shape .label,#chatgpt-mermaid-\_r_c9k\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_c9k\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_c9k\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c9k\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c9k\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_c9k\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_c9k\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c9k\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c9k\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_c9k\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_c9k\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_c9k\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_c9k\_ .icon-shape,#chatgpt-mermaid-\_r_c9k\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_c9k\_ .icon-shape p,#chatgpt-mermaid-\_r_c9k\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_c9k\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_c9k\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_c9k\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_c9k\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_c9k\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_c9k\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_c9k\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_c9k\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_c9k\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c9k\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_c9k\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_c9k\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_c9k\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_c9k\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_c9k\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_c9k\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .node rect,#chatgpt-mermaid-\_r_c9k\_ .node circle,#chatgpt-mermaid-\_r_c9k\_ .node ellipse,#chatgpt-mermaid-\_r_c9k\_ .node polygon,#chatgpt-mermaid-\_r_c9k\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_c9k\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_c9k\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_c9k\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_c9k\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_c9k\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Gateway: 5 msAuthentication: 15 msFraud check: 40 msCustomer lookup: 20 msTransaction: 30 msResponse: 5 ms
+For CPU capacity, this means core-seconds per completed operation.
 
-The two paths have durations:
+## **5.5. Bottleneck law**
 
-\\[ P_1=5+15+40+30+5=95\ ms \\]
+Since utilization cannot exceed 100% of available capacity:
 
-\\[ P_2=5+15+20+30+5=75\ ms \\]
+\\[ \frac{XD_k}{m_k}\leq1 \\]
 
-The critical path is 95 ms.
+Rearranging:
 
-Optimizing the customer lookup from 20 ms to 10 ms does not improve total latency under these assumptions.
+\\[ X\leq\frac{m_k}{D_k} \\]
 
-## **5.6. Interactive critical-path demonstration**
+For every required resource:
 
-Serial executionParallel execution
+\\[ \boxed{X\_{max}\leq \min_k\left(\frac{m_k}{D_k}\right)} \\]
 
-Authentication
+For a single-unit resource at each stage:
 
-**15 ms**
+\\[ D\_{max}=\max_k D_k \\]
 
-Fraud check
+\\[ X\_{max}\leq\frac{1}{D\_{max}} \\]
 
-**40 ms**
+This is an upper bound, not a guarantee. Resource imbalance, synchronization, workload variability and queueing can reduce achievable throughput.
 
-Customer lookup
+## **5.6. Worked bottleneck example**
 
-**20 ms**
+| Resource            | Parallel units  | Demand per operation | Theoretical capacity |
+| ------------------- | --------------- | -------------------- | -------------------- |
+| Application CPU     | 8 cores         | 2 ms                 | 4,000 operations/s   |
+| Database CPU        | 16 cores        | 6 ms                 | 2,666.7 operations/s |
+| Connection pool     | 100 connections | 50 ms                | 2,000 operations/s   |
+| Serialized resource | 1               | 0.2 ms               | 5,000 operations/s   |
 
-Transaction
+The system capacity bound is:
 
-**30 ms**
+\\[ X\_{max}\leq\min(4000,2666.7,2000,5000) \\]
 
-End-to-end latency
+\\[ \boxed{X\_{max}\leq2000\ operations/s} \\]
 
-# **95 ms**
+The connection pool is the modeled bottleneck.
 
-Parallelization savings
+If connection occupancy is reduced from 50 ms to 25 ms:
 
-# **20 ms**
+\\[ X\_{pool}=\frac{100}{0.025}=4000 \\]
 
-Theoretical speedup
+The new bottleneck becomes database CPU:
 
-## **1.21×**
+\\[ X\_{max}\leq2666.7 \\]
 
-Parallel branch bottleneck
+This illustrates **bottleneck migration**.
 
-**Fraud check**
+## **5.7. Interactive resource bottleneck calculator**
 
-Deterministic dependency model. Assumes independent branches and sufficient execution resources.
+Application CPU cores
 
-# **6. Internal Architecture and Component Mechanisms**
+**8 cores**
 
-## **6.1. Complete latency stack**
+Application CPU demand
 
-A modern banking request can cross multiple hardware and software layers.
+**2 ms/op**
 
-\#chatgpt-mermaid-\_r_caa\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_caa\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_caa\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_caa\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_caa\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_caa\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_caa\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_caa\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_caa\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_caa\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_caa\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_caa\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_caa\_ p{margin:0;}#chatgpt-mermaid-\_r_caa\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_caa\_ .label text,#chatgpt-mermaid-\_r_caa\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ .node rect,#chatgpt-mermaid-\_r_caa\_ .node circle,#chatgpt-mermaid-\_r_caa\_ .node ellipse,#chatgpt-mermaid-\_r_caa\_ .node polygon,#chatgpt-mermaid-\_r_caa\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .rough-node .label text,#chatgpt-mermaid-\_r_caa\_ .node .label text,#chatgpt-mermaid-\_r_caa\_ .image-shape .label,#chatgpt-mermaid-\_r_caa\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_caa\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .rough-node .label,#chatgpt-mermaid-\_r_caa\_ .node .label,#chatgpt-mermaid-\_r_caa\_ .image-shape .label,#chatgpt-mermaid-\_r_caa\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_caa\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_caa\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_caa\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_caa\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_caa\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_caa\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_caa\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_caa\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_caa\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_caa\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_caa\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_caa\_ .icon-shape,#chatgpt-mermaid-\_r_caa\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_caa\_ .icon-shape p,#chatgpt-mermaid-\_r_caa\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_caa\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_caa\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_caa\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_caa\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_caa\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_caa\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_caa\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_caa\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_caa\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_caa\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_caa\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_caa\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_caa\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_caa\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_caa\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_caa\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .node rect,#chatgpt-mermaid-\_r_caa\_ .node circle,#chatgpt-mermaid-\_r_caa\_ .node ellipse,#chatgpt-mermaid-\_r_caa\_ .node polygon,#chatgpt-mermaid-\_r_caa\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_caa\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_caa\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_caa\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_caa\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_caa\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Client applicationDNS resolutionTCP or QUIC connectionTLS securityNetwork transportLoad balancerAPI gatewayAuthentication middlewareApplication handlerThread schedulingDatabase connection poolDatabase query engineLock managerBuffer poolStorage subsystemTransaction log managerDurable storageSynchronous replica
+Database CPU cores
 
-Not every request executes every stage. Persistent connections, cached DNS, authentication caches and database buffer pools can eliminate or reduce particular costs.
+**16 cores**
 
-## **6.2. Operating-system scheduling latency**
+Database CPU demand
 
-A thread may exist in several scheduling states.
+**6 ms/op**
 
-\#chatgpt-mermaid-\_r_cab\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cab\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cab\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cab\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cab\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cab\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cab\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cab\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cab\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cab\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cab\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cab\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cab\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cab\_ p{margin:0;}#chatgpt-mermaid-\_r_cab\_ defs [id$="-barbEnd"]{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cab\_ g.stateGroup text{fill:rgb(31, 78, 148);stroke:none;font-size:10px;}#chatgpt-mermaid-\_r_cab\_ g.stateGroup text{fill:rgb(237, 237, 237);stroke:none;font-size:10px;}#chatgpt-mermaid-\_r_cab\_ g.stateGroup .state-title{font-weight:bolder;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ g.stateGroup rect{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cab\_ g.stateGroup line{stroke:rgb(175, 175, 175);stroke-width:1;}#chatgpt-mermaid-\_r_cab\_ .transition{stroke:rgb(175, 175, 175);stroke-width:1;fill:none;}#chatgpt-mermaid-\_r_cab\_ .stateGroup .composit{fill:transparent;border-bottom:1px;}#chatgpt-mermaid-\_r_cab\_ .stateGroup .alt-composit{fill:#e0e0e0;border-bottom:1px;}#chatgpt-mermaid-\_r_cab\_ .state-note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cab\_ .state-note text{fill:rgb(237, 237, 237);stroke:none;font-size:10px;}#chatgpt-mermaid-\_r_cab\_ .stateLabel .box{stroke:none;stroke-width:0;fill:rgb(9, 23, 44);opacity:0.5;}#chatgpt-mermaid-\_r_cab\_ .edgeLabel .label rect{fill:rgb(9, 23, 44);opacity:0.5;}#chatgpt-mermaid-\_r_cab\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cab\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cab\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cab\_ .edgeLabel .label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ .label div .edgeLabel{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ .stateLabel text{fill:rgb(237, 237, 237);font-size:10px;font-weight:bold;}#chatgpt-mermaid-\_r_cab\_ .node circle.state-start{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cab\_ .node .fork-join{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cab\_ .node circle.state-end{fill:rgb(31, 78, 148);stroke:transparent;stroke-width:1.5;}#chatgpt-mermaid-\_r_cab\_ .end-state-inner{fill:transparent;stroke-width:1.5;}#chatgpt-mermaid-\_r_cab\_ .node rect{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cab\_ .node polygon{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cab\_ [id$="-barbEnd"]{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cab\_ .statediagram-cluster rect{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cab\_ .cluster-label,#chatgpt-mermaid-\_r_cab\_ .nodeLabel{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ .statediagram-cluster rect.outer{rx:5px;ry:5px;}#chatgpt-mermaid-\_r_cab\_ .statediagram-state .divider{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cab\_ .statediagram-state .title-state{rx:5px;ry:5px;}#chatgpt-mermaid-\_r_cab\_ .statediagram-cluster.statediagram-cluster .inner{fill:transparent;}#chatgpt-mermaid-\_r_cab\_ .statediagram-cluster.statediagram-cluster-alt .inner{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cab\_ .statediagram-cluster .inner{rx:0;ry:0;}#chatgpt-mermaid-\_r_cab\_ .statediagram-state rect.basic{rx:5px;ry:5px;}#chatgpt-mermaid-\_r_cab\_ .statediagram-state rect.divider{stroke-dasharray:10,10;fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cab\_ .note-edge{stroke-dasharray:5;}#chatgpt-mermaid-\_r_cab\_ .statediagram-note rect{fill:rgb(48, 48, 48);stroke:rgb(58, 132, 63);stroke-width:1px;rx:0;ry:0;}#chatgpt-mermaid-\_r_cab\_ .statediagram-note rect{fill:rgb(48, 48, 48);stroke:rgb(58, 132, 63);stroke-width:1px;rx:0;ry:0;}#chatgpt-mermaid-\_r_cab\_ .statediagram-note text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ .statediagram-note .nodeLabel{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ .statediagram .edgeLabel{color:red;}#chatgpt-mermaid-\_r_cab\_ [id$="-dependencyStart"],#chatgpt-mermaid-\_r_cab\_ [id$="-dependencyEnd"]{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);stroke-width:1;}#chatgpt-mermaid-\_r_cab\_ .statediagramTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].statediagram-cluster rect{fill:rgb(9, 23, 44);stroke:url(#chatgpt-mermaid-\_r_cab\_-gradient);stroke-width:1;}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].statediagram-cluster rect.outer{rx:5px;ry:5px;filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cab\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cab\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cab\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cab\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cab\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cab\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cab\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cab\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}ReadyRunningBlockedCompletedScheduler dispatchPreemptionI/O or synchronization waitResource becomesavailable
+Connection pool size
 
-Important intervals:
+**100**
 
-| Interval              | Meaning                        |
-| --------------------- | ------------------------------ |
-| Ready → Running       | Scheduler waiting time         |
-| Running               | CPU execution                  |
-| Running → Blocked     | Waiting for external condition |
-| Blocked → Ready       | Resource or I/O completion     |
-| Ready → Running again | Rescheduling delay             |
-
-An I/O operation completing does not guarantee immediate application execution. The continuation may still wait for an available worker.
-
-## **6.3. Context-switch overhead**
-
-A context switch may involve saving and restoring architectural state, scheduler bookkeeping, switching address-space context where necessary and disruption of cache or TLB locality.
-
-A simplified model is:
-
-\\[ T\_{switch,total}=N\_{switch}\times C\_{switch} \\]
-
-Suppose a workload experiences 10,000 context switches per second, with an illustrative average direct cost of 2 µs.
-
-\\[ 10000\times2\times10^{-6}=0.02 \\]
-
-That corresponds to 0.02 CPU-seconds per second, or approximately 2% of one core.
-
-Indirect cache and scheduling effects may increase the effective cost.
-
-The 2 µs value is an assumption, not a universal context-switch benchmark.
-
-## **6.4. Asynchronous I/O latency**
-
-Asynchronous I/O changes resource occupancy, not the physical speed of the downstream operation.
-
-If a database operation takes 100 ms, using `await` does not automatically reduce that operation to 10 ms.
-
-The benefit is that a worker thread can service other requests while waiting, potentially reducing application-level queueing under load.
-
-## **6.5. Database connection pool waiting**
-
-\#chatgpt-mermaid-\_r_cai\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cai\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cai\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cai\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cai\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cai\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cai\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cai\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cai\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cai\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cai\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cai\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cai\_ p{margin:0;}#chatgpt-mermaid-\_r_cai\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_cai\_ .label text,#chatgpt-mermaid-\_r_cai\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ .node rect,#chatgpt-mermaid-\_r_cai\_ .node circle,#chatgpt-mermaid-\_r_cai\_ .node ellipse,#chatgpt-mermaid-\_r_cai\_ .node polygon,#chatgpt-mermaid-\_r_cai\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .rough-node .label text,#chatgpt-mermaid-\_r_cai\_ .node .label text,#chatgpt-mermaid-\_r_cai\_ .image-shape .label,#chatgpt-mermaid-\_r_cai\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_cai\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .rough-node .label,#chatgpt-mermaid-\_r_cai\_ .node .label,#chatgpt-mermaid-\_r_cai\_ .image-shape .label,#chatgpt-mermaid-\_r_cai\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_cai\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_cai\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cai\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cai\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_cai\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cai\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cai\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cai\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_cai\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_cai\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cai\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_cai\_ .icon-shape,#chatgpt-mermaid-\_r_cai\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cai\_ .icon-shape p,#chatgpt-mermaid-\_r_cai\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_cai\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_cai\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cai\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_cai\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_cai\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cai\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cai\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cai\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cai\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cai\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cai\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cai\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cai\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cai\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_cai\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_cai\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .node rect,#chatgpt-mermaid-\_r_cai\_ .node circle,#chatgpt-mermaid-\_r_cai\_ .node ellipse,#chatgpt-mermaid-\_r_cai\_ .node polygon,#chatgpt-mermaid-\_r_cai\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_cai\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_cai\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_cai\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_cai\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cai\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Application requestsConnection available?Acquire connectionPool wait queueExecute transactionRelease connectionYesNo
-
-Connection acquisition time can include:
-
-- Waiting for an existing connection.
-- Creating a new physical connection.
-- Authentication and protocol initialization.
-- Connection validation or reset.
-
-A slow `OpenAsync()` call does not necessarily indicate a slow database query.
-
-## **6.6. Database execution and storage latency**
-
-A database query can encounter:
-
-| Component      | Latency mechanism                 |
-| -------------- | --------------------------------- |
-| Parser         | SQL syntax processing             |
-| Binder         | Object and column resolution      |
-| Optimizer      | Plan selection                    |
-| Executor       | Operator execution                |
-| Lock manager   | Transaction lock waiting          |
-| Buffer pool    | Page lookup and page availability |
-| Storage engine | Physical page reads and writes    |
-| Log manager    | WAL or transaction-log generation |
-| Replication    | Remote durability acknowledgments |
-
-A buffer-pool hit may avoid a physical storage read. A transaction commit may nevertheless require a durable log flush.
-
-Read latency and commit latency therefore require different diagnostic approaches.
-
-# **7. Detailed Algorithms and Execution Flows**
-
-## **7.1. Network latency decomposition**
-
-For a single network path, a simplified model is:
-
-\\[ T\_{network}= T\_{processing}+ T\_{queueing}+ T\_{transmission}+ T\_{propagation} \\]
-
-Across multiple network links:
-
-\\[ T\_{path}= \sum\_{i=1}^{n} \left( T\_{proc,i}+T\_{queue,i}+T\_{trans,i}+T\_{prop,i} \right) \\]
-
-This is a simplified store-and-forward model. Packet pipelining and cut-through forwarding can introduce overlap.
-
-## **7.2. Propagation delay**
-
-Propagation delay is the time required for a signal to travel through a physical medium.
-
-\\[ T\_{prop}=\frac{Distance}{PropagationSpeed} \\]
-
-Light travels through optical fiber at approximately:
-
-\\[ v\approx2\times10^8\ m/s \\]
-
-For a 1,000 km fiber path:
-
-\\[ T\_{prop}= \frac{10^6}{2\times10^8} =0.005\ s \\]
-
-\\[ T\_{prop}=5\ ms \\]
-
-The propagation-only round-trip lower bound is approximately 10 ms.
-
-Actual fiber routes are often longer than geographic straight-line distances.
-
-## **7.3. Transmission delay**
-
-Transmission delay is the time required to place the bits of a packet or message onto a link.
-
-\\[ T\_{trans}=\frac{L}{B} \\]
-
-Where \\(L\\) is measured in bits and \\(B\\) in bits per second.
-
-For a 1,500-byte packet on a 100 Mbit/s link:
-
-\\[ T\_{trans}= \frac{1500\times8}{100\times10^6} \\]
-
-\\[ T\_{trans}=120\ \mu s \\]
-
-Propagation delay depends primarily on distance. Transmission delay depends on data size and link rate.
-
-## **7.4. Interactive network latency model**
-
-Fiber path distance
-
-**1,000 km**
-
-Link bandwidth
-
-**100 Mbit/s**
-
-Payload size
-
-**1,500 B**
-
-Additional queueing and processing
-
-**2 ms**
-
-Modeled one-way latency
-
-# **7.120 ms**
-
-Propagation
-
-**5.000 ms**
-
-Transmission
-
-**0.120 ms**
-
-Queueing and processing
-
-**2.000 ms**
-
-Single-path educational model. Excludes packetization, retransmissions, handshake exchanges and congestion-control dynamics.
-
-## **7.5. DNS resolution latency**
-
-DNS resolution may involve browser caches, operating-system caches, recursive resolvers and authoritative name servers.
-
-DNS hierarchyRecursive resolverClientDNS hierarchyRecursive resolverClient#chatgpt-mermaid-\_r_cbh\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cbh\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cbh\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cbh\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cbh\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbh\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cbh\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cbh\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cbh\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cbh\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cbh\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cbh\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbh\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbh\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cbh\_ p{margin:0;}#chatgpt-mermaid-\_r_cbh\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cbh\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbh\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbh\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cbh\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbh\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbh\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbh\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cbh\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbh\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbh\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbh\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cbh\_ .labelText,#chatgpt-mermaid-\_r_cbh\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbh\_ .loopText,#chatgpt-mermaid-\_r_cbh\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbh\_ .sectionTitle,#chatgpt-mermaid-\_r_cbh\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbh\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cbh\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cbh\_ .noteText,#chatgpt-mermaid-\_r_cbh\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cbh\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cbh\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cbh\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cbh\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cbh\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cbh\_ .actor-man circle,#chatgpt-mermaid-\_r_cbh\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cbh\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cbh\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cbh\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cbh\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cbh\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cbh\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cbh\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbh\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}alt[Cached record available][Cache miss]Resolve banking API hostnameCached addressRequired DNS queriesDNS recordsResolved address
-
-A cache hit can avoid remote resolution work. A cache miss may require multiple network exchanges.
-
-DNS latency depends on caching, resolver location, transport, delegation and failures.
-
-## **7.6. TCP and TLS handshake latency**
-
-A conventional new TCP connection requires a three-way handshake.
-
-ServerClientServerClient#chatgpt-mermaid-\_r_cbo\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cbo\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cbo\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cbo\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cbo\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbo\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cbo\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cbo\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cbo\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cbo\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cbo\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cbo\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbo\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbo\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cbo\_ p{margin:0;}#chatgpt-mermaid-\_r_cbo\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cbo\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbo\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbo\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cbo\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbo\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbo\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbo\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cbo\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbo\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cbo\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbo\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cbo\_ .labelText,#chatgpt-mermaid-\_r_cbo\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbo\_ .loopText,#chatgpt-mermaid-\_r_cbo\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbo\_ .sectionTitle,#chatgpt-mermaid-\_r_cbo\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cbo\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cbo\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cbo\_ .noteText,#chatgpt-mermaid-\_r_cbo\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cbo\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cbo\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cbo\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cbo\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cbo\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cbo\_ .actor-man circle,#chatgpt-mermaid-\_r_cbo\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cbo\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cbo\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cbo\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cbo\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cbo\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cbo\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cbo\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbo\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}TCP connection establishedSYNSYN-ACKACKTLS ClientHelloTLS server handshake messagesTLS Finished and application dataApplication response
-
-For a conventional full TLS 1.3 handshake over a newly established TCP connection, a useful simplified model is:
-
-| Stage                           | Approximate network cost     |
-| ------------------------------- | ---------------------------- |
-| TCP establishment               | 1 RTT                        |
-| TLS 1.3 establishment           | 1 RTT                        |
-| HTTP request and first response | 1 RTT plus server processing |
-
-For a 40 ms RTT and 20 ms server processing:
-
-\\[ T\approx3(40)+20=140\ ms \\]
-
-This excludes DNS, payload transmission, certificate processing and other overhead.
-
-With an established reusable connection:
-
-\\[ T\approx40+20=60\ ms \\]
-
-TLS resumption, QUIC, TCP Fast Open and protocol-specific behavior can change the number of required round trips.
-
-Financial transfers should not be made replayable merely to reduce handshake latency. TLS early data requires particular care because of replay risks.
-
-## **7.7. Serialization and deserialization latency**
-
-A request payload may pass through:
-
-\#chatgpt-mermaid-\_r_cbv\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cbv\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cbv\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cbv\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cbv\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cbv\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cbv\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cbv\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cbv\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cbv\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbv\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbv\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cbv\_ p{margin:0;}#chatgpt-mermaid-\_r_cbv\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_cbv\_ .label text,#chatgpt-mermaid-\_r_cbv\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ .node rect,#chatgpt-mermaid-\_r_cbv\_ .node circle,#chatgpt-mermaid-\_r_cbv\_ .node ellipse,#chatgpt-mermaid-\_r_cbv\_ .node polygon,#chatgpt-mermaid-\_r_cbv\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .rough-node .label text,#chatgpt-mermaid-\_r_cbv\_ .node .label text,#chatgpt-mermaid-\_r_cbv\_ .image-shape .label,#chatgpt-mermaid-\_r_cbv\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_cbv\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .rough-node .label,#chatgpt-mermaid-\_r_cbv\_ .node .label,#chatgpt-mermaid-\_r_cbv\_ .image-shape .label,#chatgpt-mermaid-\_r_cbv\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_cbv\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_cbv\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbv\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbv\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_cbv\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cbv\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cbv\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cbv\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_cbv\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_cbv\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cbv\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_cbv\_ .icon-shape,#chatgpt-mermaid-\_r_cbv\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cbv\_ .icon-shape p,#chatgpt-mermaid-\_r_cbv\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_cbv\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_cbv\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cbv\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_cbv\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_cbv\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cbv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cbv\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cbv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cbv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbv\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cbv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cbv\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cbv\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cbv\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_cbv\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_cbv\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .node rect,#chatgpt-mermaid-\_r_cbv\_ .node circle,#chatgpt-mermaid-\_r_cbv\_ .node ellipse,#chatgpt-mermaid-\_r_cbv\_ .node polygon,#chatgpt-mermaid-\_r_cbv\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_cbv\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_cbv\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_cbv\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_cbv\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cbv\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Application objectSerializerEncoded bytesNetworkDeserializerApplication object
-
-A simple processing model is:
-
-\\[ T\_{serialize}=T\_{fixed}+\frac{D}{V\_{serialize}} \\]
-
-Where \\(V\_{serialize}\\) is effective serialization throughput.
-
-For a 2 MB payload, serialization throughput of 200 MB/s and fixed overhead of 0.2 ms:
-
-\\[ T\_{serialize}=0.2+10=10.2\ ms \\]
-
-Serialization cost may also depend on object complexity, allocations, escaping, schema validation and runtime implementation.
-
-## **7.8. Transaction commit latency**
-
-For a banking transfer requiring local durable logging and synchronous replication:
-
-Synchronous replicaLocal durable logPrimary databaseApplicationSynchronous replicaLocal durable logPrimary databaseApplication#chatgpt-mermaid-\_r_cc0\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cc0\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cc0\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cc0\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cc0\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cc0\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cc0\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cc0\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cc0\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cc0\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cc0\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cc0\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cc0\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cc0\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cc0\_ p{margin:0;}#chatgpt-mermaid-\_r_cc0\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cc0\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cc0\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cc0\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cc0\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cc0\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cc0\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cc0\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cc0\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cc0\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cc0\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cc0\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cc0\_ .labelText,#chatgpt-mermaid-\_r_cc0\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cc0\_ .loopText,#chatgpt-mermaid-\_r_cc0\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cc0\_ .sectionTitle,#chatgpt-mermaid-\_r_cc0\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cc0\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cc0\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cc0\_ .noteText,#chatgpt-mermaid-\_r_cc0\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cc0\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cc0\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cc0\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cc0\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cc0\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cc0\_ .actor-man circle,#chatgpt-mermaid-\_r_cc0\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cc0\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cc0\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cc0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cc0\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cc0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cc0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cc0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cc0\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}par[Local durability][Remote durability]COMMITFlush required log recordsDurable acknowledgmentReplicate required log recordsRequired acknowledgmentCommit successful
-
-If the two durability branches overlap:
-
-\\[ T\_{commit}\approx T\_{coordination}+ \max(T\_{local},T\_{remote}) \\]
-
-If the implementation requires sequential dependencies, the durations may instead add.
-
-The actual acknowledgment contract depends on the database engine and replication configuration.
-
-A remote acknowledgment may represent receipt, durable flush or application of changes. These are not equivalent durability or visibility guarantees.
-
-# **8. Internal Architecture Diagrams and Request Timelines**
-
-## **8.1. End-to-end request waterfall**
-
-Consider a simplified banking request with the following non-overlapping stages.
-
-Processing
-
-Waiting
-
-Network
-
-Commit
-
-Illustrative request waterfall: 195 ms total.
-
-Latency composition:
-
-| Category              | Duration | Contribution |
-| --------------------- | -------- | ------------ |
-| Processing stages     | 60 ms    | 30.77%       |
-| Resource waiting      | 65 ms    | 33.33%       |
-| Network communication | 50 ms    | 25.64%       |
-| Transaction commit    | 20 ms    | 10.26%       |
-| Total                 | 195 ms   | 100%         |
-
-The processing category is not necessarily pure CPU time. Query execution, for example, may contain internal I/O waits.
-
-## **8.2. Distributed tracing architecture**
-
-Distributed tracing represents an operation as a collection of causally related spans.
-
-\#chatgpt-mermaid-\_r_cd7\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cd7\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cd7\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cd7\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cd7\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cd7\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cd7\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cd7\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cd7\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cd7\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cd7\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cd7\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cd7\_ p{margin:0;}#chatgpt-mermaid-\_r_cd7\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_cd7\_ .label text,#chatgpt-mermaid-\_r_cd7\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ .node rect,#chatgpt-mermaid-\_r_cd7\_ .node circle,#chatgpt-mermaid-\_r_cd7\_ .node ellipse,#chatgpt-mermaid-\_r_cd7\_ .node polygon,#chatgpt-mermaid-\_r_cd7\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .rough-node .label text,#chatgpt-mermaid-\_r_cd7\_ .node .label text,#chatgpt-mermaid-\_r_cd7\_ .image-shape .label,#chatgpt-mermaid-\_r_cd7\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_cd7\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .rough-node .label,#chatgpt-mermaid-\_r_cd7\_ .node .label,#chatgpt-mermaid-\_r_cd7\_ .image-shape .label,#chatgpt-mermaid-\_r_cd7\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_cd7\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_cd7\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cd7\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cd7\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_cd7\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cd7\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cd7\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cd7\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_cd7\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_cd7\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cd7\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_cd7\_ .icon-shape,#chatgpt-mermaid-\_r_cd7\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cd7\_ .icon-shape p,#chatgpt-mermaid-\_r_cd7\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_cd7\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_cd7\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cd7\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_cd7\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_cd7\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cd7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cd7\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cd7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cd7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cd7\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cd7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cd7\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cd7\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cd7\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_cd7\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_cd7\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .node rect,#chatgpt-mermaid-\_r_cd7\_ .node circle,#chatgpt-mermaid-\_r_cd7\_ .node ellipse,#chatgpt-mermaid-\_r_cd7\_ .node polygon,#chatgpt-mermaid-\_r_cd7\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_cd7\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_cd7\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_cd7\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_cd7\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cd7\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Trace ID:banking-transfer-001Client spanGateway spanApplication spanAuthentication spanFraud detection spanDatabase transaction spanConnection acquisition spanSQL execution spanCommit span
-
-A span commonly contains:
-
-| Attribute       | Purpose                                        |
-| --------------- | ---------------------------------------------- |
-| Trace ID        | Identifies the distributed trace               |
-| Span ID         | Identifies an individual operation             |
-| Parent span ID  | Establishes parent-child relationships         |
-| Start timestamp | Operation start                                |
-| End timestamp   | Operation completion                           |
-| Duration        | Elapsed operation time                         |
-| Span kind       | Client, server, producer, consumer or internal |
-| Status          | Operation outcome                              |
-| Attributes      | Operation metadata                             |
-| Events          | Significant occurrences within the span        |
-| Links           | Additional causal relationships                |
-
-The W3C Trace Context standard defines interoperable context propagation using headers such as `traceparent` and `tracestate`.
-
-## **8.3. Inclusive versus exclusive duration**
-
-Consider an application span lasting 100 ms with two overlapping child spans.
-
-Child intervals:
-
-\\[ A=[10,60] \\]
-
-\\[ B=[40,90] \\]
-
-The overlap is 20 ms.
-
-The union of the child intervals is:
-
-\\[ |A\cup B|=50+50-20=80\ ms \\]
-
-Therefore, the parent's exclusive elapsed duration is:
-
-\\[ T\_{exclusive}=100-80=20\ ms \\]
-
-The incorrect calculation would be:
-
-\\[ 100-50-50=0 \\]
-
-The general equation is:
-
-\\[ T\_{exclusive}(P)= |P|-\left|\bigcup_i(C_i\cap P)\right| \\]
-
-Exclusive elapsed duration is not equivalent to exclusive CPU time. The parent may perform work concurrently with its children, or wait for an uninstrumented dependency.
-
-## **8.4. Interval-union algorithm**
-
-To calculate covered child-span duration:
-
-1. Clip child intervals to the parent interval.
-2. Discard empty intervals.
-3. Sort intervals by starting timestamp.
-4. Merge overlapping intervals.
-5. Sum merged interval lengths.
-6. Subtract the result from the parent duration.
-
-Complexity:
-
-\\[ Time=O(n\log n) \\]
-
-\\[ Space=O(n) \\]
-
-This is useful for building trace-analysis and execution-plan-analysis tooling.
-
-# **9. Worked Calculations — Latency Distributions and Tail Latency**
-
-## **9.1. Why averages are insufficient**
-
-Consider two systems, each serving 100 requests.
-
-| System   | Workload distribution                   |
-| -------- | --------------------------------------- |
-| System A | All 100 requests take 100 ms            |
-| System B | 95 requests take 50 ms; 5 take 1,050 ms |
-
-System A mean:
-
-\\[ \bar{x}\_A=100\ ms \\]
-
-System B mean:
-
-\\[ \bar{x}\_B= \frac{95(50)+5(1050)}{100} \\]
-
-\\[ \bar{x}\_B=100\ ms \\]
-
-Both systems have identical average latency.
-
-Their customer experience is substantially different.
-
-**System A — consistent latency**
-
-100 requests at 100 ms.
-
-**System B — long-tail latency**
-
-95 requests at 50 ms
-
-5 requests at 1,050 ms
-
-## **9.2. Percentiles**
-
-The \\(p\\)-quantile of a latency distribution can be defined as:
-
-\\[ Q(p)=\inf\\{x:F(x)\geq p\\} \\]
-
-Where \\(F(x)\\) is the cumulative distribution function.
-
-For empirical observations, one common method is the nearest-rank estimator.
-
-Given sorted observations:
-
-\\[ x\_{(1)}\leq x\_{(2)}\leq\cdots\leq x\_{(n)} \\]
-
-Then:
-
-\\[ Q(p)=x\_{(\lceil pn\rceil)} \\]
-
-| Percentile | Interpretation                                   |
-| ---------- | ------------------------------------------------ |
-| p50        | Median latency                                   |
-| p90        | 90% of observations are at or below this value   |
-| p95        | 95% of observations are at or below this value   |
-| p99        | 99% of observations are at or below this value   |
-| p99.9      | 99.9% of observations are at or below this value |
-
-Different statistical libraries use different quantile interpolation methods. Always identify the method when comparing results.
-
-Using nearest rank for the preceding example:
-
-| Metric  | System A | System B |
-| ------- | -------- | -------- |
-| Mean    | 100 ms   | 100 ms   |
-| p50     | 100 ms   | 50 ms    |
-| p95     | 100 ms   | 50 ms    |
-| p99     | 100 ms   | 1,050 ms |
-| Maximum | 100 ms   | 1,050 ms |
-
-## **9.3. Interactive tail-latency demonstration**
-
-Normal request latency
+Connection occupancy
 
 **50 ms**
 
-Slow request latency
+Planning utilization ceiling
 
-**1050 ms**
+**70%**
 
-Slow requests
+Application CPU
 
-**5%**
+**4,000 ops/s**
 
-Mean
+Database CPU
 
-# **100.0 ms**
-
-p50
-
-# **50.0 ms**
-
-p95
-
-# **50.0 ms**
-
-p99
-
-# **1050.0 ms**
-
-Exactly 100 synthetic observations using nearest-rank percentiles.
-
-## **9.4. Jitter**
-
-Jitter describes variation in latency. Its exact definition depends on the application or protocol.
-
-Possible measurements include:
-
-- Standard deviation of request latency.
-- Difference between consecutive packet delays.
-- Interarrival variation.
-- Difference between selected latency percentiles.
-
-For observations \\(x_1,\ldots,x_n\\), population standard deviation is:
-
-\\[ \sigma= \sqrt{\frac{1}{n}\sum\_{i=1}^{n}(x_i-\mu)^2} \\]
-
-For latency samples:
-
-\\[ [10,10,10,10,60]\ ms \\]
-
-The mean is:
-
-\\[ \mu=20\ ms \\]
-
-The population variance is:
-
-\\[ \sigma^2= \frac{4(10-20)^2+(60-20)^2}{5} =400\ ms^2 \\]
-
-Therefore:
-
-\\[ \sigma=20\ ms \\]
-
-High jitter can affect real-time applications even when average latency is acceptable.
-
-# **10. Architectural Alternatives and Trade-off Analysis**
-
-## **10.1. Synchronous versus asynchronous business workflows**
-
-It is important to distinguish asynchronous programming from asynchronous business processing.
-
-| Architecture                     | Response completion means                                            |
-| -------------------------------- | -------------------------------------------------------------------- |
-| Blocking synchronous transfer    | Financial processing has reached the defined completion state        |
-| Async/await synchronous transfer | Same business completion state, with nonblocking I/O where supported |
-| Asynchronous queued transfer     | Transfer request has been accepted for later processing              |
-
-The first two can have identical API semantics.
-
-The third changes the business contract.
-
-Financial databaseAPICustomerFinancial databaseAPICustomer#chatgpt-mermaid-\_r_cdv\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cdv\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cdv\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cdv\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cdv\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cdv\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cdv\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cdv\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cdv\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cdv\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cdv\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cdv\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cdv\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cdv\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cdv\_ p{margin:0;}#chatgpt-mermaid-\_r_cdv\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cdv\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cdv\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cdv\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cdv\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cdv\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cdv\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cdv\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cdv\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cdv\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cdv\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cdv\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cdv\_ .labelText,#chatgpt-mermaid-\_r_cdv\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cdv\_ .loopText,#chatgpt-mermaid-\_r_cdv\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cdv\_ .sectionTitle,#chatgpt-mermaid-\_r_cdv\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cdv\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cdv\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cdv\_ .noteText,#chatgpt-mermaid-\_r_cdv\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cdv\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cdv\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cdv\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cdv\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cdv\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cdv\_ .actor-man circle,#chatgpt-mermaid-\_r_cdv\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cdv\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cdv\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cdv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cdv\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cdv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cdv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cdv\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cdv\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Submit transferExecute and commit transferCommit acknowledgedTransfer completed
-
-An asynchronous business workflow:
-
-Financial databaseWorkerDurable acceptance storeAPICustomerFinancial databaseWorkerDurable acceptance storeAPICustomer#chatgpt-mermaid-\_r_ce0\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_ce0\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_ce0\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_ce0\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_ce0\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ce0\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_ce0\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_ce0\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_ce0\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_ce0\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_ce0\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_ce0\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ce0\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ce0\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_ce0\_ p{margin:0;}#chatgpt-mermaid-\_r_ce0\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_ce0\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_ce0\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ce0\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_ce0\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_ce0\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_ce0\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_ce0\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_ce0\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_ce0\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_ce0\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_ce0\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_ce0\_ .labelText,#chatgpt-mermaid-\_r_ce0\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_ce0\_ .loopText,#chatgpt-mermaid-\_r_ce0\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_ce0\_ .sectionTitle,#chatgpt-mermaid-\_r_ce0\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_ce0\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_ce0\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_ce0\_ .noteText,#chatgpt-mermaid-\_r_ce0\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_ce0\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_ce0\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_ce0\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_ce0\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_ce0\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_ce0\_ .actor-man circle,#chatgpt-mermaid-\_r_ce0\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_ce0\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_ce0\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_ce0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_ce0\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_ce0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_ce0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_ce0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ce0\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Submit transferDurably accept requestAccepted202 Accepted + operation IDDeliver workExecute and commit transferCommit acknowledgedRetrieve operation statusCompleted
-
-The second design reduces acceptance latency, but not necessarily financial completion latency.
-
-## **10.2. Architectural comparison**
-
-| Design choice             | Latency benefit                     | Engineering cost                          |
-| ------------------------- | ----------------------------------- | ----------------------------------------- |
-| Persistent connections    | Avoid repeated handshakes           | Connection lifecycle management           |
-| Parallel dependency calls | Shorter critical path               | Higher concurrent resource demand         |
-| Caching                   | Avoid expensive reads               | Staleness and invalidation                |
-| Async I/O                 | Reduce blocked worker occupancy     | More complex asynchronous execution       |
-| Asynchronous messaging    | Shorter acceptance latency          | Eventual completion and workflow state    |
-| Batching                  | Amortize fixed costs                | Batch-fill delay                          |
-| Synchronous replication   | Stronger configured durability      | Remote acknowledgment latency             |
-| Asynchronous replication  | Remove remote wait from commit path | Potential data loss during failover       |
-| Regional deployment       | Reduce network distance             | Data placement and operational complexity |
-| Hedged requests           | Reduce some tail delays             | Duplicate work and overload risk          |
-
-## **10.3. Cold versus warm execution**
-
-A cold request may encounter additional initialization work.
-
-| Component           | Cold execution            | Warm execution               |
-| ------------------- | ------------------------- | ---------------------------- |
-| DNS                 | Remote resolution         | Cached record                |
-| TCP/TLS             | New connection            | Reused connection            |
-| .NET runtime        | JIT compilation           | Previously compiled code     |
-| Application         | Dependency initialization | Initialized services         |
-| Database connection | Physical establishment    | Pool reuse                   |
-| Query execution     | Plan compilation          | Cached plan where applicable |
-| Database pages      | Physical storage access   | Buffer-pool hit              |
-| Cache               | Cache miss                | Cache hit                    |
-
-Cold-start performance must be measured separately rather than silently removed from production latency statistics.
-
-## **10.4. Cache-hit versus cache-miss latency**
-
-Let:
-
-- \\(h\\): cache-hit probability.
-- \\(T_h\\): total latency for a cache hit.
-- \\(T_m\\): total latency for a cache miss.
-
-Then:
-
-\\[ E[T]=hT_h+(1-h)T_m \\]
-
-Suppose:
-
-\\[ h=0.95,\quad T_h=2\ ms,\quad T_m=80\ ms \\]
-
-\\[ E[T]=0.95(2)+0.05(80)=5.9\ ms \\]
-
-The average is low, but the p99 latency remains 80 ms under this simplified two-point distribution.
-
-Caching can improve average latency substantially while leaving tail latency dominated by misses.
-
-# **11. Performance, Scalability and Capacity Modeling**
-
-## **11.1. Introductory queueing theory**
-
-Queueing delay is one of the most important causes of nonlinear latency growth.
-
-We will study queueing theory formally in Lessons 019 and 072. For now, consider an M/M/1 queue.
-
-Assumptions:
-
-- Poisson arrivals.
-- Independent exponentially distributed service times.
-- One server.
-- FIFO service.
-- Infinite waiting capacity.
-- Stationary workload.
-- Arrival rate below service capacity.
-
-Define:
-
-\\[ \lambda=ArrivalRate \\]
-
-\\[ \mu=ServiceRate \\]
-
-\\[ \rho=\frac{\lambda}{\mu} \\]
-
-The mean service time is:
-
-\\[ E[S]=\frac{1}{\mu} \\]
-
-The stationary mean response time is:
-
-\\[ E[R]=\frac{1}{\mu-\lambda} \\]
-
-Substituting utilization:
-
-\\[ \boxed{E[R]=\frac{E[S]}{1-\rho}} \\]
-
-Mean queueing time:
-
-\\[ E[W_q]=E[R]-E[S] \\]
-
-\\[ \boxed{E[W_q]=\frac{\rho E[S]}{1-\rho}} \\]
-
-## **11.2. Why latency grows near saturation**
-
-Suppose average service time is 10 ms.
-
-\\[ \mu=100\ requests/s \\]
-
-| Utilization | Mean service time | Mean waiting time | Mean response time |
-| ----------- | ----------------- | ----------------- | ------------------ |
-| 10%         | 10 ms             | 1.11 ms           | 11.11 ms           |
-| 50%         | 10 ms             | 10 ms             | 20 ms              |
-| 70%         | 10 ms             | 23.33 ms          | 33.33 ms           |
-| 80%         | 10 ms             | 40 ms             | 50 ms              |
-| 90%         | 10 ms             | 90 ms             | 100 ms             |
-| 95%         | 10 ms             | 190 ms            | 200 ms             |
-| 99%         | 10 ms             | 990 ms            | 1,000 ms           |
-
-Mean response timeMean service time
-
-0 ms300 ms600 ms900 ms1.2K ms025507599
-
-The service itself has not become slower in this model. Waiting time increases because requests arrive faster relative to the available service capacity.
-
-## **11.3. Interactive queueing latency model**
-
-Mean service time
-
-**10 ms**
-
-Resource utilization
-
-**80%**
-
-Modeled mean response time
-
-# **50.00 ms**
-
-Service: 10 ms
-
-Waiting: 40.0 ms
-
-Service capacity
-
-## **100.00 RPS**
-
-Arrival rate
-
-## **80.00 RPS**
-
-Response-time amplification
-
-## **5.00×**
-
-Modeled p99 response
-
-## **230.26 ms**
-
-M/M/1 theoretical steady-state model, not a universal prediction for real application servers.
-
-At utilization greater than or equal to 100%, this infinite-buffer model has no finite stationary mean queue length or response time.
-
-## **11.4. Service-time variability**
-
-The M/G/1 Pollaczek–Khinchine mean waiting-time formula generalizes the service-time distribution:
-
-\\[ E[W_q]= \frac{\lambda E[S^2]}{2(1-\rho)} \\]
-
-Since:
-
-\\[ E[S^2]=Var(S)+E[S]^2 \\]
-
-Define the squared coefficient of variation:
-
-\\[ C_s^2=\frac{Var(S)}{E[S]^2} \\]
-
-Then:
-
-\\[ E[W_q]= \frac{\rho}{1-\rho} \frac{1+C_s^2}{2}E[S] \\]
-
-At 80% utilization and 10 ms mean service time:
-
-| Service distribution | \\(C_s^2\\) | Mean waiting | Mean response |
-| -------------------- | ----------- | ------------ | ------------- |
-| Deterministic        | 0           | 20 ms        | 30 ms         |
-| Exponential          | 1           | 40 ms        | 50 ms         |
-| High variability     | 4           | 100 ms       | 110 ms        |
-
-All three have identical mean service time and utilization.
-
-The system with higher service-time variability experiences greater mean queueing delay under these assumptions.
-
-This explains why unpredictable large database queries, long-running transactions and mixed workloads can harm short interactive requests.
-
-## **11.5. Little's Law and latency**
-
-For a stable system under appropriate long-run conditions:
-
-\\[ L=\lambda W \\]
-
-Where:
-
-- \\(L\\): average number of requests in the system.
-- \\(\lambda\\): average throughput.
-- \\(W\\): average time in the system.
-
-Suppose:
-
-\\[ \lambda=2500\ RPS \\]
-
-\\[ W=0.2\ seconds \\]
-
-Then:
-
-\\[ L=2500\times0.2=500 \\]
-
-Approximately 500 requests are in flight on average.
-
-If latency increases to 800 ms at the same throughput:
-
-\\[ L=2500\times0.8=2000 \\]
-
-The system must now accommodate four times as many in-flight requests.
-
-This can increase memory occupancy, connection usage and timeout pressure.
-
-## **11.6. Amdahl's Law**
-
-Amdahl's Law describes the limit of optimizing only part of a workload.
-
-Let:
-
-- \\(f\\): fraction of original elapsed time improved.
-- \\(k\\): speedup of that fraction.
-
-Then:
-
-\\[ Speedup= \frac{1}{(1-f)+f/k} \\]
-
-Suppose database query execution accounts for 20% of a 200 ms request.
-
-Even if query execution becomes ten times faster:
-
-\\[ T\_{new}=200(0.8+0.2/10) \\]
-
-\\[ T\_{new}=164\ ms \\]
-
-Overall speedup:
-
-\\[ \frac{200}{164}=1.22 \\]
-
-The theoretical maximum speedup from eliminating that component entirely is:
-
-\\[ Speedup\_{max}=\frac{1}{1-f}=1.25 \\]
-
-## **11.7. Interactive Amdahl's Law demonstration**
-
-Original request latency: 200 ms
-
-Fraction of latency optimized
-
-**20%**
-
-Component speedup
-
-**10×**
-
-Original requestOptimized request
-
-New response time
-
-# **164.00 ms**
-
-Overall speedup
-
-# **1.22×**
-
-Latency reduction
-
-## **18.0%**
-
-Maximum possible speedup
-
-## **1.25×**
-
-Amdahl's Law here assumes a serial additive model. Optimizing a shared bottleneck can also change queueing delays, so production improvements may differ substantially from this calculation.
-
-## **11.8. Fan-out latency amplification**
-
-Suppose a request calls \\(n\\) independent downstream services concurrently and requires every response.
-
-If each dependency completes within deadline \\(t\\) with probability \\(F(t)\\):
-
-\\[ P(T\_{max}\leq t)=F(t)^n \\]
-
-Therefore:
-
-\\[ P(T\_{max}>t)=1-F(t)^n \\]
-
-If every dependency has a 1% probability of exceeding 100 ms:
-
-\\[ F(100)=0.99 \\]
-
-For ten dependencies:
-
-\\[ P(T\_{max}>100)=1-0.99^{10} \\]
-
-\\[ =9.56\\% \\]
-
-| Fan-out | Probability at least one dependency exceeds threshold |
-| ------- | ----------------------------------------------------- |
-| 1       | 1.00%                                                 |
-| 5       | 4.90%                                                 |
-| 10      | 9.56%                                                 |
-| 20      | 18.21%                                                |
-| 50      | 39.50%                                                |
-| 100     | 63.40%                                                |
-
-Parallel dependencies
-
-**20**
-
-Slow probability per dependency
-
-**1.0%**
-
-Probability at least one dependency is slow
-
-# **18.21%**
-
-All complete within threshold
-
-**81.79%**
-
-Assumes independent, identically distributed dependency latencies and an all-results-required operation.
-
-Real dependencies can share databases, network paths and infrastructure, creating correlated delays. Independence must not be assumed without justification.
-
-# **12. Correctness, Consistency and Latency Invariants**
-
-## **12.1. Performance correctness**
-
-Performance optimizations must preserve functional and financial correctness.
-
-A banking transfer cannot legitimately become faster by:
-
-- Returning success before the required transaction commit.
-- Removing required authorization checks.
-- Ignoring duplicate transfer requests.
-- Weakening required durability without approval.
-- Returning an incorrect cached account balance.
-- Silently dropping mandatory fraud checks.
-
-A faster incorrect system is not a successful optimization.
-
-## **12.2. Latency measurement invariants**
-
-| Invariant | Requirement                                                            |
-| --------- | ---------------------------------------------------------------------- |
-| INV01     | Start and end timestamps use compatible clock domains                  |
-| INV02     | Elapsed duration is nonnegative                                        |
-| INV03     | Sequential components are not double-counted                           |
-| INV04     | Overlapping durations use interval or critical-path analysis           |
-| INV05     | Successful response semantics remain unchanged                         |
-| INV06     | Cancellation is not interpreted as proof of rollback                   |
-| INV07     | Timeouts are not interpreted as proof of operation failure             |
-| INV08     | Failed and timed-out requests are represented in performance reporting |
-| INV09     | Financial correctness survives retries                                 |
-| INV10     | Latency optimization preserves required durability and security        |
-
-## **12.3. Timeout versus deadline**
-
-A timeout specifies an allowed duration.
-
-\\[ Timeout=500\ ms \\]
-
-A deadline specifies the latest acceptable completion point.
-
-\\[ Deadline=StartTime+Timeout \\]
-
-At a later time:
-
-\\[ RemainingBudget= \max(0,Deadline-Now) \\]
-
-Consider three sequential services, each configured with a 500 ms independent timeout.
-
-The overall operation could consume approximately:
-
-\\[ 3\times500=1500\ ms \\]
-
-This violates a hypothetical end-to-end deadline of 500 ms.
-
-Instead, propagate the remaining budget.
-
-DatabaseApplicationGatewayClientDatabaseApplicationGatewayClient#chatgpt-mermaid-\_r_cfu\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cfu\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cfu\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cfu\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cfu\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cfu\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cfu\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cfu\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cfu\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cfu\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cfu\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cfu\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cfu\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cfu\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cfu\_ p{margin:0;}#chatgpt-mermaid-\_r_cfu\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cfu\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cfu\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cfu\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cfu\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cfu\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cfu\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cfu\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cfu\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cfu\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cfu\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cfu\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cfu\_ .labelText,#chatgpt-mermaid-\_r_cfu\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cfu\_ .loopText,#chatgpt-mermaid-\_r_cfu\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cfu\_ .sectionTitle,#chatgpt-mermaid-\_r_cfu\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cfu\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cfu\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cfu\_ .noteText,#chatgpt-mermaid-\_r_cfu\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cfu\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cfu\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cfu\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cfu\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cfu\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cfu\_ .actor-man circle,#chatgpt-mermaid-\_r_cfu\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cfu\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cfu\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cfu\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cfu\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cfu\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cfu\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cfu\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cfu\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}40 ms consumed60 ms consumedTotal budget 500 msRemaining budget 460 msRemaining budget 400 msDatabase resultApplication responseFinal response
-
-Monotonic timestamps cannot generally be transmitted directly between unrelated hosts because their reference points differ.
-
-Distributed deadline propagation can use a protocol-defined relative timeout or a UTC deadline with an explicit clock-skew policy. Relative timeout propagation must account for elapsed time and transport overhead as far as the protocol allows.
-
-## **12.4. Latency budget allocation**
-
-Suppose the banking API has a 300 ms end-to-end engineering target.
-
-| Component                      | Allocated budget |
-| ------------------------------ | ---------------- |
-| Client and network             | 70 ms            |
-| Gateway                        | 10 ms            |
-| Authentication                 | 20 ms            |
-| Application processing         | 25 ms            |
-| Connection acquisition         | 15 ms            |
-| Database execution and locking | 70 ms            |
-| Commit                         | 40 ms            |
-| Serialization                  | 10 ms            |
-| Contingency                    | 40 ms            |
-| Total                          | 300 ms           |
-
-These are engineering allocations, not independently guaranteed component percentiles.
-
-## **12.5. Interactive latency-budget planner**
-
-End-to-end latency target
-
-**300 ms**
-
-Client and network
-
-**70 ms**
-
-Gateway, authentication and application
-
-**55 ms**
+**2,667 ops/s**
 
 Connection pool
 
-**15 ms**
+**2,000 ops/s**
 
-Database execution and locking
+Theoretical capacity bound
 
-**70 ms**
+# **2,000**
 
-Commit
+operations/s
 
-**40 ms**
+Headroom-adjusted planning rate
 
-Serialization allocation
+# **1,400**
 
-**10 ms**
+operations/s
 
-Total allocated
+Current bottleneck: **Connection pool**
 
-# **260 ms**
+Assumes constant service demands and balanced parallel resources. The planning rate is not a measured SLO-compliant throughput guarantee.
 
-Remaining contingency
+## **5.8. Little's Law**
 
-# **40 ms**
+For a stable system with consistent boundaries:
 
-Serial planning model. Does not establish a statistical p99 guarantee.
+\\[ \boxed{L=XR} \\]
 
-## **12.6. Why component p99 values cannot simply be added**
+Where \\(L\\) is the average number of operations inside the system.
 
-In general:
+Rearranging:
 
-\\[ Q\_{0.99}(X+Y)\neq Q\_{0.99}(X)+Q\_{0.99}(Y) \\]
+\\[ X=\frac{L}{R} \\]
 
-Percentiles depend on the joint distribution and correlations.
+Suppose 500 requests are in flight on average and mean response time is 100 ms.
 
-A conservative probability bound can be constructed using the union bound.
+\\[ X=\frac{500}{0.1}=5000\ RPS \\]
 
-If each component has an allocated budget \\(b_i\\), with:
+If mean response time rises to 250 ms while average concurrency remains 500:
 
-\\[ P(X_i>b_i)\leq\epsilon_i \\]
+\\[ X=\frac{500}{0.25}=2000\ RPS \\]
 
-Then:
+Little's Law relates observed quantities. It does not independently predict how latency changes when concurrency increases.
 
-\\[ P\left(\sum_iX_i>\sum_ib_i\right) \leq\sum_i\epsilon_i \\]
+## **5.9. Interactive response-time law**
 
-For ten sequential components, each violating its budget with probability at most 0.001:
+For a closed interactive workload with \\(N\\) clients, each alternating between request execution and think time:
 
-\\[ \sum_i\epsilon_i=0.01 \\]
+\\[ N=X(R+Z) \\]
 
-This provides a conservative 99% aggregate bound without requiring independence, assuming the complete latency is covered by those components.
+Therefore:
 
-It can be overly conservative. End-to-end measurement remains essential.
-
-# **13. Failure Scenarios, Reliability and Security**
-
-## **13.1. Unknown transaction outcomes**
-
-A customer may experience a timeout even though a financial transaction committed successfully.
-
-DatabaseApplicationCustomerDatabaseApplicationCustomer#chatgpt-mermaid-\_r_cgs\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cgs\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cgs\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cgs\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cgs\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgs\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cgs\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cgs\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cgs\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cgs\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cgs\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cgs\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgs\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgs\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cgs\_ p{margin:0;}#chatgpt-mermaid-\_r_cgs\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cgs\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cgs\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgs\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cgs\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cgs\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cgs\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cgs\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cgs\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cgs\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cgs\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cgs\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cgs\_ .labelText,#chatgpt-mermaid-\_r_cgs\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cgs\_ .loopText,#chatgpt-mermaid-\_r_cgs\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cgs\_ .sectionTitle,#chatgpt-mermaid-\_r_cgs\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cgs\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cgs\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cgs\_ .noteText,#chatgpt-mermaid-\_r_cgs\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cgs\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cgs\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cgs\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cgs\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cgs\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cgs\_ .actor-man circle,#chatgpt-mermaid-\_r_cgs\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cgs\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cgs\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cgs\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cgs\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cgs\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cgs\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cgs\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgs\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Response lost or delayedTransfer with idempotency key KExecute transactionCommit successfullyCommit acknowledgedRequest times outRetry with key KRetrieve existing transfer outcomeOriginal committed resultReturn original result
-
-A timeout establishes that the caller did not observe completion within its allowed time.
-
-It does not establish that the underlying operation failed.
-
-## **13.2. Retry amplification**
-
-Suppose three architectural layers each allow two retries after an initial attempt.
-
-Maximum downstream attempts:
-
-\\[ (1+2)^3=27 \\]
-
-One customer request could generate 27 attempts at the deepest dependency.
-
-During overload, retries can increase arrival rates, queueing delays and further timeouts.
-
-## **13.3. Cascading latency failure**
-
-\#chatgpt-mermaid-\_r_cgt\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cgt\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cgt\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cgt\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cgt\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cgt\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cgt\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cgt\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cgt\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cgt\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgt\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgt\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cgt\_ p{margin:0;}#chatgpt-mermaid-\_r_cgt\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_cgt\_ .label text,#chatgpt-mermaid-\_r_cgt\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ .node rect,#chatgpt-mermaid-\_r_cgt\_ .node circle,#chatgpt-mermaid-\_r_cgt\_ .node ellipse,#chatgpt-mermaid-\_r_cgt\_ .node polygon,#chatgpt-mermaid-\_r_cgt\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .rough-node .label text,#chatgpt-mermaid-\_r_cgt\_ .node .label text,#chatgpt-mermaid-\_r_cgt\_ .image-shape .label,#chatgpt-mermaid-\_r_cgt\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_cgt\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .rough-node .label,#chatgpt-mermaid-\_r_cgt\_ .node .label,#chatgpt-mermaid-\_r_cgt\_ .image-shape .label,#chatgpt-mermaid-\_r_cgt\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_cgt\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_cgt\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgt\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgt\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_cgt\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cgt\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cgt\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cgt\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_cgt\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_cgt\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cgt\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_cgt\_ .icon-shape,#chatgpt-mermaid-\_r_cgt\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cgt\_ .icon-shape p,#chatgpt-mermaid-\_r_cgt\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_cgt\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_cgt\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cgt\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_cgt\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_cgt\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cgt\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cgt\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cgt\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cgt\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgt\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cgt\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cgt\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cgt\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cgt\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_cgt\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_cgt\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .node rect,#chatgpt-mermaid-\_r_cgt\_ .node circle,#chatgpt-mermaid-\_r_cgt\_ .node ellipse,#chatgpt-mermaid-\_r_cgt\_ .node polygon,#chatgpt-mermaid-\_r_cgt\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_cgt\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_cgt\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_cgt\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_cgt\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cgt\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Database slows downConnections held longerConnection pool saturatesApplication requestsaccumulateResponse latency increasesTimeouts increaseRetries increaseMemory and GC pressure
-
-This is a positive feedback loop.
-
-Potential mitigations include bounded queues, admission control, load shedding, deadline-aware execution, limited retry budgets and circuit breakers.
-
-## **13.4. Failure diagnosis matrix**
-
-| Symptom                                 | Possible cause                              | Evidence to investigate               |
-| --------------------------------------- | ------------------------------------------- | ------------------------------------- |
-| High client latency, low server latency | Network or client processing                | DNS, connection timing, client traces |
-| High gateway latency                    | Gateway queueing or upstream wait           | Gateway spans and queue metrics       |
-| High application latency, low CPU       | External waits                              | Dependency spans, thread-pool metrics |
-| High connection acquisition latency     | Pool exhaustion or connection creation      | Active connections, pool waits        |
-| High query elapsed time, low CPU        | Locks or storage waits                      | Database wait statistics              |
-| High commit latency                     | Log flush or replication                    | WAL/log flush metrics, replica waits  |
-| High p99, stable p50                    | Intermittent contention or long-tail events | Histograms, GC, slow traces           |
-| Latency increases with concurrency      | Saturation                                  | Utilization and queue length          |
-| Periodic latency spikes                 | Scheduled jobs, GC or maintenance           | Time-correlated telemetry             |
-| High cold-request latency               | Initialization or connection setup          | Cold/warm measurements                |
-
-## **13.5. Security considerations**
-
-Latency optimizations must not expose sensitive information or weaken security controls.
-
-Examples include:
-
-- Do not place account numbers, access tokens or full financial payloads in tracing attributes.
-- Do not disable TLS certificate validation to improve connection time.
-- Do not bypass mandatory authorization checks.
-- Do not make sensitive operations distinguishable through avoidable secret-dependent timing.
-- Bound request size, execution time and concurrency to mitigate resource exhaustion.
-
-# **14. Technology Comparison and Implementation Investigation**
-
-## **14.1. Application and infrastructure instrumentation**
-
-| Technology    | Relevant latency instrumentation                      |
-| ------------- | ----------------------------------------------------- |
-| ASP.NET Core  | Request duration, middleware timing, server metrics   |
-| .NET runtime  | Thread-pool queue length, GC pauses, CPU metrics      |
-| OpenTelemetry | Distributed traces, metrics and context propagation   |
-| Prometheus    | Histograms and aggregated latency metrics             |
-| Grafana       | Latency visualization and correlation                 |
-| Azure Monitor | Application and infrastructure telemetry              |
-| SQL Server    | Execution plans, Query Store, wait statistics         |
-| PostgreSQL    | `pg_stat_activity`, wait events, `pg_stat_statements` |
-| MySQL         | Performance Schema and execution analysis             |
-| Redis         | Command latency and slow log                          |
-| NGINX         | Request duration and upstream timing                  |
-
-## **14.2. SQL Server latency investigation**
-
-Useful starting points include:
-
-```sql
-SELECT TOP (20)
-    wait_type,
-    waiting_tasks_count,
-    wait_time_ms,
-    signal_wait_time_ms
-FROM sys.dm_os_wait_stats
-ORDER BY wait_time_ms DESC;
-```
-
-Common wait categories:
-
-| Wait                  | General interpretation                                    |
-| --------------------- | --------------------------------------------------------- |
-| `WRITELOG`            | Transaction-log flush waiting                             |
-| `PAGEIOLATCH_*`       | Waiting for database page I/O                             |
-| `LCK_M_*`             | Transaction lock waiting                                  |
-| `SOS_SCHEDULER_YIELD` | Scheduler yielding; investigate CPU pressure and workload |
-| `RESOURCE_SEMAPHORE`  | Query memory-grant waiting                                |
-| `HADR_SYNC_COMMIT`    | Synchronous availability replica acknowledgment waiting   |
-
-These are diagnostic signals, not definitive root-cause conclusions.
-
-Server-wide wait counters are cumulative and aggregate activity across requests. Use interval deltas and correlate them with the affected workload.
-
-## **14.3. PostgreSQL latency investigation**
-
-```sql
-SELECT
-    pid,
-    state,
-    wait_event_type,
-    wait_event,
-    clock_timestamp() - query_start AS query_age
-FROM pg_stat_activity
-WHERE state = 'active'
-  AND pid <> pg_backend_pid()
-ORDER BY query_age DESC;
-```
-
-This provides a point-in-time view of active queries and their reported waits.
-
-`query_age` is elapsed time since query start, not CPU time.
-
-Useful complementary facilities include:
-
-```sql
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT *
-FROM accounts
-WHERE account_id = 123456;
-```
-
-`EXPLAIN ANALYZE` actually executes the statement. Exercise particular care with modifying statements and production workloads.
-
-## **14.4. MySQL latency investigation**
-
-```sql
-SELECT
-    DIGEST_TEXT,
-    COUNT_STAR,
-    SUM_TIMER_WAIT / 1000000000000 AS total_seconds,
-    AVG_TIMER_WAIT / 1000000000 AS avg_ms
-FROM performance_schema.events_statements_summary_by_digest
-ORDER BY SUM_TIMER_WAIT DESC
-LIMIT 20;
-```
-
-Performance Schema timer values are normalized to picoseconds for these timing fields.
-
-Aggregated statement elapsed time must not be interpreted as pure CPU consumption.
-
-## **14.5. Instrumentation overhead**
-
-Instrumentation itself consumes resources.
+\\[ \boxed{X=\frac{N}{R+Z}} \\]
 
 Suppose:
 
-- 10,000 requests per second.
-- 20 spans per request.
-- An illustrative 2 µs CPU cost per span.
+\\[ N=1000 \\]
+
+\\[ R=0.2\ seconds \\]
+
+\\[ Z=1.8\ seconds \\]
 
 Then:
 
-\\[ CPU\_{instrumentation} =10000\times20\times2\times10^{-6} \\]
+\\[ X=\frac{1000}{2}=500\ RPS \\]
 
-\\[ =0.4\ CPUSeconds/second \\]
+Without think time:
 
-Approximately 40% of one CPU core.
+\\[ X=\frac{1000}{0.2}=5000\ RPS \\]
 
-This excludes exporter processing, allocation, network traffic and backend ingestion.
+This explains why 1,000 active banking customers do not necessarily generate 1,000 concurrent requests.
 
-Instrumentation design should consider:
+## **5.10. Asymptotic throughput bounds**
 
-| Mechanism          | Trade-off                                                          |
-| ------------------ | ------------------------------------------------------------------ |
-| Full tracing       | Maximum visibility, higher overhead                                |
-| Head sampling      | Lower collection cost, may miss rare slow requests                 |
-| Tail sampling      | Better retention of selected slow/error traces, requires buffering |
-| Aggregated metrics | Efficient population-level monitoring                              |
-| Detailed profiling | Deep execution insight, potentially higher overhead                |
+For a simplified closed queueing network:
 
-The 2 µs span cost is illustrative. Measure actual overhead for the selected instrumentation and exporter configuration.
+\\[ X(N)\leq \min\left( \frac{N}{D+Z}, \frac{1}{D\_{max}} \right) \\]
 
-# **15. Practical Standalone C#/.NET and Python Implementations**
+Where:
 
-## **15.1. C# latency measurement and bounded concurrency laboratory**
+- \\(D\\) is total service demand along the modeled route.
+- \\(D\_{max}\\) is the largest single-resource service demand.
 
-Create a standalone .NET console application.
+At low concurrency, throughput is population-limited.
 
-```bash
-dotnet new console -n LatencyLab
-cd LatencyLab
+At high concurrency, throughput becomes bottleneck-limited.
+
+The approximate intersection is:
+
+\\[ N^\*\approx\frac{D+Z}{D\_{max}} \\]
+
+This is the intersection of theoretical bounds, not necessarily the actual saturation knee.
+
+# **6. Internal Architecture and Resource Throughput Mechanisms**
+
+## **6.1. Complete resource architecture**
+
+A banking request consumes resources across multiple layers of the technology stack.
+
+Incoming trafficNetwork interfaceOperating system networkstackAPI gatewayApplication thread poolApplication CPUDatabase connection poolDatabase query engineDatabase CPUBuffer poolStorage I/O subsystemTransaction log managerDurable log storageReplication networkReplica databaseTransactional outboxMessage brokerConsumers
+
+Each resource has a different capacity dimension.
+
+| Resource            | Primary capacity dimensions                      |
+| ------------------- | ------------------------------------------------ |
+| CPU                 | Core-seconds/s, instructions/s                   |
+| Memory              | Capacity, memory bandwidth                       |
+| Network             | Bit/s, packets/s, connections                    |
+| Storage             | IOPS, MB/s, queue depth                          |
+| Database            | CPU, statements/s, transactions/s, log bandwidth |
+| Connection pool     | Concurrent occupied connections                  |
+| Message broker      | Messages/s, bytes/s, partitions                  |
+| Application runtime | CPU, allocations, worker availability            |
+
+A system design must normalize these dimensions into a common business workload before comparing capacities.
+
+## **6.2. CPU throughput**
+
+For \\(m\\) CPU cores, with mean CPU demand \\(D\_{CPU}\\):
+
+\\[ X\_{CPU}\leq\frac{m}{D\_{CPU}} \\]
+
+Suppose an application has 16 cores and each request requires 4 ms of aggregate CPU time.
+
+\\[ X\_{CPU}\leq\frac{16}{0.004} \\]
+
+\\[ X\_{CPU}\leq4000\ RPS \\]
+
+At a 70% planning utilization:
+
+\\[ X\_{plan}=\frac{16(0.7)}{0.004} \\]
+
+\\[ X\_{plan}=2800\ RPS \\]
+
+### **Instruction-level approximation**
+
+CPU execution time can also be approximated using:
+
+\\[ T\_{CPU}= \frac{InstructionCount\times CPI} {ClockFrequency} \\]
+
+Where CPI means cycles per instruction.
+
+Assume:
+
+- Clock frequency: 3 GHz.
+- Instructions per request: 6 million.
+- Average CPI: 1.5.
+
+\\[ T\_{CPU}= \frac{6\times10^6\times1.5} {3\times10^9} \\]
+
+\\[ T\_{CPU}=3\ ms \\]
+
+A single core has an approximate theoretical capacity of:
+
+\\[ X=\frac{1}{0.003}=333.33\ RPS \\]
+
+Actual CPU capacity depends on cache misses, branch prediction, instruction-level parallelism, simultaneous multithreading, frequency scaling and memory stalls.
+
+We will investigate these mechanisms in Phase 03.
+
+## **6.3. Memory bandwidth throughput**
+
+Suppose an analytical operation reads 20 MB of memory per execution.
+
+The available effective memory bandwidth is 40 GB/s.
+
+Using decimal units:
+
+\\[ X\_{memory}\leq \frac{40000\ MB/s}{20\ MB/op} \\]
+
+\\[ X\_{memory}\leq2000\ operations/s \\]
+
+Adding CPU cores may provide little improvement when the workload already saturates memory bandwidth.
+
+## **6.4. Connection pool throughput**
+
+A connection pool is a finite-capacity resource.
+
+Incoming requestsConnection wait queueConnection 1Connection 2Connection 3DatabaseRelease connection
+
+For pool size \\(P\\) and mean connection occupancy \\(H\\):
+
+\\[ X\_{pool}\leq\frac{P}{H} \\]
+
+Suppose:
+
+\\[ P=100,\quad H=40\ ms \\]
+
+\\[ X\_{pool}\leq2500\ operations/s \\]
+
+If connection occupancy increases to 100 ms:
+
+\\[ X\_{pool}\leq1000\ operations/s \\]
+
+0 ops/s3K ops/s6K ops/s9K ops/s12K ops/s1060110160200
+
+Connection occupancy includes the entire interval from acquisition to release, including database execution, lock waits, network exchanges and application work performed while holding the connection.
+
+A common architectural mistake is acquiring a database connection before calling an unrelated external service.
+
+```csharp
+// Inefficient resource occupancy pattern.
+
+await connection.OpenAsync(cancellationToken);
+
+// Connection remains occupied during unrelated I/O.
+await fraudClient.CheckAsync(
+    transfer,
+    cancellationToken
+);
+
+await ExecuteTransactionAsync(
+    connection,
+    cancellationToken
+);
 ```
 
-Replace `Program.cs` with:
+Where business semantics permit, perform independent prechecks before acquiring the database connection.
+
+```csharp
+// Reduced connection occupancy.
+
+await fraudClient.CheckAsync(
+    transfer,
+    cancellationToken
+);
+
+await connection.OpenAsync(cancellationToken);
+
+await ExecuteTransactionAsync(
+    connection,
+    cancellationToken
+);
+```
+
+Authoritative balance, idempotency and other transactional invariants must still be checked within the appropriate transaction boundary.
+
+# **7. Network Bandwidth, Throughput and Goodput**
+
+## **7.1. Network throughput layers**
+
+A network can carry several layers of overhead.
+
+Conceptual protocol layering. Relative widths are illustrative, not actual protocol overhead ratios.
+
+Network line rate includes transmitted data that may not be useful application payload.
+
+Overhead can include Ethernet framing, IP headers, TCP or UDP headers, TLS records, HTTP headers, acknowledgments, retransmissions and application metadata.
+
+## **7.2. Payload efficiency**
+
+Define:
+
+\\[ \eta\_{payload}= \frac{UsefulPayloadBytes}{TotalTransmittedBytes} \\]
+
+Then:
+
+\\[ Goodput=WireThroughput\times\eta\_{payload} \\]
+
+Suppose a 1 Gbit/s link carries traffic with 90% useful payload efficiency.
+
+\\[ Goodput=10^9\times0.9 \\]
+
+\\[ Goodput=900\ Mbit/s \\]
+
+Converting to bytes:
+
+\\[ Goodput=\frac{900}{8}=112.5\ MB/s \\]
+
+## **7.3. Ethernet and TCP overhead example**
+
+Consider an illustrative full-sized Ethernet transmission with:
+
+| Component                     | Size    |
+| ----------------------------- | ------- |
+| TCP application payload       | 1,460 B |
+| TCP header                    | 20 B    |
+| IPv4 header                   | 20 B    |
+| Ethernet header               | 14 B    |
+| Ethernet frame check sequence | 4 B     |
+| Preamble and start delimiter  | 8 B     |
+| Interframe gap equivalent     | 12 B    |
+| Total wire-time equivalent    | 1,538 B |
+
+Assumptions include a 1,500-byte IP MTU, no TCP options, no VLAN tag and no additional TLS or application overhead.
+
+Payload efficiency:
+
+\\[ \eta=\frac{1460}{1538} \\]
+
+\\[ \eta\approx94.93\\% \\]
+
+The corresponding idealized payload rate on a 1 Gbit/s link is approximately:
+
+\\[ 949.3\ Mbit/s \\]
+
+This excludes reverse-direction acknowledgments, retransmissions, congestion and host processing limitations.
+
+## **7.4. Retransmission overhead**
+
+Suppose a system must transmit 100 MB of useful data, but retransmissions add 5 MB.
+
+\\[ \eta\_{retransmission}= \frac{100}{105} \\]
+
+\\[ \eta=95.24\\% \\]
+
+A more general model:
+
+\\[ X\_{useful}= \frac{B\_{wire}\eta\_{protocol}} {1+r} \\]
+
+Where \\(r\\) is retransmitted bytes divided by original transmitted bytes.
+
+This is a byte-accounting model. TCP congestion control may reduce actual throughput substantially beyond the direct retransmission overhead.
+
+## **7.5. Bandwidth-delay product**
+
+A transport connection needs sufficient outstanding data to utilize a high-bandwidth, high-latency path.
+
+\\[ BDP=Bandwidth\times RTT \\]
+
+For a 1 Gbit/s link and 80 ms RTT:
+
+\\[ BDP=10^9\times0.08 \\]
+
+\\[ BDP=80,000,000\ bits \\]
+
+\\[ BDP=10\ MB \\]
+
+Approximately 10 MB of outstanding data is required to fill this idealized network path.
+
+If the effective transport window is only 1 MB:
+
+\\[ X\_{window}\leq\frac{Window}{RTT} \\]
+
+\\[ X\_{window}\leq\frac{1}{0.08} \\]
+
+\\[ X\_{window}\leq12.5\ MB/s \\]
+
+Despite the 1 Gbit/s physical link, the window-limited throughput is approximately 100 Mbit/s.
+
+## **7.6. Interactive network goodput calculator**
+
+Network line rate
+
+**1000 Mbit/s**
+
+Protocol payload efficiency
+
+**95%**
+
+Retransmitted bytes / original bytes
+
+**2%**
+
+Round-trip time
+
+**80 ms**
+
+Effective useful-data window
+
+**4 MB**
+
+Modeled goodput ceiling
+
+# **50.00 MB/s**
+
+Bandwidth-delay product
+
+# **10.00 MB**
+
+Protocol-adjusted capacity
+
+## **116.42 MB/s**
+
+Window-limited capacity
+
+## **50.00 MB/s**
+
+**Current modeled bottleneck:** Transport window and RTT
+
+Simplified steady-state model. Excludes congestion-control dynamics, packet-processing limits and startup behavior.
+
+## **7.7. Network packet-rate bottlenecks**
+
+A network device can reach its packet-processing limit before reaching its bandwidth limit.
+
+Suppose a device supports 500,000 packets per second.
+
+For an average 100-byte wire-equivalent packet:
+
+\\[ X=500000\times100\times8 \\]
+
+\\[ X=400\ Mbit/s \\]
+
+For an average 1,500-byte wire-equivalent packet:
+
+\\[ X=500000\times1500\times8 \\]
+
+\\[ X=6\ Gbit/s \\]
+
+Small packets can therefore impose high CPU and packet-processing costs despite modest aggregate bandwidth.
+
+# **8. Storage Throughput, IOPS and I/O Architecture**
+
+## **8.1. IOPS versus bandwidth**
+
+IOPS measures the number of I/O operations completed per second.
+
+Storage bandwidth measures the number of bytes transferred per second.
+
+For fixed I/O size:
+
+\\[ \boxed{Bandwidth=IOPS\times BlockSize} \\]
+
+Suppose a storage device completes 10,000 IOPS using 4 KiB blocks.
+
+\\[ Bandwidth=10000\times4096 \\]
+
+\\[ =40,960,000\ B/s \\]
+
+\\[ =40.96\ MB/s \\]
+
+\\[ =39.0625\ MiB/s \\]
+
+The same IOPS rate with 64 KiB operations would require:
+
+\\[ 10000\times65536 =655.36\ MB/s \\]
+
+## **8.2. Internal storage architecture**
+
+Database storage engineOperating system I/OinterfaceBlock layerSubmission queuesStorage controllerDevice cacheFlash translation layerNAND channels and diesCompletion queuesApplication completion
+
+Modern NVMe storage can process multiple outstanding operations using submission and completion queues.
+
+Storage performance depends on device parallelism, controller behavior, block size, queue depth, access pattern, read/write mixture, cache behavior and durability requirements.
+
+## **8.3. Sequential versus random I/O**
+
+**Sequential access**
+
+Adjacent blocks. Typical of log writes, scans and large file transfers.
+
+**Random access**
+
+Nonadjacent blocks. Typical of index lookups and transactional workloads.
+
+| Characteristic     | Sequential I/O           | Random I/O              |
+| ------------------ | ------------------------ | ----------------------- |
+| Access locality    | High                     | Lower                   |
+| Typical block size | Larger                   | Often smaller           |
+| HDD seek overhead  | Lower                    | Higher                  |
+| SSD behavior       | Often bandwidth-oriented | Often IOPS-oriented     |
+| Banking example    | WAL, backups             | Account and index pages |
+
+SSDs eliminate mechanical seek latency but do not eliminate all performance differences between sequential and random access.
+
+## **8.4. Storage queue depth**
+
+Queue depth is the number of outstanding I/O operations within a defined storage boundary.
+
+Using Little's Law:
+
+\\[ QD=IOPS\times T\_{IO} \\]
+
+Therefore:
+
+\\[ IOPS=\frac{QD}{T\_{IO}} \\]
+
+Suppose average I/O latency is 0.2 ms and average queue depth is 32.
+
+\\[ IOPS=\frac{32}{0.0002} \\]
+
+\\[ IOPS=160000 \\]
+
+This is a relationship between average outstanding I/O and observed latency. Treating latency as constant while increasing queue depth is only a planning approximation.
+
+At high queue depths, storage latency may increase substantially.
+
+## **8.5. Joint IOPS and bandwidth limits**
+
+Suppose a storage volume has:
+
+- Maximum 20,000 IOPS.
+- Maximum 500 MB/s bandwidth.
+
+For I/O size \\(b\\):
+
+\\[ IOPS\_{effective}\leq \min\left( IOPS\_{limit}, \frac{Bandwidth\_{limit}}{b} \right) \\]
+
+| Block size | IOPS ceiling | Effective bandwidth ceiling |
+| ---------- | ------------ | --------------------------- |
+| 4 KiB      | 20,000       | 81.92 MB/s                  |
+| 8 KiB      | 20,000       | 163.84 MB/s                 |
+| 16 KiB     | 20,000       | 327.68 MB/s                 |
+| 32 KiB     | 15,259       | 500 MB/s                    |
+| 64 KiB     | 7,629        | 500 MB/s                    |
+| 128 KiB    | 3,815        | 500 MB/s                    |
+
+The crossover block size is:
+
+\\[ b^\*=\frac{500000000}{20000} \\]
+
+\\[ b^\*=25000\ B \\]
+
+Approximately 24.41 KiB.
+
+Below this point, the simplified model is IOPS-limited. Above it, the model is bandwidth-limited.
+
+## **8.6. Interactive storage capacity calculator**
+
+Provisioned IOPS
+
+**20,000**
+
+Storage bandwidth
+
+**500 MB/s**
+
+Block size
+
+4 KiB8 KiB16 KiB64 KiB128 KiB
+
+Average outstanding I/O
+
+**32**
+
+Assumed mean I/O latency
+
+**0.5 ms**
+
+Provisioned IOPS
+
+**20,000 IOPS**
+
+Bandwidth limit
+
+**61,035 IOPS**
+
+Queue-depth model
+
+**64,000 IOPS**
+
+Modeled effective IOPS
+
+# **20,000**
+
+Effective data throughput
+
+# **163.84 MB/s**
+
+Assumes fixed block size and latency. Actual device throughput and latency must be measured together.
+
+## **8.7. Read and write workload mixtures**
+
+Suppose a database workload generates 70% reads and 30% writes.
+
+Assume:
+
+- Read service demand: 0.1 ms.
+- Write service demand: 0.4 ms.
+
+For an idealized single serialized storage resource:
+
+\\[ D\_{mixed}=0.7(0.1)+0.3(0.4) \\]
+
+\\[ D\_{mixed}=0.19\ ms \\]
+
+\\[ X\_{max}\leq\frac{1000}{0.19} \\]
+
+\\[ X\_{max}\leq5263.16\ IOPS \\]
+
+Real storage devices have internal parallelism and shared read/write behavior, so independently measured read and write maximum IOPS cannot simply be combined using this formula unless the service-demand model is appropriate.
+
+## **8.8. Logical versus physical IOPS**
+
+A database may execute 50,000 logical page reads per second but only 2,000 physical reads per second because many pages are already in memory.
+
+For a simplified cache model:
+
+\\[ IOPS\_{physical,read} = Reads\_{logical}(1-h) \\]
+
+With a 96% buffer hit ratio:
+
+\\[ 50000(1-0.96)=2000 \\]
+
+Physical write IOPS may additionally include dirty-page flushing, transaction logs, checkpoints, temporary files and maintenance operations.
+
+**Database QPS, logical page operations and physical storage IOPS are three different measurement layers.**
+
+# **9. Throughput, Latency, Concurrency and Saturation**
+
+## **9.1. Fundamental throughput curve**
+
+At low concurrency, additional concurrent operations can improve resource utilization.
+
+Eventually, a resource becomes saturated.
+
+Beyond saturation, additional concurrency primarily increases waiting time.
+
+0 ops/s1K ops/s2K ops/s3K ops/s4K ops/s1101201301400
+
+Illustrative saturation and collapse curve, not measured production data.
+
+Three operating regions are visible.
+
+| Region        | Behavior                                      |
+| ------------- | --------------------------------------------- |
+| Underutilized | Throughput increases as concurrency increases |
+| Saturated     | Throughput approaches a capacity ceiling      |
+| Overloaded    | Contention and overhead may reduce throughput |
+
+Throughput collapse is not inevitable. A well-controlled system may plateau instead of collapsing.
+
+## **9.2. Throughput collapse mechanisms**
+
+Possible causes include excessive context switching, cache thrashing, garbage collection pressure, lock contention, deadlocks and transaction retries, connection exhaustion, storage congestion, network retransmissions and retry storms.
+
+Concurrency increasesResource saturationWaiting time increasesMore outstanding requestsMemory and contentionincreaseEffective service demandincreasesUseful throughput decreasesTimeouts and retries
+
+The important distinction is that service demand may itself become load-dependent.
+
+Instead of:
+
+\\[ X\_{max}=\frac{m}{D} \\]
+
+We may need:
+
+\\[ X\_{max}(N)\leq\frac{m}{D(N)} \\]
+
+As contention increases, \\(D(N)\\) may grow.
+
+## **9.3. Universal Scalability Law — introduction**
+
+The Universal Scalability Law provides an empirical model for normalized capacity.
+
+\\[ C(N)= \frac{N} {1+\alpha(N-1)+\beta N(N-1)} \\]
+
+Where:
+
+- \\(N\\): concurrency or parallel resource count, depending on the experiment.
+- \\(\alpha\\): fitted contention parameter.
+- \\(\beta\\): fitted coherency or coordination parameter.
+- \\(C(N)\\): capacity normalized to single-unit throughput.
+
+If:
+
+\\[ \alpha=0,\quad\beta=0 \\]
+
+Then:
+
+\\[ C(N)=N \\]
+
+This represents ideal linear scaling.
+
+If \\(\alpha>0\\), scalability is limited by contention.
+
+If \\(\beta>0\\), coordination overhead can eventually produce retrograde scalability.
+
+The full mathematical treatment will appear in Lesson 076.
+
+## **9.4. Interactive scalability demonstration**
+
+Concurrency
+
+**32**
+
+Contention parameter α
+
+**0.030**
+
+Coordination parameter β
+
+**0.0010**
+
+Normalized throughput
+
+# **10.95×**
+
+Scaling efficiency
+
+# **34.2%**
+
+Best concurrency in tested range
+
+## **31**
+
+Modeled peak capacity
+
+## **10.95×**
+
+Illustrative Universal Scalability Law model. Parameters are adjustable assumptions, not fitted measurements.
+
+## **9.5. Why maximum throughput is not the best operating point**
+
+Consider the following illustrative load-test results.
+
+| Offered load | Goodput   | p99 latency | Error rate |
+| ------------ | --------- | ----------- | ---------- |
+| 1,000 RPS    | 999 RPS   | 45 ms       | 0.1%       |
+| 2,000 RPS    | 1,998 RPS | 80 ms       | 0.1%       |
+| 3,000 RPS    | 2,994 RPS | 150 ms      | 0.2%       |
+| 4,000 RPS    | 3,960 RPS | 290 ms      | 1.0%       |
+| 5,000 RPS    | 4,700 RPS | 850 ms      | 6.0%       |
+| 6,000 RPS    | 4,500 RPS | 2,400 ms    | 25.0%      |
+
+Suppose the requirements are:
+
+\\[ p99\leq300\ ms \\]
+
+\\[ ErrorRate\leq0.5\\% \\]
+
+The highest tested compliant offered load is 3,000 RPS, even though peak observed goodput is 4,700 RPS.
+
+Sustainable capacity must be defined by the complete service contract.
+
+# **10. Architectural Alternatives and Throughput Optimization**
+
+## **10.1. Serial processing versus pipelining**
+
+Consider three processing stages:
+
+| Stage         | Service duration |
+| ------------- | ---------------- |
+| A — Validate  | 2 ms             |
+| B — Process   | 5 ms             |
+| C — Serialize | 3 ms             |
+
+Without overlap:
+
+\\[ T\_{operation}=2+5+3=10\ ms \\]
+
+\\[ X\_{serial}=100\ operations/s \\]
+
+With independent pipelined stages, steady-state throughput is limited by the slowest stage:
+
+\\[ X\_{pipeline}=\frac{1000}{5}=200\ operations/s \\]
+
+The first operation completes after 10 ms.
+
+Subsequent operations can complete every 5 ms once the pipeline is filled.
+
+Pipelining improves throughput without necessarily improving the latency of an individual operation.
+
+## **10.2. Pipeline completion time**
+
+For \\(k\\) stages with durations \\(S_1,\ldots,S_k\\), and \\(n\\) operations:
+
+\\[ T\_{pipeline}(n)= \sum\_{i=1}^{k}S_i+ (n-1)\max_i(S_i) \\]
+
+For 100 operations:
+
+\\[ T=10+99(5) \\]
+
+\\[ T=505\ ms \\]
+
+Throughput:
+
+\\[ X=\frac{100}{0.505} \\]
+
+\\[ X=198.02\ operations/s \\]
+
+As the workload grows:
+
+\\[ \lim\_{n\to\infty}X(n) =\frac{1}{S\_{max}} \\]
+
+This assumes deterministic service times, sufficient buffering and independent stage resources.
+
+## **10.3. Batching**
+
+Batching amortizes fixed overhead across multiple operations.
+
+Suppose:
+
+- Fixed request overhead: 2 ms.
+- Incremental processing cost: 0.1 ms per record.
+- Batch size: \\(b\\).
+
+Then:
+
+\\[ T\_{batch}=2+0.1b \\]
+
+\\[ X\_{batch}=\frac{1000b}{2+0.1b} \\]
+
+| Batch size | Batch duration | Throughput      |
+| ---------- | -------------- | --------------- |
+| 1          | 2.1 ms         | 476 records/s   |
+| 10         | 3 ms           | 3,333 records/s |
+| 50         | 7 ms           | 7,143 records/s |
+| 100        | 12 ms          | 8,333 records/s |
+| 500        | 52 ms          | 9,615 records/s |
+
+The asymptotic throughput ceiling is:
+
+\\[ \lim\_{b\to\infty} \frac{1000b}{2+0.1b} =10000\ records/s \\]
+
+Batching cannot eliminate the incremental processing cost.
+
+## **10.4. Batch-fill latency**
+
+For evenly spaced arrivals at rate \\(\lambda\\), a full batch of size \\(b\\) has approximate average batch-fill waiting time:
+
+\\[ E[W\_{fill}]=\frac{b-1}{2\lambda} \\]
+
+At 1,000 records/s and batch size 100:
+
+\\[ E[W\_{fill}]=\frac{99}{2000} \\]
+
+\\[ E[W\_{fill}]=49.5\ ms \\]
+
+Batching improves throughput but introduces additional waiting before processing begins.
+
+## **10.5. Interactive batching calculator**
+
+Batch size
+
+**50 records**
+
+Fixed batch overhead
+
+**2 ms**
+
+Incremental processing cost
+
+**0.10 ms/record**
+
+Record arrival rate
+
+**1,000/s**
+
+Batch service capacity
+
+# **7,142/s**
+
+Average batch-fill delay
+
+# **24.50 ms**
+
+Batch execution time
+
+## **7.00 ms**
+
+Throughput gain over single record
+
+## **15.00×**
+
+Fill plus service latency, excluding additional queueing: 31.50 ms.
+
+## **10.6. Architectural trade-off matrix**
+
+| Technique          | Throughput mechanism             | Potential cost                        |
+| ------------------ | -------------------------------- | ------------------------------------- |
+| Batching           | Amortizes fixed overhead         | Batch-fill latency                    |
+| Pipelining         | Overlaps independent stages      | Buffering and flow control            |
+| Parallel execution | Uses additional resources        | Contention and coordination           |
+| Async I/O          | Reduces blocked worker occupancy | Async state and scheduling            |
+| Caching            | Reduces downstream demand        | Invalidation and consistency          |
+| Compression        | Reduces byte-transfer demand     | Additional CPU demand                 |
+| Partitioning       | Distributes workload             | Skew and cross-partition coordination |
+| Read replicas      | Distributes read workload        | Replication lag                       |
+| Connection pooling | Avoids establishment overhead    | Finite pool capacity                  |
+| Load shedding      | Protects useful throughput       | Rejected requests                     |
+| Group commit       | Amortizes durable log flushes    | Commit coordination delay             |
+
+# **11. Database Transaction Throughput and Durable Storage**
+
+## **11.1. Database throughput is multidimensional**
+
+A database does not have one universal TPS capacity.
+
+Its achievable throughput depends on the workload.
+
+| Workload                  | Dominant resources                          |
+| ------------------------- | ------------------------------------------- |
+| Primary-key reads         | CPU, memory, random I/O                     |
+| Large analytical scans    | CPU, memory bandwidth, sequential I/O       |
+| Small inserts             | Transaction log, indexes, CPU               |
+| Account updates           | Locks, log generation, CPU                  |
+| Large batch inserts       | Log bandwidth, storage bandwidth            |
+| Complex joins             | CPU, memory grants, temporary storage       |
+| High-contention transfers | Lock serialization and transaction duration |
+
+A database benchmark reporting 100,000 read-only TPS cannot establish that the same database supports 100,000 durable financial transfer TPS.
+
+## **11.2. Financial transaction execution**
+
+BEGIN TRANSACTIONIdempotency lookupAcquire account locksValidate balance and limitsDebit source accountCredit destination accountInsert journal entriesInsert transfer and outboxrecordsGenerate transaction-logrecordsRequired durable log flushRequired replicaacknowledgmentCOMMIT acknowledgedRelease transactionalresources
+
+This is a conceptual execution flow. Real database engines can generate log records throughout the transaction and overlap logging, flushing and replication.
+
+Each committed transfer consumes:
+
+\\[ D\_{transfer}= \begin{cases} CPU\ demand\\\ Connection\ occupancy\\\ Lock\ occupancy\\\ Logical\ page\ operations\\\ Physical\ I/O\\\ Log\ bytes\\\ Replication\ bytes \end{cases} \\]
+
+Each dimension must be modeled separately.
+
+## **11.3. WAL and transaction-log throughput**
+
+Write-ahead logging requires the appropriate log records to become durable before corresponding dirty data pages can be written durably, and before a fully durable commit is acknowledged.
+
+A simplified log-generation model is:
+
+\\[ B\_{log}=X\_{TPS}\times L\_{txn} \\]
+
+Where:
+
+- \\(B\_{log}\\): generated log bytes per second.
+- \\(X\_{TPS}\\): committed transactions per second.
+- \\(L\_{txn}\\): average generated log bytes per transaction.
+
+Suppose:
+
+\\[ X\_{TPS}=5000 \\]
+
+\\[ L\_{txn}=12\ KiB=12288\ B \\]
+
+Then:
+
+\\[ B\_{log}=5000\times12288 \\]
+
+\\[ B\_{log}=61.44\ MB/s \\]
+
+If the available sustainable log-write bandwidth is 100 MB/s:
+
+\\[ X\_{log}\leq\frac{100000000}{12288} \\]
+
+\\[ X\_{log}\leq8138\ TPS \\]
+
+This excludes unrelated database transactions and additional logging overhead.
+
+## **11.4. Log bandwidth versus log flush latency**
+
+A transaction log may be limited by either byte throughput or durable flush frequency.
+
+Suppose:
+
+- Durable flush latency: 2 ms.
+- Each transaction requires its own serialized flush.
+- No overlapping flushes or group commit.
+
+Then:
+
+\\[ X\_{flush}\leq\frac{1}{0.002} \\]
+
+\\[ X\_{flush}\leq500\ TPS \\]
+
+Even if log storage supports 1 GB/s of sequential writes, the transaction workload may still be limited to approximately 500 TPS by the serialized flush requirement.
+
+This is why storage bandwidth alone cannot predict commit throughput.
+
+## **11.5. Group commit**
+
+Group commit allows multiple transactions to share a durable log flush.
+
+The diagram illustrates flush sharing, not an exact database timing trace.
+
+If an average of \\(g\\) transactions share each serialized flush:
+
+\\[ X\_{flush}\leq\frac{g}{T\_{flush}} \\]
+
+For:
+
+\\[ g=16,\quad T\_{flush}=2\ ms \\]
+
+\\[ X\_{flush}\leq8000\ TPS \\]
+
+Group commit does not inherently weaken durability. Every transaction must still satisfy the configured durable acknowledgment contract.
+
+## **11.6. Combined transaction-log capacity model**
+
+The combined upper bound is:
+
+\\[ \boxed{ X\_{log}\leq \min\left( \frac{B\_{log,max}}{L\_{txn}}, \frac{g}{T\_{flush}} \right) } \\]
+
+Using:
+
+- Log bandwidth: 100 MB/s.
+- Log generation: 12 KiB/transaction.
+- Flush latency: 2 ms.
+- Group size: 16.
+
+\\[ X\_{log}\leq\min(8138,8000) \\]
+
+\\[ X\_{log}\leq8000\ TPS \\]
+
+Actual group size and flush latency are workload-dependent and often interact with transaction concurrency.
+
+## **11.7. Interactive database commit capacity model**
+
+Transaction-log bandwidth
+
+**100 MB/s**
+
+Log bytes per transaction
+
+**12 KiB**
+
+Durable flush latency
+
+**2 ms**
+
+Mean transactions per flush
+
+**16**
+
+Log bandwidth limit
+
+## **8,138 TPS**
+
+Flush frequency limit
+
+## **8,000 TPS**
+
+Combined modeled commit ceiling
+
+# **8,000 TPS**
+
+**Bottleneck:** Durable flush frequency
+
+Assumes serialized flushes, fixed average group size and no competing log workload. Not a database benchmark.
+
+## **11.8. Hot-account transaction bottlenecks**
+
+Suppose every transfer involving a particular settlement account requires an exclusive lock held for 4 ms.
+
+The maximum rate for transactions contending on that serialized account resource is approximately:
+
+\\[ X\_{hotAccount}\leq\frac{1}{0.004} \\]
+
+\\[ X\_{hotAccount}\leq250\ TPS \\]
+
+The database may support thousands of TPS across independent accounts while supporting only 250 TPS against this particular hot account.
+
+This is a fundamental example of logical serialization limiting horizontal scalability.
+
+Possible design approaches include shortening the critical section, eliminating unnecessary shared updates, redesigning aggregation and partitioning business operations where their invariants permit.
+
+Simply removing the lock would not be a valid optimization if doing so violates financial correctness.
+
+# **12. Workload Mixtures, Throughput Amplification and Goodput**
+
+## **12.1. Mixed-workload service demand**
+
+Enterprise systems rarely execute one homogeneous operation.
+
+Suppose a banking API has the following workload mix.
+
+| Operation           | Workload proportion | CPU demand |
+| ------------------- | ------------------- | ---------- |
+| Balance inquiry     | 50%                 | 1 ms       |
+| Transaction history | 30%                 | 4 ms       |
+| Transfer            | 15%                 | 6 ms       |
+| Statement export    | 5%                  | 30 ms      |
+
+Weighted mean CPU demand:
+
+\\[ D\_{mix}=\sum_i p_iD_i \\]
+
+\\[ D\_{mix} =0.5(1)+0.3(4)+0.15(6)+0.05(30) \\]
+
+\\[ D\_{mix}=4.1\ ms \\]
+
+For eight CPU cores:
+
+\\[ X\_{CPU}\leq\frac{8}{0.0041} \\]
+
+\\[ X\_{CPU}\leq1951.22\ RPS \\]
+
+Although statement exports represent only 5% of requests, they consume:
+
+\\[ \frac{0.05(30)}{4.1} =36.59\\% \\]
+
+of modeled CPU demand.
+
+Balance inquiries
+
+Statement exports
+
+Transaction history
+
+Transfers
+
+This is why workload composition is as important as aggregate RPS.
+
+## **12.2. Multi-class utilization law**
+
+For workload classes \\(c=1,\ldots,n\\):
+
+\\[ \boxed{ U_k=\frac{\sum_cX_cD\_{kc}}{m_k} } \\]
+
+Each workload class contributes its own resource demand.
+
+For a database supporting reads, transfers and reports:
+
+\\[ U\_{DB}= \frac{ X\_{read}D\_{read}+ X\_{transfer}D\_{transfer}+ X\_{report}D\_{report} }{m\_{DB}} \\]
+
+Capacity planning becomes a set of simultaneous resource constraints:
+
+\\[ \sum_cX_cD\_{kc}\leq m_kU\_{target,k} \\]
+
+This is the basis of more advanced capacity-region and optimization models.
+
+## **12.3. Throughput amplification**
+
+One business operation can generate many downstream operations.
+
+Define:
+
+\\[ A_k=\frac{X_k}{X\_{business}} \\]
+
+For a successful transfer producing:
+
+- Nine SQL statements.
+- Two journal entries.
+- Three events.
+- Two replica copies of the generated log.
+
+The corresponding amplification factors are:
+
+| Downstream work   | Amplification        |
+| ----------------- | -------------------- |
+| SQL statements    | 9×                   |
+| Journal entries   | 2×                   |
+| Events            | 3×                   |
+| Replica log bytes | 2× primary log bytes |
+
+These factors are not directly additive because they have different units.
+
+## **12.4. Retry amplification**
+
+Suppose an attempt fails independently with probability \\(p\\), and the operation permits at most \\(r\\) retries after the initial attempt.
+
+Expected number of attempts:
+
+\\[ E[A]=\sum\_{k=0}^{r}p^k \\]
+
+For \\(p\neq1\\):
+
+\\[ \boxed{ E[A]=\frac{1-p^{r+1}}{1-p} } \\]
+
+With a 10% failure probability and two retries:
+
+\\[ E[A]=1+0.1+0.01 \\]
+
+\\[ E[A]=1.11 \\]
+
+At 10,000 new business operations per second:
+
+\\[ X\_{attempts}=10000(1.11) \\]
+
+\\[ X\_{attempts}=11100\ attempts/s \\]
+
+The eventual success probability under these assumptions is:
+
+\\[ P\_{success}=1-p^{r+1} \\]
+
+\\[ P\_{success}=1-0.1^3=0.999 \\]
+
+Expected business goodput, assuming successful attempts correspond to distinct correctly completed operations:
+
+\\[ X\_{goodput}=10000(0.999) \\]
+
+\\[ X\_{goodput}=9990\ operations/s \\]
+
+Independent failure probabilities are often unrealistic during infrastructure outages. Retries may experience strongly correlated failures.
+
+## **12.5. Goodput efficiency**
+
+Define attempt efficiency:
+
+\\[ \eta\_{attempt}= \frac{UniqueSuccessfulOperations}{TotalAttempts} \\]
+
+For the preceding example:
+
+\\[ \eta\_{attempt}= \frac{9990}{11100} =90\\% \\]
+
+Under the independent, constant-failure-probability model, this ratio equals \\(1-p\\).
+
+However, increasing retries changes total demand and may itself increase failure probability under overload.
+
+## **12.6. Interactive retry and goodput calculator**
+
+New business operations
+
+**10,000/s**
+
+Failure probability per attempt
+
+**10%**
+
+Maximum retries
+
+01235
+
+Attempt-processing capacity
+
+**12,000/s**
+
+Required attempt throughput
+
+# **11,100/s**
+
+Expected successful operations\*
+
+# **9,990/s**
+
+Retry amplification
+
+## **1.110×**
+
+Required capacity utilization
+
+## **92.5%**
+
+\*Assumes independent failures, constant failure probability, correct deduplication and sufficient capacity.
+
+## **12.7. Idempotency and duplicate throughput**
+
+Suppose a transfer API receives:
+
+| Outcome                                        | Rate    |
+| ---------------------------------------------- | ------- |
+| New unique transfers committed                 | 2,000/s |
+| Duplicate requests returning existing receipts | 300/s   |
+| Failed requests                                | 100/s   |
+| Total completed requests                       | 2,400/s |
+
+Successful HTTP response throughput:
+
+\\[ X\_{HTTP,success}=2300\ RPS \\]
+
+Financial goodput:
+
+\\[ X\_{financial}=2000\ TPS \\]
+
+Returning an existing receipt is useful to the customer, but it must not be counted as a new financial transfer.
+
+The correct measurement boundary depends on the business metric.
+
+# **13. Failure Scenarios, Reliability and Throughput Protection**
+
+## **13.1. Conservation of work**
+
+For a system boundary over a measurement interval:
+
+\\[ L\_{end}=L\_{start}+A-C-D \\]
+
+Where:
+
+- \\(A\\): admitted operations.
+- \\(C\\): completed operations, including defined terminal failures.
+- \\(D\\): operations removed without completion under the chosen accounting convention.
+
+Rejected requests that were never admitted are accounted for separately.
+
+Suppose:
+
+\\[ L\_{start}=100 \\]
+
+\\[ A=10000,\quad C=9500,\quad D=200 \\]
+
+Then:
+
+\\[ L\_{end}=100+10000-9500-200 \\]
+
+\\[ L\_{end}=400 \\]
+
+This accounting identity is valuable for detecting missing telemetry and growing backlogs.
+
+## **13.2. Backpressure**
+
+Backpressure prevents upstream producers from overwhelming downstream consumers.
+
+ProducerBounded queueConsumerDatabaseCapacity feedbackResource pressure
+
+If the producer generates 5,000 messages/s but consumers process only 4,000 messages/s:
+
+\\[ GrowthRate=1000\ messages/s \\]
+
+A queue with 100,000 free message slots fills in approximately:
+
+\\[ T\_{fill}=\frac{100000}{1000} \\]
+
+\\[ T\_{fill}=100\ seconds \\]
+
+A queue absorbs temporary bursts. It does not create additional sustained processing capacity.
+
+## **13.3. Backlog drain time**
+
+Suppose a message backlog contains 1 million messages.
+
+Consumer capacity:
+
+\\[ \mu=5000\ messages/s \\]
+
+Continuing arrivals:
+
+\\[ \lambda=3000\ messages/s \\]
+
+Net drain rate:
+
+\\[ X\_{drain}=\mu-\lambda=2000 \\]
+
+Drain time:
+
+\\[ T\_{drain}= \frac{1000000}{2000} \\]
+
+\\[ T\_{drain}=500\ seconds \\]
+
+Approximately 8 minutes and 20 seconds.
+
+If arrival rate equals or exceeds consumer capacity, the backlog cannot drain under this constant-rate model.
+
+## **13.4. Admission control and load shedding**
+
+A system should protect the resources required for successful business processing.
+
+For example, during banking overload:
+
+| Workload                    | Possible admission policy                |
+| --------------------------- | ---------------------------------------- |
+| Financial transfer          | Reserved capacity and strict correctness |
+| Balance inquiry             | Bounded concurrency and rate limits      |
+| Statement export            | Defer or queue                           |
+| Background reporting        | Reduce processing rate                   |
+| Nonessential refresh        | Temporarily reject                       |
+| Repeated duplicate requests | Efficient idempotent lookup              |
+
+A rejected request is preferable to an uncontrolled resource collapse that prevents all customers from completing critical transactions.
+
+Admission control must be explicit, observable and consistent with business and fairness requirements.
+
+## **13.5. Reliability and financial correctness invariants**
+
+| Invariant | Requirement                                                       |
+| --------- | ----------------------------------------------------------------- |
+| INV01     | Count unique financial outcomes independently of request attempts |
+| INV02     | Never acknowledge financial success before required commit        |
+| INV03     | Preserve double-entry conservation                                |
+| INV04     | Preserve idempotency under retries                                |
+| INV05     | Bound outstanding work                                            |
+| INV06     | Record failures, rejections and cancellations                     |
+| INV07     | Distinguish accepted operations from completed operations         |
+| INV08     | Preserve required durability under optimization                   |
+| INV09     | Prevent uncontrolled retry amplification                          |
+| INV10     | Measure throughput alongside latency and error rate               |
+
+# **14. Technology Comparison and Implementation Investigation**
+
+## **14.1. Throughput instrumentation by technology**
+
+| Technology        | Relevant measurements                                   |
+| ----------------- | ------------------------------------------------------- |
+| ASP.NET Core      | HTTP request rate, active requests, request duration    |
+| .NET runtime      | CPU, allocation rate, thread-pool activity              |
+| SQL Server        | Batch requests/s, transactions/s, log bytes flushed/s   |
+| PostgreSQL        | Commits, rollbacks, statements, WAL generation          |
+| MySQL             | Queries, transactions, redo generation, buffer activity |
+| Redis             | Operations/s, network bytes/s, latency                  |
+| Kafka             | Records/s, bytes/s, consumer lag                        |
+| Azure Service Bus | Incoming/outgoing messages, throttling                  |
+| Linux             | CPU, block I/O, network throughput                      |
+| Prometheus        | Counter rates, histogram rates                          |
+| OpenTelemetry     | Standardized metrics and tracing                        |
+
+## **14.2. SQL Server throughput counters**
+
+```sql
+SELECT
+    object_name,
+    counter_name,
+    instance_name,
+    cntr_value,
+    cntr_type
+FROM sys.dm_os_performance_counters
+WHERE counter_name IN (
+    'Batch Requests/sec',
+    'Transactions/sec',
+    'Log Bytes Flushed/sec',
+    'Log Flushes/sec',
+    'Page reads/sec',
+    'Page writes/sec'
+)
+ORDER BY object_name, counter_name, instance_name;
+```
+
+Despite names ending in `/sec`, some DMV counter values are cumulative and require two samples.
+
+For cumulative counters:
+
+\\[ Rate= \frac{Counter(t_2)-Counter(t_1)} {t_2-t_1} \\]
+
+Always interpret `cntr_type` and the counter's documented semantics.
+
+`Batch Requests/sec` is not equivalent to SQL statement QPS or unique committed banking transfers.
+
+## **14.3. PostgreSQL transaction counters**
+
+```sql
+SELECT
+    datname,
+    xact_commit,
+    xact_rollback,
+    blks_read,
+    blks_hit,
+    tup_inserted,
+    tup_updated,
+    tup_deleted,
+    stats_reset
+FROM pg_stat_database
+WHERE datname = current_database();
+```
+
+Capture two snapshots to calculate transaction rates:
+
+\\[ TPS\_{commit}= \frac{\Delta xact\\\_commit}{\Delta t} \\]
+
+WAL generation:
+
+```sql
+SELECT
+    wal_records,
+    wal_fpi,
+    wal_bytes,
+    stats_reset
+FROM pg_stat_wal;
+```
+
+\\[ WAL\_{MB/s}= \frac{\Delta wal\\\_bytes} {\Delta t\times10^6} \\]
+
+These statistics have different scopes. Database transaction statistics and cluster-level WAL statistics cannot always be directly attributed to the same workload.
+
+## **14.4. MySQL throughput counters**
+
+```sql
+SHOW GLOBAL STATUS
+WHERE Variable_name IN (
+    'Questions',
+    'Queries',
+    'Com_commit',
+    'Com_rollback',
+    'Innodb_os_log_written',
+    'Innodb_buffer_pool_reads',
+    'Innodb_buffer_pool_read_requests',
+    'Innodb_data_reads',
+    'Innodb_data_writes'
+);
+```
+
+Counter availability and semantics depend on the MySQL version.
+
+`Com_commit` counts explicit commit statements and should not be treated as a complete measure of all committed transactions, particularly when autocommit is used.
+
+## **14.5. Prometheus throughput calculations**
+
+API request rate:
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+Successful response rate:
+
+```promql
+sum(
+  rate(http_requests_total{status=~"2.."}[5m])
+)
+```
+
+Unique committed transfer rate:
+
+```promql
+sum(
+  rate(banking_transfers_committed_total[5m])
+)
+```
+
+Retry amplification:
+
+```promql
+sum(rate(banking_transfer_attempts_total[5m]))
+/
+sum(rate(banking_transfer_requests_total[5m]))
+```
+
+The metric names above are illustrative application-defined names.
+
+For authoritative financial reporting, derive unique committed transfer counts from durable transaction records or an appropriately deduplicated durable event pipeline. An in-memory application counter alone is not a financial source of truth.
+
+## **14.6. Linux performance investigation**
+
+```bash
+# CPU and scheduling
+mpstat -P ALL 1
+
+# Extended block-device statistics
+iostat -xz 1
+
+# Network interface throughput
+sar -n DEV 1
+
+# Per-process resource consumption
+pidstat -u -d -w 1
+
+# Memory, scheduling and I/O overview
+vmstat 1
+```
+
+Useful correlations:
+
+| Observation                      | Investigation                                |
+| -------------------------------- | -------------------------------------------- |
+| High CPU and flat throughput     | CPU saturation                               |
+| Low CPU and high storage latency | Storage bottleneck                           |
+| High IOPS but low MB/s           | Small-block workload                         |
+| High MB/s but modest IOPS        | Large-block workload                         |
+| High database waits and low CPU  | Locks, I/O or resource contention            |
+| Increasing consumer lag          | Producer rate exceeds consumer capacity      |
+| High RPS but low financial TPS   | Errors, duplicates or workload amplification |
+
+# **15. Standalone C#/.NET and Python Implementations**
+
+## **15.1. C# throughput and bounded-concurrency laboratory**
+
+This implementation measures a finite burst of simulated asynchronous operations using a fixed number of workers.
+
+Create the application:
+
+```bash
+dotnet new console -n ThroughputLab
+cd ThroughputLab
+```
+
+Replace `Program.cs`:
 
 ```csharp
 
 using System.Diagnostics;
 
-public sealed record RequestTiming(
-    int RequestId,
-    double QueueMilliseconds,
-    double ServiceMilliseconds,
-    double ResponseMilliseconds
+public sealed record ExperimentResult(
+    int Workers,
+    int Completed,
+    double ElapsedSeconds,
+    double Throughput,
+    double MeanServiceMs,
+    double MeanResponseMs,
+    double P95ResponseMs
 );
 
-public static class LatencyExperiment
+public static class ThroughputExperiment
 {
-    public static async Task<RequestTiming[]> RunAsync(
-        int requestCount,
-        int concurrency,
-        int serviceMilliseconds,
+    public static async Task<ExperimentResult> RunAsync(
+        int requests,
+        int workers,
+        int serviceMs,
         CancellationToken cancellationToken = default)
     {
-        if (requestCount <= 0 ||
-            concurrency <= 0 ||
-            serviceMilliseconds < 0)
+        if (requests <= 0 ||
+            workers <= 0 ||
+            serviceMs <= 0)
         {
             throw new ArgumentOutOfRangeException();
         }
 
-        using var gate = new SemaphoreSlim(concurrency);
+        int next = -1;
+        int completed = 0;
 
-        async Task<RequestTiming> ExecuteAsync(int id)
+        var serviceTimes = new double[requests];
+        var responseTimes = new double[requests];
+
+        long arrival = Stopwatch.GetTimestamp();
+
+        async Task WorkerAsync()
         {
-            long arrival = Stopwatch.GetTimestamp();
-
-            await gate.WaitAsync(cancellationToken);
-
-            long serviceStart = Stopwatch.GetTimestamp();
-
-            try
+            while (true)
             {
-                // Simulated asynchronous downstream I/O.
+                cancellationToken.ThrowIfCancellationRequested();
+
+                int id = Interlocked.Increment(ref next);
+
+                if (id >= requests)
+                    return;
+
+                long started = Stopwatch.GetTimestamp();
+
+                // Simulated nonblocking I/O.
                 await Task.Delay(
-                    serviceMilliseconds,
+                    serviceMs,
                     cancellationToken
                 );
 
-                long completed = Stopwatch.GetTimestamp();
+                long ended = Stopwatch.GetTimestamp();
 
-                return new RequestTiming(
-                    id,
+                serviceTimes[id] =
+                    Stopwatch.GetElapsedTime(
+                        started,
+                        ended
+                    ).TotalMilliseconds;
+
+                responseTimes[id] =
                     Stopwatch.GetElapsedTime(
                         arrival,
-                        serviceStart
-                    ).TotalMilliseconds,
+                        ended
+                    ).TotalMilliseconds;
 
-                    Stopwatch.GetElapsedTime(
-                        serviceStart,
-                        completed
-                    ).TotalMilliseconds,
-
-                    Stopwatch.GetElapsedTime(
-                        arrival,
-                        completed
-                    ).TotalMilliseconds
-                );
-            }
-            finally
-            {
-                gate.Release();
+                Interlocked.Increment(ref completed);
             }
         }
 
-        var tasks = Enumerable
-            .Range(0, requestCount)
-            .Select(ExecuteAsync)
+        Task[] tasks = Enumerable
+            .Range(0, workers)
+            .Select(_ => WorkerAsync())
             .ToArray();
 
-        return await Task.WhenAll(tasks);
-    }
+        await Task.WhenAll(tasks);
 
-    public static double Percentile(
-        IEnumerable<double> values,
-        double probability)
-    {
-        if (!double.IsFinite(probability) ||
-            probability <= 0 ||
-            probability > 1)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(probability)
-            );
-        }
+        double elapsed =
+            Stopwatch.GetElapsedTime(arrival)
+                .TotalSeconds;
 
-        double[] sorted = values.OrderBy(x => x).ToArray();
-
-        if (sorted.Length == 0 ||
-            sorted.Any(x => !double.IsFinite(x) || x < 0))
-        {
-            throw new ArgumentException(
-                "Invalid latency observations."
-            );
-        }
+        Array.Sort(responseTimes);
 
         int rank = (int)Math.Ceiling(
-            probability * sorted.Length
+            requests * 0.95
         );
 
-        return sorted[rank - 1];
+        return new ExperimentResult(
+            workers,
+            completed,
+            elapsed,
+            completed / elapsed,
+            serviceTimes.Average(),
+            responseTimes.Average(),
+            responseTimes[rank - 1]
+        );
     }
 }
 
@@ -1689,41 +2099,47 @@ public static class Program
 {
     public static async Task Main()
     {
-        foreach (int concurrency in new[] { 2, 8 })
+        // Warm-up.
+        await ThroughputExperiment.RunAsync(
+            requests: 32,
+            workers: 4,
+            serviceMs: 5
+        );
+
+        foreach (int workers in new[] { 1, 4, 16, 32 })
         {
-            RequestTiming[] results =
-                await LatencyExperiment.RunAsync(
-                    requestCount: 16,
-                    concurrency: concurrency,
-                    serviceMilliseconds: 20
+            var result =
+                await ThroughputExperiment.RunAsync(
+                    requests: 240,
+                    workers: workers,
+                    serviceMs: 5
                 );
 
             Console.WriteLine(
-                $"Concurrency: {concurrency}"
+                $"Workers: {result.Workers}"
             );
 
             Console.WriteLine(
-                $"Mean queue: " +
-                $"{results.Average(x => x.QueueMilliseconds):F3} ms"
+                $"Completed: {result.Completed}"
             );
 
             Console.WriteLine(
-                $"Mean service: " +
-                $"{results.Average(x => x.ServiceMilliseconds):F3} ms"
+                $"Throughput: {result.Throughput:F2} ops/s"
             );
 
             Console.WriteLine(
-                $"Mean response: " +
-                $"{results.Average(x => x.ResponseMilliseconds):F3} ms"
+                $"Mean service: {result.MeanServiceMs:F3} ms"
             );
 
             Console.WriteLine(
-                $"p95 response: " +
-                $"{LatencyExperiment.Percentile(
-                    results.Select(x => x.ResponseMilliseconds),
-                    0.95
-                ):F3} ms"
+                $"Mean response: {result.MeanResponseMs:F3} ms"
             );
+
+            Console.WriteLine(
+                $"p95 response: {result.P95ResponseMs:F3} ms"
+            );
+
+            Console.WriteLine();
         }
     }
 }
@@ -1736,73 +2152,126 @@ Run:
 dotnet run -c Release
 ```
 
-The semaphore models a bounded service facility, such as a connection pool.
+### **Internal implementation behavior**
 
-`Task.Delay` simulates waiting for an asynchronous dependency. It does not execute a real database query or consume 20 ms of CPU time.
+The workers represent independent service slots.
 
-The program measures latency for successful operations. Production instrumentation should also record cancellation and failure outcomes.
+`Interlocked.Increment` assigns unique request identifiers without requiring a global monitor lock.
 
-## **15.2. C# deadline-aware execution**
+`Task.Delay` simulates asynchronous waiting rather than CPU-intensive computation.
 
-A monotonic deadline can be represented locally as a starting timestamp and total budget.
+`Stopwatch` provides monotonic elapsed-time measurements.
+
+All requests are modeled as arriving at the beginning of the experiment. Therefore, response time includes waiting for a worker.
+
+This is a finite-burst experiment, not an open-loop steady-state load test.
+
+## **15.2. C# throughput counter implementation**
+
+The following class maintains separate counters for attempts, successes, failures, rejections and unique business completions.
 
 ```csharp
-using System.Diagnostics;
+using System.Diagnostics.Metrics;
 
-public sealed class RequestDeadline
+public sealed class BankingMetrics
 {
-    private readonly long _started =
-        Stopwatch.GetTimestamp();
+    private static readonly Meter Meter =
+        new("Banking.Throughput");
 
-    private readonly TimeSpan _budget;
+    private readonly Counter<long> _attempts =
+        Meter.CreateCounter<long>(
+            "banking.transfer.attempts"
+        );
 
-    public RequestDeadline(TimeSpan budget)
+    private readonly Counter<long> _successes =
+        Meter.CreateCounter<long>(
+            "banking.transfer.successful_responses"
+        );
+
+    private readonly Counter<long> _failures =
+        Meter.CreateCounter<long>(
+            "banking.transfer.failures"
+        );
+
+    private readonly Counter<long> _rejections =
+        Meter.CreateCounter<long>(
+            "banking.transfer.rejections"
+        );
+
+    private readonly Counter<long> _committed =
+        Meter.CreateCounter<long>(
+            "banking.transfer.new_commits"
+        );
+
+    public void AttemptStarted() =>
+        _attempts.Add(1);
+
+    public void SuccessfulResponse() =>
+        _successes.Add(1);
+
+    public void Failed() =>
+        _failures.Add(1);
+
+    public void Rejected() =>
+        _rejections.Add(1);
+
+    public void NewCommitObserved() =>
+        _committed.Add(1);
+}
+```
+
+The application should increment `NewCommitObserved` only when it observes a newly committed transfer, not when it returns an existing idempotent result.
+
+There remains a crash window between database commit and metric recording. Durable financial records must remain authoritative.
+
+## **15.3. C# resource capacity estimator**
+
+```csharp
+public sealed record ResourceCapacity(
+    string Name,
+    double AvailableUnits,
+    double DemandPerOperation,
+    double TargetUtilization
+)
+{
+    public double MaximumThroughput =>
+        AvailableUnits / DemandPerOperation;
+
+    public double PlanningThroughput =>
+        MaximumThroughput * TargetUtilization;
+}
+
+public static class CapacityEstimator
+{
+    public static ResourceCapacity FindBottleneck(
+        IEnumerable<ResourceCapacity> resources)
     {
-        if (budget <= TimeSpan.Zero)
-            throw new ArgumentOutOfRangeException();
+        var items = resources.ToArray();
 
-        _budget = budget;
-    }
-
-    public TimeSpan Remaining
-    {
-        get
-        {
-            TimeSpan remaining =
-                _budget -
-                Stopwatch.GetElapsedTime(_started);
-
-            return remaining > TimeSpan.Zero
-                ? remaining
-                : TimeSpan.Zero;
-        }
-    }
-
-    public CancellationTokenSource CreateStageToken(
-        TimeSpan stageLimit,
-        CancellationToken callerToken)
-    {
-        if (stageLimit <= TimeSpan.Zero)
-            throw new ArgumentOutOfRangeException();
-
-        var source =
-            CancellationTokenSource.CreateLinkedTokenSource(
-                callerToken
+        if (items.Length == 0)
+            throw new ArgumentException(
+                "At least one resource is required."
             );
 
-        TimeSpan remaining = Remaining;
+        foreach (var resource in items)
+        {
+            if (!double.IsFinite(resource.AvailableUnits) ||
+                !double.IsFinite(resource.DemandPerOperation) ||
+                !double.IsFinite(resource.TargetUtilization) ||
+                resource.AvailableUnits <= 0 ||
+                resource.DemandPerOperation <= 0 ||
+                resource.TargetUtilization <= 0 ||
+                resource.TargetUtilization > 1)
+            {
+                throw new ArgumentException(
+                    $"Invalid resource: {resource.Name}"
+                );
+            }
+        }
 
-        TimeSpan allowed =
-            remaining < stageLimit
-                ? remaining
-                : stageLimit;
-
-        if (allowed == TimeSpan.Zero)
-            source.Cancel();
-        else
-            source.CancelAfter(allowed);
-
-        return source;
+        return items.MinBy(
+            x => x.PlanningThroughput
+        )!;
     }
 }
 ```
@@ -1810,1316 +2279,1883 @@ public sealed class RequestDeadline
 Usage:
 
 ```csharp
-var deadline = new RequestDeadline(
-    TimeSpan.FromMilliseconds(300)
-);
-
-using var authToken = deadline.CreateStageToken(
-    TimeSpan.FromMilliseconds(50),
-    CancellationToken.None
-);
-
-await AuthenticateAsync(authToken.Token);
-
-using var databaseToken = deadline.CreateStageToken(
-    TimeSpan.FromMilliseconds(150),
-    CancellationToken.None
-);
-
-await ExecuteTransferAsync(databaseToken.Token);
-```
-
-The two business methods are integration points, not implemented database or authentication operations.
-
-The remaining budget is recalculated before each stage.
-
-Cancellation is cooperative. The database or downstream service may continue processing after the caller stops waiting.
-
-## **15.3. ASP.NET Core request-duration instrumentation**
-
-A standalone middleware example:
-
-```csharp
-using System.Diagnostics;
-using System.Diagnostics.Metrics;
-
-public sealed class RequestLatencyMiddleware
+ResourceCapacity[] resources =
 {
-    private static readonly Meter Meter =
-        new("Banking.Api");
+    new("Application CPU", 8, 0.002, 0.70),
+    new("Database CPU", 16, 0.006, 0.70),
+    new("Connections", 100, 0.050, 0.80)
+};
 
-    private static readonly Histogram<double> Duration =
-        Meter.CreateHistogram<double>(
-            "banking.request.duration",
-            unit: "s"
-        );
+var bottleneck =
+    CapacityEstimator.FindBottleneck(resources);
 
-    private readonly RequestDelegate _next;
+Console.WriteLine(bottleneck.Name);
 
-    public RequestLatencyMiddleware(
-        RequestDelegate next)
-    {
-        _next = next;
-    }
-
-    public async Task InvokeAsync(HttpContext context)
-    {
-        long start = Stopwatch.GetTimestamp();
-
-        string outcome = "completed";
-
-        try
-        {
-            await _next(context);
-        }
-        catch (OperationCanceledException)
-        {
-            outcome = "cancelled";
-            throw;
-        }
-        catch
-        {
-            outcome = "exception";
-            throw;
-        }
-        finally
-        {
-            double elapsed =
-                Stopwatch.GetElapsedTime(start)
-                    .TotalSeconds;
-
-            Duration.Record(
-                elapsed,
-                new KeyValuePair<string, object?>(
-                    "http.request.method",
-                    context.Request.Method
-                ),
-                new KeyValuePair<string, object?>(
-                    "outcome",
-                    outcome
-                )
-            );
-        }
-    }
-}
+Console.WriteLine(
+    bottleneck.PlanningThroughput
+);
 ```
 
-Register it:
-
-```csharp
-app.UseMiddleware<RequestLatencyMiddleware>();
-```
-
-This measures elapsed time around the downstream middleware pipeline. It does not necessarily measure when the final response byte reaches the customer.
-
-The example also requires a configured metrics listener or exporter for external collection. ASP.NET Core provides built-in HTTP server instrumentation, which should generally be preferred over unnecessary duplication.
-
-## **15.4. C# distributed tracing**
-
-```csharp
-using System.Diagnostics;
-
-public static class BankingTracing
-{
-    public static readonly ActivitySource Source =
-        new("Banking.Transfers");
-}
-
-public sealed class TransferService
-{
-    public async Task ExecuteAsync(
-        CancellationToken cancellationToken)
-    {
-        using Activity? transfer =
-            BankingTracing.Source.StartActivity(
-                "transfer.execute"
-            );
-
-        using (Activity? fraud =
-            BankingTracing.Source.StartActivity(
-                "transfer.fraud_check"
-            ))
-        {
-            await Task.Delay(
-                30,
-                cancellationToken
-            );
-        }
-
-        using (Activity? commit =
-            BankingTracing.Source.StartActivity(
-                "transfer.commit"
-            ))
-        {
-            await Task.Delay(
-                20,
-                cancellationToken
-            );
-        }
-    }
-}
-```
-
-The operations are simulated.
-
-`ActivitySource.StartActivity()` may return `null` when no interested listener is configured. OpenTelemetry or another tracing listener is required to collect and export the spans.
-
-## **15.5. Python exclusive-duration calculation**
-
-```python
-def exclusive_duration(parent, children):
-    start, end = parent
-
-    if end < start:
-        raise ValueError("Invalid parent interval")
-
-    intervals = []
-
-    for child_start, child_end in children:
-        if child_end < child_start:
-            raise ValueError("Invalid child interval")
-
-        left = max(start, child_start)
-        right = min(end, child_end)
-
-        if right > left:
-            intervals.append((left, right))
-
-    intervals.sort()
-
-    covered = 0
-    merged = []
-
-    for left, right in intervals:
-        if not merged or left > merged[-1][1]:
-            merged.append([left, right])
-        else:
-            merged[-1][1] = max(
-                merged[-1][1],
-                right
-            )
-
-    for left, right in merged:
-        covered += right - left
-
-    return end - start - covered
-
-
-assert exclusive_duration(
-    (0, 100),
-    [(10, 60), (40, 90)]
-) == 20
-```
-
-This algorithm handles overlapping child spans without subtracting the overlap twice.
-
-## **15.6. Python critical-path algorithm**
-
-```python
-
-from collections import deque
-
-
-def critical_path(durations, dependencies):
-    if any(d < 0 for d in durations.values()):
-        raise ValueError("Negative duration")
-
-    successors = {v: [] for v in durations}
-    indegree = {v: 0 for v in durations}
-
-    for before, after in dependencies:
-        successors[before].append(after)
-        indegree[after] += 1
-
-    ready = deque(
-        v for v in durations
-        if indegree[v] == 0
-    )
-
-    earliest = {v: 0 for v in durations}
-    predecessor = {}
-    finished = {}
-    visited = 0
-
-    while ready:
-        v = ready.popleft()
-        visited += 1
-
-        finished[v] = earliest[v] + durations[v]
-
-        for nxt in successors[v]:
-            if finished[v] > earliest[nxt]:
-                earliest[nxt] = finished[v]
-                predecessor[nxt] = v
-
-            indegree[nxt] -= 1
-
-            if indegree[nxt] == 0:
-                ready.append(nxt)
-
-    if visited != len(durations):
-        raise ValueError("Dependency graph contains a cycle")
-
-    if not finished:
-        return 0, []
-
-    end = max(finished, key=finished.get)
-    total = finished[end]
-
-    path = [end]
-
-    while end in predecessor:
-        end = predecessor[end]
-        path.append(end)
-
-    return total, list(reversed(path))
-
-
-durations = {
-    "gateway": 5,
-    "authentication": 15,
-    "fraud": 40,
-    "customer": 20,
-    "transaction": 30,
-    "response": 5,
-}
-
-dependencies = [
-    ("gateway", "authentication"),
-    ("authentication", "fraud"),
-    ("authentication", "customer"),
-    ("fraud", "transaction"),
-    ("customer", "transaction"),
-    ("transaction", "response"),
-]
-
-total, path = critical_path(
-    durations,
-    dependencies
-)
-
-print(total)
-print(" -> ".join(path))
-
-```
-
-Expected output:
+Expected result:
 
 ```plaintext
-95
-gateway -> authentication -> fraud -> transaction -> response
+Connections
+1600
 ```
 
-Complexity:
+The input units must be compatible. CPU demand is measured in core-seconds per operation, while connection demand is measured in connection-seconds per operation.
 
-\\[ Time=O(V+E) \\]
+## **15.4. Python mixed-workload capacity model**
 
-\\[ Space=O(V+E) \\]
+```python
+
+from dataclasses import dataclass
+import math
+
+
+@dataclass(frozen=True)
+class Workload:
+    name: str
+    fraction: float
+    cpu_ms: float
+    sql_statements: float
+    physical_ios: float
+    log_bytes: float
+
+
+workloads = [
+    Workload("balance", 0.50, 1, 1, 0.2, 0),
+    Workload("history", 0.30, 4, 2, 2, 0),
+    Workload("transfer", 0.15, 6, 9, 8, 12288),
+    Workload("export", 0.05, 30, 4, 40, 0),
+]
 
-This computes a precedence-constrained critical path assuming unlimited resources. Real execution can additionally be constrained by worker availability, connection pools and other shared resources.
 
-# **16. Enterprise Banking Engineering Scenario — Complete Transfer Latency Case Study**
+def estimate(workloads, offered_rps):
+    if not math.isfinite(offered_rps) or offered_rps < 0:
+        raise ValueError("Invalid offered load")
 
-We will use the conceptual banking workload from Lesson 011 and analyze the transfer request path.
+    if not math.isclose(
+        sum(w.fraction for w in workloads),
+        1.0
+    ):
+        raise ValueError("Fractions must sum to one")
 
-## **16.1. Business and performance requirements**
+    for w in workloads:
+        values = (
+            w.fraction,
+            w.cpu_ms,
+            w.sql_statements,
+            w.physical_ios,
+            w.log_bytes,
+        )
 
-| Requirement               | Illustrative target                                      |
-| ------------------------- | -------------------------------------------------------- |
-| Daily transfers           | 2 million                                                |
-| Peak transfer rate        | Approximately 232 TPS                                    |
-| Peak combined API traffic | Approximately 2,546 RPS                                  |
-| Transfer latency SLO      | p99 at or below 300 ms                                   |
-| Successful response       | Required financial commit completed                      |
-| Financial correctness     | Double-entry conservation                                |
-| Duplicate prevention      | Idempotency key                                          |
-| Durability                | Local durable commit and required replica acknowledgment |
-| Failure handling          | Recover unknown transaction outcomes                     |
+        if any(
+            not math.isfinite(v) or v < 0
+            for v in values
+        ):
+            raise ValueError("Invalid workload demand")
 
-The 300 ms SLO is an educational design assumption, not an observed production requirement.
+    return {
+        "cpu_cores": sum(
+            offered_rps * w.fraction * w.cpu_ms / 1000
+            for w in workloads
+        ),
+        "sql_qps": sum(
+            offered_rps * w.fraction * w.sql_statements
+            for w in workloads
+        ),
+        "storage_iops": sum(
+            offered_rps * w.fraction * w.physical_ios
+            for w in workloads
+        ),
+        "log_mb_s": sum(
+            offered_rps * w.fraction * w.log_bytes / 1e6
+            for w in workloads
+        ),
+    }
 
-## **16.2. High-level architecture**
 
-\#chatgpt-mermaid-\_r_cjm\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cjm\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cjm\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cjm\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cjm\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cjm\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cjm\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cjm\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cjm\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cjm\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjm\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjm\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cjm\_ p{margin:0;}#chatgpt-mermaid-\_r_cjm\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_cjm\_ .label text,#chatgpt-mermaid-\_r_cjm\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ .node rect,#chatgpt-mermaid-\_r_cjm\_ .node circle,#chatgpt-mermaid-\_r_cjm\_ .node ellipse,#chatgpt-mermaid-\_r_cjm\_ .node polygon,#chatgpt-mermaid-\_r_cjm\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .rough-node .label text,#chatgpt-mermaid-\_r_cjm\_ .node .label text,#chatgpt-mermaid-\_r_cjm\_ .image-shape .label,#chatgpt-mermaid-\_r_cjm\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_cjm\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .rough-node .label,#chatgpt-mermaid-\_r_cjm\_ .node .label,#chatgpt-mermaid-\_r_cjm\_ .image-shape .label,#chatgpt-mermaid-\_r_cjm\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_cjm\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_cjm\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjm\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjm\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_cjm\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cjm\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cjm\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cjm\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_cjm\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_cjm\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjm\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_cjm\_ .icon-shape,#chatgpt-mermaid-\_r_cjm\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cjm\_ .icon-shape p,#chatgpt-mermaid-\_r_cjm\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_cjm\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_cjm\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cjm\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_cjm\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_cjm\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cjm\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cjm\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cjm\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cjm\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjm\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cjm\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjm\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cjm\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cjm\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_cjm\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_cjm\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .node rect,#chatgpt-mermaid-\_r_cjm\_ .node circle,#chatgpt-mermaid-\_r_cjm\_ .node ellipse,#chatgpt-mermaid-\_r_cjm\_ .node polygon,#chatgpt-mermaid-\_r_cjm\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_cjm\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_cjm\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_cjm\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_cjm\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjm\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Mobile banking clientAPI gatewayTransfer APIIdentity validationFraud detectionDatabase connection poolPrimary financial databaseDurable transaction logSynchronous replicaTransactional outboxBackground publisherMessaging infrastructureNotification service
+result = estimate(workloads, 2000)
 
-The notification service is outside the synchronous financial completion path.
+for name, value in result.items():
+    print(f"{name}: {value:.4f}")
 
-The fraud decision, authorization, transaction correctness and configured durability acknowledgment remain mandatory.
+```
 
-## **16.3. Low-level request sequence**
+Expected mathematical output:
 
-ReplicaDatabaseConnection poolFraud serviceTransfer APIGatewayClientReplicaDatabaseConnection poolFraud serviceTransfer APIGatewayClient#chatgpt-mermaid-\_r_cjn\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cjn\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cjn\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cjn\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cjn\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cjn\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cjn\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cjn\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cjn\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cjn\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cjn\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cjn\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjn\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjn\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cjn\_ p{margin:0;}#chatgpt-mermaid-\_r_cjn\_ .actor{stroke:rgb(31, 78, 148);fill:rgb(9, 23, 44);stroke-width:1;}#chatgpt-mermaid-\_r_cjn\_ rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ rect.note[data-look="neo"]{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ text.actor>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cjn\_ .actor-line{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cjn\_ .innerArc{stroke-width:1.5;stroke-dasharray:none;}#chatgpt-mermaid-\_r_cjn\_ .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cjn\_ .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cjn\_ [id$="-arrowhead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cjn\_ .sequenceNumber{fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cjn\_ [id$="-sequencenumber"]{fill:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cjn\_ [id$="-crosshead"] path{fill:rgb(154, 154, 154);stroke:rgb(154, 154, 154);}#chatgpt-mermaid-\_r_cjn\_ .messageText{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cjn\_ .labelBox{stroke:rgba(255, 255, 255, 0.15);fill:rgb(0, 0, 0);filter:none;}#chatgpt-mermaid-\_r_cjn\_ .labelText,#chatgpt-mermaid-\_r_cjn\_ .labelText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cjn\_ .loopText,#chatgpt-mermaid-\_r_cjn\_ .loopText>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cjn\_ .sectionTitle,#chatgpt-mermaid-\_r_cjn\_ .sectionTitle>tspan{fill:rgb(237, 237, 237);stroke:none;}#chatgpt-mermaid-\_r_cjn\_ .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:rgba(255, 255, 255, 0.15);fill:rgba(255, 255, 255, 0.15);}#chatgpt-mermaid-\_r_cjn\_ .note{stroke:rgb(58, 132, 63);fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cjn\_ .noteText,#chatgpt-mermaid-\_r_cjn\_ .noteText>tspan{fill:rgb(237, 237, 237);stroke:none;font-weight:normal;}#chatgpt-mermaid-\_r_cjn\_ .activation0{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cjn\_ .activation1{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cjn\_ .activation2{fill:rgb(48, 48, 48);stroke:hsl(0, 0%, 8.8235294118%);}#chatgpt-mermaid-\_r_cjn\_ .actorPopupMenu{position:absolute;}#chatgpt-mermaid-\_r_cjn\_ .actorPopupMenuPanel{position:absolute;fill:rgb(9, 23, 44);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#chatgpt-mermaid-\_r_cjn\_ .actor-man circle,#chatgpt-mermaid-\_r_cjn\_ line{fill:rgb(9, 23, 44);stroke-width:2px;}#chatgpt-mermaid-\_r_cjn\_ g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cjn\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cjn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cjn\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cjn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cjn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cjn\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cjn\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}POST transferAuthorized requestValidate request and identityFraud decisionApprovedAcquire connectionConnection availableBEGIN TRANSACTIONCheck idempotency and lock accountsValidate balances and limitsWrite transfer and journal entriesWrite outbox recordCOMMITRequired local log flushRequired replicationRequired acknowledgmentCommit successfulRelease connectionTransfer receiptSuccessful response
+```plaintext
+cpu_cores: 8.2000
+sql_qps: 5300.0000
+storage_iops: 7800.0000
+log_mb_s: 3.6864
+```
 
-The exact ordering and overlap of local log flush and replication depend on the database implementation.
+The workload model allows application-level throughput to be translated into several infrastructure capacity dimensions.
 
-## **16.4. Normal versus overloaded operation**
+# **16. Enterprise Banking Engineering Scenario — Complete Throughput and Capacity Case Study**
 
-Consider the following modeled exclusive latency contributions.
+We will extend the conceptual banking workload used in Lessons 011 and 012.
 
-| Component                      | Normal     | Overloaded |
-| ------------------------------ | ---------- | ---------- |
-| Client preparation             | 3 ms       | 3 ms       |
-| DNS and connection setup, warm | 0 ms       | 0 ms       |
-| Network ingress                | 25 ms      | 40 ms      |
-| Gateway                        | 4 ms       | 12 ms      |
-| Authentication                 | 8 ms       | 15 ms      |
-| Application scheduling         | 2 ms       | 80 ms      |
-| Validation and processing      | 5 ms       | 8 ms       |
-| Fraud service                  | 25 ms      | 60 ms      |
-| Connection pool acquisition    | 3 ms       | 150 ms     |
-| Database lock waiting          | 5 ms       | 120 ms     |
-| Query and write execution      | 18 ms      | 35 ms      |
-| Commit                         | 12 ms      | 45 ms      |
-| Serialization                  | 3 ms       | 5 ms       |
-| Network egress                 | 25 ms      | 40 ms      |
-| **Total**                      | **138 ms** | **613 ms** |
+The objective is to translate business traffic into API, CPU, database, storage, transaction-log, replication and messaging capacity requirements.
 
-Normal modeled response
+All production workload assumptions in this section are illustrative. The synthetic experiments in Section 17 are actual executions.
 
-# **138 ms**
+## **16.1. Business workload requirements**
 
-Overloaded modeled response
+| Requirement                        | Assumption                                            |
+| ---------------------------------- | ----------------------------------------------------- |
+| Daily financial transfers          | 2,000,000                                             |
+| Daily API requests                 | 22,000,000                                            |
+| Peak-to-average traffic multiplier | 10×                                                   |
+| Peak financial transfer throughput | Approximately 232 TPS                                 |
+| Peak combined API throughput       | Approximately 2,546 RPS                               |
+| Transfer latency SLO               | p99 ≤ 300 ms                                          |
+| Financial correctness              | Atomic double-entry transfer                          |
+| Durability                         | Local durable commit and required synchronous replica |
+| Replication topology               | Primary plus two replicas                             |
+| Journal entries per transfer       | 2                                                     |
+| Business events per transfer       | 3                                                     |
 
-# **613 ms**
+Average transfer throughput:
 
-Network
+\\[ X\_{transfer,avg}= \frac{2000000}{86400} \\]
 
-Normal
+\\[ X\_{transfer,avg}=23.15\ TPS \\]
 
-50 ms
+Peak planning throughput:
 
-Overload
+\\[ X\_{transfer,peak}=23.15\times10 \\]
 
-80 ms
+\\[ X\_{transfer,peak}\approx232\ TPS \\]
 
-Client, gateway, auth and application
+Average API throughput:
 
-Normal
+\\[ X\_{API,avg}= \frac{22000000}{86400} \\]
 
-22 ms
+\\[ X\_{API,avg}=254.63\ RPS \\]
 
-Overload
+Peak:
 
-38 ms
+\\[ X\_{API,peak}\approx2546\ RPS \\]
 
-Fraud service
+## **16.2. High-level banking architecture**
 
-Normal
+Mobile and web clientsLoad balancer and APIgatewayStateless banking APIinstancesBalance serviceHistory serviceTransfer serviceFraud serviceDatabase connection poolsPrimary financial databaseTransaction log storageSynchronous replicaAsynchronous replicaTransactional outboxEvent publisherMessage brokerNotificationsReconciliationAnalytics and risk
 
-25 ms
+The database remains authoritative for financial balances, transfer outcomes and journal records.
 
-Overload
+The outbox enables reliable asynchronous event publication without requiring notification and analytics consumers to execute inside the financial transaction.
 
-60 ms
+## **16.3. Peak workload composition**
 
-Scheduling, pool and lock waits
+Assume the following peak request mixture.
 
-Normal
+| Operation           | Peak rate | Proportion |
+| ------------------- | --------- | ---------- |
+| Balance inquiries   | 1,800 RPS | 70.70%     |
+| Transaction history | 514 RPS   | 20.19%     |
+| Financial transfers | 232 RPS   | 9.11%      |
+| Total               | 2,546 RPS | 100%       |
 
-10 ms
+For the baseline model, every transfer request represents a distinct successful transfer. Retries and failures will be introduced separately.
 
-Overload
+## **16.4. Resource demand assumptions**
 
-350 ms
+| Resource demand per operation | Balance | History | Transfer |
+| ----------------------------- | ------- | ------- | -------- |
+| Application CPU               | 1 ms    | 3 ms    | 5 ms     |
+| Database CPU                  | 0.5 ms  | 4 ms    | 8 ms     |
+| SQL statements                | 1       | 2       | 9        |
+| Connection occupancy          | 4 ms    | 15 ms   | 35 ms    |
+| Physical data I/O             | 0.2     | 3       | 8        |
+| Generated transaction log     | 0       | 0       | 12 KiB   |
+| Request payload               | 0.5 KiB | 1 KiB   | 2 KiB    |
+| Response payload              | 1 KiB   | 20 KiB  | 2 KiB    |
 
-Database execution
+Fractional I/O demand represents an average across many operations.
 
-Normal
+The physical data I/O assumptions exclude transaction-log writes, which are modeled separately.
 
-18 ms
+## **16.5. Application CPU capacity**
 
-Overload
+Using the multi-class utilization law:
 
-35 ms
+\\[ D\_{CPU,total} =\sum_cX_cD_c \\]
 
-Commit
+Balance inquiries:
 
-Normal
+\\[ 1800(0.001)=1.8\ cores \\]
 
-12 ms
+Transaction history:
 
-Overload
+\\[ 514(0.003)=1.542\ cores \\]
 
-45 ms
+Transfers:
 
-Serialization
+\\[ 232(0.005)=1.16\ cores \\]
 
-Normal
+Total:
 
-3 ms
+\\[ D\_{app}=1.8+1.542+1.16 \\]
 
-Overload
+\\[ \boxed{D\_{app}=4.502\ CPU\ cores} \\]
 
-5 ms
+Suppose we deploy three application instances, each with four equivalent CPU cores.
 
-Component-level illustrative comparison. The normal client/gateway/auth/application subtotal is 20 ms excluding scheduling; the detailed table is authoritative.
+\\[ m\_{app}=12 \\]
 
-The detailed normal-case total is 138 ms. The overloaded total is 613 ms.
+Modeled utilization:
 
-Latency amplification:
+\\[ U\_{app}=\frac{4.502}{12} \\]
 
-\\[ A_L=\frac{613}{138}=4.44 \\]
+\\[ U\_{app}=37.52\\% \\]
 
-The three explicitly modeled scheduling, connection-pool and lock waits increase from:
+After losing one application instance:
 
-\\[ 2+3+5=10\ ms \\]
+\\[ m\_{remaining}=8 \\]
 
-To:
+\\[ U\_{failover}=\frac{4.502}{8} \\]
 
-\\[ 80+150+120=350\ ms \\]
+\\[ U\_{failover}=56.28\\% \\]
 
-Additional waiting:
+The deployment satisfies an illustrative 70% CPU planning ceiling even after one instance is lost.
 
-\\[ 350-10=340\ ms \\]
+This calculation does not establish memory, network or runtime capacity.
 
-Total latency increase:
+## **16.6. Database CPU capacity**
 
-\\[ 613-138=475\ ms \\]
+Balance inquiries:
 
-Waiting accounts for:
+\\[ 1800(0.0005)=0.9\ cores \\]
 
-\\[ \frac{340}{475}\times100 =71.58\\% \\]
+Transaction history:
 
-of the modeled degradation.
+\\[ 514(0.004)=2.056\ cores \\]
 
-**The dominant problem is resource waiting, not simply slower application code.**
+Transfers:
 
-## **16.5. Cold-connection impact**
+\\[ 232(0.008)=1.856\ cores \\]
 
-Assume the normal 138 ms request uses a warm connection.
+Total:
 
-For a cold request, assume:
+\\[ D\_{DB}=0.9+2.056+1.856 \\]
 
-- DNS resolution: 20 ms.
-- TCP handshake: 50 ms.
-- TLS 1.3 handshake: 50 ms.
+\\[ \boxed{D\_{DB}=4.812\ cores} \\]
 
-Then:
+With eight equivalent database CPU cores:
 
-\\[ T\_{cold}=138+20+50+50 \\]
+\\[ U\_{DB}=\frac{4.812}{8}=60.15\\% \\]
 
-\\[ T\_{cold}=258\ ms \\]
+At a 70% target utilization:
 
-The same application and database processing can produce a substantially slower customer experience because of connection establishment.
+\\[ AvailablePlanningCPU=8(0.7)=5.6 \\]
 
-## **16.6. Connection pool capacity**
+Fixed-workload-mix scaling factor:
 
-Suppose the transfer workload peaks at:
+\\[ F\_{DB,plan}=\frac{5.6}{4.812} \\]
 
-\\[ \lambda=232\ TPS \\]
+\\[ F\_{DB,plan}=1.164 \\]
 
-Assume the database connection is occupied during:
+Planning API throughput:
 
-- Lock waiting.
-- Query and write execution.
-- Commit.
+\\[ X\_{DB,plan}=2546(1.164) \\]
 
-Normal occupancy duration:
+\\[ \boxed{X\_{DB,plan}\approx2963\ RPS} \\]
 
-\\[ S\_{normal}=5+18+12=35\ ms \\]
+The database CPU model suggests approximately 16.4% additional peak workload headroom before reaching the chosen utilization ceiling.
 
-Average number of occupied connections:
+## **16.7. Database QPS**
 
-\\[ L\_{normal}=232\times0.035=8.12 \\]
+Balance inquiries:
 
-Overloaded occupancy:
+\\[ QPS\_{balance}=1800(1)=1800 \\]
 
-\\[ S\_{overload}=120+35+45=200\ ms \\]
+Transaction history:
 
-At the same sustained throughput:
+\\[ QPS\_{history}=514(2)=1028 \\]
 
-\\[ L\_{overload}=232\times0.2=46.4 \\]
+Transfers:
 
-If the system has only 32 available transfer connections, it cannot sustain 232 TPS with 200 ms mean connection occupancy.
+\\[ QPS\_{transfer}=232(9)=2088 \\]
 
-Its simplified service-capacity ceiling becomes:
+Total:
 
-\\[ \mu\_{pool}\approx\frac{32}{0.2} =160\ TPS \\]
+\\[ QPS\_{total}=1800+1028+2088 \\]
 
-Requests accumulate or must be rejected.
+\\[ \boxed{QPS\_{total}=4916} \\]
 
-Increasing the pool to 64 connections is not automatically the correct solution. If the database is already saturated, more connections can increase contention and make occupancy durations even longer.
+The database receives approximately 4,916 modeled SQL statements per second, despite the financial transfer rate being only 232 TPS.
 
-## **16.7. Commit latency and replication**
+## **16.8. Financial journal throughput**
 
-Suppose:
+Each transfer generates two journal entries.
 
-\\[ T\_{local}=5\ ms \\]
+\\[ X\_{journal}=232(2) \\]
 
-\\[ T\_{remote}=10\ ms \\]
+\\[ \boxed{X\_{journal}=464\ rows/s} \\]
 
-\\[ T\_{coordination}=2\ ms \\]
+Daily journal growth:
 
-If local and remote durability operations overlap:
+\\[ 2000000(2)=4000000\ rows/day \\]
 
-\\[ T\_{commit}=2+\max(5,10) \\]
+Annual journal growth:
 
-\\[ =12\ ms \\]
+\\[ 4000000(365) \\]
 
-If the operations are sequential:
+\\[ =1.46\ billion\ rows/year \\]
 
-\\[ T\_{commit}=2+5+10=17\ ms \\]
+For an assumed 256-byte logical journal record:
 
-If the remote replica requires 80 ms instead:
+\\[ B\_{journal,peak}=464(256) \\]
 
-\\[ T\_{commit}=2+\max(5,80)=82\ ms \\]
+\\[ =118784\ B/s \\]
 
-Replica placement can therefore significantly affect commit latency.
+\\[ =0.118784\ MB/s \\]
 
-This is a direct architectural trade-off between latency, failure-domain isolation and durability requirements.
+This is logical record payload, not total physical database-write bandwidth.
 
-## **16.8. Serial versus parallel prechecks**
+Indexes, page modifications, transaction logging, replication and storage-engine overhead increase resource consumption.
 
-Assume the normal 138 ms design includes a 25 ms fraud check.
+## **16.9. Database connection pool capacity**
 
-A new independent customer-risk lookup requires 15 ms.
+Balance connections:
 
-Serial implementation:
+\\[ L\_{balance}=1800(0.004)=7.2 \\]
 
-\\[ T\_{serial}=138+15=153\ ms \\]
+History connections:
 
-Parallel implementation:
+\\[ L\_{history}=514(0.015)=7.71 \\]
 
-\\[ T\_{parallel}=138-25+\max(25,15) \\]
+Transfer connections:
 
-\\[ =138\ ms \\]
+\\[ L\_{transfer}=232(0.035)=8.12 \\]
 
-The additional lookup has no modeled critical-path cost when executed concurrently.
+Total:
 
-However, the parallel design increases dependency concurrency and may increase shared-resource demand.
+\\[ L\_{connections}=7.2+7.71+8.12 \\]
 
-Authorization dependencies and transactional checks must still be correctly ordered.
+\\[ \boxed{L\_{connections}=23.03} \\]
 
-## **16.9. Synchronous versus asynchronous transfer processing**
+Suppose the database has a shared application connection budget of 90 connections.
 
-Consider an alternative queued transfer design.
+The three application instances are each configured with a maximum pool size of 30.
 
-| Stage              | Illustrative duration |
-| ------------------ | --------------------- |
-| Client preparation | 3 ms                  |
-| Network ingress    | 25 ms                 |
-| Gateway            | 4 ms                  |
-| Authentication     | 8 ms                  |
-| Validation         | 5 ms                  |
-| Durable acceptance | 10 ms                 |
-| Serialization      | 3 ms                  |
-| Network egress     | 25 ms                 |
-| Acceptance latency | 83 ms                 |
+Average modeled occupancy:
 
-The customer receives an acceptance response in approximately 83 ms.
+\\[ U\_{pool}=\frac{23.03}{90} \\]
 
-But financial completion may require additional work:
+\\[ U\_{pool}=25.59\\% \\]
 
-| Background stage            | Duration |
-| --------------------------- | -------- |
-| Queue waiting               | 100 ms   |
-| Fraud decision              | 25 ms    |
-| Connection acquisition      | 3 ms     |
-| Lock waiting                | 5 ms     |
-| Database execution          | 18 ms    |
-| Commit                      | 12 ms    |
-| Background processing total | 163 ms   |
+At a planning occupancy ceiling of 80%:
 
-The durable acceptance occurs approximately 55 ms after client initiation.
+\\[ F\_{pool,plan}= \frac{90(0.8)}{23.03} \\]
 
-If background processing begins immediately from that acceptance boundary:
+\\[ F\_{pool,plan}=3.126 \\]
 
-\\[ T\_{financialCompletion}=55+163 \\]
+This assumes balanced connection usage across application instances and compatible connection pools.
 
-\\[ =218\ ms \\]
+### **Important implementation detail**
 
-This excludes customer notification or status-polling delay.
+ADO.NET pools are generally scoped by process and connection configuration, not automatically shared globally across all application instances.
 
-**Synchronous completion**
+A maximum pool size of 100 configured on ten application instances may allow approximately 1,000 connections for a matching pool configuration, subject to database and provider limits.
 
-**Asynchronous acceptance and completion**
+Always calculate aggregate connection budgets.
 
-The asynchronous design has lower initial response latency but higher modeled financial completion latency.
+## **16.10. Storage IOPS requirements**
 
-The correct design depends on the business contract, not just the API timing metric.
+Balance physical I/O:
 
-## **16.10. Latency optimization strategy**
+\\[ IOPS\_{balance}=1800(0.2)=360 \\]
 
-| Optimization                         | Modeled saving                     | Correctness consideration           |
-| ------------------------------------ | ---------------------------------- | ----------------------------------- |
-| Reuse established connections        | Up to 100 ms in cold example       | Preserve TLS validation             |
-| Reduce connection occupancy          | Workload-dependent                 | Preserve transaction atomicity      |
-| Reduce lock contention               | Potentially substantial            | Preserve isolation requirements     |
-| Improve query plans                  | Reduce execution and lock duration | Preserve result correctness         |
-| Parallelize independent checks       | 15 ms in example                   | Preserve dependency ordering        |
-| Move notifications off critical path | Depends on notification latency    | Use reliable outbox                 |
-| Reduce replica RTT                   | Reduce commit delay                | Preserve required failure isolation |
-| Apply bounded admission              | Reduce overload queueing           | Return explicit overload outcomes   |
+History physical I/O:
 
-These savings are not necessarily additive because optimizations can interact and change the critical path.
+\\[ IOPS\_{history}=514(3)=1542 \\]
+
+Transfer physical I/O:
+
+\\[ IOPS\_{transfer}=232(8)=1856 \\]
+
+Total data IOPS:
+
+\\[ IOPS\_{data}=360+1542+1856 \\]
+
+\\[ \boxed{IOPS\_{data}=3758} \\]
+
+Assume an average physical I/O size of 8 KiB:
+
+\\[ B\_{data}=3758(8192) \\]
+
+\\[ B\_{data}=30.785536\ MB/s \\]
+
+Suppose the data volume supports:
+
+- 10,000 IOPS.
+- 200 MB/s.
+- Planning utilization ceiling: 70%.
+
+IOPS utilization:
+
+\\[ U\_{IOPS}=\frac{3758}{10000} \\]
+
+\\[ U\_{IOPS}=37.58\\% \\]
+
+Bandwidth utilization:
+
+\\[ U\_{BW}=\frac{30.785536}{200} \\]
+
+\\[ U\_{BW}=15.39\\% \\]
+
+The modeled data-storage resource is more constrained by IOPS than bandwidth.
+
+## **16.11. Transaction-log bandwidth**
+
+Each transfer generates an assumed 12 KiB of log records.
+
+\\[ B\_{log}=232(12288) \\]
+
+\\[ B\_{log}=2850816\ B/s \\]
+
+\\[ \boxed{B\_{log}=2.850816\ MB/s} \\]
+
+Daily log generation:
+
+\\[ 2000000(12288) \\]
+
+\\[ =24.576\ GB/day \\]
+
+Annual log generation:
+
+\\[ 24.576(365) \\]
+
+\\[ =8969.24\ GB/year \\]
+
+Approximately 8.97 TB/year of generated log data, excluding unrelated database activity.
+
+This is cumulative generated data, not necessarily retained log-file capacity. Log truncation, backup and retention policies determine storage occupancy.
+
+## **16.12. Durable log flush capacity**
+
+Assume:
+
+- Log storage bandwidth: 50 MB/s.
+- Mean durable flush latency: 2 ms.
+- Average group commit size: four transactions.
+
+Bandwidth limit:
+
+\\[ X\_{log,BW}= \frac{50000000}{12288} \\]
+
+\\[ X\_{log,BW}=4069.01\ TPS \\]
+
+Flush limit:
+
+\\[ X\_{flush}=\frac{4}{0.002} \\]
+
+\\[ X\_{flush}=2000\ TPS \\]
+
+Combined bound:
+
+\\[ X\_{commit}\leq2000\ TPS \\]
+
+At the baseline 232 TPS:
+
+\\[ U\_{flush,model}=\frac{232}{2000} \\]
+
+\\[ U\_{flush,model}=11.6\\% \\]
+
+The assumed group size of four may not hold at low load. If each transfer requires a separate flush, the serialized flush ceiling becomes 500 TPS.
+
+This sensitivity must be investigated using actual database measurements.
+
+## **16.13. Replication traffic**
+
+The architecture has one primary and two replicas.
+
+Assume both replicas receive the generated transaction-log stream.
+
+\\[ B\_{replication}=2B\_{log} \\]
+
+\\[ B\_{replication}=2(2.850816) \\]
+
+\\[ =5.701632\ MB/s \\]
+
+In network units:
+
+\\[ B\_{replication}=45.613056\ Mbit/s \\]
+
+With an assumed 90% payload efficiency:
+
+\\[ B\_{wire}=\frac{45.613056}{0.9} \\]
+
+\\[ \boxed{B\_{wire}\approx50.68\ Mbit/s} \\]
+
+Each replica receives approximately 2.85 MB/s of log payload at peak.
+
+Replication may introduce additional protocol traffic, compression, retransmissions and acknowledgment costs.
+
+The synchronous replica can also limit commit throughput through acknowledgment latency, flow control and available in-flight replication work. Those limits require a separate measured replication model.
+
+## **16.14. API network bandwidth**
+
+### **Incoming request traffic**
+
+Balance:
+
+\\[ 1800(512)=921600\ B/s \\]
+
+History:
+
+\\[ 514(1024)=526336\ B/s \\]
+
+Transfer:
+
+\\[ 232(2048)=475136\ B/s \\]
+
+Total ingress:
+
+\\[ B\_{ingress}=1923072\ B/s \\]
+
+\\[ =1.923072\ MB/s \\]
+
+### **Outgoing response traffic**
+
+Balance:
+
+\\[ 1800(1024)=1843200\ B/s \\]
+
+History:
+
+\\[ 514(20480)=10526720\ B/s \\]
+
+Transfer:
+
+\\[ 232(2048)=475136\ B/s \\]
+
+Total egress:
+
+\\[ B\_{egress}=12845056\ B/s \\]
+
+\\[ =12.845056\ MB/s \\]
+
+At 90% payload efficiency:
+
+\\[ B\_{ingress,wire}\approx17.09\ Mbit/s \\]
+
+\\[ B\_{egress,wire}\approx114.18\ Mbit/s \\]
+
+For a full-duplex link, ingress and egress should normally be evaluated separately.
+
+Transaction-history responses dominate API egress bandwidth despite representing only about 20% of requests.
+
+## **16.15. Message and event throughput**
+
+Each committed transfer generates three logical business events.
+
+\\[ X\_{events}=232(3) \\]
+
+\\[ \boxed{X\_{events}=696\ events/s} \\]
+
+Assume each event is 2 KiB.
+
+\\[ B\_{events}=696(2048) \\]
+
+\\[ B\_{events}=1.425408\ MB/s \\]
+
+If each event is independently delivered to four subscriptions:
+
+\\[ X\_{deliveries}=696(4) \\]
+
+\\[ X\_{deliveries}=2784\ deliveries/s \\]
+
+Consumer payload throughput:
+
+\\[ B\_{delivery}=2784(2048) \\]
+
+\\[ =5.701632\ MB/s \\]
+
+Broker ingress messages, broker replication and consumer deliveries must be measured separately.
+
+## **16.16. Consolidated capacity model**
+
+Peak API workload
+
+# **2,546 RPS**
+
+Financial goodput target
+
+# **232 TPS**
+
+SQL statement throughput
+
+# **4,916 QPS**
+
+Data storage workload
+
+# **3,758 IOPS**
+
+Application CPU
+
+**37.5%**
+
+Database CPU
+
+**60.1%**
+
+Connection occupancy
+
+**25.6%**
+
+Data storage IOPS
+
+**37.6%**
+
+Data storage bandwidth
+
+**15.4%**
+
+Log bandwidth
+
+**5.7%**
+
+Modeled log flush capacity
+
+**11.6%**
+
+API egress, 1 Gbit/s
+
+**11.4%**
+
+Dashed markers represent selected planning utilization ceilings. Database CPU is the closest modeled resource to its planning ceiling.
+
+## **16.17. Theoretical maximum versus planning capacity**
+
+Normalize each resource to the same fixed banking workload mixture.
+
+| Resource                   | Theoretical workload multiplier | Planning multiplier |
+| -------------------------- | ------------------------------- | ------------------- |
+| Application CPU            | 2.665×                          | 1.866×              |
+| Database CPU               | 1.663×                          | 1.164×              |
+| Connection pool            | 3.908×                          | 3.126×              |
+| Data storage IOPS          | 2.661×                          | 1.863×              |
+| Data storage bandwidth     | 6.497×                          | 4.547×              |
+| Log bandwidth              | 17.539×                         | 12.277×             |
+| Modeled log flush capacity | 8.621×                          | 6.034×              |
+
+Database CPU is the limiting resource among those modeled.
+
+Theoretical API throughput bound:
+
+\\[ X\_{max}\leq2546\frac{8}{4.812} \\]
+
+\\[ \boxed{X\_{max}\leq4232.75\ RPS} \\]
+
+Corresponding financial transfer throughput:
+
+\\[ X\_{transfer,max}\leq232\frac{8}{4.812} \\]
+
+\\[ X\_{transfer,max}\leq385.70\ TPS \\]
+
+At the 70% database CPU planning ceiling:
+
+\\[ X\_{API,plan}\approx2963\ RPS \\]
+
+\\[ X\_{transfer,plan}\approx270\ TPS \\]
+
+These are conditional capacity bounds. Fraud-service capacity, broker limits, synchronous replica behavior, hot-account contention and actual latency distributions have not been quantified.
+
+## **16.18. Retry amplification in the banking workload**
+
+Suppose 5% of transfer attempts fail independently and at most two retries are allowed.
+
+\\[ E[A]=1+0.05+0.05^2 \\]
+
+\\[ E[A]=1.0525 \\]
+
+At 232 new transfer requests per second:
+
+\\[ X\_{attempts}=232(1.0525) \\]
+
+\\[ X\_{attempts}=244.18/s \\]
+
+Additional transfer attempts:
+
+\\[ 244.18-232=12.18/s \\]
+
+Expected successful unique transfers:
+
+\\[ X\_{goodput}=232(1-0.05^3) \\]
+
+\\[ X\_{goodput}=231.971\ TPS \\]
+
+If failed attempts consume the same database CPU demand as successful attempts, the additional database CPU requirement is approximately:
+
+\\[ 12.18(0.008)=0.09744\ cores \\]
+
+Revised database CPU demand:
+
+\\[ D\_{DB}=4.812+0.09744 \\]
+
+\\[ D\_{DB}=4.90944\ cores \\]
+
+Revised utilization:
+
+\\[ U\_{DB}=\frac{4.90944}{8} \\]
+
+\\[ U\_{DB}=61.37\\% \\]
+
+Real failed attempts may consume less or more work than successful attempts. Unknown commit outcomes may require a dedicated idempotency lookup rather than full transaction re-execution.
+
+## **16.19. Interactive banking capacity simulator**
+
+Traffic multiplier
+
+**1.0×**
+
+Application CPU cores
+
+**12**
+
+Database CPU cores
+
+**8**
+
+Total database connections
+
+**90**
+
+Provisioned data IOPS
+
+**10,000**
+
+Transfer attempt failure (%)
+
+**5**
+
+Original API workload
+
+# **2,546 RPS**
+
+Required transfer attempts
+
+# **244.2/s**
+
+Application CPU
+
+38.0%
+
+Database CPU
+
+61.4%
+
+Connection pool
+
+26.1%
+
+Data storage IOPS
+
+38.6%
+
+Resource-headroom planning rate
+
+# **2,904 RPS**
+
+Corresponding modeled financial goodput
+
+# **264.6 TPS**
+
+**Planning bottleneck:** Database CPU\
+
+
+Four-resource fixed-mix model with two permitted retries. Assumes equal resource demand per transfer attempt. Does not include all production dependencies or establish p99 compliance.
+
+## **16.20. Architectural capacity improvement strategy**
+
+The modeled database CPU bottleneck suggests several engineering alternatives.
+
+| Alternative                               | Expected mechanism                 | Trade-off                    |
+| ----------------------------------------- | ---------------------------------- | ---------------------------- |
+| Improve query plans                       | Reduce CPU demand per operation    | Index and query maintenance  |
+| Cache eligible balance reads              | Reduce database visits             | Freshness and correctness    |
+| Move eligible history queries to replicas | Reduce primary CPU demand          | Replica lag                  |
+| Increase database CPU capacity            | Increase available core-seconds    | Cost                         |
+| Isolate expensive reporting               | Reduce mixed-workload interference | Infrastructure complexity    |
+| Reduce duplicate work                     | Improve business goodput           | Idempotency design           |
+| Partition suitable workloads              | Distribute resource demand         | Cross-partition coordination |
+
+The correct optimization is determined by measured bottleneck behavior, not simply by the largest infrastructure component.
 
 # **17. Practical Laboratories and Controlled Experiments**
 
-The following three Python experiments were actually executed during this lesson. They use simulated I/O and synthetic workloads rather than a deployed banking database.
+Two Python experiments were actually executed for this lesson:
 
-## **Laboratory 1 — Serial versus parallel asynchronous execution**
+1. A bounded asynchronous concurrency and throughput experiment.
+2. An in-memory SQLite journal batching experiment.
+
+Neither is a production banking benchmark.
+
+## **Laboratory 1 — Concurrency versus throughput**
 
 ### **Objective**
 
-Demonstrate the difference between summed dependency durations and critical-path duration.
+Measure how increasing the number of independent asynchronous service slots changes completion throughput.
+
+### **Experimental configuration**
+
+| Parameter                     | Value                 |
+| ----------------------------- | --------------------- |
+| Operations per run            | 240                   |
+| Simulated service duration    | 5 ms                  |
+| Worker configurations         | 1, 4, 16, 32          |
+| Repetitions per configuration | 3                     |
+| Workload                      | Finite burst          |
+| Runtime                       | Python asyncio        |
+| Timing source                 | `time.perf_counter()` |
+
+### **Mathematical prediction**
+
+For \\(N\\) operations, \\(c\\) workers and fixed service duration \\(S\\):
+
+\\[ T\_{burst}= \left\lceil\frac{N}{c}\right\rceil S \\]
+
+Therefore:
+
+\\[ X\_{burst}= \frac{N} {\lceil N/c\rceil S} \\]
+
+For a large steady workload:
+
+\\[ X\_{steady,max}\approx\frac{c}{S} \\]
+
+The finite-burst equation accounts for a partially occupied final wave.
+
+### **Python implementation**
 
 ```python
+
 import asyncio
-import statistics
 import time
+import statistics
 
 
-async def trial(parallel):
-    start = time.perf_counter_ns()
+async def trial(concurrency, requests=240):
+    queue = asyncio.Queue()
 
-    if parallel:
-        await asyncio.gather(
-            *(asyncio.sleep(x)
-              for x in [0.02, 0.04, 0.03])
-        )
-    else:
-        for duration in [0.02, 0.04, 0.03]:
-            await asyncio.sleep(duration)
+    for i in range(requests):
+        queue.put_nowait(i)
+
+    service_times = []
+    started = time.perf_counter()
+
+    async def worker():
+        while not queue.empty():
+            queue.get_nowait()
+
+            service_start = time.perf_counter()
+
+            # Simulated asynchronous I/O.
+            await asyncio.sleep(0.005)
+
+            service_times.append(
+                time.perf_counter() - service_start
+            )
+
+    await asyncio.gather(
+        *(worker() for _ in range(concurrency))
+    )
+
+    elapsed = time.perf_counter() - started
 
     return (
-        time.perf_counter_ns() - start
-    ) / 1e6
+        requests / elapsed,
+        statistics.mean(service_times) * 1000
+    )
 
 
 async def main():
-    for parallel in [False, True]:
-        samples = [
-            await trial(parallel)
-            for _ in range(7)
+    for concurrency in [1, 4, 16, 32]:
+        results = [
+            await trial(concurrency)
+            for _ in range(3)
         ]
 
+        median_throughput = statistics.median(
+            result[0] for result in results
+        )
+
+        median_service = statistics.median(
+            result[1] for result in results
+        )
+
         print(
-            parallel,
-            statistics.median(samples),
-            min(samples),
-            max(samples)
+            concurrency,
+            round(median_throughput, 2),
+            round(median_service, 3)
         )
 
 
 asyncio.run(main())
+
 ```
-
-### **Theoretical prediction**
-
-Serial:
-
-\\[ 20+40+30=90\ ms \\]
-
-Parallel:
-
-\\[ \max(20,40,30)=40\ ms \\]
 
 ### **Actual execution results**
 
-| Measurement | Serial    | Parallel  |
-| ----------- | --------- | --------- |
-| Repetitions | 7         | 7         |
-| Median      | 90.506 ms | 40.510 ms |
-| Minimum     | 90.397 ms | 40.447 ms |
-| Maximum     | 90.827 ms | 41.845 ms |
+| Workers | Theoretical finite-burst throughput | Measured median throughput | Median mean service time |
+| ------- | ----------------------------------- | -------------------------- | ------------------------ |
+| 1       | 200 ops/s                           | 194.58 ops/s               | 5.138 ms                 |
+| 4       | 800 ops/s                           | 779.56 ops/s               | 5.129 ms                 |
+| 16      | 3,200 ops/s                         | 3,066.86 ops/s             | 5.207 ms                 |
+| 32      | 6,000 ops/s                         | 5,633.53 ops/s             | 5.303 ms                 |
 
-Serial — theoretical
+Theoretical finite-burst capacity
 
-**90.000 ms**
+Measured median throughput
 
-Serial — measured median
+0 ops/s2K ops/s4K ops/s6K ops/s8K ops/s141632
 
-**90.506 ms**
+### **Measured efficiency**
 
-Parallel — theoretical
+| Workers | Measured/theoretical finite-burst capacity |
+| ------- | ------------------------------------------ |
+| 1       | 97.29%                                     |
+| 4       | 97.45%                                     |
+| 16      | 95.84%                                     |
+| 32      | 93.89%                                     |
 
-**40.000 ms**
+The measured throughput with 32 workers is:
 
-Parallel — measured median
+\\[ Speedup=\frac{5633.53}{194.58} \\]
 
-**40.510 ms**
+\\[ Speedup\approx28.95 \\]
 
-Measured median speedup:
+Relative scaling efficiency:
 
-\\[ \frac{90.506}{40.510}\approx2.23 \\]
+\\[ \eta\_{scale}=\frac{28.95}{32} \\]
 
-The theoretical speedup was 2.25.
+\\[ \eta\_{scale}\approx90.48\\% \\]
 
-The difference reflects timer behavior, event-loop scheduling and execution overhead.
+### **Interpretation**
 
-This demonstrates overlapping asynchronous waiting, not parallel CPU computation.
+The simulated downstream service duration remained close to 5 ms.
 
-## **Laboratory 2 — Bounded worker pools and queueing latency**
+Throughput increased because multiple asynchronous waits overlapped.
+
+The experiment demonstrates that concurrency can increase throughput without substantially reducing individual service duration.
+
+It does not demonstrate 32-way CPU parallelism.
+
+### **Experimental limitations**
+
+The workload is a finite burst, timer and event-loop overhead are included, and the final wave at 32 workers is only partially occupied.
+
+Only three repetitions were performed per configuration. No confidence intervals were calculated, and no real network or database dependency was involved.
+
+## **Laboratory 2 — Transaction batching and journal-write throughput**
 
 ### **Objective**
 
-Demonstrate how limited concurrency creates waiting time even when individual service durations remain approximately constant.
+Measure how batching multiple logical transfers into a single SQLite transaction changes journal insertion throughput.
+
+Each logical transfer creates two journal entries:
+
+\\[ Debit=-100 \\]
+
+\\[ Credit=+100 \\]
+
+The experiment verifies:
+
+\\[ \sum JournalAmounts=0 \\]
 
 ### **Experimental configuration**
 
-| Parameter                  | Value            |
-| -------------------------- | ---------------- |
-| Requests submitted         | 16               |
-| Simulated service duration | 20 ms            |
-| Pool configuration A       | 2 workers        |
-| Pool configuration B       | 8 workers        |
-| Workload                   | Burst submission |
+| Parameter                 | Value                         |
+| ------------------------- | ----------------------------- |
+| Database                  | SQLite                        |
+| Storage                   | In-memory                     |
+| Logical transfers per run | 10,000                        |
+| Journal entries per run   | 20,000                        |
+| Batch sizes               | 1, 10, 100 transfers          |
+| Repetitions               | 3 per batch size              |
+| Durability                | No persistent disk durability |
+
+### **Python implementation**
 
 ```python
-import concurrent.futures
-import statistics
+
+import sqlite3
 import time
+import statistics
 
 
-def work(submitted):
-    started = time.perf_counter_ns()
+for batch_size in [1, 10, 100]:
 
-    time.sleep(0.02)
+    throughputs = []
 
-    completed = time.perf_counter_ns()
+    for _ in range(3):
 
-    return (
-        (started - submitted) / 1e6,
-        (completed - started) / 1e6,
-        (completed - submitted) / 1e6
-    )
+        connection = sqlite3.connect(":memory:")
 
-
-for workers in [2, 8]:
-
-    with concurrent.futures.ThreadPoolExecutor(
-        max_workers=workers
-    ) as executor:
-
-        futures = [
-            executor.submit(
-                work,
-                time.perf_counter_ns()
+        connection.execute("""
+            CREATE TABLE journal (
+                id INTEGER PRIMARY KEY,
+                transfer_id INTEGER,
+                amount INTEGER
             )
-            for _ in range(16)
-        ]
+        """)
 
-        results = [
-            future.result()
-            for future in futures
-        ]
+        transfer_count = 10_000
 
-    queue, service, response = zip(*results)
+        started = time.perf_counter()
+
+        for start in range(
+            0,
+            transfer_count,
+            batch_size
+        ):
+            end = min(
+                start + batch_size,
+                transfer_count
+            )
+
+            rows = [
+                (transfer_id, amount)
+                for transfer_id in range(start, end)
+                for amount in (-100, 100)
+            ]
+
+            with connection:
+                connection.executemany(
+                    """
+                    INSERT INTO journal(
+                        transfer_id,
+                        amount
+                    )
+                    VALUES (?, ?)
+                    """,
+                    rows
+                )
+
+        elapsed = time.perf_counter() - started
+
+        count, total = connection.execute("""
+            SELECT COUNT(*), SUM(amount)
+            FROM journal
+        """).fetchone()
+
+        assert count == 20_000
+        assert total == 0
+
+        throughputs.append(
+            transfer_count / elapsed
+        )
+
+        connection.close()
 
     print(
-        workers,
-        statistics.mean(queue),
-        statistics.mean(service),
-        statistics.mean(response),
-        max(response)
+        batch_size,
+        round(statistics.median(throughputs), 2)
     )
+
 ```
-
-### **Mathematical prediction**
-
-For \\(N\\) simultaneous requests, \\(c\\) workers and constant service time \\(S\\):
-
-\\[ W_i= \left\lfloor\frac{i}{c}\right\rfloor S \\]
-
-Where \\(i\\) begins at zero.
-
-For two workers:
-
-\\[ E[W]=70\ ms \\]
-
-\\[ E[R]=90\ ms \\]
-
-For eight workers:
-
-\\[ E[W]=10\ ms \\]
-
-\\[ E[R]=30\ ms \\]
 
 ### **Actual execution results**
 
-| Measurement           | 2 workers  | 8 workers |
-| --------------------- | ---------- | --------- |
-| Mean queueing time    | 70.824 ms  | 9.392 ms  |
-| Mean service time     | 20.266 ms  | 20.399 ms |
-| Mean response time    | 91.090 ms  | 29.790 ms |
-| Maximum response time | 162.923 ms | 41.415 ms |
+| Batch size | Database transactions per run | Measured logical transfers/s |
+| ---------- | ----------------------------- | ---------------------------- |
+| 1          | 10,000                        | 212,046.20                   |
+| 10         | 1,000                         | 547,527.37                   |
+| 100        | 100                           | 619,332.03                   |
 
-**2 workers**
+0200K400K600K800K1 transfer10 transfers100 transfers
 
-**91.090 ms**
+Relative improvement:
 
-Waiting: 70.824 ms · Service: 20.266 ms
+\\[ Speedup\_{10}= \frac{547527.37}{212046.20} \\]
 
-**8 workers**
+\\[ Speedup\_{10}\approx2.58 \\]
 
-**29.790 ms**
+\\[ Speedup\_{100}= \frac{619332.03}{212046.20} \\]
 
-Waiting: 9.392 ms · Service: 20.399 ms
+\\[ Speedup\_{100}\approx2.92 \\]
 
-Mean response-time reduction:
+### **Logical transfer throughput versus database TPS**
 
-\\[ 1-\frac{29.790}{91.090} \approx67.30\\% \\]
+At batch size 100:
 
-The mean service time remained approximately 20 ms.
+\\[ X\_{DB,transactions}= \frac{619332.03}{100} \\]
 
-The improvement came primarily from reduced waiting.
+\\[ X\_{DB,transactions}\approx6193.32\ TPS \\]
 
-### **Experimental limitation**
+Journal-row throughput:
 
-Workers were created by the executor as needed, and requests were submitted sequentially in a rapid burst rather than at exactly the same timestamp. Thread creation and scheduling are therefore included in the measured waiting intervals.
+\\[ X\_{rows}=619332.03(2) \\]
 
-Only one burst per pool configuration was executed.
+\\[ X\_{rows}\approx1238664\ rows/s \\]
 
-## **Laboratory 3 — M/M/1 discrete-event queue simulation**
+The same experiment can therefore report:
+
+| Measurement boundary       | Throughput            |
+| -------------------------- | --------------------- |
+| Logical transfer pairs     | 619,332/s             |
+| Journal rows               | 1,238,664/s           |
+| SQLite transaction commits | Approximately 6,193/s |
+
+All three describe different units of work.
+
+### **Actual verification**
+
+Across all nine runs, the row-count and aggregate conservation assertions passed.
+
+Total workload executed:
+
+\\[ 3\ configurations\times3\ runs\times10000 \\]
+
+\\[ =90000\ logical\ transfer\ pairs \\]
+
+Total inserted journal rows:
+
+\\[ 180000 \\]
+
+### **Critical limitations**
+
+This experiment used an in-memory SQLite database, with no persistent disk flush, synchronous replica, account locking, balance validation, network communication, fraud processing or production durability guarantee.
+
+It verifies aggregate journal conservation and expected row count, not complete financial transfer correctness.
+
+The measured rates must not be interpreted as durable banking TPS or compared directly with the production capacity estimate of 232 financial TPS.
+
+Application-level batching also changes the atomicity boundary: a batch of 100 transfers is committed as one database transaction in this experiment.
+
+That is different from database-engine group commit, where multiple independent transactions may share a durable flush.
+
+## **Laboratory 3 — Storage IOPS and bandwidth measurement**
+
+This laboratory is provided for execution in a dedicated local test environment.
+
+The objective is to investigate the relationship between block size, queue depth, IOPS, bandwidth and latency using `fio`.
+
+### **Test A — Random 4 KiB reads**
+
+```bash
+fio \
+  --name=random-read-4k \
+  --filename=./fio-test.dat \
+  --size=1G \
+  --rw=randread \
+  --bs=4k \
+  --ioengine=libaio \
+  --direct=1 \
+  --iodepth=32 \
+  --numjobs=1 \
+  --runtime=30 \
+  --time_based \
+  --group_reporting
+```
+
+### **Test B — Sequential 128 KiB reads**
+
+```bash
+fio \
+  --name=sequential-read-128k \
+  --filename=./fio-test.dat \
+  --size=1G \
+  --rw=read \
+  --bs=128k \
+  --ioengine=libaio \
+  --direct=1 \
+  --iodepth=32 \
+  --numjobs=1 \
+  --runtime=30 \
+  --time_based \
+  --group_reporting
+```
+
+These examples target Linux with an appropriate `fio` installation and filesystem support. Prepare a populated, dedicated test file before benchmarking reads. Do not point storage benchmarks at production database files or raw production devices.
+
+### **Experiment matrix**
+
+| Test | Block size | Queue depth | Access pattern   |
+| ---- | ---------- | ----------- | ---------------- |
+| A    | 4 KiB      | 1           | Random read      |
+| B    | 4 KiB      | 8           | Random read      |
+| C    | 4 KiB      | 32          | Random read      |
+| D    | 4 KiB      | 64          | Random read      |
+| E    | 128 KiB    | 1           | Sequential read  |
+| F    | 128 KiB    | 32          | Sequential read  |
+| G    | 8 KiB      | 32          | Mixed read/write |
+
+For the mixed workload, use a separate disposable test file and explicitly configure the read/write ratio.
+
+Record IOPS, bandwidth, mean completion latency, p95/p99 latency and achieved queue depth.
+
+Verify:
+
+\\[ Bandwidth\approx IOPS\times BlockSize \\]
+
+For mixed block sizes, use the sum of bytes transferred rather than multiplying by one assumed block size.
+
+This storage laboratory was not executed during the lesson.
+
+## **Laboratory 4 — Network throughput measurement**
+
+Use `iperf3` between two authorized test machines.
+
+Server:
+
+```bash
+iperf3 -s
+```
+
+Client:
+
+```bash
+iperf3 -c SERVER_IP -t 30 -P 1
+```
+
+Multiple parallel streams:
+
+```bash
+iperf3 -c SERVER_IP -t 30 -P 4
+```
+
+Reverse direction:
+
+```bash
+iperf3 -c SERVER_IP -t 30 -P 4 -R
+```
+
+### **Experimental objectives**
+
+| Experiment        | Investigate                            |
+| ----------------- | -------------------------------------- |
+| Single stream     | Per-connection throughput              |
+| Multiple streams  | Aggregate transport throughput         |
+| Reverse direction | Directional capacity differences       |
+| Different RTTs    | Window and bandwidth-delay limitations |
+| Longer duration   | Sustained versus initial throughput    |
+
+`iperf3` measures transport-level data transfer rather than banking application goodput.
+
+A 1 Gbit/s network benchmark does not establish the throughput of an API performing authentication, serialization and durable database transactions.
+
+This laboratory was not executed because no dedicated remote test endpoint was available.
+
+## **Laboratory 5 — Open-loop HTTP load testing with k6**
 
 ### **Objective**
 
-Compare theoretical queueing response time with a reproducible stochastic simulation.
+Measure the throughput saturation curve of a local test API using controlled arrival rates.
 
-Unlike the first two experiments, this simulation advances a virtual clock rather than waiting for real-time service completion.
+Create `throughput-test.js`:
 
-```python
+```javascript
 
-import random
-import statistics
+import http from "k6/http";
+import { check } from "k6";
+import { Counter } from "k6/metrics";
 
+const successfulResponses =
+    new Counter("successful_responses");
 
-rng = random.Random(12)
+const targetRate = Number(
+    __ENV.RATE || 100
+);
 
-service_rate = 100
-observations = 110_000
-warmup = 10_000
+const baseUrl =
+    __ENV.BASE_URL || "http://localhost:5000";
 
-for utilization in [0.50, 0.80, 0.95]:
+export const options = {
+    scenarios: {
+        banking_reads: {
+            executor: "constant-arrival-rate",
+            rate: targetRate,
+            timeUnit: "1s",
+            duration: "60s",
+            preAllocatedVUs: 100,
+            maxVUs: 500,
+        },
+    },
 
-    arrival_rate = utilization * service_rate
+    thresholds: {
+        http_req_duration: ["p(99)<300"],
+        http_req_failed: ["rate<0.005"],
+        dropped_iterations: ["count==0"],
+    },
+};
 
-    arrival = 0.0
-    completion = 0.0
+export default function () {
+    const response = http.get(
+        `${baseUrl}/health`,
+        { timeout: "2s" }
+    );
 
-    response_times = []
+    const successful = check(response, {
+        "status is 200": r => r.status === 200,
+    });
 
-    for i in range(observations):
-
-        interarrival = rng.expovariate(
-            arrival_rate
-        )
-
-        service = rng.expovariate(
-            service_rate
-        )
-
-        arrival += interarrival
-
-        start = max(arrival, completion)
-
-        completion = start + service
-
-        if i >= warmup:
-            response_times.append(
-                completion - arrival
-            )
-
-    simulated_ms = (
-        statistics.mean(response_times) * 1000
-    )
-
-    theoretical_ms = (
-        1000 / (service_rate - arrival_rate)
-    )
-
-    print(
-        utilization,
-        simulated_ms,
-        theoretical_ms
-    )
+    if (successful) {
+        successfulResponses.add(1);
+    }
+}
 
 ```
 
-### **Actual simulation results**
-
-| Utilization | Theoretical mean | Simulated mean | Relative difference |
-| ----------- | ---------------- | -------------- | ------------------- |
-| 50%         | 20.000 ms        | 20.142 ms      | +0.71%              |
-| 80%         | 50.000 ms        | 52.105 ms      | +4.21%              |
-| 95%         | 200.000 ms       | 210.710 ms     | +5.35%              |
-
-Theoretical mean
-
-Simulated mean
-
-0 ms60 ms120 ms180 ms240 ms50%80%95%
-
-Each configuration generated 110,000 requests and discarded the first 10,000 observations as warm-up.
-
-The simulation exhibits the expected nonlinear latency growth.
-
-The differences arise from finite stochastic sampling and correlated queue observations. No confidence intervals or independent replication runs were calculated, so these results should not be interpreted as a formal statistical validation.
-
-## **Laboratory 4 — Local HTTP latency decomposition**
-
-This laboratory is provided for local execution.
-
-Start an ASP.NET Core API, then use `curl` to inspect connection and response timings.
+Run separate experiments:
 
 ```bash
-curl -s -o /dev/null \
-  -w 'DNS: %{time_namelookup}\nTCP: %{time_connect}\nTLS: %{time_appconnect}\nTTFB: %{time_starttransfer}\nTotal: %{time_total}\n' \
-  https://localhost:5001/health
+k6 run -e RATE=100 throughput-test.js
+k6 run -e RATE=500 throughput-test.js
+k6 run -e RATE=1000 throughput-test.js
+k6 run -e RATE=2000 throughput-test.js
+k6 run -e RATE=4000 throughput-test.js
 ```
 
-The reported times are generally cumulative from the start of the transfer.
+The `/health` endpoint is a safe starting point for measuring HTTP infrastructure overhead. It is not representative of actual banking database or transfer processing.
 
-For a conventional new HTTPS connection:
+Replace it with a representative synthetic read endpoint for application-capacity testing. Use isolated test accounts and a disposable environment for financial write workloads.
 
-\\[ T\_{TCP}\approx time\_{connect}-time\_{namelookup} \\]
+### **Metrics to collect**
 
-\\[ T\_{TLS}\approx time\_{appconnect}-time\_{connect} \\]
+| Metric                       | Purpose                            |
+| ---------------------------- | ---------------------------------- |
+| Configured arrival rate      | Offered workload                   |
+| Actual started iterations    | Workload delivered by generator    |
+| Dropped iterations           | Load-generator capacity limitation |
+| Completed requests/s         | HTTP throughput                    |
+| Successful responses/s       | HTTP goodput                       |
+| Unique committed transfers/s | Financial goodput                  |
+| p50, p95, p99                | Latency distribution               |
+| Error rate                   | Reliability                        |
+| CPU utilization              | Resource pressure                  |
+| Connection pool waits        | Connection saturation              |
+| Database waits               | Internal bottlenecks               |
+| Log generation rate          | Durability workload                |
 
-\\[ T\_{body}\approx time\_{total}-time\_{starttransfer} \\]
+A dropped iteration is not necessarily a server rejection. It may indicate that the load generator could not start the scheduled operation because sufficient virtual users were unavailable.
 
-Connection reuse, redirects, proxies and protocol differences can change the interpretation.
-
-Do not add the cumulative values directly.
-
-## **Laboratory 5 — .NET runtime latency diagnosis**
-
-Run an ASP.NET Core workload and inspect runtime counters:
-
-```bash
-dotnet-counters ps
-```
-
-```bash
-dotnet-counters monitor \
-  --process-id <PID> \
-  --counters System.Runtime,Microsoft.AspNetCore.Hosting
-```
-
-Investigate correlations between:
-
-| Metric                   | Diagnostic question                         |
-| ------------------------ | ------------------------------------------- |
-| CPU usage                | Is execution CPU-bound?                     |
-| Thread-pool queue length | Are work items waiting for workers?         |
-| Thread count             | Is worker growth occurring?                 |
-| Allocation rate          | Is excessive allocation contributing to GC? |
-| GC pause behavior        | Are pauses correlated with latency spikes?  |
-| Active requests          | Is concurrency increasing?                  |
-| Request duration         | Is the user-facing service degrading?       |
-
-Counter names and availability vary by .NET version.
-
-This laboratory was not executed because the .NET SDK and a running ASP.NET Core service were unavailable.
+This laboratory was not executed during the lesson.
 
 # **18. Software Testing, Regression Testing and Result Analysis**
 
-## **18.1. Latency calculation tests**
+## **18.1. Throughput measurement boundaries**
 
-The mathematical identities used in instrumentation should be tested independently of timing-sensitive benchmarks.
+Before measuring throughput, define the operation's starting and completion events.
 
-Example xUnit tests for the nearest-rank percentile implementation:
+| Measurement                   | Start boundary            | Completion boundary                |
+| ----------------------------- | ------------------------- | ---------------------------------- |
+| HTTP throughput               | Request accepted          | Response terminated                |
+| Database statement throughput | Statement submitted       | Statement completed                |
+| Database commit throughput    | Transaction initiated     | Commit acknowledged                |
+| Financial goodput             | Unique transfer initiated | Required durable financial outcome |
+| Message throughput            | Message published         | Defined broker acknowledgment      |
+| Consumer goodput              | Message received          | Unique business effect committed   |
+| Storage IOPS                  | I/O submitted             | I/O completed                      |
+
+These boundaries determine what the measured throughput actually means.
+
+## **18.2. Open versus closed workload models**
+
+A closed workload maintains a finite population of clients.
+
+ClientSend requestServer processingReceive responseThink time
+
+When the server slows down, clients submit requests less frequently.
+
+An open workload generates arrivals according to an external schedule.
+
+Arrival generatorScheduled requestsServer queueProcessingCompletions
+
+New requests may continue arriving while existing requests remain outstanding.
+
+| Characteristic        | Closed model                | Open model                                 |
+| --------------------- | --------------------------- | ------------------------------------------ |
+| Main control variable | Client population           | Arrival rate                               |
+| Arrival rate          | Depends on response time    | Externally scheduled                       |
+| Overload visibility   | Can be partially hidden     | More explicit                              |
+| Typical use           | Interactive user simulation | Traffic and capacity testing               |
+| Main risk             | Coordinated omission        | Generator saturation and excessive backlog |
+
+We will study these models in greater detail in Lessons 020 and 167.
+
+## **18.3. Throughput measurement interval**
+
+Suppose a counter records:
+
+\\[ C(t_1)=100000 \\]
+
+\\[ C(t_2)=160000 \\]
+
+\\[ t_2-t_1=10\ seconds \\]
+
+Then:
+
+\\[ X=\frac{160000-100000}{10} \\]
+
+\\[ X=6000\ operations/s \\]
+
+For cumulative counters, detect resets, process restarts, rollover and incompatible measurement intervals.
+
+Do not interpret a cumulative count as an instantaneous rate.
+
+## **18.4. Peak versus sustained throughput**
+
+Consider a service with the following one-minute throughput measurements.
+
+4K RPS6K RPS8K RPS10K RPS12345678910
+
+Illustrative workload showing warm-up, a temporary peak and subsequent degradation.
+
+Peak observed throughput:
+
+\\[ X\_{peak}=9000\ RPS \\]
+
+Mean throughput over the ten-minute interval:
+
+\\[ X\_{mean}= \frac{67900}{10} \\]
+
+\\[ X\_{mean}=6790\ RPS \\]
+
+Neither value independently establishes sustainable capacity.
+
+Long-running experiments may expose memory leaks, GC behavior, checkpoint pressure, cache eviction, storage throttling, replication lag and thermal or resource-credit limitations.
+
+## **18.5. Recommended performance testing sequence**
+
+| Test stage      | Purpose                                    |
+| --------------- | ------------------------------------------ |
+| Baseline        | Establish low-load service demand          |
+| Warm-up         | Initialize runtime, caches and connections |
+| Step load       | Identify saturation behavior               |
+| Constant load   | Measure sustained throughput               |
+| Stress test     | Investigate overload and recovery          |
+| Spike test      | Investigate burst tolerance                |
+| Soak test       | Detect long-term degradation               |
+| Failover test   | Measure reduced-capacity operation         |
+| Regression test | Compare architecture or code changes       |
+
+Performance tests should preserve comparable workloads, hardware, runtime settings, dataset distributions and measurement boundaries.
+
+## **18.6. C# capacity regression tests**
+
+Example xUnit tests for the resource estimator from Section 15.
 
 ```csharp
 using Xunit;
 
-public sealed class LatencyTests
+public sealed class CapacityTests
 {
     [Fact]
-    public void Percentile_UsesNearestRank()
+    public void CpuCapacity_IsCalculatedCorrectly()
     {
-        double[] observations =
-            { 10, 20, 30, 40, 50 };
+        var cpu = new ResourceCapacity(
+            "CPU",
+            AvailableUnits: 8,
+            DemandPerOperation: 0.002,
+            TargetUtilization: 0.70
+        );
 
         Assert.Equal(
-            30,
-            LatencyExperiment.Percentile(
-                observations,
-                0.50
-            )
+            4000,
+            cpu.MaximumThroughput,
+            precision: 6
+        );
+
+        Assert.Equal(
+            2800,
+            cpu.PlanningThroughput,
+            precision: 6
         );
     }
 
     [Fact]
-    public void P99_IdentifiesSlowTail()
+    public void ConnectionPool_IsPlanningBottleneck()
     {
-        double[] observations =
-            Enumerable.Repeat(50.0, 95)
-                .Concat(
-                    Enumerable.Repeat(1050.0, 5)
-                )
-                .ToArray();
+        ResourceCapacity[] resources =
+        {
+            new("CPU", 8, 0.002, 0.70),
+            new("Database", 16, 0.006, 0.70),
+            new("Pool", 100, 0.050, 0.80)
+        };
+
+        var result =
+            CapacityEstimator.FindBottleneck(
+                resources
+            );
+
+        Assert.Equal("Pool", result.Name);
 
         Assert.Equal(
-            1050,
-            LatencyExperiment.Percentile(
-                observations,
-                0.99
-            )
+            1600,
+            result.PlanningThroughput,
+            precision: 6
         );
     }
 
     [Fact]
-    public void EmptyObservations_AreRejected()
+    public void InvalidDemand_IsRejected()
     {
+        ResourceCapacity[] resources =
+        {
+            new("CPU", 8, 0, 0.70)
+        };
+
         Assert.Throws<ArgumentException>(
-            () => LatencyExperiment.Percentile(
-                Array.Empty<double>(),
-                0.99
+            () => CapacityEstimator.FindBottleneck(
+                resources
             )
         );
     }
 }
 ```
 
-## **18.2. Property-based testing opportunities**
+These tests validate deterministic calculations rather than asserting unstable wall-clock performance values.
 
-| Property                         | Expected invariant                             |
-| -------------------------------- | ---------------------------------------------- |
-| Queueing identity                | \\(R=W+S\\)                                    |
-| Nonnegative latency              | \\(R\geq0\\)                                   |
-| Serial composition               | \\(T=\sum_iT_i\\)                              |
-| Independent parallel composition | \\(T=\max_iT_i\\)                              |
-| Exclusive duration               | Between zero and parent duration               |
-| Percentile monotonicity          | \\(Q(p_1)\leq Q(p_2)\\) when \\(p_1\leq p_2\\) |
-| Deadline progression             | Remaining budget does not increase             |
-| Critical-path lower bound        | At least the longest individual task           |
-| Critical-path upper bound        | At most the sum of nonnegative task durations  |
+## **18.7. Performance regression acceptance criteria**
 
-## **18.3. Performance regression methodology**
+An illustrative banking release policy could require:
 
-A useful regression comparison should control:
+| Metric                           | Example acceptance criterion     |
+| -------------------------------- | -------------------------------- |
+| Financial goodput                | At least baseline target         |
+| p99 transfer latency             | ≤ 300 ms                         |
+| Technical error rate             | ≤ 0.5%                           |
+| CPU demand per transfer          | No unexplained material increase |
+| Database statements per transfer | No unexpected amplification      |
+| Log bytes per transfer           | No unexplained material increase |
+| Duplicate financial effects      | Zero                             |
+| Journal conservation violations  | Zero                             |
+| Backlog growth                   | No sustained unbounded growth    |
+| Required durability              | Unchanged                        |
 
-| Variable               | Requirement                              |
-| ---------------------- | ---------------------------------------- |
-| Hardware               | Equivalent CPU, memory and storage       |
-| Runtime                | Same version and configuration           |
-| Workload               | Equivalent request mix and arrival model |
-| Dataset                | Equivalent size and distribution         |
-| Warm-up                | Explicit policy                          |
-| Measurement boundary   | Identical                                |
-| Sampling               | Sufficient observations                  |
-| Error handling         | Include failed and timed-out requests    |
-| Load                   | Equivalent concurrency or arrival rate   |
-| Statistical comparison | Quantify variability and uncertainty     |
+These thresholds are examples, not regulatory or universal engineering standards.
 
-Avoid comparing the p99 of a lightly loaded baseline against the p99 of a saturated candidate system and attributing the entire difference to a code change.
+## **18.8. Resource efficiency metrics**
 
-## **18.4. Coordinated omission — introductory concept**
+Throughput alone can hide inefficient implementation changes.
 
-Suppose a load generator sends one request and waits for completion before sending the next.
+Useful normalized measurements include:
 
-When the server stalls for one second, the generator also stops submitting new requests.
+\\[ CPUPerTransfer= \frac{CPUSeconds}{CommittedTransfers} \\]
 
-The resulting measurements may omit requests that would have arrived during that stall under a real open workload.
+\\[ LogBytesPerTransfer= \frac{GeneratedLogBytes}{CommittedTransfers} \\]
 
-This can underestimate latency experienced by production users.
+\\[ QueriesPerTransfer= \frac{ExecutedStatements}{CommittedTransfers} \\]
 
-We will study coordinated omission formally in Lesson 020.
+\\[ IOPerTransfer= \frac{PhysicalIOOperations}{CommittedTransfers} \\]
 
-## **18.5. Actual execution evidence**
+\\[ CostPerTransfer= \frac{InfrastructureCost}{CommittedTransfers} \\]
 
-| Experiment or implementation                 | Verification status               |
-| -------------------------------------------- | --------------------------------- |
-| Python serial asynchronous workload          | Executed, 7 repetitions           |
-| Python parallel asynchronous workload        | Executed, 7 repetitions           |
-| Two-worker bounded pool                      | Executed, 16 requests             |
-| Eight-worker bounded pool                    | Executed, 16 requests             |
-| M/M/1 simulation at 50% utilization          | Executed                          |
-| M/M/1 simulation at 80% utilization          | Executed                          |
-| M/M/1 simulation at 95% utilization          | Executed                          |
-| Total simulated queue arrivals               | 330,000                           |
-| Retained simulation observations             | 300,000                           |
-| C# latency laboratory                        | Source provided, not compiled     |
-| C# deadline implementation                   | Source provided, not compiled     |
-| ASP.NET Core instrumentation                 | Not executed                      |
-| Python critical-path implementation          | Provided, not separately executed |
-| Python interval-union implementation         | Provided, not separately executed |
-| xUnit tests                                  | Not executed                      |
-| SQL Server, PostgreSQL and MySQL diagnostics | Provided, not executed            |
-| Banking transfer latency case study          | Illustrative mathematical model   |
+These metrics connect performance engineering to architectural efficiency and FinOps.
 
-The execution environment did not contain the .NET SDK. No real database, network replication or production banking workload was benchmarked.
+## **18.9. Actual execution evidence**
 
-# **19. Best Practices, Anti-patterns and Performance Diagnosis Methodology**
+| Experiment or implementation              | Verification status               |
+| ----------------------------------------- | --------------------------------- |
+| Python asynchronous throughput experiment | Executed                          |
+| Worker configurations                     | 1, 4, 16, 32                      |
+| Repetitions                               | 3 per configuration               |
+| Total simulated asynchronous operations   | 2,880                             |
+| SQLite batching experiment                | Executed                          |
+| Batch configurations                      | 1, 10, 100                        |
+| SQLite experiment runs                    | 9                                 |
+| Logical transfer pairs inserted           | 90,000                            |
+| Journal rows inserted                     | 180,000                           |
+| Row-count assertions                      | Passed in all nine runs           |
+| Aggregate journal conservation assertions | Passed in all nine runs           |
+| C# throughput implementation              | Provided, not compiled            |
+| C# resource estimator                     | Provided, not compiled            |
+| C# xUnit tests                            | Not executed                      |
+| Python mixed-workload estimator           | Provided, not separately executed |
+| SQL diagnostic queries                    | Provided, not executed            |
+| `fio` storage benchmark                   | Not executed                      |
+| `iperf3` network benchmark                | Not executed                      |
+| k6 HTTP load test                         | Not executed                      |
+| Enterprise banking capacity model         | Illustrative calculations         |
 
-## **19.1. Systematic latency optimization process**
+The available execution environment did not provide a .NET SDK or deployed banking infrastructure. The measured Python and SQLite experiments establish specific synthetic behaviors, not production banking capacity.
 
-\#chatgpt-mermaid-\_r_cob\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_cob\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cob\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_cob\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_cob\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_cob\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_cob\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_cob\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_cob\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_cob\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cob\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cob\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:16px;}#chatgpt-mermaid-\_r_cob\_ p{margin:0;}#chatgpt-mermaid-\_r_cob\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_cob\_ .label text,#chatgpt-mermaid-\_r_cob\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ .node rect,#chatgpt-mermaid-\_r_cob\_ .node circle,#chatgpt-mermaid-\_r_cob\_ .node ellipse,#chatgpt-mermaid-\_r_cob\_ .node polygon,#chatgpt-mermaid-\_r_cob\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .rough-node .label text,#chatgpt-mermaid-\_r_cob\_ .node .label text,#chatgpt-mermaid-\_r_cob\_ .image-shape .label,#chatgpt-mermaid-\_r_cob\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_cob\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .rough-node .label,#chatgpt-mermaid-\_r_cob\_ .node .label,#chatgpt-mermaid-\_r_cob\_ .image-shape .label,#chatgpt-mermaid-\_r_cob\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_cob\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_cob\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cob\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cob\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_cob\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cob\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cob\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cob\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_cob\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_cob\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_cob\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_cob\_ .icon-shape,#chatgpt-mermaid-\_r_cob\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_cob\_ .icon-shape p,#chatgpt-mermaid-\_r_cob\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_cob\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_cob\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_cob\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_cob\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_cob\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_cob\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_cob\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_cob\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_cob\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cob\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_cob\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_cob\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cob\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_cob\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_cob\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_cob\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .node rect,#chatgpt-mermaid-\_r_cob\_ .node circle,#chatgpt-mermaid-\_r_cob\_ .node ellipse,#chatgpt-mermaid-\_r_cob\_ .node polygon,#chatgpt-mermaid-\_r_cob\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_cob\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_cob\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2px,2px;}#chatgpt-mermaid-\_r_cob\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_cob\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_cob\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,Segoe UI,Helvetica,Apple Color Emoji,Arial,sans-serif,Segoe UI Emoji,Segoe UI Symbol;}Define user-visible latencySLOEstablish measurementboundariesCollect latency distributionsIdentify slow workloadclassesAnalyze representativetracesSeparate processing fromwaitingIdentify critical path andbottlenecksForm testable optimizationhypothesisPerform controlledexperimentVerify correctness andreliabilityTarget achieved?Deploy and monitorregressionsNoYes
+# **19. Best Practices, Anti-patterns and Engineering Methodology**
 
-Optimization should be evidence-driven.
+## **19.1. Complete throughput engineering methodology**
 
-A trace can identify where a request spent time, while resource metrics and profiling help explain why that time was consumed.
+Define useful businessoperationDefine throughput andlatency requirementsModel workload classes andtraffic mixEstimate resource demandper operationCalculate resource capacityboundsIdentify theoreticalbottleneckInstrument application andinfrastructureRun controlled loadexperimentsMeasure saturation andgoodputCompare theoretical andmeasured behaviorInvestigate discrepancy andcontentionOptimize limiting resourceVerify correctness anddurabilityRepeat capacitymeasurementEstablish sustainableoperating capacity
 
-## **19.2. Common engineering anti-patterns**
+The methodology is iterative.
 
-| Anti-pattern                               | Consequence                                |
-| ------------------------------------------ | ------------------------------------------ |
-| Optimizing only average latency            | Tail-latency problems remain hidden        |
-| Adding nested span durations               | Double-counted response time               |
-| Adding component p99 values                | Invalid statistical inference              |
-| Treating elapsed time as CPU time          | Incorrect bottleneck diagnosis             |
-| Increasing thread count without evidence   | Scheduling and contention overhead         |
-| Increasing connection pool size blindly    | Database overload                          |
-| Creating a new HTTP connection per request | Repeated connection establishment          |
-| Treating async/await as faster I/O         | Incorrect optimization expectations        |
-| Parallelizing dependent operations         | Race conditions and incorrect results      |
-| Using unlimited retries                    | Retry storms                               |
-| Giving each service a full request timeout | End-to-end deadline violations             |
-| Returning success before durable commit    | Financial correctness violations           |
-| Excluding timeouts from latency reports    | Misleading performance statistics          |
-| Logging every sensitive request field      | Security and performance problems          |
-| Ignoring cold-start latency                | Incomplete customer experience measurement |
+Optimizing one bottleneck frequently exposes another.
+
+## **19.2. Common throughput engineering anti-patterns**
+
+| Anti-pattern                                        | Consequence                                    |
+| --------------------------------------------------- | ---------------------------------------------- |
+| Reporting only HTTP RPS                             | Business failures and duplicates remain hidden |
+| Treating QPS as financial TPS                       | Incorrect capacity estimates                   |
+| Confusing MB/s with Mbit/s                          | Eightfold bandwidth calculation error          |
+| Ignoring KiB versus KB                              | Inconsistent storage estimates                 |
+| Treating maximum IOPS as maximum bandwidth          | Incorrect storage sizing                       |
+| Ignoring block size                                 | Invalid IOPS comparisons                       |
+| Assuming constant latency at increasing queue depth | Overestimated storage capacity                 |
+| Increasing thread count indefinitely                | Scheduling and contention overhead             |
+| Increasing connection pools blindly                 | Database overload                              |
+| Maximizing CPU utilization                          | Insufficient latency headroom                  |
+| Treating async I/O as CPU parallelism               | Incorrect scalability expectations             |
+| Counting duplicate receipts as new transfers        | Incorrect financial reporting                  |
+| Using unlimited retries                             | Throughput collapse                            |
+| Using queues as unlimited buffers                   | Backlog and memory growth                      |
+| Benchmarking only cached reads                      | Underestimated write workload cost             |
+| Comparing in-memory and durable databases directly  | Invalid performance conclusions                |
+| Measuring only peak throughput                      | Hidden sustained-load failures                 |
+| Ignoring replication throughput                     | Replica lag and commit pressure                |
+| Ignoring workload mixtures                          | Incorrect bottleneck identification            |
+| Weakening durability to improve TPS                 | Business correctness violations                |
 
 ## **19.3. Architecture review checklist**
 
-**Latency architecture review**
+**Throughput and capacity architecture review**
 
-0/18
+0/22
 
-User-visible completion boundary is explicitly defined.
+Business goodput has an explicit completion definition.
 
-Latency SLO includes workload and measurement window.
+RPS, QPS, TPS, IOPS and event rates have distinct measurement boundaries.
 
-p50, p95 and p99 are recorded alongside error rates.
+Offered, admitted, completed and rejected work are measured.
 
-Elapsed durations use monotonic clocks.
+Retries and duplicate operations are measured separately.
 
-CPU time is separated from elapsed time.
+Peak and sustained workloads are defined.
 
-Queueing and service durations are instrumented separately.
+Workload classes and proportions are documented.
 
-Connection acquisition is measured separately from query execution.
+CPU demand is expressed per completed operation.
 
-Database lock and commit waits are investigated.
+Connection occupancy is modeled independently of query execution.
 
-DNS and connection setup are included where applicable.
+Storage IOPS and bandwidth are modeled jointly.
 
-Cold and warm requests are distinguished.
+Read/write mixture and block sizes are documented.
 
-Overlapping trace spans are not double-counted.
+Transaction-log generation and durable flush limits are modeled.
 
-Critical paths and dependency ordering are identified.
+Replication traffic and acknowledgment behavior are considered.
 
-Fan-out and tail-latency amplification are evaluated.
+Message publication and subscription fan-out are modeled.
 
-Latency budgets and deadlines are propagated.
+All resource capacities are normalized to the same workload.
 
-Retries are bounded and deadline-aware.
+Bottleneck and utilization laws are applied consistently.
 
-Unknown transaction outcomes are recoverable.
+Capacity headroom includes failure scenarios.
 
-Financial correctness and durability remain unchanged.
+Throughput is measured alongside p99 latency and errors.
 
-Performance improvements are verified under representative load.
+Load-generator limitations and dropped iterations are monitored.
 
-&#x20;Copy review checklist
+Backpressure, bounded queues and admission control are implemented.
 
-This is an engineering review checklist, not a knowledge assessment.
+Financial correctness and durability survive optimization.
+
+Sustainable throughput is verified under representative load.
+
+Theoretical calculations are distinguished from measured evidence.
+
+&#x20;Copy architecture checklist
+
+This is a reusable architecture review checklist, not a knowledge assessment.
+
+## **19.4. Senior engineering decision framework**
+
+When a system cannot sustain its target throughput, the first question should not be which server to upgrade.
+
+The investigation should establish:
+
+| Engineering question                       | Required evidence                            |
+| ------------------------------------------ | -------------------------------------------- |
+| Is offered load increasing?                | Arrival-rate measurements                    |
+| Is useful throughput increasing?           | Unique business completions                  |
+| Is resource demand increasing?             | CPU, I/O and bytes per operation             |
+| Which resource is saturated?               | Utilization and queueing metrics             |
+| Is workload composition changing?          | Per-operation traffic distribution           |
+| Is contention increasing?                  | Lock waits, scheduler waits, pool waits      |
+| Is work being amplified?                   | Retries, duplicates, downstream visits       |
+| Is durability limiting commits?            | Log flush and replica acknowledgment metrics |
+| Is the load generator limiting throughput? | Dropped iterations and generator utilization |
+| Can the bottleneck be reduced safely?      | Controlled optimization experiments          |
+
+This is the distinction between infrastructure scaling and performance engineering.
+
+Infrastructure scaling adds capacity. Performance engineering also reduces the amount of capacity required to perform useful work.
 
 # **20. Summary, Further Reading and Next Lesson**
 
 ## **20.1. Master mathematical formula reference**
 
-| Concept                              | Formula                                    |
-| ------------------------------------ | ------------------------------------------ |
-| Response time                        | \\(R=W_q+S\\)                              |
-| Waiting time                         | \\(W_i=b_i-a_i\\)                          |
-| Service time                         | \\(S_i=c_i-b_i\\)                          |
-| FIFO service start                   | \\(b_i=\max(a_i,c\_{i-1})\\)               |
-| Serial execution                     | \\(\sum_iT_i\\)                            |
-| Independent parallel execution       | \\(\max_iT_i\\)                            |
-| Critical-path recurrence             | \\(F(v)=d(v)+\max F(Pred(v))\\)            |
-| Propagation delay                    | \\(d/v\\)                                  |
-| Transmission delay                   | \\(L/B\\)                                  |
-| Mean latency                         | \\(\sum_ix_i/n\\)                          |
-| Nearest-rank percentile              | \\(x\_{(\lceil pn\rceil)}\\)               |
-| Cache-weighted mean latency          | \\(hT_h+(1-h)T_m\\)                        |
-| Utilization                          | \\(\rho=\lambda/\mu\\)                     |
-| M/M/1 mean response                  | \\(1/(\mu-\lambda)\\)                      |
-| M/M/1 mean waiting                   | \\(\rho E[S]/(1-\rho)\\)                   |
-| M/G/1 mean waiting                   | \\(\lambda E[S^2]/[2(1-\rho)]\\)           |
-| Little's Law                         | \\(L=\lambda W\\)                          |
-| Amdahl's Law                         | \\(1/[(1-f)+f/k]\\)                        |
-| Independent fan-out tail probability | \\(1-F(t)^n\\)                             |
-| Remaining deadline                   | \\(\max(0,D-now)\\)                        |
-| Exclusive span duration              | Parent duration minus child-interval union |
-| Latency amplification                | \\(T\_{new}/T\_{baseline}\\)               |
+### **Operational performance laws**
+
+| Concept                       | Formula                           |
+| ----------------------------- | --------------------------------- |
+| Throughput                    | \\(X=C/T\\)                       |
+| Arrival rate                  | \\(\lambda=A/T\\)                 |
+| Utilization law               | \\(U=XS\\)                        |
+| Forced-flow law               | \\(X_k=V_kX\\)                    |
+| Service demand                | \\(D_k=V_kS_k\\)                  |
+| Multi-unit utilization        | \\(U_k=XD_k/m_k\\)                |
+| Bottleneck law                | \\(X\_{max}\leq\min_k(m_k/D_k)\\) |
+| Little's Law                  | \\(L=XR\\)                        |
+| Interactive response-time law | \\(N=X(R+Z)\\)                    |
+| Mixed-workload utilization    | \\(U_k=\sum_cX_cD\_{kc}/m_k\\)    |
+
+### **Network and storage**
+
+| Concept                   | Formula                            |
+| ------------------------- | ---------------------------------- |
+| Payload efficiency        | Useful bytes / transmitted bytes   |
+| Network goodput           | \\(B\_{wire}\eta\\)                |
+| Bandwidth-delay product   | \\(BDP=B\times RTT\\)              |
+| Window throughput bound   | \\(Window/RTT\\)                   |
+| Storage bandwidth         | \\(IOPS\times BlockSize\\)         |
+| I/O queue depth           | \\(QD=IOPS\times T\_{IO}\\)        |
+| Joint storage limit       | \\(\min(IOPS\_{max},B\_{max}/b)\\) |
+| Physical cache-miss reads | \\(LogicalReads(1-h)\\)            |
+
+### **Database and application throughput**
+
+| Concept                    | Formula                                    |
+| -------------------------- | ------------------------------------------ |
+| Connection pool bound      | \\(P/H\\)                                  |
+| Transaction-log generation | \\(TPS\times LogBytesPerTxn\\)             |
+| Serialized flush capacity  | \\(1/T\_{flush}\\)                         |
+| Group commit capacity      | \\(g/T\_{flush}\\)                         |
+| Combined log capacity      | \\(\min(B\_{log}/L\_{txn},g/T\_{flush})\\) |
+| Pipeline completion time   | \\(\sum S_i+(n-1)\max S_i\\)               |
+| Batch throughput           | \\(b/(T\_{fixed}+bT\_{incremental})\\)     |
+| Average batch-fill wait    | \\((b-1)/(2\lambda)\\)                     |
+
+### **Goodput and overload**
+
+| Concept                      | Formula                              |
+| ---------------------------- | ------------------------------------ |
+| Downstream amplification     | \\(X_k/X\_{business}\\)              |
+| Expected retry attempts      | \\(\sum\_{k=0}^{r}p^k\\)             |
+| Eventual success probability | \\(1-p^{r+1}\\)                      |
+| Attempt efficiency           | Unique successes / total attempts    |
+| Backlog growth               | \\(\lambda-\mu\\)                    |
+| Backlog drain time           | \\(Q/(\mu-\lambda)\\)                |
+| Scaling efficiency           | \\(C(N)/N\\)                         |
+| Universal Scalability Law    | \\(N/[1+\alpha(N-1)+\beta N(N-1)]\\) |
+
+Every formula has assumptions. Applying a correct formula to incompatible measurement boundaries can still produce an incorrect engineering conclusion.
 
 ## **20.2. Fundamental engineering distinctions**
 
-| Concept A          | Concept B                        |
-| ------------------ | -------------------------------- |
-| Latency            | Throughput                       |
-| Response time      | Service time                     |
-| Service time       | CPU time                         |
-| Queueing delay     | Execution duration               |
-| Propagation delay  | Transmission delay               |
-| TTFB               | Full response completion         |
-| Serial execution   | Parallel execution               |
-| Async programming  | Asynchronous business processing |
-| Timeout            | Deadline                         |
-| Request acceptance | Financial completion             |
-| Inclusive duration | Exclusive duration               |
-| Average latency    | Tail latency                     |
-| Cold execution     | Warm execution                   |
-| Cache hit          | Cache miss                       |
-| High utilization   | Resource saturation              |
-| Client timeout     | Transaction rollback             |
-| Theoretical model  | Actual measurement               |
+| Concept A               | Concept B                         |
+| ----------------------- | --------------------------------- |
+| Throughput              | Goodput                           |
+| Bandwidth               | Achieved data-transfer rate       |
+| Arrival rate            | Completion rate                   |
+| Offered load            | Admitted load                     |
+| RPS                     | QPS                               |
+| Database TPS            | Financial TPS                     |
+| Logical I/O             | Physical I/O                      |
+| IOPS                    | Storage bandwidth                 |
+| CPU time                | Connection occupancy              |
+| Concurrency             | Throughput                        |
+| Peak throughput         | Sustainable capacity              |
+| Batching                | Group commit                      |
+| Parallelism             | Pipelining                        |
+| Transport goodput       | Business goodput                  |
+| Retry attempt           | Unique operation                  |
+| Resource utilization    | Resource saturation               |
+| Theoretical capacity    | Measured capacity                 |
+| Successful API response | Newly committed financial outcome |
 
-## **20.3. Recommended books**
+## **20.3. Banking case study — final capacity summary**
 
-| Book                                                | Relevant topics                                       |
-| --------------------------------------------------- | ----------------------------------------------------- |
-| Systems Performance                                 | Latency analysis, CPU scheduling, resource contention |
-| Performance Modeling and Design of Computer Systems | Response-time distributions and queueing theory       |
-| High Performance Browser Networking                 | Network latency, TCP, TLS and HTTP                    |
-| Designing Data-Intensive Applications               | Replication, transactions and distributed data        |
-| Site Reliability Engineering                        | Latency SLOs, monitoring and overload                 |
-| Release It!                                         | Timeouts, stability and cascading failures            |
-| Operating Systems: Three Easy Pieces                | Scheduling, concurrency and I/O                       |
+| Capacity dimension                      | Modeled peak requirement |
+| --------------------------------------- | ------------------------ |
+| API throughput                          | 2,546 RPS                |
+| Financial transfer goodput              | 232 TPS                  |
+| SQL statement throughput                | 4,916 QPS                |
+| Journal insert throughput               | 464 rows/s               |
+| Application CPU demand                  | 4.502 cores              |
+| Database CPU demand                     | 4.812 cores              |
+| Mean occupied connections               | 23.03                    |
+| Physical data IOPS                      | 3,758                    |
+| Data storage bandwidth                  | 30.79 MB/s               |
+| Transaction-log generation              | 2.85 MB/s                |
+| Replication wire traffic                | 50.68 Mbit/s             |
+| API ingress wire traffic                | 17.09 Mbit/s             |
+| API egress wire traffic                 | 114.18 Mbit/s            |
+| Published business events               | 696 events/s             |
+| Consumer deliveries, four subscriptions | 2,784/s                  |
+| Modeled bottleneck                      | Database CPU             |
+| Theoretical fixed-mix API bound         | Approximately 4,233 RPS  |
+| Headroom-adjusted planning rate         | Approximately 2,963 RPS  |
 
-## **20.4. Research papers and technical references**
+The baseline model excludes retry overhead. The theoretical and planning capacity figures are conditional on the assumed workload and modeled resources.
 
-| Reference                                                                                                                                                                                | Relevant topic                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/?utm_source=chatgpt.com)                                                                                              | Tail latency and large-scale fan-out   |
-| [Dapper, a Large-Scale Distributed Systems Tracing Infrastructure](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/?utm_source=chatgpt.com) | Distributed tracing architecture       |
-| [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293?utm_source=chatgpt.com)                                                                                                                | TCP                                    |
-| [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446?utm_source=chatgpt.com)                                                                                                                | TLS 1.3                                |
-| [RFC 9000](https://www.rfc-editor.org/rfc/rfc9000?utm_source=chatgpt.com)                                                                                                                | QUIC                                   |
-| [W3C Trace Context](https://www.w3.org/TR/trace-context/?utm_source=chatgpt.com)                                                                                                         | Distributed context propagation        |
-| [OpenTelemetry specifications](https://opentelemetry.io/docs/specs/?utm_source=chatgpt.com)                                                                                              | Traces and metrics                     |
-| [.NET distributed tracing](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/distributed-tracing?utm_source=chatgpt.com)                                                         | Activity and ActivitySource            |
-| [Python asyncio](https://docs.python.org/3/library/asyncio.html?utm_source=chatgpt.com)                                                                                                  | Asynchronous execution                 |
-| [Python time](https://docs.python.org/3/library/time.html?utm_source=chatgpt.com)                                                                                                        | Timing APIs                            |
-| [Google SRE books](https://sre.google/books/?utm_source=chatgpt.com)                                                                                                                     | Production performance and reliability |
-| [Brendan Gregg — Performance Engineering](https://www.brendangregg.com/?utm_source=chatgpt.com)                                                                                          | Performance diagnosis methodology      |
+They are not verified sustainable production throughput.
 
-These are foundational references for further study. Their latest revisions were not independently checked during this lesson.
+## **20.4. Recommended books**
 
-## **20.5. Lesson completion and limitations**
+These references complement our master roadmap's performance engineering and distributed systems reading track.
 
-The principal engineering conclusions are:
+| Book                                                 | Author                                           | Relevant topics                                    |
+| ---------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------- |
+| Performance Modeling and Design of Computer Systems  | Mor Harchol-Balter                               | Throughput, queueing and capacity models           |
+| Systems Performance                                  | Brendan Gregg                                    | Resource utilization, saturation and diagnostics   |
+| Analyzing Computer System Performance with Perl::PDQ | Neil J. Gunther                                  | Operational analysis and scalability modeling      |
+| Guerrilla Capacity Planning                          | Neil J. Gunther                                  | Universal Scalability Law and capacity planning    |
+| Designing Data-Intensive Applications                | Martin Kleppmann and later-edition collaborators | Storage, replication and distributed data          |
+| Database Internals                                   | Alex Petrov                                      | Storage engines, logging and database architecture |
+| High Performance Browser Networking                  | Ilya Grigorik                                    | Bandwidth, transport and network performance       |
+| Site Reliability Engineering                         | Google SRE authors                               | Overload, capacity and production reliability      |
 
-- Response time includes both service and waiting.
-- Resource saturation can produce nonlinear latency growth even when service time remains constant.
-- Asynchronous execution can reduce resource occupancy without reducing downstream service duration.
-- Parallel execution improves latency only when dependency ordering and resource availability permit it.
-- Critical-path analysis identifies which optimizations can reduce end-to-end completion time.
-- Tail latency becomes increasingly important as distributed fan-out grows.
-- Banking latency optimization must preserve transaction correctness, security and required durability.
+## **20.5. Research papers and technical references**
 
-Three Python experiments were executed successfully: asynchronous serial/parallel timing, bounded worker-pool timing and stochastic queue simulation.
+| Reference                                                                                                                                                                                        | Relevant topic                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Denning and Buzen — *The Operational Analysis of Queueing Network Models*                                                                                                                        | Operational performance laws              |
+| Neil J. Gunther — Universal Scalability Law                                                                                                                                                      | Contention and coordination modeling      |
+| John D. C. Little — *A Proof for the Queuing Formula: L = λW*                                                                                                                                    | Little's Law                              |
+| [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/?utm_source=chatgpt.com)                                                                                                      | Large-scale performance and tail latency  |
+| [Brendan Gregg — USE Method](https://www.brendangregg.com/usemethod.html?utm_source=chatgpt.com)                                                                                                 | Utilization, saturation and errors        |
+| [PostgreSQL monitoring statistics](https://www.postgresql.org/docs/current/monitoring-stats.html?utm_source=chatgpt.com)                                                                         | Database throughput instrumentation       |
+| [SQL Server performance counters](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-os-performance-counters-transact-sql?utm_source=chatgpt.com) | SQL Server operational metrics            |
+| [MySQL Reference Manual](https://dev.mysql.com/doc/?utm_source=chatgpt.com)                                                                                                                      | Transaction and storage metrics           |
+| [fio documentation](https://fio.readthedocs.io/en/latest/fio_doc.html?utm_source=chatgpt.com)                                                                                                    | Storage workload testing                  |
+| [iperf3 documentation](https://software.es.net/iperf/?utm_source=chatgpt.com)                                                                                                                    | Network throughput measurement            |
+| [Grafana k6 documentation](https://grafana.com/docs/k6/latest/?utm_source=chatgpt.com)                                                                                                           | Open and closed workload testing          |
+| [Prometheus documentation](https://prometheus.io/docs/?utm_source=chatgpt.com)                                                                                                                   | Counter-rate and throughput analysis      |
+| [.NET metrics documentation](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/metrics?utm_source=chatgpt.com)                                                                           | Application instrumentation               |
+| [Google SRE books](https://sre.google/books/?utm_source=chatgpt.com)                                                                                                                             | Capacity planning and overload protection |
 
-The C# implementations, SQL diagnostic queries and additional laboratories remain unexecuted. The banking workload, 300 ms SLO, component durations and architecture choices were selected as illustrative teaching assumptions rather than measured production facts.
+These are further-reading references. Their latest revisions and version-specific counter availability were not independently checked during this lesson.
 
-## **20.6. Roadmap progress**
+## **20.6. Lesson completion and principal conclusions**
+
+The most important engineering conclusions from Lesson 013 are:
+
+- Throughput measures completed work; goodput measures useful completed work.
+- Infrastructure throughput must be translated into business throughput using workload amplification and service-demand models.
+- The bottleneck law establishes resource-based upper bounds on system capacity.
+- Increasing concurrency improves throughput only while useful resource capacity remains available.
+- Storage performance is jointly constrained by IOPS, bandwidth, block size and latency.
+- Database commit throughput depends on more than transaction-log bandwidth.
+- Batching and group commit improve throughput by amortizing overhead, but have different transaction semantics.
+- Retries, duplicates and contention can consume substantial capacity without increasing financial goodput.
+- Sustainable capacity must satisfy latency, correctness, durability, reliability and operational requirements.
+
+**Implementation and verification limitations:** two synthetic Python experiments were actually executed, covering 2,880 asynchronous operations and 90,000 logical journal transfer pairs. The C# code, infrastructure benchmarks and database diagnostic queries remain unexecuted. The banking workload mixture, hardware capacities, service demands, utilization targets and replication configuration were selected as educational assumptions.
+
+## **20.7. Master roadmap progress**
 
 Phase 02 — Performance, Mathematics and Measurement Fundamentals
 
-# **2 / 10 lessons**
+# **3 / 10 lessons**
+
+**30%**
 
 011 — Time, Units, Data Sizes and Engineering Calculations
 
@@ -3143,32 +4179,30 @@ Phase 02 — Performance, Mathematics and Measurement Fundamentals
 
 Overall master roadmap progress
 
-**12 / 330 lessons**
+**13 / 330 lessons**
 
-3.64% completed by lesson delivery.
+3.94% completed by lesson delivery.
 
-## **20.7. Next lesson**
+## **20.8. Next lesson**
 
-**Lesson 013 — Throughput, Goodput, Bandwidth, RPS, QPS, TPS and IOPS**
+**Lesson 014 — Concurrency, Parallelism and In-Flight Requests**
 
-Lesson 012 focused on the time required to complete individual operations.
+We have now established three fundamental dimensions of performance engineering:
 
-Lesson 013 will investigate how much useful work a system can complete per unit of time, how resource capacity limits throughput, and why increasing concurrency can initially improve throughput before producing saturation and performance degradation.
+Lesson 012 investigated latency. Lesson 013 investigated throughput. Lesson 014 will investigate concurrency and parallelism, connecting these three dimensions into a practical model of resource occupancy, asynchronous execution and system capacity.
 
-We will connect latency, bandwidth, CPU demand, storage IOPS, database transactions and useful business throughput into a unified quantitative engineering model.
+## **20.9. Prompt for Lesson 014**
 
-## **20.8. Prompt for Lesson 013**
-
-Start Lesson 013 — Throughput, Goodput, Bandwidth, RPS, QPS, TPS and IOPS.\
+Start Lesson 014 — Concurrency, Parallelism and In-Flight Requests.\
 \
 Continue Phase 02 — Performance, Mathematics and Measurement Fundamentals of our System Design Engineering Master Roadmap and follow our established 20-section learning standard.\
 \
-Teach me in full technical detail, including throughput, goodput, bandwidth, arrival rate, completion rate, offered load, admitted load, successful business throughput, requests per second (RPS), queries per second (QPS), transactions per second (TPS), messages per second, events per second, input/output operations per second (IOPS), read and write throughput, sequential versus random I/O, block sizes, I/O queue depth, network line rate, protocol overhead, retransmissions, payload efficiency, throughput versus latency, throughput versus concurrency, service demand, service capacity, resource utilization, operational analysis, bottleneck law, forced-flow law, utilization law, interactive response-time law, introductory Little's Law, maximum sustainable throughput, peak versus sustained throughput, throughput saturation curves, throughput collapse, batching, pipelining, parallel processing, connection pool capacity, CPU-bound versus I/O-bound workloads, database transaction throughput, WAL and transaction-log throughput, group commit, storage bandwidth limits, network bandwidth limits, workload mixtures, throughput amplification, retries, duplicate requests, useful work versus wasted work, load testing and throughput measurement methodology.\
+Teach me in full technical detail, including concurrency, parallelism, multitasking, simultaneous versus interleaved execution, processes, threads, tasks, coroutines, asynchronous execution, synchronous execution, blocking and nonblocking operations, CPU-bound versus I/O-bound workloads, hardware parallelism, logical concurrency, request concurrency, active users, concurrent users, in-flight requests, outstanding operations, worker pools, thread pools, connection pools, semaphore-based concurrency control, bounded and unbounded concurrency, fan-out and fan-in, task scheduling, work queues, resource occupancy, Little's Law, interactive response-time law, concurrency versus latency, concurrency versus throughput, concurrency versus utilization, optimal concurrency, concurrency limits, saturation curves, Amdahl's Law, Gustafson's Law, introductory Universal Scalability Law, synchronization overhead, contention, race conditions, thread safety, lock granularity, context switching, cache coherence, false sharing, oversubscription, thread-pool starvation, asynchronous I/O, backpressure, admission control, load shedding, structured concurrency, cancellation, deadlines and concurrency measurement methodology.\
 \
-Include detailed mathematical derivations, internal architecture diagrams, interactive throughput and bottleneck calculators, standalone C#/.NET and Python implementations, controlled throughput and concurrency experiments, enterprise banking scenarios and practical laboratories.\
+Include detailed mathematical derivations, internal architecture diagrams, execution timelines, interactive concurrency and parallelism calculators, standalone C#/.NET and Python implementations, controlled CPU-bound and I/O-bound concurrency experiments, enterprise banking scenarios and practical laboratories.\
 \
-Include a complete banking throughput and capacity case study covering API RPS, database QPS, committed transfer TPS, double-entry journal writes, transaction-log bandwidth, storage IOPS, CPU capacity, connection pool limits, replication traffic, message throughput, retry amplification and sustainable business goodput. Compare theoretical maximum capacity with measured synthetic workload results. Distinguish actual execution results from theoretical models and illustrative assumptions.\
+Include a complete banking concurrency and capacity case study covering active users, API in-flight requests, application worker concurrency, database connection occupancy, transaction concurrency, account-level contention, asynchronous dependency calls, message consumers, bounded queues, resource saturation and overload protection. Compare sequential execution, bounded concurrency, asynchronous I/O and CPU parallelism. Distinguish actual execution results from theoretical models and illustrative assumptions.\
 \
 No introductory metadata card, cumulative engineering project, ZIP files or knowledge assessment.
 
-&#x20;Copy promptStart Lesson 013&#x20;
+&#x20;Copy promptStart Lesson 014&#x20;
