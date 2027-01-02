@@ -1,2646 +1,2686 @@
-# **Lesson 16 — Spark Memory Management, Caching, Persistence & Serialization**
+# **Lesson 17 — Spark SQL Architecture, Catalyst Optimizer & Query Planning**
 
-**Phase 03 — Spark Architecture and Execution**
+Spark SQL is not simply a SQL interface built on top of distributed computing. It is a query compilation, optimization and execution subsystem that transforms declarative expressions into distributed physical operations.
 
-In Lessons 13–15, we established how Spark distributes computations, constructs execution stages, schedules tasks, partitions data and transfers intermediate results through shuffle operations.
+In Lessons 13–16, we studied how Spark executes distributed tasks, schedules stages, exchanges partitioned data, allocates memory and spills intermediate results.
 
-We now investigate the resource-management subsystem that makes those operations possible: **Spark memory management**.
+In this lesson, we study the subsystem that determines **what operations Spark should execute in the first place, in what order, and using which physical algorithms.**
 
-Understanding memory management is essential for diagnosing slow Spark applications, excessive garbage collection, disk spilling, executor failures, inefficient caching, shuffle bottlenecks and out-of-memory errors.
-
-This lesson follows our established 12-section learning standard, retaining our enterprise banking context and exact financial reconciliation requirements.
-
-# **1. Learning objectives, prerequisites and certification relevance**
+# **1. Learning objectives and prerequisites**
 
 ## **1.1 Learning objectives**
 
-By the end of this lesson, you should understand the relationships between the following engineering layers.
+By the end of this lesson, you should understand the complete journey from a SQL statement or DataFrame expression to distributed execution.
 
-**Application layer**
-
-DataFrames, SQL, RDDs, cache and persist
-
-**Physical execution layer**
-
-Hash aggregation, sorting, joins and shuffle
-
-**Memory management layer**
-
-UnifiedMemoryManager, TaskMemoryManager and MemoryConsumer
-
-**Data representation layer**
-
-UnsafeRow, Tungsten, serialization and Arrow
-
-**Storage management layer**
-
-BlockManager, MemoryStore, DiskStore and spill
-
-**Operating system layer**
-
-JVM heap, native memory, processes, disk and network
-
-The major engineering objectives are to understand:
-
-- JVM heap, off-heap allocation and executor container memory.
-- Spark's unified execution and storage memory model.
-- Task-level memory acquisition, page allocation and spilling.
-- Tungsten binary representations and serialization boundaries.
-- Cache persistence, eviction, recomputation and checkpointing.
-- Driver and executor out-of-memory failures.
-- Memory sizing and performance cost models.
-- Exact financial processing under bounded-memory conditions.
+| Engineering domain      | Technical coverage                                                      |
+| ----------------------- | ----------------------------------------------------------------------- |
+| Query compilation       | SQL parsing, ANTLR, expressions and logical plans                       |
+| Semantic analysis       | Catalog resolution, attribute binding, expression IDs and type coercion |
+| Logical optimization    | Catalyst trees, transformation rules and fixed-point execution          |
+| Cost-based optimization | Statistics, selectivity, cardinality and join ordering                  |
+| Physical planning       | Physical operators, strategies, distribution and ordering               |
+| Distributed execution   | Exchanges, stages, tasks and shuffle                                    |
+| CPU optimization        | Tungsten, whole-stage code generation and Photon                        |
+| Runtime optimization    | Adaptive Query Execution                                                |
+| Diagnostics             | EXPLAIN modes and execution-plan investigation                          |
+| Implementation          | Standalone Python relational algebra and rule-based optimizer           |
 
 ## **1.2 Relationship to previous lessons**
 
-| Lesson                         | Engineering foundation                                |
-| ------------------------------ | ----------------------------------------------------- |
-| 05 — Data file formats         | Physical data encoding and compression                |
-| 08 — Databricks architecture   | Driver, worker and compute boundaries                 |
-| 10 — Compute types             | CPU, memory and resource sizing                       |
-| 13 — Spark fundamentals        | Distributed computation                               |
-| 14 — Spark execution internals | Jobs, stages, tasks and recovery                      |
-| 15 — Partitioning and shuffle  | Data movement, aggregation and intermediate files     |
-| **16 — Memory management**     | Resource allocation, caching, serialization and spill |
+Lesson 13
 
-Our previous indexed shuffle implementation provides a useful foundation for understanding why intermediate execution state cannot always remain in memory.
+**Distributed computing**
+
+Partitioned data processing
+
+Lesson 14
+
+**Execution and scheduling**
+
+Jobs, stages and tasks
+
+Lesson 15
+
+**Partitioning and shuffle**
+
+Data distribution between operators
+
+Lesson 16
+
+**Memory management**
+
+Operator working memory and spill
+
+Lesson 17
+
+**Catalyst and query planning**
+
+Choosing and optimizing those operations
+
+The distinction between planning and execution is fundamental:
+
+- Catalyst determines which operations should be performed.
+- Spark's scheduler determines how distributed work is organized.
+- Executors perform the actual computation.
+- Memory management and shuffle services support that computation.
 
 ## **1.3 Certification relevance**
 
-This lesson primarily supports Databricks platform understanding, Spark-based data processing and production troubleshooting.
+This lesson establishes foundations for DataFrame transformations, Spark SQL, join selection, query performance, partitioning and execution diagnostics.
 
-The detailed JVM, memory allocator and Apache Spark source-code material goes beyond ordinary Data Engineer Associate examination depth. It is included because our objective is engineering mastery before certification preparation.
+The depth goes beyond typical Databricks Data Engineer Associate examination requirements. We are studying Spark as an engineering system, not merely learning its APIs.
 
-# **2. Memory fundamentals and terminology**
+# **2. Spark SQL fundamentals and terminology**
 
-## **2.1 Memory hierarchy**
+## **2.1 Declarative versus imperative programming**
 
-Spark operates across several storage and memory technologies with different latency, capacity and durability characteristics.
+Consider a banking requirement:
 
-Higher levels: faster, smallerLower levels: larger capacity
+> Calculate the daily net amount of posted transactions for each currency.
 
-Representative hardware latency orders of magnitude:
-
-| Technology                    | Illustrative latency   |
-| ----------------------------- | ---------------------- |
-| CPU L1 cache                  | Approximately 1 ns     |
-| CPU L3 cache                  | 10–50 ns               |
-| DRAM                          | 50–150 ns              |
-| Local NVMe random read        | Tens to hundreds of µs |
-| Remote object storage request | Milliseconds or more   |
-
-These are illustrative hardware ranges, not measured Databricks service latencies.
-
-Sequential bandwidth, concurrency, caching and request size can substantially change effective performance.
-
-## **2.2 Important memory concepts**
-
-| Term             | Meaning                                                                           |
-| ---------------- | --------------------------------------------------------------------------------- |
-| JVM heap         | Memory managed by the Java virtual machine's heap allocator and garbage collector |
-| Off-heap memory  | Memory allocated outside the managed JVM heap                                     |
-| Native memory    | Memory used by native libraries, direct buffers and runtime components            |
-| Execution memory | Spark-managed working memory for supported execution operators                    |
-| Storage memory   | Spark-managed memory for cached blocks and related storage                        |
-| Memory overhead  | Resource allowance beyond the configured executor heap                            |
-| Spill            | Writing intermediate execution state to disk to relieve memory pressure           |
-| Eviction         | Removing cached blocks to reclaim storage capacity                                |
-| Serialization    | Encoding logical objects or rows into a byte representation                       |
-| Persistence      | Retaining computed partitions for possible reuse                                  |
-| Checkpoint       | Materializing data or state to support recovery or truncate lineage               |
-
-These concepts are related but not interchangeable.
-
-For example, eviction removes reusable cached data, while spilling preserves intermediate execution state required by an active computation.
-
-## **2.3 Memory capacity versus memory bandwidth**
-
-Capacity answers:
-
-> How much data can be retained simultaneously?
-
-Bandwidth answers:
-
-> How quickly can data be transferred through memory?
-
-A workload can fit entirely in RAM and still perform poorly because of:
-
-- Random memory access.
-- CPU cache misses.
-- Pointer-heavy object structures.
-- Serialization overhead.
-- Garbage collection.
-- Memory bandwidth saturation.
-
-This distinction is central to Spark's Tungsten execution architecture.
-
-# **3. Engineering problem: memory pressure in distributed banking workloads**
-
-Consider a banking pipeline that reads transactions, enriches them with account information, deduplicates records and produces daily financial totals.
+An imperative Python implementation explicitly describes how to process the records.
 
 ```python
+from collections import defaultdict
+from decimal import Decimal
+
+totals = defaultdict(Decimal)
+
+for transaction in transactions:
+    if transaction["status"] != "POSTED":
+        continue
+
+    key = (
+        transaction["business_date"],
+        transaction["currency"]
+    )
+
+    amount = Decimal(transaction["amount"])
+
+    if transaction["direction"] == "DEBIT":
+        amount = -amount
+
+    totals[key] += amount
+```
+
+A SQL implementation describes the required result.
+
+```sql
+SELECT
+    business_date,
+    currency,
+    SUM(signed_amount) AS net_amount
+FROM banking_silver.transactions
+WHERE status = 'POSTED'
+GROUP BY
+    business_date,
+    currency;
+```
+
+SQL does not explicitly specify:
+
+- Which partitions to read.
+- Which physical aggregation algorithm to use.
+- How much memory to allocate.
+- Whether to perform partial aggregation.
+- How to distribute the data between workers.
+- Whether to generate specialized execution code.
+
+The query engine makes these decisions.
+
+## **2.2 SQL and DataFrame equivalence**
+
+The corresponding PySpark expression is:
+
+```python
+from pyspark.sql import functions as F
+
 result = (
     transactions
-    .filter("status = 'POSTED'")
-    .join(accounts, "account_id")
+    .filter(F.col("status") == "POSTED")
     .groupBy("business_date", "currency")
     .agg(
-        F.sum("signed_amount").alias("net_amount"),
-        F.count("*").alias("transaction_count")
+        F.sum("signed_amount").alias("net_amount")
     )
 )
 ```
 
-Several operators may consume memory simultaneously.
+Both interfaces can produce equivalent Catalyst logical plans.
 
-Scan
+SQL statement
 
-File decoding and input buffers
+DataFrame API
 
-Filter and projection
+Catalyst logical plan
 
-Row or columnar processing batches
+Shared optimization and planning subsystem
 
-Join
+Distributed physical execution
 
-Hash tables or sort buffers
+The DataFrame API does not inherently execute faster than equivalent SQL. Performance depends primarily on the resulting plans and runtime behavior.
+
+## **2.3 Essential terminology**
+
+| Term              | Meaning                                                 |
+| ----------------- | ------------------------------------------------------- |
+| Expression        | Computation producing a value                           |
+| Predicate         | Boolean-valued expression used in conditions            |
+| Relation          | Logical tabular data source                             |
+| Attribute         | Named, typed column reference                           |
+| Logical operator  | Describes a relational operation                        |
+| Physical operator | Implements an execution algorithm                       |
+| Logical plan      | Tree describing what must be computed                   |
+| Physical plan     | Tree describing how to compute it                       |
+| Rule              | Transformation applied to a plan or expression          |
+| Strategy          | Mechanism for producing physical plan alternatives      |
+| Statistics        | Estimated data properties used during planning          |
+| Cardinality       | Number of rows or distinct values, depending on context |
+| Selectivity       | Fraction of rows satisfying a condition                 |
+| Exchange          | Physical operation establishing required distribution   |
+
+## **2.4 Relational algebra**
+
+Catalyst's logical operators are closely related to relational algebra.
+
+| Operation   | Notation               | Spark equivalent                            |
+| ----------- | ---------------------- | ------------------------------------------- |
+| Selection   | \\(\sigma_p(R)\\)      | Filter                                      |
+| Projection  | \\(\pi_A(R)\\)         | Project                                     |
+| Join        | \\(R\bowtie S\\)       | Join                                        |
+| Aggregation | \\(\gamma\_{G,F}(R)\\) | Aggregate                                   |
+| Union       | \\(R\cup S\\)          | Union, with appropriate duplicate semantics |
+| Ordering    | \\(\tau_A(R)\\)        | Sort                                        |
+| Rename      | \\(\rho(R)\\)          | Alias                                       |
+
+SQL generally uses bag semantics, meaning duplicate rows are retained unless explicitly removed. Classical relational algebra is commonly defined using sets.
+
+This distinction matters when proving optimizer transformations correct.
+
+# **3. Problem statement — Why Spark needs a query optimizer**
+
+Suppose our banking system executes the following query:
+
+```sql
+SELECT
+    t.business_date,
+    t.currency,
+    SUM(t.signed_amount) AS net_amount
+FROM transactions AS t
+JOIN accounts AS a
+    ON t.account_id = a.account_id
+WHERE t.status = 'POSTED'
+    AND t.currency = 'SGD'
+    AND a.account_status = 'ACTIVE'
+GROUP BY
+    t.business_date,
+    t.currency;
+```
+
+Assume the following illustrative enterprise workload:
+
+| Property                    | Transactions | Accounts  |
+| --------------------------- | ------------ | --------- |
+| Rows                        | 200 million  | 5 million |
+| Average row width           | 240 bytes    | 160 bytes |
+| Required columns            | 5            | 2         |
+| Relevant filter selectivity | 20%          | 80%       |
+
+A naive execution engine could read every column, join every record, filter the joined output and finally aggregate it.
+
+An optimizer attempts to reduce unnecessary work.
+
+**Naive plan**
+
+Read all columns
+
+Join full inputs
+
+Apply filters
+
+Project columns
+
+Aggregate
+
+**Optimized plan**
+
+Read required columns
+
+Filter each input
+
+Join reduced inputs
 
 Partial aggregation
 
-Group keys and aggregate states
-
-Shuffle exchange
-
-Serialization, sorting and transfer buffers
-
 Final aggregation
 
-Fetched blocks and final aggregate states
+## **3.1 Data reduction mathematics**
 
-Output
+Original transaction data volume:
 
-File encoding and write buffers
+\\[ 200,000,000\times240=48\ GB \\]
 
-A poorly sized executor may experience the following progression.
+After filtering to 20% of the rows:
 
-Large execution partitionGrowing operator stateMemory acquisition pressureCache evictionExecution spillAdditional disk I/OLonger task durationUnmanaged or unsatisfiedallocationPossible out-of-memoryfailure
+\\[ 200,000,000\times0.2=40,000,000 \\]
 
-Spilling is often an intentional protective mechanism. An out-of-memory failure occurs when the relevant memory demand cannot be satisfied or handled safely.
+Assume projection reduces the working row width to 64 bytes.
 
-The banking correctness invariant remains unchanged:
+\\[ 40,000,000\times64=2.56\ GB \\]
 
-\\[ Result\_{bounded\ memory}=Result\_{reference} \\]
+Modeled reduction in transaction-side data presented to the join:
 
-Changing memory limits, caching strategies or spill frequency must not change financial results.
+\\[ 1-\frac{2.56}{48}=94.67\\% \\]
 
-# **4. Spark memory architecture and resource boundaries**
+Original logical data volume
 
-## **4.1 Driver and executor memory**
+48 GB
 
-Spark applications have distinct driver and executor memory requirements.
+After filtering and projection
 
-**Driver process**
+2.56 GB
 
-Logical and physical plans
+Illustrative uncompressed logical byte model, not measured storage or shuffle traffic.
 
-Scheduler metadata
+This reduction can influence network transfer, memory allocation, spill volume and CPU processing.
 
-Collected results
+However, the optimizer must preserve query semantics.
 
-Broadcast preparation
+The fundamental optimization contract is:
 
-**Executor 1**
+\\[ \llbracket P\_{original}\rrbracket = \llbracket P\_{optimized}\rrbracket \\]
 
-JVM heap
+Where the brackets represent the observable result of executing a plan.
 
-Execution memory
+For financial systems, a faster plan that changes monetary totals is incorrect.
 
-Storage memory
+# **4. Spark SQL internal architecture**
 
-Native and Python memory
+## **4.1 Complete query compilation pipeline**
 
-Local cache and spill
+**SQL text / DataFrame expressions**
 
-**Executor 2**
+User-facing query interface
 
-JVM heap
+**Parser / logical plan construction**
 
-Execution memory
+Syntax and expression trees
 
-Storage memory
+**Unresolved logical plan**
 
-Native and Python memory
+Names not fully bound
 
-Local cache and spill
+**Analyzer**
 
-The driver does not normally hold the complete distributed dataset.
+Catalog, attributes, functions and types
 
-However, operations such as `collect()` and `toPandas()` can transfer substantial data to the driver or Spark Connect client.
+**Analyzed logical plan**
 
-The executors hold the working state of distributed tasks.
+Resolved and semantically valid
 
-Increasing executor memory does not automatically solve driver memory problems.
+**Catalyst Optimizer**
 
-## **4.2 Executor process memory**
+Rule-based and cost-based transformations
 
-A conventional Spark executor resource envelope can contain several categories of memory.
+**Optimized logical plan**
 
-### **Executor resource envelope**
+Equivalent reduced computation
 
-**JVM heap**
+**SparkPlanner**
 
-Execution memory
+Physical strategy selection
 
-Storage memory
+**Physical plan preparation**
 
-User and other heap memory
+Exchange, ordering and execution preparation
 
-Reserved memory
+**Execution engine**
 
-**Spark-managed off-heap memory**
+JVM operators, code generation or Photon
 
-Optional managed execution and storage allocation outside the heap
+**Adaptive Query Execution**
 
-**Memory overhead**
+Applicable runtime plan adjustments
 
-Native libraries, JVM non-heap structures, direct buffers, thread stacks and applicable process memory
+**Scheduler and executors**
 
-**Python worker processes**
+Distributed stages, tasks and results
 
-Python objects, libraries, Arrow buffers and UDF working state
+Conceptual compilation sequence. AQE interacts with execution and query-stage materialization rather than acting as a single terminal compilation pass.
 
-Conceptual resource accounting. Python memory may be included in overhead or separately requested, depending on configuration and cluster manager.
+## **4.2 SparkSession**
 
-## **4.3 JVM heap memory**
-
-The JVM heap contains managed Java and Scala objects, including applicable:
-
-- Spark internal objects.
-- Deserialized records.
-- Aggregation state.
-- Cached RDD blocks.
-- Byte arrays.
-- User-defined JVM objects.
-- Query execution structures.
-
-Relevant configuration:
-
-```plaintext
-spark.executor.memory
-spark.driver.memory
-```
-
-Example classic Spark submission:
-
-```bash
-spark-submit \
-  --executor-memory 8g \
-  --driver-memory 4g \
-  --executor-cores 4 \
-  banking_job.py
-```
-
-These are launch-time resource configurations. Changing them inside an already running notebook does not generally resize the existing processes.
-
-## **4.4 JVM non-heap memory**
-
-Not all JVM memory is part of the heap.
-
-Other categories include:
-
-| Component          | Purpose                                  |
-| ------------------ | ---------------------------------------- |
-| Metaspace          | Class metadata                           |
-| Code cache         | JIT-compiled machine code                |
-| Thread stacks      | Method frames and thread execution       |
-| Direct buffers     | Native or direct byte-buffer storage     |
-| JNI allocations    | Native-library memory                    |
-| Runtime structures | Garbage collector and JVM internal state |
-
-An executor with an 8 GiB heap can therefore consume substantially more than 8 GiB of process memory.
-
-## **4.5 Spark-managed off-heap memory**
-
-Spark can allocate certain execution and storage memory outside the managed JVM heap.
-
-```plaintext
-spark.memory.offHeap.enabled=true
-spark.memory.offHeap.size=2g
-```
-
-Potential advantages include reduced JVM object overhead and garbage-collection pressure for applicable data structures.
-
-However, off-heap allocation:
-
-- Still consumes physical memory.
-- Requires explicit lifetime management.
-- Can introduce native allocation failures.
-- Does not eliminate every heap allocation.
-- Must be included in total resource sizing.
-
-Off-heap memory is not free additional capacity.
-
-## **4.6 Executor memory overhead**
-
-For conventional Spark deployments on supported cluster managers, an illustrative executor resource request is:
-
-\\[ C=H+O+F+P \\]
-
-Where:
-
-- \\(H\\): executor JVM heap.
-- \\(O\\): executor memory overhead.
-- \\(F\\): separately configured Spark off-heap memory.
-- \\(P\\): separately configured PySpark memory.
-
-If PySpark memory is not separately configured, applicable Python memory consumption must fit within the remaining resource envelope, commonly the overhead allowance.
-
-For example:
-
-| Component                   | Capacity   |
-| --------------------------- | ---------- |
-| Executor heap               | 8 GiB      |
-| Memory overhead             | 2 GiB      |
-| Spark-managed off-heap      | 2 GiB      |
-| Explicit PySpark allocation | 1 GiB      |
-| Total requested memory      | **13 GiB** |
-
-This resource-request model is particularly relevant to conventional YARN and Kubernetes deployments. Databricks-managed compute can use different resource-accounting mechanisms.
-
-## **4.7 Interactive executor memory sizing**
-
-### **Executor resource sizing calculator**
-
-JVM heap
-
-8 GiB
-
-Memory overhead
-
-2 GiB
-
-Managed off-heap
-
-2 GiB
-
-Separate Python allocation
-
-1 GiB
-
-Executors4
-
-Memory per executor
-
-# **13 GiB**
-
-Total executor allocation
-
-# **52 GiB**
-
-Analytical resource model. Excludes driver resources, operating system requirements and cluster-manager overhead.
-
-## **4.8 Python worker memory**
-
-PySpark does not execute all DataFrame operations inside Python.
-
-Built-in expressions such as:
+`SparkSession` is the principal entry point for structured Spark workloads.
 
 ```python
-df.groupBy("currency").sum("signed_amount")
+from pyspark.sql import SparkSession
+
+spark = (
+    SparkSession.builder
+    .appName("BankingQueryEngineering")
+    .getOrCreate()
+)
 ```
 
-can be planned and executed by the structured engine without invoking a Python function for every record.
+In Databricks notebooks, a session is normally provided automatically.
 
-Python UDFs introduce a separate execution boundary.
-
-Executor JVM / structured execution engine
-
-Serialized rows or Arrow batches
-
-**Python worker process**
-
-Python objects
-
-Pandas / NumPy
-
-Arrow buffers
-
-UDF state
-
-A four-core executor running four concurrent Python tasks may have multiple active Python workers.
-
-If each worker consumes 500 MiB, their combined memory demand is approximately:
-
-\\[ 4\times500=2000\ MiB \\]
-
-This demand is additional to JVM heap usage.
-
-Prefer built-in SQL and DataFrame expressions when they provide the required semantics.
-
-# **5. UnifiedMemoryManager and task-level memory allocation**
-
-## **5.1 Unified memory architecture**
-
-Apache Spark's conventional `UnifiedMemoryManager` allows execution and storage memory to share a managed region.
-
-Let:
-
-- \\(H\\): JVM heap capacity.
-- \\(R\\): reserved memory.
-- \\(f\\): `spark.memory.fraction`.
-- \\(s\\): `spark.memory.storageFraction`.
-
-The approximate on-heap unified memory region is:
-
-\\[ M=(H-R)f \\]
-
-The initial storage region boundary is:
-
-\\[ S=Ms \\]
-
-Common upstream defaults are:
-
-| Parameter                      | Conventional default |
-| ------------------------------ | -------------------- |
-| Reserved memory                | 300 MiB              |
-| `spark.memory.fraction`        | 0.6                  |
-| `spark.memory.storageFraction` | 0.5                  |
-
-The reserved amount is an internal implementation detail, not an ordinary production tuning parameter.
-
-## **5.2 Worked memory calculation**
-
-For an 8 GiB executor heap:
-
-\\[ H=8192\ MiB \\]
-
-Subtract reserved memory:
-
-\\[ 8192-300=7892\ MiB \\]
-
-Unified memory:
-
-\\[ M=7892\times0.6=4735.2\ MiB \\]
-
-Initial storage boundary:
-
-\\[ S=4735.2\times0.5=2367.6\ MiB \\]
-
-Remaining user and other heap region:
-
-\\[ U=7892-4735.2=3156.8\ MiB \\]
-
-### **8 GiB JVM heap — conventional unified memory model**
-
-Execution
-
-2,367.6
-
-Storage
-
-2,367.6
-
-Other heap
-
-3,156.8
-
-All values in MiB. The execution/storage boundary is flexible, not a permanently fixed division.
-
-The user-memory region is not an independently enforced pool that prevents arbitrary application allocations from exhausting the JVM heap.
-
-## **5.3 Interactive unified memory calculator**
-
-### **UnifiedMemoryManager sizing model**
-
-Executor heap
-
-8 GiB
-
-Memory fraction0.60
-
-Storage fraction0.50
-
-Initial execution region
-
-2,367.6 MiB
-
-Storage boundary
-
-2,367.6 MiB
-
-Other heap
-
-3,156.8 MiB
-
-Reserved memory
-
-300 MiB
-
-Unified managed memory
-
-# **4,735.2 MiB**
-
-Increasing the managed memory fraction reduces the nominal capacity available for other heap objects. It should not be used as a universal solution for memory pressure.
-
-## **5.4 Execution memory versus storage memory**
-
-| Execution memory           | Storage memory              |
-| -------------------------- | --------------------------- |
-| Hash aggregation           | Cached partitions           |
-| Sort buffers               | Persisted blocks            |
-| Applicable join structures | Applicable broadcast blocks |
-| Shuffle sorting            | Reusable computed data      |
-| Short-lived working state  | Data retained for reuse     |
-| Can trigger spill          | Can trigger eviction        |
-
-Not every execution allocation is managed through Spark's unified memory pools.
-
-Python objects, some native operators, JVM metadata and other allocations require separate consideration.
-
-## **5.5 Execution-memory borrowing**
-
-Suppose the unified region contains 1,000 MiB, with an initial storage boundary of 500 MiB.
-
-Current allocations:
+Conceptually, a conventional SparkSession interacts with:
 
 ```plaintext
-Execution: 200 MiB
-Storage:   700 MiB
-Free:      100 MiB
+SparkSession
+├── SharedState
+│   ├── CacheManager
+│   └── Shared catalog-related state
+├── SessionState
+│   ├── SQLConf
+│   ├── SQL parser
+│   ├── Analyzer
+│   ├── Optimizer
+│   ├── Planner
+│   └── Session catalog
+└── SparkContext
+    ├── DAGScheduler
+    ├── TaskScheduler
+    └── Executor coordination
 ```
 
-An execution operator requests another 250 MiB.
+This describes conventional Spark architecture. Spark Connect introduces a client-server boundary, and Databricks extends the architecture with platform-specific services.
 
-The memory manager can use the 100 MiB of free space and reclaim 150 MiB of eligible storage memory above the protected boundary.
+## **4.3 QueryExecution**
 
-### **Execution borrowing from storage**
+`QueryExecution` coordinates the successive representations of a structured query.
 
-**Before allocation**
+Important representations include:
 
-200
-
-700
-
-100
-
-Request 250 MiB; evict 150 MiB of eligible storage
-
-**After allocation**
-
-450
-
-550
-
-Execution
-
-Storage
-
-Free
-
-Idealized byte-level example. Real eviction operates on blocks and is subject to eligibility and locking.
-
-Important asymmetry:
-
-- Execution can reclaim eligible storage memory above the storage boundary.
-- Storage cannot evict active execution state merely to cache more data.
-- Storage may borrow unused execution capacity.
-- Storage memory can still be evicted for other storage-management reasons.
-
-## **5.6 TaskMemoryManager**
-
-`UnifiedMemoryManager` coordinates shared memory pools at the executor level.
-
-`TaskMemoryManager` manages applicable execution-memory allocation for an individual task.
-
-UnifiedMemoryManager
-
-ExecutionMemoryPool
-
-StorageMemoryPool
-
-**Task 1**
-
-TaskMemoryManager
-
-MemoryConsumer
-
-Page 1
-
-Page 2
-
-Page 3
-
-**Task 2**
-
-TaskMemoryManager
-
-MemoryConsumer
-
-Page 1
-
-Page 2
-
-Page 3
-
-Its responsibilities include tracking execution-memory consumption, coordinating memory consumers, allocating pages and releasing task-owned memory.
-
-## **5.7 MemoryConsumer**
-
-`MemoryConsumer` is an abstraction used by applicable Spark execution components that require managed memory.
+```plaintext
+logical
+analyzed
+withCachedData
+optimizedPlan
+sparkPlan
+executedPlan
+```
 
 Conceptually:
 
-```java
-abstract class MemoryConsumer {
+| Representation   | Responsibility                       |
+| ---------------- | ------------------------------------ |
+| `logical`        | Original logical plan                |
+| `analyzed`       | Resolved and validated logical plan  |
+| `withCachedData` | Applicable cached-plan substitutions |
+| `optimizedPlan`  | Optimized logical plan               |
+| `sparkPlan`      | Selected physical plan               |
+| `executedPlan`   | Prepared physical execution plan     |
 
-    long used;
+Some stages are evaluated lazily.
 
-    long acquireMemory(long bytes);
+Calling an action causes the necessary planning and execution work to occur. Other operations, including schema inspection or explanation, can trigger analysis or planning without executing the entire dataset.
 
-    void freeMemory(long bytes);
+## **4.4 SQL parsing and ANTLR**
 
-    long spill(long bytes, MemoryConsumer trigger);
+Apache Spark SQL uses ANTLR-generated parsing components.
+
+Consider:
+
+```sql
+SELECT currency, SUM(amount)
+FROM transactions
+WHERE status = 'POSTED'
+GROUP BY currency;
+```
+
+The parser processes lexical tokens and grammatical structures.
+
+```plaintext
+SELECT
+IDENTIFIER(currency)
+COMMA
+IDENTIFIER(SUM)
+LEFT_PAREN
+IDENTIFIER(amount)
+RIGHT_PAREN
+FROM
+IDENTIFIER(transactions)
+WHERE
+IDENTIFIER(status)
+EQUAL
+STRING_LITERAL('POSTED')
+GROUP
+BY
+IDENTIFIER(currency)
+```
+
+The parse tree is subsequently translated into Catalyst expressions and logical operators.
+
+SQL textLexerToken streamANTLR parserParse treeAST builderCatalyst logical plan
+
+Relevant upstream components include `SqlBaseLexer.g4`, `SqlBaseParser.g4`, `AbstractSqlParser` and `AstBuilder`.
+
+## **4.5 Syntax errors versus analysis errors**
+
+A syntax error occurs when the SQL text violates the grammar.
+
+```sql
+SELECT FROM WHERE;
+```
+
+An analysis error can occur even when the SQL is grammatically valid.
+
+```sql
+SELECT nonexistent_column
+FROM transactions;
+```
+
+The parser may successfully construct a logical plan, but the Analyzer cannot resolve the requested attribute.
+
+An execution error is different again. For example, an invalid value may cause a cast to fail during execution under ANSI semantics.
+
+| Failure phase         | Example                                                  |
+| --------------------- | -------------------------------------------------------- |
+| Parsing               | Invalid SQL grammar                                      |
+| Analysis              | Unknown column or ambiguous reference                    |
+| Optimization/planning | Unsupported or invalid plan transformation               |
+| Execution             | Invalid runtime cast, resource exhaustion or I/O failure |
+
+# **5. Catalyst internals — TreeNode, expressions and semantic analysis**
+
+## **5.1 Catalyst architecture**
+
+Catalyst is Spark SQL's extensible query analysis and optimization framework.
+
+Its architecture relies heavily on immutable trees, Scala pattern matching, recursive transformations and collections of optimization rules.
+
+```plaintext
+Catalyst
+├── Trees
+│   └── TreeNode
+├── Expressions
+│   ├── Literal
+│   ├── AttributeReference
+│   ├── Add
+│   ├── EqualTo
+│   └── AggregateExpression
+├── Logical plans
+│   ├── Project
+│   ├── Filter
+│   ├── Join
+│   └── Aggregate
+├── Analysis
+│   └── Analyzer
+├── Optimization
+│   └── Optimizer
+└── Rules
+    └── RuleExecutor
+```
+
+Catalyst is not exclusively a cost-based optimizer. It combines semantic analysis, rule-based optimization and applicable cost-based decisions.
+
+## **5.2 TreeNode abstraction**
+
+`TreeNode` provides foundational tree-manipulation capabilities.
+
+Conceptually, a tree node exposes:
+
+```scala
+abstract class TreeNode[BaseType] {
+    def children: Seq[BaseType]
+
+    // Tree traversal and transformation operations
 }
 ```
 
-This is simplified pseudocode, not a verbatim upstream class definition.
+This is a simplified representation, not the actual complete Spark class.
 
-A consumer may represent a sorting structure or another execution structure capable of releasing memory through spilling.
+Consider the expression:
 
-## **5.8 Memory acquisition sequence**
+```sql
+amount * exchange_rate + fee
+```
 
-Storage poolUnifiedMemoryManagerTaskMemoryManagerMemoryConsumerExecution operatorStorage poolUnifiedMemoryManagerTaskMemoryManagerMemoryConsumerExecution operatoropt[Reclaim eligiblestorage]alt[Sufficient allocation][Insufficient allocation]Request memoryAcquire execution memoryRequest bytesEvict cached blocksReclaimed capacityGranted bytesMemory availableContinue processingRequest applicable spillRelease memoryRetry acquisition
+Expression tree for a monetary calculation.
 
-Actual Spark memory acquisition also considers active tasks, memory mode, consumer eligibility, synchronization and allocation failures.
+The expression can be represented as:
 
-## **5.9 Memory fairness between concurrent tasks**
+```scala
+Add(
+    Multiply(
+        AttributeReference("amount", ...),
+        AttributeReference("exchange_rate", ...)
+    ),
+    AttributeReference("fee", ...)
+)
+```
 
-Suppose an executor has 4 GiB of managed execution memory and four active tasks.
+Tree representations allow the optimizer to reason about expression structure rather than treating SQL as arbitrary text.
 
-A simple fair-share estimate is:
+## **5.3 Tree traversal**
 
-\\[ M\_{task}\approx\frac{4}{4}=1\ GiB \\]
+Two important traversal directions are top-down and bottom-up.
 
-However, Spark does not permanently reserve exactly 1 GiB for every task.
+**Top-down traversal**
 
-The execution pool uses dynamic accounting and fairness mechanisms that depend on the number of active tasks and available memory.
+Visit the parent before its descendants.
 
-The practical consequence is that increasing executor cores without increasing memory can increase spill pressure.
+**Bottom-up traversal**
+
+Transform descendants before their parent.
+
+Spark exposes tree transformation mechanisms such as `transformDown` and `transformUp`, alongside specialized traversal methods.
+
+Bottom-up traversal is particularly useful when a parent expression can be simplified only after its children have been simplified.
 
 For example:
 
-| Executor cores | Concurrent tasks | Approximate share of 4 GiB |
-| -------------- | ---------------- | -------------------------- |
-| 2              | 2                | 2 GiB                      |
-| 4              | 4                | 1 GiB                      |
-| 8              | 8                | 512 MiB                    |
-| 16             | 16               | 256 MiB                    |
+```plaintext
+Add(
+    Multiply(2, 3),
+    4
+)
+```
 
-This simplified calculation assumes one core per task and equal demand.
+First simplify multiplication:
 
-## **5.10 Memory pages**
+```plaintext
+Add(6, 4)
+```
 
-Instead of allocating a separate JVM object for every field or record, applicable Spark structures can allocate larger memory pages and place multiple records within them.
+Then simplify addition:
 
-### **Page-oriented allocation**
+```plaintext
+Literal(10)
+```
 
-Conceptual contiguous records inside allocated pages. Real page sizes, record headers and alignment vary.
+## **5.4 Catalyst expressions**
 
-Page-oriented allocation can improve locality and reduce per-object overhead.
+Expressions describe value-producing computations.
 
-Spark's task memory manager supports page identifiers and encoded addresses for applicable data structures. On-heap pages can be backed by managed JVM arrays; off-heap pages use native allocations.
+| Expression         | Example                         |
+| ------------------ | ------------------------------- |
+| Literal            | `100`                           |
+| AttributeReference | `amount`                        |
+| Add                | `amount + fee`                  |
+| Multiply           | `amount * rate`                 |
+| EqualTo            | `currency = 'SGD'`              |
+| And                | `posted AND active`             |
+| IsNull             | `amount IS NULL`                |
+| Cast               | `CAST(amount AS DECIMAL(20,4))` |
+| Alias              | `amount AS transaction_amount`  |
+| CaseWhen           | `CASE WHEN ... END`             |
 
-## **5.11 On-heap versus off-heap allocation**
+Expressions have properties that influence optimization.
 
-| Property                         | On-heap                         | Off-heap                          |
-| -------------------------------- | ------------------------------- | --------------------------------- |
-| Managed by JVM garbage collector | Yes                             | No, not directly                  |
-| Consumes physical memory         | Yes                             | Yes                               |
-| Supports managed Spark pages     | Yes                             | Yes                               |
-| Allocation lifetime              | JVM and Spark management        | Explicit native-memory management |
-| GC pressure                      | Potentially higher              | Potentially reduced               |
-| Native memory failure risk       | Lower for the allocation itself | Present                           |
-| Resource accounting              | JVM heap                        | Separate native/off-heap envelope |
+```plaintext
+dataType
+nullable
+deterministic
+foldable
+references
+resolved
+```
 
-An off-heap workload can still fail because of insufficient JVM heap for metadata or other objects.
+For example:
 
-# **6. Execution memory, sorting, aggregation and spilling**
+| Expression       | Deterministic | Foldable |
+| ---------------- | ------------- | -------- |
+| `10 + 20`        | Yes           | Yes      |
+| `amount + 20`    | Yes           | No       |
+| `rand()`         | No            | No       |
+| `amount IS NULL` | Yes           | No       |
 
-## **6.1 Hash aggregation memory**
+A deterministic expression is not necessarily foldable. It may still depend on input rows.
+
+## **5.5 Logical plan trees**
+
+Consider:
+
+```sql
+SELECT currency, SUM(amount)
+FROM transactions
+WHERE status = 'POSTED'
+GROUP BY currency;
+```
+
+A simplified logical plan is:
+
+```plaintext
+Aggregate
+  grouping: currency
+  expressions: currency, SUM(amount)
+  |
+  Filter
+    condition: status = 'POSTED'
+    |
+    Relation: transactions
+```
+
+Logical plans describe relational operations without necessarily specifying their physical algorithms.
+
+For example, a logical `Join` does not inherently mean a broadcast hash join or sort-merge join.
+
+## **5.6 Unresolved logical plans**
+
+Immediately after parsing, references may not yet have concrete data types or catalog identities.
+
+Illustrative parsed plan:
+
+```plaintext
+'Aggregate ['currency],
+    ['currency, 'SUM('amount)]
++- 'Filter ('status = POSTED)
+   +- 'UnresolvedRelation [transactions]
+```
+
+The apostrophe notation commonly appears in Spark plan displays for unresolved expressions and operators.
+
+At this point, Spark may not know:
+
+- Which table named `transactions` is intended.
+- Whether `currency` exists.
+- The type and precision of `amount`.
+- Which implementation of `SUM` should be used.
+- Whether the grouping expression is valid.
+
+## **5.7 Analyzer**
+
+The Analyzer transforms unresolved logical plans into resolved logical plans.
+
+Its responsibilities include:
+
+| Responsibility       | Example                                       |
+| -------------------- | --------------------------------------------- |
+| Relation resolution  | Resolve a table through a catalog             |
+| Attribute resolution | Bind `amount` to an actual output column      |
+| Function resolution  | Resolve `SUM` to an aggregate function        |
+| Alias resolution     | Resolve applicable named expressions          |
+| Type coercion        | Insert required casts                         |
+| Aggregate resolution | Validate grouping and aggregate expressions   |
+| Window resolution    | Resolve partitioning and ordering expressions |
+| Semantic validation  | Reject invalid or ambiguous operations        |
+
+## **5.8 Catalog resolution and Unity Catalog**
+
+Our governed banking hierarchy from Lesson 11 provides the catalog context.
+
+```sql
+SELECT *
+FROM workspace.banking_silver.transactions;
+```
+
+UnresolvedRelation
+
+Catalog and namespace resolution
+
+Catalogworkspace
+
+Schemabanking_silver
+
+Tabletransactions
+
+Resolved relation and typed output attributes
+
+The Databricks catalog integration must also enforce applicable governance and authorization requirements.
+
+Catalyst optimization does not bypass Unity Catalog access controls.
+
+## **5.9 AttributeReference and expression IDs**
+
+Column names alone are insufficient to identify attributes.
+
+Consider:
+
+```sql
+SELECT
+    t.account_id,
+    a.account_id
+FROM transactions t
+JOIN accounts a
+    ON t.account_id = a.account_id;
+```
+
+Both columns have the same visible name.
+
+Catalyst distinguishes their identities using expression IDs.
+
+Illustrative plan:
+
+```plaintext
+Join Inner, (account_id#12 = account_id#47)
+:- Relation [account_id#12, amount#13]
++- Relation [account_id#47, account_type#48]
+```
+
+Here:
+
+```plaintext
+account_id#12 ≠ account_id#47
+```
+
+An `ExprId` contains an identifier and JVM identity information in conventional Spark implementations.
+
+Expression IDs help preserve correct attribute binding during transformations.
+
+They are not database primary keys, persistent column IDs or stable identifiers across independent query executions.
+
+## **5.10 Type coercion**
+
+Consider:
+
+```sql
+SELECT amount + 1
+FROM transactions;
+```
+
+Assume:
+
+```plaintext
+amount: DECIMAL(20,4)
+1:      INTEGER
+```
+
+The Analyzer determines compatible arithmetic types and may insert casts.
+
+Conceptually:
+
+```plaintext
+Add(
+    amount,
+    Cast(1, compatible_decimal_type)
+)
+```
+
+For decimal addition, a common Spark precision calculation is:
+
+\\[ s=\max(s_1,s_2) \\]
+
+\\[ p=\max(p_1-s_1,p_2-s_2)+s+1 \\]
+
+For:
+
+```plaintext
+DECIMAL(20,4) + DECIMAL(18,2)
+```
+
+The preliminary result is:
+
+\\[ s=\max(4,2)=4 \\]
+
+\\[ p=\max(16,16)+4+1=21 \\]
+
+Result:
+
+```plaintext
+DECIMAL(21,4)
+```
+
+Spark's maximum supported decimal precision is 38. Additional precision adjustment and overflow behavior depend on the operation and applicable SQL configuration.
+
+For banking workloads, implicit conversion to floating-point arithmetic must be treated carefully.
+
+```python
+from pyspark.sql import functions as F
+
+df = df.withColumn(
+    "amount",
+    F.col("amount").cast("decimal(20,4)")
+)
+```
+
+## **5.11 SQL NULL semantics**
+
+SQL uses three-valued logic:
+
+```plaintext
+TRUE
+FALSE
+UNKNOWN
+```
+
+| Expression       | Result            |
+| ---------------- | ----------------- |
+| `TRUE AND NULL`  | NULL              |
+| `FALSE AND NULL` | FALSE             |
+| `TRUE OR NULL`   | TRUE              |
+| `FALSE OR NULL`  | NULL              |
+| `NULL = NULL`    | NULL              |
+| `NULL IS NULL`   | TRUE              |
+| `NULL <=> NULL`  | TRUE in Spark SQL |
+
+A `WHERE` condition retains rows only when the predicate evaluates to TRUE.
+
+This is critical for optimizer correctness.
+
+For example:
+
+```sql
+amount = amount
+```
+
+Cannot always be replaced by TRUE because nullable amounts can produce UNKNOWN.
+
+## **5.12 Analyzer execution sequence**
+
+Semantic validationResolution rulesCatalogAnalyzerSQL parserUser querySemantic validationResolution rulesCatalogAnalyzerSQL parserUser querySQL statementUnresolved logical planResolve relationSchema and relation metadataResolve attributes and functionsUpdated logical planApply type coercionTyped expressionsValidate analyzed planValid plan or analysis errorResolved logical representation
+
+# **6. Catalyst logical optimization and RuleExecutor**
+
+## **6.1 Rule-based optimization**
+
+A rule transforms one plan into an equivalent plan.
+
+\\[ Rule:P\rightarrow P' \\]
+
+Subject to:
+
+\\[ Result(P)=Result(P') \\]
+
+A conceptual Scala rule might resemble:
+
+```scala
+object RemoveIdentityProjection
+    extends Rule[LogicalPlan] {
+
+    def apply(plan: LogicalPlan): LogicalPlan = {
+        plan.transformUp {
+            case Project(projectList, child)
+                if projectList == child.output =>
+                    child
+        }
+    }
+}
+```
+
+This is educational pseudocode illustrating Spark-style pattern matching, not a replacement for Spark's actual projection-elimination rules.
+
+## **6.2 RuleExecutor**
+
+`RuleExecutor` organizes rules into batches and controls their execution strategies.
+
+```plaintext
+RuleExecutor
+├── Batch A
+│   ├── Rule 1
+│   └── Rule 2
+├── Batch B
+│   ├── Rule 3
+│   ├── Rule 4
+│   └── Rule 5
+└── Batch C
+    └── Rule 6
+```
+
+Common execution strategies include:
+
+| Strategy   | Behavior                                                          |
+| ---------- | ----------------------------------------------------------------- |
+| Once       | Execute the batch once                                            |
+| FixedPoint | Repeat until the plan stabilizes or an iteration limit is reached |
+
+The Analyzer and Optimizer both use rule-execution infrastructure, but their rules serve different purposes.
+
+## **6.3 Fixed-point execution**
+
+Suppose the initial plan is:
+
+```plaintext
+Project(currency)
+  Filter(TRUE AND currency = 'SGD')
+    Project(currency, amount)
+      Scan(transactions)
+```
+
+A simplification rule removes the constant TRUE:
+
+```plaintext
+Project(currency)
+  Filter(currency = 'SGD')
+    Project(currency, amount)
+      Scan(transactions)
+```
+
+Predicate movement produces:
+
+```plaintext
+Project(currency)
+  Project(currency, amount)
+    Filter(currency = 'SGD')
+      Scan(transactions)
+```
+
+Projection collapsing produces:
+
+```plaintext
+Project(currency)
+  Filter(currency = 'SGD')
+    Scan(transactions)
+```
+
+Column pruning and applicable source pushdown may further reduce the scan.
+
+0
+
+**Iteration 0**Original plan
+
+1
+
+**Iteration 1**Simplify expressions
+
+2
+
+**Iteration 2**Move eligible predicates
+
+3
+
+**Iteration 3**Collapse projections and prune columns
+
+4
+
+**Iteration 4**No structural change — fixed point
+
+Illustrative convergence sequence, not an actual Spark rule-execution trace.
+
+Fixed-point condition:
+
+\\[ P\_{i+1}=P_i \\]
+
+Rule design must avoid uncontrolled oscillation.
+
+For example, two incompatible rules could repeatedly transform:
+
+```plaintext
+A → B → A → B
+```
+
+Iteration limits protect against nontermination, but they do not make an incorrectly designed rule correct.
+
+## **6.4 Predicate pushdown**
+
+Predicate pushdown moves eligible filtering operations closer to the data source.
+
+Before:
+
+```plaintext
+Filter(currency = SGD)
+  Project(currency, amount)
+    Scan(transactions)
+```
+
+After:
+
+```plaintext
+Project(currency, amount)
+  Filter(currency = SGD)
+    Scan(transactions)
+```
+
+Potential benefits include fewer rows passed between operators, smaller join inputs and reduced downstream memory demand.
+
+There are two important forms.
+
+| Type                           | Meaning                                            |
+| ------------------------------ | -------------------------------------------------- |
+| Logical predicate pushdown     | Move filters through eligible logical operators    |
+| Data-source predicate pushdown | Delegate supported filtering to the storage reader |
+
+These are related but not equivalent.
+
+A filter can move close to a scan without the underlying storage format being able to skip physical data.
+
+## **6.5 Parquet predicate pushdown**
+
+Consider:
+
+```sql
+SELECT amount
+FROM transactions
+WHERE currency = 'SGD';
+```
+
+A Parquet reader may use applicable metadata and supported predicates to avoid reading or decoding irrelevant data.
+
+### **Illustrative Parquet row-group elimination**
+
+**Row group 1**
+
+Min EUR · Max EUR
+
+Skip
+
+**Row group 2**
+
+Min SGD · Max SGD
+
+Read
+
+**Row group 3**
+
+Min USD · Max USD
+
+Skip
+
+**Row group 4**
+
+Min GBP · Max USD
+
+Read
+
+Predicate: currency = 'SGD'. Overlapping minimum and maximum statistics do not prove that a matching row exists.
+
+Delta Lake can additionally perform applicable file-level data skipping using transaction-log statistics.
+
+Distinguish the following mechanisms:
+
+| Mechanism                    | Elimination granularity                     |
+| ---------------------------- | ------------------------------------------- |
+| Partition pruning            | Storage partitions                          |
+| Delta data skipping          | Data files                                  |
+| Parquet statistics filtering | Row groups and applicable reader structures |
+| Row filtering                | Individual decoded records                  |
+
+## **6.6 Predicate pushdown through joins**
+
+For an inner join:
+
+\\[ \sigma\_{p(R)}(R\bowtie S) = \sigma\_{p(R)}(R)\bowtie S \\]
+
+Provided the predicate references only \\(R\\) and the transformation preserves applicable expression semantics.
+
+Example:
+
+```sql
+SELECT *
+FROM transactions t
+JOIN accounts a
+    ON t.account_id = a.account_id
+WHERE t.currency = 'SGD';
+```
+
+The transaction-side filter can generally be moved before the inner join.
+
+**Before**
+
+Filter SGD
+
+Inner join
+
+Transactions
+
+Accounts
+
+**After**
+
+Inner join
+
+Filter SGD
+
+Transactions
+
+Accounts
+
+Outer joins require additional care.
+
+Moving a predicate across a left outer join can change whether unmatched rows are preserved.
+
+Catalyst must consider null rejection, join type and attribute dependencies.
+
+## **6.7 Column pruning**
+
+Column pruning removes attributes that are not required by downstream operators.
+
+Original scan:
+
+```plaintext
+transaction_id
+account_id
+amount
+currency
+direction
+event_at
+posted_at
+operation
+source_version
+status
+```
+
+Query:
+
+```sql
+SELECT currency, SUM(amount)
+FROM transactions
+WHERE status = 'POSTED'
+GROUP BY currency;
+```
+
+Required source columns:
+
+```plaintext
+currency
+amount
+status
+```
+
+The status column remains necessary to evaluate the filter even though it is absent from the final output.
+
+For our banking reconciliation calculation, the required fields additionally include `posted_at` and `direction`.
+
+Column dependency analysis must distinguish columns required for output from columns required internally for predicate evaluation.
+
+## **6.8 Constant folding**
+
+Constant folding evaluates eligible constant expressions during optimization.
+
+Before:
+
+```sql
+SELECT amount * (2 + 3)
+FROM transactions;
+```
+
+After:
+
+```sql
+SELECT amount * 5
+FROM transactions;
+```
+
+For 200 million records, a naive per-row implementation could perform 200 million redundant additions.
+
+The actual savings depend on code generation and other compiler optimizations.
+
+Constant folding must preserve SQL type, overflow and error semantics.
+
+## **6.9 Null propagation**
+
+Examples of potentially simplifiable expressions:
+
+```sql
+CAST(NULL AS DECIMAL(20,4))
+```
+
+```sql
+NULL + amount
+```
+
+```sql
+ISNULL(NULL)
+```
+
+For null-intolerant operations, known null inputs can allow simplification.
+
+However, not every function is null-intolerant.
+
+```sql
+COALESCE(NULL, 100)
+```
+
+Returns 100, not NULL.
+
+## **6.10 Boolean simplification**
+
+Examples:
+
+\\[ p\land TRUE=p \\]
+
+\\[ p\lor FALSE=p \\]
+
+\\[ p\land FALSE=FALSE \\]
+
+These identities also hold for the corresponding SQL three-valued logic expressions.
+
+Additional care is required for nondeterministic expressions and expressions that can raise runtime errors.
+
+## **6.11 Projection elimination and collapsing**
+
+Consider:
+
+```python
+a = transactions.select(
+    "currency",
+    "amount",
+    "status"
+)
+
+b = a.select(
+    "currency",
+    "amount"
+)
+
+c = b.select("currency")
+```
+
+A simplified logical plan:
+
+```plaintext
+Project(currency)
+  Project(currency, amount)
+    Project(currency, amount, status)
+      Scan
+```
+
+After eligible projection collapsing:
+
+```plaintext
+Project(currency)
+  Scan
+```
+
+The optimizer cannot blindly collapse every projection. Aliases, nondeterministic expressions, expression duplication and evaluation cost can affect the transformation.
+
+## **6.12 Constraint propagation**
+
+Suppose an inner join establishes:
+
+```plaintext
+transactions.account_id = accounts.account_id
+```
+
+And the transaction input has:
+
+```plaintext
+transactions.account_id = 'A001'
+```
+
+The optimizer may infer:
+
+```plaintext
+accounts.account_id = 'A001'
+```
+
+Mathematically:
+
+\\[ a=b\land a=c\Rightarrow b=c \\]
+
+In SQL, constraint inference must account for nullability and applicable relational semantics.
+
+## **6.13 Important Catalyst rules**
+
+| Rule or rule family           | Purpose                          |
+| ----------------------------- | -------------------------------- |
+| `PushDownPredicates`          | Move eligible predicates         |
+| `ColumnPruning`               | Remove unused attributes         |
+| `ConstantFolding`             | Evaluate eligible constants      |
+| `NullPropagation`             | Simplify known null behavior     |
+| `BooleanSimplification`       | Simplify Boolean expressions     |
+| `CollapseProject`             | Combine eligible projections     |
+| `CombineFilters`              | Combine compatible filters       |
+| `InferFiltersFromConstraints` | Derive additional filters        |
+| `EliminateOuterJoin`          | Simplify outer joins where valid |
+| `ReorderJoin`                 | Reorganize eligible joins        |
+| `CostBasedJoinReorder`        | Cost-based join-order selection  |
+
+The precise batches, ordering and availability of rules vary across Spark versions and Databricks Runtime implementations.
+
+# **7. Statistics, cardinality estimation and cost-based optimization**
+
+## **7.1 Why statistics matter**
+
+Logical equivalence does not imply equal execution cost.
+
+Consider three relations:
+
+```plaintext
+Transactions: 200 million rows
+Accounts:       5 million rows
+Customers:      2 million rows
+```
+
+Possible join orders include:
+
+\\[ (T\bowtie A)\bowtie C \\]
+
+\\[ T\bowtie(A\bowtie C) \\]
+
+The best order depends on filters, cardinalities, row widths, join-key distribution and available physical algorithms.
+
+## **7.2 Statistics architecture**
+
+Spark logical plans can expose estimated statistics.
+
+Conceptually:
+
+```plaintext
+Statistics
+├── sizeInBytes
+├── rowCount
+└── attributeStats
+    ├── distinctCount
+    ├── nullCount
+    ├── min
+    ├── max
+    ├── avgLen
+    ├── maxLen
+    └── histogram, where available
+```
+
+Not every plan or table has every statistic available.
+
+Missing or stale statistics can reduce the quality of planning decisions.
+
+## **7.3 Cardinality estimation**
+
+For a filter:
+
+\\[ N\_{out}=N\_{in}\times Sel(p) \\]
+
+Where \\(Sel(p)\\) is the estimated selectivity.
+
+Suppose:
+
+```plaintext
+Transactions: 200 million
+Distinct currencies: 5
+```
+
+Under a uniform distribution assumption:
+
+\\[ Sel(currency='SGD')=\frac15=0.2 \\]
+
+Estimated output:
+
+\\[ 200,000,000\times0.2=40,000,000 \\]
+
+Uniformity is an assumption, not a guarantee.
+
+Our actual 20,000-row normal banking fixture contains 7,221 SGD transactions.
+
+Actual selectivity:
+
+\\[ \frac{7221}{20000}=36.105\\% \\]
+
+Uniform estimate:
+
+\\[ 20000/5=4000 \\]
+
+Estimation error factor:
+
+\\[ \frac{7221}{4000}=1.80525 \\]
+
+The actual result is approximately 1.81 times the uniform estimate.
+
+## **7.4 Actual normal-workload currency distribution**
+
+Transaction count
+
+Uniform estimate
+
+02K4K6K8KSGDUSDJPYEURGBP
+
+The SGD count was directly confirmed by this lesson's execution. The other currency counts are carried forward from our earlier workload analysis.
+
+This illustrates why uniform selectivity assumptions can be inaccurate even for a simple currency predicate.
+
+## **7.5 Multiple predicate selectivity**
+
+For independent predicates:
+
+\\[ Sel(A\land B)=Sel(A)Sel(B) \\]
+
+Suppose:
+
+```plaintext
+SGD selectivity:      0.36
+Posted selectivity:   0.95
+```
+
+Estimated combined selectivity:
+
+\\[ 0.36\times0.95=0.342 \\]
+
+However, currency and status may be correlated.
+
+For example, if one currency's settlement network has more pending transactions, the independence assumption may be incorrect.
+
+The true relationship is:
+
+\\[ P(A\cap B)=P(A)P(B\mid A) \\]
+
+## **7.6 Join cardinality estimation**
+
+A common simplified equality-join model is:
+
+\\[ |R\bowtie S| \approx \frac{|R||S|} {\max(V(R,k),V(S,k))} \\]
+
+Where \\(V(R,k)\\) is the number of distinct join-key values.
+
+Example:
+
+| Property             | Transactions | Accounts  |
+| -------------------- | ------------ | --------- |
+| Rows                 | 200,000,000  | 5,000,000 |
+| Distinct account IDs | 5,000,000    | 5,000,000 |
+
+Estimated join cardinality:
+
+\\[ \frac{200,000,000\times5,000,000} {5,000,000} =200,000,000 \\]
+
+This is reasonable for a complete many-to-one join with matching keys.
+
+The estimate can fail when keys are skewed, domains do not overlap, keys contain nulls or supposedly unique keys contain duplicates.
+
+## **7.7 Cardinality estimation error propagation**
+
+Suppose a query contains three joins, and each estimated intermediate cardinality is underestimated by a factor of two relative to the corresponding conditional estimate.
+
+An illustrative multiplicative model gives:
+
+\\[ Error\_{combined}=2^3=8 \\]
+
+Such errors can influence:
+
+- Join strategy.
+- Broadcast eligibility.
+- Memory requirements.
+- Shuffle partition sizing.
+- Intermediate materialization.
+- Join order.
+
+The exact propagation is workload-dependent.
+
+## **7.8 Query cost model**
+
+A general distributed execution cost model can be written as:
+
+\\[ C= w_cC\_{CPU} +w_iC\_{IO} +w_nC\_{network} +w_mC\_{memory} +w_sC\_{spill} \\]
+
+This is an engineering model, not Spark Catalyst's exact internal cost formula.
+
+A simplified time model is:
+
+\\[ T\approx \frac{B\_{read}}{BW\_{read}} + \frac{B\_{shuffle}}{BW\_{network}} + \frac{Operations}{CPU\_{rate}} + T\_{spill} \\]
+
+Real execution overlaps CPU, network and I/O. Wall-clock time also depends on task concurrency and critical paths.
+
+## **7.9 Interactive cardinality and broadcast sizing**
+
+### **Query cardinality and relation-size calculator**
+
+Input rows
+
+20 million
+
+Predicate selectivity20%
+
+Projected row width
+
+64 bytes
+
+Illustrative broadcast threshold
+
+10 MiB
+
+Estimated filtered rows
+
+# **4,000,000**
+
+Estimated relation size
+
+# **244.14 MiB**
+
+**Estimated size exceeds the selected threshold.**
+
+Size eligibility alone does not guarantee a broadcast join. Join type, hints, statistics, runtime constraints and memory safety also matter.
+
+## **7.10 Cost-based join reordering**
+
+For \\(n\\) relations, the number of possible left-deep join orders can grow factorially.
+
+\\[ Orders=n! \\]
+
+| Relations | Permutations |
+| --------- | ------------ |
+| 3         | 6            |
+| 5         | 120          |
+| 8         | 40,320       |
+| 10        | 3,628,800    |
+
+Optimizers use pruning, heuristics, dynamic programming and search limits rather than exhaustively exploring every possible physical execution tree.
+
+A dynamic-programming recurrence can be expressed conceptually as:
+
+\\[ Best(S)= \min\_{A\cup B=S} \left[ Best(A)+Best(B)+JoinCost(A,B) \right] \\]
+
+Subject to valid join relationships and optimizer search constraints.
+
+Spark's cost-based join reorder implementation uses statistics and bounded dynamic-programming search for eligible join graphs.
+
+## **7.11 Statistics collection**
+
+On supported Spark SQL tables:
+
+```sql
+ANALYZE TABLE
+workspace.banking_silver.transactions
+COMPUTE STATISTICS;
+```
+
+Column statistics:
+
+```sql
+ANALYZE TABLE
+workspace.banking_silver.transactions
+COMPUTE STATISTICS FOR COLUMNS
+account_id,
+currency,
+status;
+```
+
+Inspect estimated statistics:
+
+```sql
+EXPLAIN COST
+SELECT
+    currency,
+    SUM(signed_amount)
+FROM workspace.banking_silver.transactions
+GROUP BY currency;
+```
+
+Databricks support and automatic statistics behavior depend on table type, compute and runtime.
+
+These statements are prepared laboratory examples, not executed cloud commands.
+
+## **7.12 Relevant conventional Spark configurations**
+
+| Configuration                            | Responsibility                            |
+| ---------------------------------------- | ----------------------------------------- |
+| `spark.sql.cbo.enabled`                  | Enable applicable cost-based optimization |
+| `spark.sql.cbo.joinReorder.enabled`      | Enable cost-based join reordering         |
+| `spark.sql.cbo.joinReorder.dp.threshold` | Limit eligible dynamic-programming search |
+| `spark.sql.statistics.histogram.enabled` | Enable applicable histogram collection    |
+| `spark.sql.autoBroadcastJoinThreshold`   | Automatic broadcast-size threshold        |
+
+Inspect effective runtime settings rather than assuming upstream defaults apply unchanged to Databricks.
+
+# **8. Physical planning, execution operators, code generation and AQE**
+
+## **8.1 Logical versus physical operators**
+
+A logical operator describes a computation.
+
+A physical operator selects an algorithm that implements it.
+
+| Logical operator | Possible physical implementations                                        |
+| ---------------- | ------------------------------------------------------------------------ |
+| Filter           | `FilterExec`                                                             |
+| Project          | `ProjectExec`                                                            |
+| Aggregate        | `HashAggregateExec`, `SortAggregateExec`, `ObjectHashAggregateExec`      |
+| Join             | Broadcast hash, shuffled hash, sort-merge or nested-loop implementations |
+| Sort             | `SortExec`                                                               |
+| Relation         | File scan, batch scan or other scan operators                            |
+| Limit            | Local limit, global limit or specialized top-N execution                 |
+
+Databricks Photon may implement supported operations using different native physical operators.
+
+## **8.2 SparkStrategy**
+
+A physical planning strategy examines logical operators and produces candidate physical implementations.
+
+Conceptually:
+
+```scala
+abstract class SparkStrategy {
+
+    def apply(
+        plan: LogicalPlan
+    ): Seq[SparkPlan]
+}
+```
+
+For an eligible equality join, planning may consider:
+
+```plaintext
+Logical Join
+├── BroadcastHashJoinExec
+├── ShuffledHashJoinExec
+└── SortMergeJoinExec
+```
+
+Spark physical planning uses strategy ordering, statistics, hints and algorithm-specific conditions.
+
+It should not be described as an unrestricted exhaustive cost-based search over every possible physical plan.
+
+## **8.3 SparkPlan**
+
+`SparkPlan` is the base abstraction for conventional Spark SQL physical operators.
+
+It participates in:
+
+```plaintext
+Physical output attributes
+Child physical operators
+Output partitioning
+Output ordering
+Required child distribution
+Required child ordering
+Execution metrics
+Execution entry points
+```
+
+Representative physical execution methods include row-based and applicable columnar execution paths.
+
+## **8.4 Distribution and partitioning**
+
+Distribution describes what data placement an operator requires.
+
+Partitioning describes how its child output is actually organized.
+
+| Distribution requirement  | Meaning                                             |
+| ------------------------- | --------------------------------------------------- |
+| `UnspecifiedDistribution` | No particular distribution required                 |
+| `AllTuples`               | All rows must be available in one partition         |
+| `ClusteredDistribution`   | Equal grouping keys must be appropriately colocated |
+| `OrderedDistribution`     | Required ordering-related distribution              |
+| `BroadcastDistribution`   | Required broadcast representation                   |
+
+Corresponding partitioning representations can include:
+
+```plaintext
+HashPartitioning
+RangePartitioning
+SinglePartition
+RoundRobinPartitioning
+UnknownPartitioning
+BroadcastPartitioning
+```
+
+## **8.5 EnsureRequirements**
+
+`EnsureRequirements` is an important physical preparation rule.
+
+It helps establish the distribution and ordering requirements of physical operators.
+
+Suppose a sort-merge join requires both inputs to be partitioned compatibly by `account_id` and sorted by that key.
+
+If the children do not satisfy these requirements, Spark may insert exchanges and sorts.
+
+SortMergeJoin(account_id)
+
+Sort(account_id)
+
+Shuffle Exchange
+
+Transactions
+
+Sort(account_id)
+
+Shuffle Exchange
+
+Accounts
+
+Physical plan shown from parent to children. Data flows upward during the computation.
+
+The exchange operators connect directly to our Lesson 15 shuffle architecture.
+
+## **8.6 Exchange insertion and stage boundaries**
 
 Consider:
 
 ```python
 transactions.groupBy(
-    "account_id",
+    "business_date",
     "currency"
-).agg(
-    F.sum("signed_amount"),
-    F.count("*")
-)
+).sum("signed_amount")
 ```
 
-A hash aggregation operator conceptually maintains a mapping from grouping keys to aggregation states.
+A conventional physical plan might resemble:
 
-Incoming transaction
+```plaintext
+HashAggregate
+  keys: business_date, currency
+  functions: final_sum
+  |
+  Exchange
+    hashpartitioning(business_date, currency)
+    |
+    HashAggregate
+      functions: partial_sum
+      |
+      Scan
+```
 
-Hash(account_id, currency)
+Execution:
 
-| **Hash slot** | **Key**    | **Sum** | **Count** |
-| ------------- | ---------- | ------- | --------- |
-| 0             | A001 · SGD | 120.50  | 12        |
-| 1             | A008 · USD | -40.25  | 4         |
-| 2             | Empty      | —       | —         |
-| 3             | A014 · SGD | 980.00  | 31        |
+### **Distributed aggregation**
 
-Conceptual hash aggregation state. Spark's actual binary hash-map representation differs.
+Map task 0Partial sum
 
-For each incoming record:
+Map task 1Partial sum
 
-1. Evaluate the grouping key.
-2. Compute its hash.
-3. Locate or allocate the corresponding aggregate state.
-4. Update the sum and count.
-5. Continue until input is exhausted or memory pressure requires another execution strategy.
+Map task 2Partial sum
 
-## **6.2 Hash aggregation memory mathematics**
+Shuffle exchange — group-key partitioning
 
-Let:
+Reduce task 0Final sum
 
-- \\(G\\): distinct groups in a task.
-- \\(K\\): average key bytes.
-- \\(A\\): aggregation-state bytes.
-- \\(O\\): per-entry metadata and alignment overhead.
-- \\(\alpha\\): hash-table load factor.
+Reduce task 1Final sum
 
-A rough sizing model is:
+Reduce task 2Final sum
 
-\\[ M\_{hash}\approx\frac{G(K+A+O)}{\alpha} \\]
+A physical exchange is therefore not just a plan-display annotation. It represents a potentially expensive distributed data movement requirement.
+
+## **8.7 Join algorithm comparisons**
+
+| Algorithm                  | Main resource requirement                   | Typical use                                         |
+| -------------------------- | ------------------------------------------- | --------------------------------------------------- |
+| Broadcast hash join        | Build-side memory and broadcast transfer    | Small eligible build relation                       |
+| Shuffled hash join         | Shuffle and per-partition hash state        | Suitable partitioned equality joins                 |
+| Sort-merge join            | Shuffle, sorting and merge processing       | Large equality-join inputs                          |
+| Broadcast nested-loop join | Broadcast plus pairwise comparisons         | Certain non-equality or unsupported hash conditions |
+| Cartesian product          | Potentially very large pairwise computation | Explicit or necessary cross joins                   |
+
+## **8.8 Broadcast hash join cost example**
 
 Assume:
 
-| Parameter       | Value     |
-| --------------- | --------- |
-| Distinct groups | 2,000,000 |
-| Average key     | 24 bytes  |
-| Aggregate state | 24 bytes  |
-| Entry overhead  | 16 bytes  |
-| Load factor     | 0.75      |
-
-Then:
-
-\\[ M\_{hash}\approx \frac{2,000,000\times64}{0.75} \\]
-
-\\[ M\_{hash}\approx162.76\ MiB \\]
-
-This is a simplified model. Actual Spark structures may store hash slots, pointers, keys and values in different regions with different growth and allocation behavior.
-
-High-cardinality aggregations generally require more memory than low-cardinality aggregations over the same number of input records.
-
-For our original normal banking workload, 20,000 transactions produce only 75 business-date and currency groups. That is a comparatively compact aggregation state.
-
-Grouping by unique transaction ID would have very different memory requirements.
-
-## **6.3 Sorting memory**
-
-A sorting operator may retain:
-
-- Serialized record data.
-- Pointers or encoded addresses.
-- Sort prefixes.
-- Comparison metadata.
-- Temporary sorting arrays.
-
-A simplified sorting memory model is:
-
-\\[ M\_{sort}\approx N(B_r+B_p+B_o) \\]
-
-Suppose a task sorts five million records.
-
-| Component          | Bytes per record |
-| ------------------ | ---------------- |
-| Serialized record  | 64               |
-| Pointer and prefix | 16               |
-| Other overhead     | 8                |
-| Total              | 88               |
-
-Estimated working memory:
-
-\\[ 5,000,000\times88 =440,000,000\ bytes \\]
-
-Approximately 419.62 MiB.
-
-Additional temporary arrays, allocator growth and execution state can increase the peak requirement.
-
-## **6.4 External sorting**
-
-When the working dataset cannot fit into available memory, external sorting processes it in runs.
-
-Large input stream
-
-Bounded in-memory sorting buffer
-
-Sorted run 1
-
-Sorted run 2
-
-Sorted run 3
-
-Streaming merge
-
-Sorted output
-
-The algorithm:
-
-1. Read a bounded amount of input.
-2. Sort it in memory.
-3. Write a sorted run to disk.
-4. Repeat until the input is exhausted.
-5. Merge sorted runs.
-6. Produce the final ordered result.
-
-## **6.5 ExternalSorter versus UnsafeExternalSorter**
-
-| Component               | General role                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `ExternalSorter`        | Generic sorting, partitioning and optional aggregation with spill support      |
-| `UnsafeExternalSorter`  | Binary-record external sorting using managed memory pages and encoded pointers |
-| `UnsafeInMemorySorter`  | In-memory sorting of record pointers and prefixes                              |
-| `ShuffleExternalSorter` | Specialized serialized shuffle sorting and spilling                            |
-| `TaskMemoryManager`     | Memory accounting and page allocation                                          |
-| `MemoryConsumer`        | Consumer-level acquisition, release and spill interface                        |
-
-These are related components, not different names for the same class.
-
-The selected implementation depends on the physical operator, serializer, shuffle writer and runtime.
-
-## **6.6 UnsafeExternalSorter conceptual architecture**
-
-UnsafeExternalSorter
-
-**Pointer array**
-
-Prefix 10 → P0:48
-
-Prefix 20 → P1:16
-
-Prefix 30 → P0:00
-
-**Record pages**
-
-Page 0
-
-Page 1
-
-Binary record payloads
-
-Spill sorted records when required
-
-Sorting pointers instead of repeatedly moving entire records can reduce memory movement.
-
-Sort prefixes can accelerate comparisons, with full comparisons used when necessary to establish the correct ordering.
-
-## **6.7 Spill cost mathematics**
-
-Suppose a task processes 4 GiB of sortable data using a 512 MiB working buffer.
-
-Approximate initial runs:
-
-\\[ R=\left\lceil\frac{4096}{512}\right\rceil=8 \\]
-
-If all runs are materialized and then read once for a final merge:
-
-\\[ InitialWrite=4\ GiB \\]
-
-\\[ MergeRead=4\ GiB \\]
-
-Total intermediate I/O:
-
-\\[ 8\ GiB \\]
-
-If the final merged output is also materialized, another 4 GiB of writes is required.
-
-With limited merge fan-in, additional merge passes may be necessary.
-
-For fan-in \\(F\\), an idealized number of merge levels is:
-
-\\[ L=\lceil\log_F R\rceil \\]
-
-For eight runs and pairwise merging:
-
-\\[ L=\lceil\log_2 8\rceil=3 \\]
-
-For an eight-way merge:
-
-\\[ L=\lceil\log_8 8\rceil=1 \\]
-
-Larger fan-in reduces merge levels but increases concurrent input streams and buffering requirements.
-
-## **6.8 Shuffle buffering and memory pressure**
-
-From Lesson 15, reduce tasks fetch blocks produced by upstream map tasks.
-
-A reduce task can simultaneously hold:
-
-- Incoming serialized blocks.
-- Decompression buffers.
-- Deserialized records.
-- Hash aggregation state.
-- Join or sort state.
-
-For an illustrative four-task executor:
-
-| Component                  | Per task |
-| -------------------------- | -------- |
-| Shuffle fetch buffering    | 48 MiB   |
-| Aggregation state          | 300 MiB  |
-| Decompression and decoding | 32 MiB   |
-| Other execution state      | 100 MiB  |
-| Total                      | 480 MiB  |
-
-Total concurrent demand:
-
-\\[ 4\times480=1920\ MiB \\]
-
-Some allocations may be outside the managed execution pool.
-
-`spark.reducer.maxSizeInFlight` is a relevant conventional shuffle-fetch setting, but it is not a complete upper bound on all reduce-task memory consumption.
-
-## **6.9 Spill is not necessarily a failure**
-
-| Condition                               | Interpretation                                |
-| --------------------------------------- | --------------------------------------------- |
-| Occasional spill                        | Normal bounded-memory behavior                |
-| Frequent spill with acceptable latency  | Possibly reasonable resource trade-off        |
-| Large spill and slow tasks              | Investigate partition size and operator state |
-| Repeated allocation failures            | Potential memory exhaustion                   |
-| Disk-full failure during spill          | Local storage capacity problem                |
-| One task spilling much more than others | Potential data skew                           |
-
-A production system should optimize total workload cost and correctness, rather than pursue zero spill at any cost.
-
-# **7. Tungsten, binary representation and serialization internals**
-
-## **7.1 Why ordinary objects can be expensive**
-
-Consider a transaction record represented using individual JVM objects.
-
-**Object-oriented layout**
-
-References, object headers and pointer traversal.
-
-**Binary row layout**
-
-Compact fields and fewer independent objects.
-
-Object-heavy representations can increase:
-
-- Heap consumption.
-- Garbage-collector workload.
-- Pointer chasing.
-- CPU cache misses.
-- Serialization cost.
-
-## **7.2 Tungsten execution**
-
-Tungsten refers to Spark SQL execution-engine improvements involving efficient binary data representations, memory management and CPU-efficient processing.
-
-It is not a single operator or one separately enabled memory pool.
-
-Important related concepts include:
-
-| Technology                  | Responsibility                                   |
-| --------------------------- | ------------------------------------------------ |
-| `UnsafeRow`                 | Binary representation of an internal row         |
-| `UnsafeProjection`          | Produce applicable binary row representations    |
-| `BytesToBytesMap`           | Binary key-value storage                         |
-| `UnsafeExternalSorter`      | Binary external sorting                          |
-| Whole-stage code generation | Fuse supported operators into generated JVM code |
-| Columnar processing         | Process values in batches where supported        |
-
-These technologies reduce overhead but do not eliminate the need for execution memory.
-
-## **7.3 UnsafeRow internal layout**
-
-A conventional `UnsafeRow` contains three major regions.
-
-### **UnsafeRow — conceptual binary layout**
-
-Null bits
-
-Fixed-width fields
-
-Variable data
-
-Fixed-width slots contain primitive values or offset-and-length information for applicable variable-width fields.
-
-Null bitmap
-
-One bit per field, rounded to 64-bit words
-
-Fixed region
-
-Eight bytes per field
-
-Variable region
-
-Strings and other variable-length values
-
-For \\(N\\) fields, the fixed structural size is approximately:
-
-\\[ B\_{fixed} = 8\left\lceil\frac{N}{64}\right\rceil+8N \\]
-
-For six fields:
-
-\\[ B\_{fixed}=8+48=56\ bytes \\]
-
-Variable-length values and alignment padding are additional.
-
-For an illustrative schema:
-
 ```plaintext
-account_id     STRING
-currency       STRING
-business_date  DATE
-amount         DECIMAL(18,4)
-status_code    INT
-source_version LONG
+Fact relation:       40 GiB
+Dimension relation:  20 MiB
+Executors:           20
 ```
 
-If the account ID and currency require one eight-byte aligned variable allocation each, the row could occupy approximately:
+A simplified replication-volume estimate is:
 
-\\[ 56+8+8=72\ bytes \\]
+\\[ 20\times20=400\ MiB \\]
 
-This excludes surrounding container, page and execution metadata.
+A full shuffle of the fact relation could involve tens of GiB of logical shuffle data.
 
-A decimal with precision greater than 18 can require variable-region storage in `UnsafeRow`. This is relevant to our banking pipeline's monetary precision requirements.
+Broadcasting may therefore be attractive.
 
-Do not reduce financial decimal precision solely to obtain a smaller binary representation.
+However, the actual network transfer depends on broadcast implementation and topology. The in-memory hash representation may also be substantially larger than the serialized dimension size.
 
-## **7.4 Compact decimal representation**
+## **8.9 Sort-merge join cost**
 
-A decimal amount can be represented using an unscaled integer and a scale.
+For two unsorted inputs:
 
-\\[ Value=Unscaled\times10^{-Scale} \\]
+\\[ C\_{sortmerge} \approx C\_{shuffle}(R) +C\_{shuffle}(S) +C\_{sort}(R) +C\_{sort}(S) +C\_{merge} \\]
 
-For:
+The local sorting cost is approximately:
 
-```plaintext
-123.4567
-```
+\\[ O(n\log n) \\]
 
-At scale four:
+The merge traversal is approximately linear in input size plus output-generation cost.
 
-\\[ Unscaled=1,234,567 \\]
+When both inputs contain repeated join keys, output cardinality can dominate execution cost.
 
-Our earlier banking implementations use this exact scaled-integer principle.
+## **8.10 Whole-stage code generation**
 
-Python example:
+Traditional interpreted operator pipelines can introduce repeated virtual method calls and intermediate object handling.
 
-```python
-from decimal import Decimal
+Whole-stage code generation fuses supported physical operators into generated JVM code.
 
-amount = Decimal("123.4567")
-units = int(amount * 10000)
+**Separate operators**
 
-assert units == 1234567
-assert Decimal(units) / 10000 == amount
-```
+Scan
 
-Spark SQL decimal arithmetic has bounded precision and explicit type rules. Python integers have arbitrary precision, so the local implementation must not be treated as an exact model of Spark decimal overflow behavior.
+Operator boundary
 
-## **7.5 Serialization versus compression**
+Filter
 
-Serialization changes representation.
+Operator boundary
 
-Compression reduces the number of bytes required to represent data.
+Project
 
-Logical recordsSerializeCompressStore or transferDecompressDeserializeLogical records
+Operator boundary
 
-They solve different engineering problems.
+Aggregate
 
-A compact binary representation can reduce the need for additional compression, although compression may still be beneficial.
+**Fused execution**
 
-## **7.6 Java serialization**
+Generated Java execution pipeline
 
-Java serialization supports applicable serializable JVM object graphs.
+Read row
 
-It can encode object metadata, class information and references.
+Evaluate predicate
 
-Conventional Spark configuration:
+Compute projection
 
-```plaintext
-spark.serializer=org.apache.spark.serializer.JavaSerializer
-```
+Update aggregate
 
-Its general-purpose flexibility can introduce size and CPU overhead.
+Reduced intermediate operator overhead where fusion is supported.
 
-It is not the representation used for every Spark SQL row.
-
-## **7.7 Kryo serialization**
-
-Kryo provides a more compact and often faster serialization mechanism for applicable JVM objects.
-
-```plaintext
-spark.serializer=org.apache.spark.serializer.KryoSerializer
-```
-
-Optional class registration can reduce metadata overhead.
-
-```scala
-val conf = new SparkConf()
-  .set(
-    "spark.serializer",
-    "org.apache.spark.serializer.KryoSerializer"
-  )
-  .registerKryoClasses(
-    Array(classOf[BankTransaction])
-  )
-```
-
-Kryo tuning is particularly relevant to applicable RDD and JVM object workloads.
-
-Changing the serializer does not automatically replace Spark SQL's internal `UnsafeRow` representation or Python serialization mechanisms.
-
-## **7.8 Python pickle**
-
-Python pickle serializes Python object structures.
-
-```python
-import pickle
-
-record = {
-    "account_id": "A001",
-    "currency": "SGD",
-    "amount_units": 1234567
-}
-
-payload = pickle.dumps(
-    record,
-    protocol=pickle.HIGHEST_PROTOCOL
-)
-
-assert pickle.loads(payload) == record
-```
-
-PySpark uses Python serialization mechanisms, including pickle and cloudpickle, at applicable Python execution boundaries.
-
-Never unpickle untrusted data. Pickle deserialization can execute arbitrary code.
-
-For governed banking interchange, prefer explicit data formats and schemas over arbitrary Python object serialization.
-
-## **7.9 Apache Arrow**
-
-Apache Arrow defines a standardized columnar in-memory representation that facilitates efficient data exchange between compatible systems.
-
-### **Row-oriented versus column-oriented memory**
-
-**Row-oriented**
-
-A001
-
-SGD
-
-100
-
-A002
-
-USD
-
-200
-
-A003
-
-SGD
-
-300
-
-**Column-oriented**
-
-Account
-
-A001
-
-A002
-
-A003
-
-Currency
-
-SGD
-
-USD
-
-SGD
-
-Amount
-
-100
-
-200
-
-300
-
-Arrow can reduce per-row conversion overhead for supported Pandas UDF and DataFrame conversion paths.
-
-Relevant configuration:
-
-```python
-spark.conf.set(
-    "spark.sql.execution.arrow.pyspark.enabled",
-    "true"
-)
-```
-
-This setting affects supported conversion paths; Pandas UDFs have their own Arrow-based execution requirements.
-
-Arrow does not guarantee zero-copy transfer in every operation.
-
-Memory may temporarily contain both source and destination representations, particularly during conversion.
-
-## **7.10 Arrow batch sizing**
-
-Suppose a batch contains 10,000 rows with an average encoded size of 512 bytes.
-
-\\[ B=10,000\times512 =5,120,000\ bytes \\]
-
-Approximately 4.88 MiB per batch.
-
-If four Python workers each hold three comparable batches or representations:
-
-\\[ 4\times3\times4.88 \approx58.6\ MiB \\]
-
-This excludes Python object overhead, UDF state, Pandas allocations and temporary conversion buffers.
-
-A record-count batch limit is not a byte limit. Wide records and variable-length strings can substantially increase memory consumption.
-
-## **7.11 Serialization comparison**
-
-| Representation     | Typical scope               | Important consideration               |
-| ------------------ | --------------------------- | ------------------------------------- |
-| Java serialization | JVM objects                 | General object-graph overhead         |
-| Kryo               | Applicable JVM objects      | Registration and buffer sizing        |
-| UnsafeRow          | Spark SQL internal rows     | Compact binary execution              |
-| Pickle             | Python objects              | Python-specific overhead and security |
-| Arrow              | Columnar interchange        | Batch memory and type compatibility   |
-| Parquet            | Persistent columnar files   | Storage encoding and compression      |
-| Delta Lake         | Transactional table storage | Data files plus transaction metadata  |
-
-Parquet and Delta Lake are not substitutes for an executor's in-memory execution representation.
-
-## **7.12 Garbage collection**
-
-The JVM garbage collector identifies unreachable managed objects and reclaims heap memory.
-
-High allocation rates can increase collection frequency and CPU overhead.
-
-### **Illustrative heap occupancy over time**
-
-Conceptual sawtooth allocation pattern with increasing retained memory. Not an actual GC trace.
-
-Common engineering symptoms include high GC time, long pauses, low useful CPU throughput and allocation failures.
-
-GC tuning should follow workload diagnosis.
-
-Reducing object creation, controlling partition size and avoiding unnecessarily retained objects may be more effective than changing collector parameters.
-
-The active collector and supported JVM options depend on the Spark and Databricks Runtime versions.
-
-# **8. BlockManager, caching, persistence and checkpointing**
-
-## **8.1 BlockManager architecture**
-
-`BlockManager` participates in managing and retrieving distributed blocks.
-
-It coordinates applicable memory, disk and remote storage operations.
-
-Driver — BlockManagerMaster
-
-Block metadata and locations
-
-**Executor**
-
-BlockManager
-
-**MemoryStore**
-
-Cached blocks
-
-Serialized or deserialized data
-
-**DiskStore**
-
-&#x20;Disk-backed blocks
-
-Local block files
-
-Block transfer services
-
-Representative conventional Spark block-management architecture. Shuffle files also use specialized shuffle resolvers and transport components.
-
-## **8.2 MemoryStore**
-
-`MemoryStore` manages applicable blocks retained in Spark storage memory.
-
-Depending on the block and persistence level, data can be represented as serialized bytes or deserialized objects.
-
-Its responsibilities include:
-
-- Storing blocks.
-- Tracking memory consumption.
-- Accessing cached blocks.
-- Coordinating memory acquisition.
-- Selecting eligible blocks for eviction.
-- Supporting applicable on-heap and off-heap storage.
-
-Spark uses access-order-based eviction mechanisms with additional eligibility, locking and dataset-specific considerations.
-
-It is more sophisticated than a simple textbook LRU cache.
-
-## **8.3 DiskStore**
-
-`DiskStore` supports local disk-backed block storage.
-
-For persistence levels that permit disk storage, blocks may be retained on disk when they cannot remain in memory.
-
-Local disk persistence is not equivalent to durable cloud object storage.
-
-Executor loss, worker replacement or local storage failure can remove those blocks.
-
-Spark may then recompute the required partitions from lineage.
-
-## **8.4 Lazy caching**
+## **8.11 Generated Java code**
 
 Consider:
 
 ```python
-cached = transactions.cache()
-```
-
-Calling `cache()` generally marks the DataFrame for caching.
-
-It does not immediately guarantee that every partition has been computed and stored.
-
-An action materializes applicable cached data.
-
-```python
-cached.count()
-```
-
-### **Cache materialization lifecycle**
-
-**Define DataFrame**
-
-Logical computation exists
-
-**Call cache()**
-
-Register persistence intent
-
-**Execute action**
-
-Compute required partitions
-
-**Store eligible blocks**
-
-Memory and/or disk
-
-**Execute later action**
-
-Reuse available cached blocks
-
-Some actions may only materialize a subset of partitions.
-
-An action such as `count()` is commonly used to materialize all required partitions for a full DataFrame computation.
-
-## **8.5 Cache versus persist**
-
-```python
-df.cache()
-```
-
-Uses the default persistence level for the relevant API.
-
-```python
-from pyspark import StorageLevel
-
-df.persist(
-    StorageLevel.MEMORY_AND_DISK_DESER
+df.filter(
+    F.col("amount") > 100
+).select(
+    (F.col("amount") * 2).alias("adjusted")
 )
 ```
 
-Allows explicit persistence-level selection.
+A conceptual generated loop could resemble:
 
-Common defaults differ:
+```java
+while (input.hasNext()) {
+    InternalRow row = input.next();
 
-| API                      | Typical default cache level |
-| ------------------------ | --------------------------- |
-| Traditional RDD          | `MEMORY_ONLY`               |
-| Modern PySpark DataFrame | `MEMORY_AND_DISK_DESER`     |
+    boolean isNull = row.isNullAt(0);
 
-The DataFrame default changed in PySpark 3.0 to align with Scala behavior.
+    if (!isNull) {
+        long amount = row.getLong(0);
 
-Runtime-specific restrictions can apply, particularly in managed serverless environments.
+        if (amount > 100L) {
+            long adjusted = amount * 2L;
 
-## **8.6 StorageLevel internals**
-
-A storage level describes properties such as:
-
-```plaintext
-useDisk
-useMemory
-useOffHeap
-deserialized
-replication
+            // Write or pass the result downstream.
+        }
+    }
+}
 ```
 
-Common levels include:
+Actual generated code contains runtime-specific types, null handling, mutable state, row writers and operator-specific logic.
 
-| Storage level           | Behavior                                                        |
-| ----------------------- | --------------------------------------------------------------- |
-| `MEMORY_ONLY`           | Retain eligible blocks in memory                                |
-| `MEMORY_AND_DISK`       | Use memory and permit disk-backed retention                     |
-| `MEMORY_AND_DISK_DESER` | Permit memory and disk, with deserialized memory representation |
-| `DISK_ONLY`             | Retain blocks on local disk                                     |
-| `OFF_HEAP`              | Applicable off-heap persistence with disk support               |
-| Replicated levels       | Maintain additional block replicas where supported              |
+The example assumes a long-valued input and is not actual generated decimal arithmetic code.
 
-Python RDDs have Python serialization behavior that differs from JVM object RDDs.
+## **8.12 Tungsten relationship**
 
-Do not infer the precise physical representation solely from the storage-level name.
+From Lesson 16:
 
-## **8.7 DataFrame caching versus RDD caching**
+| Technology                  | Primary responsibility                 |
+| --------------------------- | -------------------------------------- |
+| UnsafeRow                   | Compact internal binary representation |
+| Memory pages                | Efficient working-memory allocation    |
+| Binary hash maps            | Compact key-value processing           |
+| Whole-stage code generation | CPU-efficient fused execution          |
+| External sorters            | Bounded-memory sorting and spill       |
 
-Spark SQL can cache DataFrames using an internal columnar representation.
+Tungsten improves how operators execute. Catalyst determines how the query is analyzed, optimized and planned.
 
-Potential benefits include:
+They are complementary technologies.
 
-- Column pruning when reading cached data.
-- Compression of cached columnar batches.
-- Efficient repeated structured queries.
-- Reduced repeated source decoding.
+## **8.13 Photon execution**
 
-Relevant conventional settings include:
+Photon is Databricks' native vectorized execution engine for supported workloads.
 
-```plaintext
-spark.sql.inMemoryColumnarStorage.compressed
-spark.sql.inMemoryColumnarStorage.batchSize
-```
+SQL / DataFrame query
 
-The ordinary upstream batch-size default is commonly 10,000 rows.
-
-Increasing the batch size may improve compression but increase temporary memory requirements.
-
-## **8.8 Cache hit and miss execution**
-
-Dataset lineageDiskStoreMemoryStoreBlockManagerSpark taskDataset lineageDiskStoreMemoryStoreBlockManagerSpark taskalt[Disk hit][Block unavailable]alt[Memory hit][Memory miss]Request persisted partitionLook up memory blockCached dataLook up eligible disk blockDisk-backed dataCompute required partitionComputed dataReturn data and attempt persistence
-
-A missing cache block does not automatically imply a failed application.
-
-Spark can recompute the block if the lineage and source data remain available.
-
-## **8.9 Cache eviction example**
-
-Consider a 400 MiB storage cache with four 100 MiB blocks.
-
-Initial access order:
-
-```plaintext
-Least recent → A, B, C, D ← Most recent
-```
-
-Access block A:
-
-```plaintext
-Least recent → B, C, D, A ← Most recent
-```
-
-Insert block E:
-
-```plaintext
-Evict B
-```
-
-**Before accessing A**
-
-**A**100 MiB
-
-**B**100 MiB
-
-**C**100 MiB
-
-**D**100 MiB
-
-Access A, then insert E
-
-**After eviction**
-
-**C**100 MiB
-
-**D**100 MiB
-
-**A**100 MiB
-
-**E**100 MiB
-
-Textbook LRU illustration. Actual Spark block eviction includes additional constraints.
-
-## **8.10 Cache performance mathematics**
-
-Let:
-
-- \\(C\\): cost of computing a dataset.
-- \\(W\\): additional cache materialization cost.
-- \\(R\\): cost of reading the cached dataset.
-- \\(N\\): number of uses.
-
-Without caching:
-
-\\[ T\_{uncached}=NC \\]
-
-With caching:
-
-\\[ T\_{cached}=C+W+(N-1)R \\]
-
-Caching is beneficial when:
-
-\\[ (N-1)(C-R)>W \\]
-
-For example:
-
-```plaintext
-Compute cost:          30 seconds
-Cache write overhead:   5 seconds
-Cached read cost:       4 seconds
-Number of uses:         5
-```
-
-Without cache:
-
-\\[ 5\times30=150s \\]
-
-With cache:
-
-\\[ 30+5+4\times4=51s \\]
-
-Modeled speedup:
-
-\\[ \frac{150}{51}=2.94 \\]
-
-This assumes the cached data remains available and excludes contention with other workloads.
-
-## **8.11 Interactive caching cost model**
-
-### **Cache reuse and break-even calculator**
-
-Recompute cost30s
-
-Initial cache overhead5s
-
-Cached read cost4s
-
-Dataset uses5
-
-Effective cache hit rate100%
-
-Without caching
-
-150.0 s
-
-With caching
-
-51.0 s
-
-Modeled speedup
-
-# **2.94×**
-
-Modeled time saved
-
-# **99.0 s**
-
-Expected-cost model. Cache misses are modeled as recomputation without additional recaching overhead.
-
-## **8.12 Unpersist**
-
-Remove persistence when the dataset is no longer needed.
-
-```python
-cached.unpersist()
-```
-
-For supported APIs:
-
-```python
-cached.unpersist(blocking=True)
-```
-
-The blocking option waits for applicable block removal operations to complete.
-
-Example lifecycle:
-
-```python
-cached = validated_transactions.persist(
-    StorageLevel.MEMORY_AND_DISK_DESER
-)
-
-try:
-    cached.count()
-
-    daily = cached.groupBy(
-        "business_date",
-        "currency"
-    ).sum("signed_amount")
-
-    accounts = cached.groupBy(
-        "account_id"
-    ).count()
-
-    daily.show()
-    accounts.show()
-
-finally:
-    cached.unpersist(blocking=True)
-```
-
-The `finally` block ensures cleanup is attempted even when downstream processing fails.
-
-## **8.13 Checkpointing and lineage truncation**
-
-Caching retains computed data but normally preserves the original computation lineage.
-
-Checkpointing can materialize a new recovery boundary and truncate the applicable lineage.
-
-**Without checkpoint**
-
-Source
-
-Transform A
-
-Transform B
-
-Transform C
-
-Transform D
-
-**With checkpoint**
-
-Earlier lineage
-
-Checkpoint
-
-New recovery boundary
-
-Transform D
-
-Traditional Spark example:
-
-```python
-spark.sparkContext.setCheckpointDir(
-    "/path/to/reliable/checkpoints"
-)
-
-checkpointed = df.checkpoint(
-    eager=True
-)
-```
-
-Use a supported durable filesystem for reliable distributed checkpoints.
-
-Direct SparkContext access and checkpoint APIs may be restricted in Spark Connect and Databricks serverless environments.
-
-## **8.14 Reliable checkpoint versus local checkpoint**
-
-| Property                        | Reliable checkpoint            | Local checkpoint                  |
-| ------------------------------- | ------------------------------ | --------------------------------- |
-| Storage                         | Configured reliable filesystem | Executor-local storage mechanisms |
-| Truncates lineage               | Yes                            | Yes                               |
-| Survives executor loss          | Subject to storage reliability | Not guaranteed                    |
-| Intended for durable recovery   | More suitable                  | No                                |
-| Cost                            | Additional durable I/O         | Generally lower                   |
-| Production financial durability | Requires broader controls      | Insufficient                      |
-
-Local checkpointing can be dangerous when the original lineage is truncated and local blocks subsequently disappear.
-
-## **8.15 Batch checkpoint versus streaming checkpoint**
-
-These are distinct mechanisms.
-
-| Batch DataFrame checkpoint                             | Structured Streaming checkpoint              |
-| ------------------------------------------------------ | -------------------------------------------- |
-| Materializes an intermediate dataset                   | Tracks streaming progress and recovery state |
-| Can truncate logical lineage                           | Stores offsets, commits and applicable state |
-| Used for complex or iterative computations             | Used for restart and progress recovery       |
-| Does not independently track source ingestion progress | Supports streaming progress tracking         |
-
-Neither mechanism alone guarantees complete end-to-end financial exactly-once semantics. Sink behavior, source semantics, idempotency and transactional publication also matter.
-
-## **8.16 Databricks disk caching**
-
-Databricks disk caching is distinct from Spark DataFrame caching.
-
-Cloud object storage — Delta / Parquet data
-
-**Databricks disk cache**
-
-Local copies of applicable remote file data
-
-Scan, decode and transform
-
-**Spark persistence**
-
-Retained computed partitions where supported
-
-| Spark persistence                  | Databricks disk caching                 |
-| ---------------------------------- | --------------------------------------- |
-| Retains computed dataset blocks    | Caches applicable remote file data      |
-| Explicit `cache()` or `persist()`  | Often automatically managed             |
-| Can avoid repeated transformations | Primarily reduces repeated remote reads |
-| Uses Spark storage mechanisms      | Uses local disk caching mechanisms      |
-| Can involve memory and disk        | Primarily local storage                 |
-
-Availability, configuration and management depend on compute type and runtime.
-
-## **8.17 Photon memory considerations**
-
-Photon uses a native vectorized execution engine for supported operations.
-
-Consequently, JVM heap metrics alone may not describe its total execution-memory consumption.
-
-Spark SQL planning and orchestration
+Databricks planning and optimization
 
 **JVM execution**
 
-Supported JVM operators
+Conventional supported Spark operators
 
-Heap and managed memory
+Generated Java / JVM execution
 
 **Photon execution**
 
-Supported native operators
+Supported native vectorized operators
 
-Native execution state and buffers
+Native batch processing
 
-Total worker resource envelope
+Distributed execution and result production
 
-Conceptual execution boundary. Photon allocator internals are not equivalent to the open-source JVM memory manager.
+Photon does not mean that every Spark operator is executed through native vectorized code.
 
-Do not apply every upstream JVM memory formula directly to Photon operators.
+Unsupported operations can require other execution paths.
 
-Use the available Databricks query profiles, operator metrics and supported compute diagnostics.
+Its proprietary implementation should not be inferred directly from open-source Spark JVM source files.
 
-# **9. SQL Server comparisons, memory cost models and enterprise banking scenarios**
+## **8.14 Adaptive Query Execution**
 
-## **9.1 SQL Server memory architecture versus Spark**
+Traditional planning uses estimates available before execution.
 
-Your database performance engineering knowledge provides a useful foundation for understanding Spark memory behavior.
+Adaptive Query Execution, or AQE, can use runtime statistics obtained from materialized query stages.
 
-**SQL Server instance**
+**Initial physical plan**
 
-Memory management
+Estimated statistics
 
-Buffer pool
+**Execute query stage**
 
-Query execution memory
+Materialize applicable exchange output
 
-Plan cache and other memory
+**Collect runtime statistics**
 
-Data files
+Actual partition sizes and data volume
 
-TempDB
+**Adapt remaining plan**
 
-**Spark executor**
+Eligible join and partition optimizations
 
-Memory management
+**Continue execution**
 
-Storage memory
+Use revised physical plan
 
-Execution memory
+Important AQE capabilities include:
 
-Other heap and native memory
+- Coalescing small shuffle partitions.
+- Handling eligible skewed shuffle partitions.
+- Converting eligible join strategies using runtime statistics.
+- Optimizing certain shuffle-read arrangements.
 
-Object storage
+AQE is not a general mechanism that can arbitrarily rewrite every running operator.
 
-Local spill
+## **8.15 Adaptive partition coalescing**
+
+Suppose an initial shuffle produces eight partitions.
+
+### **Illustrative adaptive coalescing**
+
+Initial partition sizes
+
+8
+
+P0
+
+12
+
+P1
+
+5
+
+P2
+
+15
+
+P3
+
+18
+
+P4
+
+10
+
+P5
+
+6
+
+P6
+
+14
+
+P7
+
+Coalesce adjacent small partitions
+
+40 MiB
+
+Coalesced partition 0
+
+48 MiB
+
+Coalesced partition 1
+
+Illustrative grouping with unchanged total data volume of 88 MiB. Actual coalescing follows runtime partition specifications and configuration.
+
+Reducing excessive small tasks can lower scheduling overhead.
+
+It does not necessarily reduce the original shuffle-write volume.
+
+## **8.16 Adaptive skew handling**
+
+Suppose a join receives the following partition sizes:
+
+0 MiB200 MiB400 MiB600 MiB800 MiBP0P1P2P3P4P5
+
+Median:
+
+\\[ Median=\frac{60+65}{2}=62.5\ MiB \\]
+
+Skew ratio:
+
+\\[ \frac{720}{62.5}=11.52 \\]
+
+AQE can split eligible skewed join partitions and arrange corresponding input reads.
+
+This can reduce straggler duration at the expense of additional reads or replicated work.
+
+## **8.17 EXPLAIN modes**
+
+```python
+df.explain("simple")
+df.explain("extended")
+df.explain("formatted")
+df.explain("cost")
+df.explain("codegen")
+```
+
+| Mode        | Information                                              |
+| ----------- | -------------------------------------------------------- |
+| `simple`    | Physical plan                                            |
+| `extended`  | Parsed, analyzed, optimized and physical plans           |
+| `formatted` | Physical outline and operator details                    |
+| `cost`      | Logical plan with available statistics and physical plan |
+| `codegen`   | Applicable generated code and code-generation subtrees   |
+
+SQL equivalents include:
+
+```sql
+EXPLAIN EXTENDED
+SELECT currency, SUM(amount)
+FROM transactions
+GROUP BY currency;
+```
+
+```sql
+EXPLAIN FORMATTED
+SELECT currency, SUM(amount)
+FROM transactions
+GROUP BY currency;
+```
+
+An EXPLAIN result is not automatically a complete actual execution profile.
+
+For AQE workloads, the final executed plan may differ from the initial plan.
+
+# **9. SQL Server optimizer comparisons and enterprise banking architecture**
+
+## **9.1 Spark SQL versus SQL Server compilation**
+
+Your earlier SQL Server database performance engineering studies provide a useful comparison.
+
+**SQL Server**
+
+T-SQL parser
+
+Binding / algebrizer
+
+Query optimizer
+
+Physical execution plan
+
+Execution engine
+
+**Spark SQL**
+
+ANTLR parser
+
+Catalyst Analyzer
+
+Catalyst Optimizer
+
+Physical planner
+
+Distributed execution / AQE
 
 ## **9.2 Detailed comparison**
 
-| SQL Server                    | Apache Spark                                              |
-| ----------------------------- | --------------------------------------------------------- |
-| Buffer pool                   | Related to caching and storage memory, but not equivalent |
-| Query memory grant            | Dynamic execution-memory acquisition                      |
-| Hash Match memory             | Hash aggregation and join working state                   |
-| Sort memory grant             | Sort working memory                                       |
-| TempDB spill                  | Local execution spill                                     |
-| Memory clerks                 | Memory accounting and diagnostics                         |
-| Resource Governor             | Related workload resource-management concepts             |
-| MAXDOP                        | Related to task concurrency, not directly equivalent      |
-| RESOURCE_SEMAPHORE waits      | Memory contention has different mechanisms                |
-| Buffer cache eviction         | Persisted block eviction                                  |
-| Columnstore batch mode        | Related vectorized execution concepts                     |
-| Execution plan spill warnings | Spark task and operator spill metrics                     |
-| SQL Server process memory     | Driver and distributed executor memory                    |
+| SQL Server                       | Spark SQL                                             |
+| -------------------------------- | ----------------------------------------------------- |
+| Algebrizer and binding           | Analyzer                                              |
+| Logical operator tree            | Catalyst logical plan                                 |
+| Query optimizer transformations  | Catalyst optimization rules                           |
+| Memo-based optimization concepts | Different rule and planning architecture              |
+| Cardinality estimator            | Logical-plan statistics and estimation                |
+| Index seek                       | No general direct equivalent for ordinary Delta scans |
+| Table or index scan              | File or table scan                                    |
+| Hash Match                       | Hash join or aggregation operators                    |
+| Merge Join                       | Sort-merge join                                       |
+| Nested Loops                     | Nested-loop physical strategies                       |
+| Parallel exchange operators      | Distributed exchange operators                        |
+| Query memory grant               | Dynamic task and operator memory allocation           |
+| TempDB spill                     | Local execution spill                                 |
+| Batch mode                       | Related columnar and vectorized execution concepts    |
+| Actual execution plan            | Executed Spark plan and runtime metrics               |
+| Query Store                      | Related query-history and monitoring capabilities     |
 
-The key architectural difference is that SQL Server typically manages query memory within a database instance, while Spark distributes working memory across multiple executor processes.
+SQL Server's parallel exchanges typically distribute work among execution threads within an instance. Spark exchanges can transfer data across different machines.
 
-## **9.3 SQL Server memory grants**
+## **9.3 SQL Server optimizer diagnostics**
 
-SQL Server can estimate the memory required by operators such as sorts and hash joins before execution.
-
-A simplified conceptual model is:
-
-\\[ Grant=f(EstimatedRows,RowWidth,Operators,DOP) \\]
-
-An underestimated cardinality can lead to insufficient memory and spilling.
-
-An overestimated cardinality can lead to excessive grants and reduced concurrency.
-
-Spark's conventional execution-memory management is more dynamically associated with task and consumer allocations.
-
-Spark can still suffer from poor estimates, especially when selecting join strategies or constructing physical execution plans.
-
-## **9.4 SQL Server diagnostic example**
-
-The following query inspects active SQL Server query memory grants.
+Prepared SQL Server example:
 
 ```sql
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
 SELECT
-    session_id,
-    request_id,
-    requested_memory_kb,
-    granted_memory_kb,
-    required_memory_kb,
-    used_memory_kb,
-    max_used_memory_kb,
-    wait_time_ms,
-    dop
-FROM sys.dm_exec_query_memory_grants
-ORDER BY requested_memory_kb DESC;
+    t.Currency,
+    SUM(t.SignedAmount)
+FROM dbo.Transactions AS t
+WHERE t.Status = 'POSTED'
+GROUP BY t.Currency;
 ```
 
-This is a prepared diagnostic query, not an executed SQL Server experiment.
+Estimated plan:
 
-Spark diagnostics instead commonly inspect task peak execution memory, spill bytes, shuffle metrics, executor resource usage and garbage-collection time.
+```sql
+SET SHOWPLAN_XML ON;
+GO
 
-## **9.5 Executor sizing for banking workloads**
+SELECT
+    Currency,
+    SUM(SignedAmount)
+FROM dbo.Transactions
+GROUP BY Currency;
+GO
 
-Suppose an enterprise settlement pipeline processes 200 million transactions.
-
-Assumptions:
-
-| Parameter                      | Value       |
-| ------------------------------ | ----------- |
-| Transactions                   | 200 million |
-| Decoded working size per row   | 160 bytes   |
-| Execution partitions           | 400         |
-| Executors                      | 10          |
-| Concurrent tasks per executor  | 4           |
-| Maximum-to-mean partition skew | 3×          |
-
-Total decoded data:
-
-\\[ 200,000,000\times160 =32,000,000,000\ bytes \\]
-
-Approximately 29.8 GiB.
-
-Average decoded partition:
-
-\\[ \frac{32,000,000,000}{400} =80,000,000\ bytes \\]
-
-Approximately 76.3 MiB.
-
-Largest modeled partition:
-
-\\[ 76.3\times3=228.9\ MiB \\]
-
-If the operator requires approximately 2.5 times the decoded input size in working state:
-
-\\[ 228.9\times2.5=572.25\ MiB \\]
-
-For four concurrent tasks:
-
-\\[ 572.25\times4=2289\ MiB \\]
-
-Approximately 2.24 GiB of modeled concurrent operator memory.
-
-An 8 GiB JVM heap provides approximately 4.62 GiB of conventional unified on-heap memory under the earlier default assumptions.
-
-This may be a reasonable initial experimental configuration, but it is not sufficient evidence for production sizing.
-
-The estimate must account for cached blocks, Python workers, native memory, broadcast data, fetch buffers, skew variability and concurrent workloads.
-
-## **9.6 Interactive partition memory-sizing model**
-
-### **Banking executor memory-sizing laboratory**
-
-Input transactions200 million
-
-Decoded bytes per row160 B
-
-Execution partitions400
-
-Maximum partition skew3×
-
-Operator memory amplification2.5×
-
-Concurrent tasks per executor4
-
-Executor JVM heap8 GiB
-
-Average partition
-
-# **76.3 MiB**
-
-Largest modeled partition
-
-# **228.9 MiB**
-
-Modeled execution demand
-
-2.24 GiB
-
-Total unified memory
-
-4.62 GiB
-
-Modeled demand fits within total unified memory before other competing allocations.
-
-Analytical worst-case concurrency model, not a Spark benchmark or a guarantee against out-of-memory failures.
-
-## **9.7 Memory versus disk cost model**
-
-Suppose an execution stage spills 100 GiB.
-
-Assume:
-
-```plaintext
-Effective disk write bandwidth: 1 GiB/s
-Effective disk read bandwidth:  2 GiB/s
+SET SHOWPLAN_XML OFF;
+GO
 ```
 
-A simple additive spill model gives:
+Comparable Spark diagnostic workflow:
 
-\\[ T\_{spill}= \frac{100}{1}+\frac{100}{2} =150s \\]
+```python
+query.explain("extended")
+query.explain("cost")
 
-If a memory-sizing improvement reduces spill to 20 GiB:
+result = query.collect()
+```
 
-\\[ T\_{spill,new}= \frac{20}{1}+\frac{20}{2} =30s \\]
+Then inspect the actual execution metrics through supported Spark UI or Databricks query-profile facilities.
 
-Modeled I/O savings:
+## **9.4 Enterprise banking query architecture**
 
-\\[ 150-30=120s \\]
+**Bronze — Raw banking data**
 
-Actual wall-clock savings can be smaller because CPU work, I/O and distributed tasks can overlap.
-
-The engineering decision is whether additional compute memory costs less than the repeated execution time and operational risk caused by spilling.
-
-## **9.8 Enterprise banking memory strategy**
-
-**Bronze — Raw ingestion**
-
-Stream or batch bounded input, preserve source metadata, avoid caching large raw datasets without reuse.
+File pruning, partition pruning, schema-aware scans and source integrity.
 
 **Silver — Validated transactions**
 
-Use compact schemas, exact decimals, appropriate partitioning, controlled joins and deduplication.
+Predicate pushdown, column pruning, governed joins, exact decimal expressions and deduplication.
 
-**Gold — Financial aggregates**
+**Gold — Financial reporting**
 
-Exploit partial aggregation, cache reusable intermediates selectively, persist accepted outputs to Delta.
+Partial aggregation, suitable distribution, adaptive execution and controlled materialization.
 
-Independent reconciliation and publication controls
+Independent reconciliation and publication approval
 
-For a regulated banking workload, memory optimization must never silently change:
+## **9.5 Enterprise optimization scenario**
 
-- Monetary precision.
-- Transaction inclusion rules.
-- Business-date conversion.
-- Duplicate handling.
-- Currency grouping.
-- Recovery and publication semantics.
+Suppose a daily settlement query joins:
+
+```plaintext
+Transactions
+Accounts
+Customers
+Branches
+Exchange rates
+```
+
+Recommended engineering approach:
+
+1. Restrict transactions to the required settlement period.
+2. Project only required attributes.
+3. Validate uniqueness of dimension join keys.
+4. Ensure applicable statistics are available.
+5. Inspect selected join algorithms.
+6. Investigate exchange volume and partition skew.
+7. Verify decimal precision and currency conversion.
+8. Reconcile every date-and-currency group against independent controls.
+
+Join optimization must not conceal dimension duplicates that multiply financial transactions.
+
+For a many-to-one dimension join, a useful correctness control is:
+
+\\[ Count\_{after\ join}=Count\_{before\ join} \\]
+
+This applies when every input transaction must match exactly one dimension row. Other join contracts require different controls.
 
 # **10. Actual Python implementation and practical laboratories**
 
-## **10.1 Lesson 16 implementation package**
+## **10.1 Downloadable Lesson 17 implementation**
 
-I recovered and used the actual previous implementation packages available in this conversation, including M01, M02 and Lessons 13–15.
+I implemented and executed a standalone relational-plan optimizer against our original banking fixtures.
 
-I implemented and executed a local memory-management and external-spill laboratory against the original banking fixtures.
+**Download Lesson 17 — Relational Algebra and Query Optimizer**
 
-**Download Lesson 16 — Memory Management and Spill Laboratory**
+Executable Python implementation, regression runner, actual results and reproduction instructions.
 
-Python source code, actual execution results and reproduction instructions.
+| File                    | Responsibility                                             |
+| ----------------------- | ---------------------------------------------------------- |
+| `lesson17/optimizer.py` | Logical plan nodes, optimizer and execution engine         |
+| `lesson17/run.py`       | Banking experiments and previous implementation regression |
+| `lesson17/results.json` | Actual execution evidence and plan-rewrite history         |
+| `lesson17/README.md`    | Reproduction instructions and limitations                  |
 
-The original M01 fixture bytes were also compared directly with the copies embedded in M02. They matched.
+## **10.2 Actual previous implementation reuse**
 
-## **10.2 Actual implementation architecture**
+I recovered the existing packages from our earlier lessons.
 
-Original M01 banking fixtures
+| Component | Reuse in Lesson 17                                              |
+| --------- | --------------------------------------------------------------- |
+| M01       | Original golden and normal transaction fixtures                 |
+| Lesson 09 | Golden reconciliation through previous regression               |
+| Lesson 11 | Governed hierarchy retained for cloud laboratories              |
+| M02       | Original fixture manifest and integration verification          |
+| Lesson 13 | Existing distributed partial-aggregation implementation         |
+| Lesson 14 | Scheduler indirectly exercised through shuffle regression       |
+| Lesson 15 | Indexed shuffle and missing-output recovery                     |
+| Lesson 16 | Memory allocation, cache eviction and external-spill regression |
 
-M02 integrity verification
+The original M01 golden and normal fixture bytes were compared directly against their copies in M02. Both comparisons passed.
 
-**Memory manager**
+The earlier packages were not modified.
 
-Byte-accounted cache
+## **10.3 Actual implementation architecture**
 
-Execution allocation
+Original banking JSONL fixtures
 
-LRU eviction
+**Original plan**
 
-**External aggregation**
+Scan → Filter → Project → Aggregate
 
-Bounded input records
+**Optimized plan**
 
-Lesson 13 partial states
+Predicate-aware projected scan → Aggregate
 
-Sorted spill runs
+Instrumented iterator execution engine
 
-**Pairwise streaming merge**
+Work counters
 
-Two input streams and one output stream per merge
+Exact financial totals
 
-Exact reconciliation against original M01 manifest
+Original M01 manifest comparison
 
-The cache simulator and bounded-input external aggregation are separate experimental components. They are not yet integrated into one production-style executor memory allocator.
+This is a deliberately restricted educational optimizer. It is not a complete SQL engine or a reimplementation of Catalyst.
 
-## **10.3 Previous implementation reuse**
+## **Laboratory 1 — Actual immutable logical plan nodes**
 
-| Previous component               | Actual reuse                                        |
-| -------------------------------- | --------------------------------------------------- |
-| M01 original fixtures            | Byte-for-byte comparison and processing             |
-| Lesson 09 notebook package       | Original Python golden reconciliation function      |
-| Lesson 11 governed hierarchy     | Existing M02 setup SQL and cloud laboratory paths   |
-| M02 integration package          | Manifest integrity verification                     |
-| Lesson 13 implementation         | Exact partial aggregation and reference calculation |
-| Lesson 14 scheduler              | Indirectly reused through Lesson 15 regression      |
-| Lesson 15 shuffle implementation | Executed missing-output recovery regression         |
-
-The original packages were not modified.
-
-## **10.4 Actual standalone memory manager**
-
-The following implementation models a unified capacity shared between execution memory and cached byte payloads.
+The implementation defines four relational operators using immutable Python dataclasses.
 
 ```python
-from collections import OrderedDict
+from dataclasses import dataclass
 
 
-class Memory:
+@dataclass(frozen=True)
+class Scan:
+    columns: tuple
+    predicate: tuple = ()
 
-    def __init__(self, capacity, protected):
 
-        assert 0 <= protected <= capacity
+@dataclass(frozen=True)
+class Filter:
+    child: object
+    predicate: tuple
 
-        self.capacity = capacity
-        self.protected = protected
-        self.execution = 0
 
-        self.cache = OrderedDict()
+@dataclass(frozen=True)
+class Project:
+    child: object
+    columns: tuple
 
-        self.evictions = 0
-        self.evicted_bytes = 0
-        self.hits = 0
-        self.misses = 0
 
-    @property
-    def storage(self):
-
-        return sum(
-            map(len, self.cache.values())
-        )
-
-    def evict(self):
-
-        _, value = self.cache.popitem(
-            last=False
-        )
-
-        self.evictions += 1
-        self.evicted_bytes += len(value)
+@dataclass(frozen=True)
+class Aggregate:
+    child: object
 ```
 
-The implementation uses actual byte arrays as cached payloads.
+The `Aggregate` operator implements our banking-specific date-and-currency reconciliation contract.
 
-However, its accounting excludes Python dictionary overhead, object headers and interpreter memory.
+It is not a general-purpose implementation of arbitrary SQL aggregate functions.
 
-It therefore models payload capacity, not actual process RSS.
-
-## **10.5 Actual execution-memory acquisition**
+## **Laboratory 2 — Construct the original logical plan**
 
 ```python
-def acquire(self, n):
-
-    if n < 0:
-        raise ValueError("negative request")
-
-    while (
-        self.execution
-        + self.storage
-        + n
-        > self.capacity
-        and self.cache
-    ):
-
-        value = next(
-            iter(self.cache.values())
-        )
-
-        if (
-            self.storage - len(value)
-            < self.protected
-        ):
-            break
-
-        self.evict()
-
-    grant = min(
-        n,
-        self.capacity
-        - self.execution
-        - self.storage
-    )
-
-    self.execution += grant
-
-    return grant
-```
-
-This implementation:
-
-1. Determines whether the requested allocation fits.
-2. Attempts to reclaim eligible storage blocks.
-3. Preserves its modeled protected storage boundary.
-4. Returns the actual granted amount.
-5. Updates execution-memory accounting.
-
-The simulator stops if evicting its oldest block would cross the protected boundary. It does not search all other possible eviction candidates.
-
-That is an intentional simplification.
-
-## **10.6 Actual release implementation**
-
-```python
-def release(self, n):
-
-    if not 0 <= n <= self.execution:
-
-        raise ValueError(
-            "invalid release"
-        )
-
-    self.execution -= n
-```
-
-The fundamental capacity invariant is:
-
-\\[ Execution+Storage\leq Capacity \\]
-
-Execution allocation and release are modeled numerically; they do not allocate or free real native memory pages.
-
-## **10.7 Actual cache retrieval and eviction**
-
-```python
-def get(self, key, loader):
-
-    if key in self.cache:
-
-        self.hits += 1
-
-        self.cache.move_to_end(key)
-
-        return self.cache[key]
-
-    self.misses += 1
-
-    value = loader()
-
-    if (
-        len(value)
-        <= self.capacity - self.execution
-    ):
-
-        while (
-            self.execution
-            + self.storage
-            + len(value)
-            > self.capacity
-        ):
-
-            self.evict()
-
-        self.cache[key] = value
-
-    return value
-```
-
-The cache uses an access-ordered dictionary.
-
-The least recently accessed entry is the first eviction candidate.
-
-Expected average lookup complexity is \\(O(1)\\) for the dictionary lookup, but this educational implementation recalculates storage usage by summing payload sizes. Consequently, allocation and eviction accounting is less efficient than a production constant-time byte counter.
-
-## **Laboratory 1 — Actual memory borrowing and cache eviction**
-
-Executed scenario:
-
-```python
-m = Memory(
-    capacity=1000,
-    protected=500
+required = (
+    "posted_at",
+    "currency",
+    "amount",
+    "direction"
 )
 
-for i in range(7):
+predicate = (
+    ("status", "POSTED"),
+    ("currency", "SGD")
+)
 
-    m.get(
-        i,
-        lambda: bytes(100)
+original = Aggregate(
+    Project(
+        Filter(
+            Scan(all_columns),
+            predicate
+        ),
+        required
     )
-
-assert m.acquire(200) == 200
-
-assert m.acquire(250) == 250
-
-assert m.storage == 500
-assert m.evictions == 2
-
-m.release(450)
-
-m.get(6, lambda: bytes(100))
-m.get(0, lambda: bytes(100))
-
-assert m.hits == 1
-assert m.misses == 8
+)
 ```
 
-### **Actual execution trace**
-
-Cache seven blocks
-
-700/1000 B
-
-700
-
-Acquire 200 bytes
-
-900/1000 B
-
-200
-
-700
-
-Acquire another 250 bytes
-
-950/1000 B
-
-450
-
-500
-
-Release execution memory
-
-500/1000 B
-
-500
-
-Access cached and evicted blocks
-
-600/1000 B
-
-600
-
-Execution
-
-Storage
-
-Free
-
-Actual results:
-
-Cache evictions
-
-# **2**
-
-Evicted payload
-
-# **200 B**
-
-Cache hits
-
-# **1**
-
-Cache misses
-
-# **8**
-
-Final storage usage was 600 bytes, and final execution usage was zero.
-
-The cache-hit ratio, including initial population requests, was:
-
-\\[ \frac{1}{1+8}=11.11\\% \\]
-
-This is a controlled eviction experiment, not a representative production cache-hit benchmark.
-
-## **Laboratory 2 — Actual bounded-input external aggregation**
-
-The external aggregation implementation reads a limited number of original transactions at a time.
-
-Each chunk is aggregated using our existing Lesson 13 exact financial aggregation function.
-
-The resulting partial states are sorted by business date and currency and written to an actual local spill file.
-
-Core implementation:
-
-```python
-def write(i, rows):
-
-    counts, units, _ = partial(rows)
-
-    payload = "".join(
-        json.dumps([
-            key,
-            counts[key],
-            units[key]
-        ]) + "\n"
-        for key in sorted(counts)
-    ).encode()
-
-    path = root / f"{i}.run"
-
-    path.write_bytes(payload)
-
-    return (
-        path,
-        hashlib.sha256(payload).hexdigest()
-    )
-```
-
-Each spill record contains:
+Logical representation:
 
 ```plaintext
-[grouping_key, transaction_count, scaled_amount]
+Aggregate
+  Project(posted_at, currency, amount, direction)
+    Filter(status = POSTED AND currency = SGD)
+      Scan(all 10 columns)
 ```
 
-For example, an illustrative partial state:
+## **Laboratory 3 — Actual rule-based optimizer**
 
-```json
-["2026-12-25|SGD", 10, 450000]
-```
-
-Represents ten transactions with an exact net amount of 45.0000 SGD.
-
-## **Laboratory 3 — Actual bounded input processing**
+The following is the core optimizer from the executed package.
 
 ```python
-with path.open("rb") as file:
+def optimize(p):
 
-    chunk = []
-
-    for line in file:
-
-        chunk.append(line)
-
-        peak = max(
-            peak,
-            len(chunk)
+    if isinstance(p, Aggregate):
+        return Aggregate(
+            optimize(p.child)
         )
 
-        if len(chunk) == limit:
+    if isinstance(p, Project):
+        child = optimize(p.child)
 
-            runs.append(
-                write(len(runs), chunk)
+        if isinstance(child, Scan):
+            return Scan(
+                p.columns,
+                child.predicate
             )
 
-            chunk = []
-
-    if chunk:
-
-        runs.append(
-            write(len(runs), chunk)
+        return Project(
+            child,
+            p.columns
         )
+
+    if isinstance(p, Filter):
+        child = optimize(p.child)
+
+        if isinstance(child, Scan):
+            return Scan(
+                child.columns,
+                child.predicate + p.predicate
+            )
+
+        return Filter(
+            child,
+            p.predicate
+        )
+
+    return p
 ```
 
-The experiment uses input limits of:
+The implementation performs two primary rewrites:
 
-```plaintext
-64 records
-256 records
-1,024 records
-```
+\\[ Filter(Scan(R),p) \rightarrow Scan(R,p) \\]
 
-This is a bounded record-count implementation, not a strict byte-bounded process memory manager.
+\\[ Project(Scan(R,p),A) \rightarrow Scan(R,A,p) \\]
 
-The distinction matters because variable-length input records and aggregation states can consume different amounts of memory.
+These transformations are valid for the restricted plan shapes and equality predicates used in the experiment.
 
-## **Laboratory 4 — Actual pairwise streaming merge**
+They are not sufficient for arbitrary SQL plans involving aliases, joins, nondeterministic expressions or unresolved attributes.
 
-The implementation merges two sorted run files at a time.
+## **Laboratory 4 — Actual fixed-point convergence**
 
 ```python
-import heapq
+def fixed(p):
 
+    history = [repr(p)]
 
-def rows(path):
+    for _ in range(20):
+
+        q = optimize(p)
+
+        if q == p:
+            return p, history
+
+        history.append(repr(q))
+        p = q
+
+    raise RuntimeError(
+        "nonconvergence"
+    )
+```
+
+The runner verifies optimizer idempotence:
+
+```python
+optimized, history = fixed(original)
+
+assert fixed(optimized)[0] == optimized
+```
+
+All six banking scenarios converged and passed the idempotence check.
+
+The current recursive optimizer can apply both supported transformations within one changing pass, followed by a stabilization check.
+
+## **Laboratory 5 — Actual before-and-after plan visualization**
+
+OriginalOptimizedCompare
+
+**Original plan**
+
+Aggregate
+
+Project4 output fields
+
+FilterPOSTED and SGD
+
+Scan10 output fields
+
+**Optimized plan**
+
+Aggregate
+
+Scan
+
+4 output fieldsPOSTED and SGD predicates
+
+Actual plan structure used by the local Python optimizer. The separate Filter and Project nodes are fused into the scan.
+
+The plan node count decreases from four to two.
+
+That is a structural simplification, not a measured 50% runtime improvement.
+
+## **Laboratory 6 — Actual instrumented scan execution**
+
+The scan implementation reads the original JSONL source one record at a time.
+
+```python
+def matches(row, predicate):
+
+    return all(
+        row.get(key) is not None
+        and row[key] == value
+
+        for key, value in predicate
+    )
+```
+
+Core scan execution:
+
+```python
+if isinstance(plan, Scan):
 
     with path.open() as file:
 
         for line in file:
 
-            yield json.loads(line)
-```
+            row = json.loads(line)
 
-Core merge logic:
+            metrics["decoded_rows"] += 1
 
-```python
-with output.open("w") as file:
-
-    key = None
-    count = 0
-    units = 0
-
-    for k, n, value in heapq.merge(
-        rows(left),
-        rows(right),
-        key=lambda item: item[0]
-    ):
-
-        if key is not None and k != key:
-
-            file.write(
-                json.dumps([
-                    key,
-                    count,
-                    units
-                ]) + "\n"
+            metrics["source_bytes"] += len(
+                line.encode()
             )
 
-            count = 0
-            units = 0
+            if matches(row, plan.predicate):
 
-        key = k
-        count += n
-        units += value
+                metrics["scan_rows"] += 1
 
-    if key is not None:
+                metrics["scan_fields"] += len(
+                    plan.columns
+                )
 
-        file.write(
-            json.dumps([
-                key,
-                count,
-                units
-            ]) + "\n"
-        )
+                yield {
+                    key: row[key]
+                    for key in plan.columns
+                }
 ```
 
-This performs streaming aggregation during the merge rather than loading both complete runs into memory.
+Important distinction:
 
-### **Pairwise merge and aggregation**
+**The Python JSON reader still decodes every source record and every JSON field.**
 
-**Run A**
+Projection pruning reduces the number of fields emitted by the scan, but it does not physically skip JSON fields during decoding.
 
-EUR: count 5, units 100SGD: count 7, units 200
+A columnar Parquet reader can support more substantial physical read elimination.
 
-**Run B**
+## **Laboratory 7 — Actual exact financial aggregation**
 
-EUR: count 3, units 50USD: count 4, units 300
-
-**Merged run**
-
-EUR: count 8, units 150
-
-SGD: count 7, units 200
-
-USD: count 4, units 300
-
-The original input chunks are no longer required in memory during the merge.
-
-The implementation retains run metadata and materializes the small final aggregation result separately.
-
-## **Laboratory 5 — Actual spill measurements**
-
-The original 20,000-row normal banking workload was processed using all three input buffer limits.
-
-08517025534064 rows256 rows1,024 rows
-
-| Input buffer limit | Peak buffered rows | Initial runs |
-| ------------------ | ------------------ | ------------ |
-| 64                 | 64                 | 313          |
-| 256                | 256                | 79           |
-| 1,024              | 1,024              | 20           |
-
-The run count follows:
-
-\\[ Runs=\left\lceil\frac{N}{B}\right\rceil \\]
-
-For 20,000 rows and a buffer of 64:
-
-\\[ \left\lceil\frac{20000}{64}\right\rceil=313 \\]
-
-All observed run counts matched the expected chunking behavior.
-
-### **Actual spill bytes**
-
-Initial spill writes
-
-Merge writes
-
-0 B20K B40K B60K B80K B64 rows256 rows1,024 rows
-
-| Buffer limit | Initial spill bytes | Merge-write bytes | Total modeled-path writes |
-| ------------ | ------------------- | ----------------- | ------------------------- |
-| 64           | 52,527              | 71,326            | 123,853                   |
-| 256          | 15,171              | 28,587            | 43,758                    |
-| 1,024        | 5,630               | 14,223            | 19,853                    |
-
-These are actual file-payload byte counts from the executed local Python implementation.
-
-They exclude filesystem allocation overhead, input reads, integrity-verification reads and recovery rewrites.
-
-Increasing the input buffer from 64 to 1,024 rows reduced the recorded spill and merge writes by:
-
-\\[ 1-\frac{19853}{123853} \approx83.97\\% \\]
-
-Recorded write volume — 64-row buffer
-
-123,853 B
-
-Recorded write volume — 1,024-row buffer
-
-19,853 B
-
-The improvement comes partly from fewer runs and partly from greater partial aggregation within each input chunk.
-
-It is not a measured Spark execution speedup.
-
-## **Laboratory 6 — Actual golden workload spill measurements**
-
-For the original 100-row golden baseline:
-
-| Buffer limit | Peak buffered rows | Initial runs | Initial bytes | Merge bytes |
-| ------------ | ------------------ | ------------ | ------------- | ----------- |
-| 64           | 64                 | 2            | 191           | 130         |
-| 256          | 100                | 1            | 130           | 0           |
-| 1,024        | 100                | 1            | 130           | 0           |
-
-The implementation intentionally materializes the final run even when the input fits within one buffer.
-
-This makes the storage and recovery behavior observable.
-
-A production execution engine might avoid unnecessary spill materialization when sufficient memory is available.
-
-## **Laboratory 7 — Actual missing spill-file recovery**
-
-The implementation deliberately removes the first completed spill run.
+The implementation preserves the scaled-integer arithmetic used throughout our banking laboratories.
 
 ```python
-runs[0][0].unlink()
-```
+from collections import Counter
+from decimal import Decimal
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-It then rereads the corresponding original input chunk and reconstructs the missing run.
+counts = Counter()
+totals = Counter()
 
-```python
-with path.open("rb") as file:
+for row in execute(plan.child, path, metrics):
 
-    rebuilt = write(
-        0,
-        [
-            line
-            for _, line in zip(
-                range(limit),
-                file
-            )
-        ]
+    amount = Decimal(row["amount"])
+
+    assert amount.is_finite()
+    assert amount >= 0
+    assert amount.as_tuple().exponent >= -4
+
+    assert row["direction"] in (
+        "CREDIT",
+        "DEBIT"
     )
 
-assert rebuilt == runs[0]
+    posted_at = datetime.fromisoformat(
+        row["posted_at"]
+    )
+
+    assert posted_at.tzinfo is not None
+
+    business_date = (
+        posted_at
+        .astimezone(ZoneInfo("Asia/Singapore"))
+        .date()
+        .isoformat()
+    )
+
+    key = (
+        business_date
+        + "|"
+        + row["currency"]
+    )
+
+    units = int(amount * 10000)
+
+    if row["direction"] == "DEBIT":
+        units = -units
+
+    counts[key] += 1
+    totals[key] += units
 ```
 
-The reconstructed file must have the same path and SHA-256 digest as the original.
+This preserves exact four-decimal-place monetary calculations for the original fixtures.
 
-Merge operatorRecovery logicSpill directorySpill writerImmutable inputMerge operatorRecovery logicSpill directorySpill writerImmutable inputRead bounded input chunkWrite sorted runRecord expected SHA-256Delete run for failure injectionReread original chunkOriginal recordsRebuild runReconstructed SHA-256Verify digest equalityContinue merging
+Python integer arithmetic does not reproduce Spark's bounded decimal overflow behavior.
 
-Actual result: all six recovery scenarios reconstructed the deleted initial run and preserved exact financial results.
+## **Laboratory 8 — Actual execution-work measurements**
 
-This is controlled local reconstruction from immutable input. It is not a live Spark executor recovery or a crash-safe production spill protocol.
+The optimizer was executed against both original datasets using three predicate configurations:
 
-## **Laboratory 8 — Actual exact financial reconciliation**
+| Dataset | Currency filter          | Result |
+| ------- | ------------------------ | ------ |
+| Golden  | All posted currencies    | PASS   |
+| Golden  | SGD                      | PASS   |
+| Golden  | ZZZ, no matching records | PASS   |
+| Normal  | All posted currencies    | PASS   |
+| Normal  | SGD                      | PASS   |
+| Normal  | ZZZ, no matching records | PASS   |
 
-The implementation compares every result with the original M01 manifest.
+Every original and optimized result was compared with the corresponding independent M01 manifest control.
 
-```python
-manifest = json.loads(
-    (fixtures / "manifest.json").read_text()
-)
+### **Actual normal workload results**
 
-reference = {
-    key: tuple(value)
-    for key, value in
-    manifest["expected"]["normal_totals"].items()
-}
+Original emitted fields
 
-assert actual == reference
-```
+Optimized emitted fields
 
-For the golden dataset, the original Lesson 09 reconciliation function is also reused.
+055K110K165K220KAllSGDNo match
+
+| Predicate | Original scan fields | Optimized scan fields | Reduction |
+| --------- | -------------------- | --------------------- | --------- |
+| All       | 200,000              | 80,000                | 60.00%    |
+| SGD       | 200,000              | 28,884                | 85.56%    |
+| No match  | 200,000              | 0                     | 100.00%   |
+
+For the SGD experiment:
+
+\\[ Fields\_{before}=20,000\times10=200,000 \\]
+
+\\[ Fields\_{after}=7,221\times4=28,884 \\]
+
+\\[ Reduction= 1-\frac{28,884}{200,000} =85.558\\% \\]
+
+The measured reduction is in emitted field values, not bytes read from storage.
+
+## **Laboratory 9 — Actual predicate pushdown measurements**
+
+Original scan output — SGD query
+
+# **20,000**
+
+Rows passed to the separate Filter operator
+
+Optimized scan output — SGD query
+
+# **7,221**
+
+Rows passed directly to aggregation
+
+Actual reduction in scan-output rows:
+
+\\[ 1-\frac{7221}{20000} =63.895\\% \\]
+
+The optimized execution eliminates the separate filter and projection iterators.
+
+Predicate evaluation still occurs inside the scan.
+
+## **Laboratory 10 — Interactive actual measurement explorer**
+
+### **Lesson 17 — Executed optimizer scenarios**
+
+Golden · 100 rowsNormal · 20,000 rows
+
+All currencies
+
+SGD
+
+No match
+
+Original scan output fields
+
+200,000
+
+Optimized scan output fields
+
+28,884
+
+Matching transactions
+
+# **7,221**
+
+Field-output reduction
+
+# **85.56%**
+
+Source rows decoded, both plans
+
+# **20,000**
+
+Source bytes read, both plans
+
+## **4,895,810**
+
+&#x20;Exact financial reconciliation passed
+
+All six selectable scenarios were executed locally. This explorer displays recorded results rather than running a new Spark workload.
+
+## **Laboratory 11 — Actual source I/O verification**
+
+| Dataset | Original source bytes | Optimized source bytes |
+| ------- | --------------------- | ---------------------- |
+| Golden  | 24,342                | 24,342                 |
+| Normal  | 4,895,810             | 4,895,810              |
+
+Physical source-byte reduction:
+
+\\[ 0\\% \\]
+
+This result is particularly important.
+
+The optimizer successfully reduces downstream data representation and operator boundaries, but the JSON storage reader does not support physical column elimination.
+
+The same logical optimization applied to a suitable columnar source could produce a different physical I/O result.
+
+## **Laboratory 12 — Actual financial reconciliation**
 
 ### **Golden baseline**
 
@@ -2651,7 +2691,15 @@ For the golden dataset, the original Lesson 09 reconciliation function is also r
 | 2026-12-26    | SGD      | 25    | 365.0000   |
 | 2026-12-26    | USD      | 25    | -390.0000  |
 
-All six golden spill scenarios preserved these exact controls.
+The SGD-filtered result contains:
+
+```plaintext
+Transactions: 50
+Date/currency groups: 2
+Net SGD amount: 480.0000
+```
+
+The optimized and original plans preserve these controls.
 
 ### **Normal workload**
 
@@ -2659,97 +2707,49 @@ Original transactions
 
 # **20,000**
 
-Reconciled date/currency groups
+Reference date/currency groups
 
 # **75**
 
-All six normal-workload scenarios matched every manifest-listed group count and scaled-integer net amount.
+SGD transactions
 
-The verification was not limited to aggregate row counts or a single global sum.
+# **7,221**
 
-## **Laboratory 9 — Actual Lesson 15 shuffle regression**
-
-The original indexed shuffle implementation was executed again for both datasets.
-
-Configuration:
-
-```plaintext
-Input partitions: 8
-Reduce partitions: 4
-Distribution: deterministic hash
-Compression: enabled
-Missing-output recovery: enabled
-```
-
-| Metric                        | Golden | Normal  |
-| ----------------------------- | ------ | ------- |
-| Input records                 | 100    | 20,000  |
-| Final groups                  | 4      | 75      |
-| Shuffled partial states       | 16     | 110     |
-| Compressed payload            | 728 B  | 2,067 B |
-| Missing map outputs recovered | 1      | 1       |
-| Exact reconciliation          | PASS   | PASS    |
-
-The recovered normal-workload destination loads were:
-
-02.5K5K7.5K10KP0P1P2P3
-
-These results match the corresponding Lesson 15 hash-routing scenario.
-
-This regression indirectly exercises the original Lesson 14 scheduler through the original Lesson 15 implementation.
-
-It does not rerun the entire previous 48-scenario test matrix.
-
-## **Laboratory 10 — Actual implementation execution summary**
-
-### **Lesson 16 — Executed local software checks**
-
-Python 3.13.5 · Standard-library implementation
-
-Manifest files verified
-
-# **11/11**
-
-External aggregation scenarios
-
-# **12/12**
-
-Deleted spill runs recovered
+Optimizer scenarios passed
 
 # **6/6**
 
-Previous shuffle regression scenarios
+The comparison checks the complete dictionary of grouping keys, counts and scaled monetary amounts.
 
-# **2/2**
+It does not merely compare global row counts.
 
-Original M01 and M02 fixture bytes matched
+## **Laboratory 13 — Previous implementation regression**
 
-Memory allocation assertions passed
+The Lesson 17 runner also executed the original Lesson 16 `main()` regression.
 
-Cache eviction assertions passed
+This indirectly exercises the earlier distributed aggregation, scheduling and shuffle implementations.
 
-Input record limits respected
+| Regression                                    | Actual result |
+| --------------------------------------------- | ------------- |
+| M02 manifest verification                     | 11/11 files   |
+| Lesson 16 memory and cache assertions         | Passed        |
+| External aggregation scenarios                | 12/12         |
+| Deleted spill-run reconstruction              | 6/6           |
+| Lesson 15 selected shuffle recovery scenarios | 2/2           |
+| Lesson 17 original/optimized comparisons      | 6/6           |
+| Lesson 17 optimizer idempotence               | 6/6           |
 
-Actual spill files generated
+The earlier full scheduler and distributed-processing experiment matrices were not independently rerun in their entirety.
 
-Pairwise streaming merge completed
+## **Laboratory 14 — Reproduce the implementation**
 
-Deleted spill runs reconstructed
-
-Golden financial controls preserved
-
-All 75 normal-workload groups reconciled
-
-## **Laboratory 11 — Reproduce the actual implementation**
-
-Extract the packages into a common directory:
+Extract the existing archives into a common directory.
 
 ```plaintext
 banking-labs/
 ├── m02/
 │   ├── banking-m01/
 │   ├── lesson09/
-│   ├── setup.sql
 │   └── integrate.py
 ├── lesson13/
 │   └── simulate.py
@@ -2757,1078 +2757,826 @@ banking-labs/
 │   └── scheduler.py
 ├── lesson15/
 │   └── shuffle.py
-└── lesson16/
-    ├── memory_lab.py
+├── lesson16/
+│   └── memory_lab.py
+└── lesson17/
+    ├── optimizer.py
+    ├── run.py
     ├── results.json
     └── README.md
 ```
 
-Run:
+Execute:
 
 ```bash
-python lesson16/memory_lab.py
+python lesson17/run.py
 ```
 
-Capture fresh evidence:
+Save fresh evidence:
 
 ```bash
-python lesson16/memory_lab.py > lesson16-run.json
+python lesson17/run.py > lesson17-run.json
 ```
 
-Inspect the output:
+Inspect the results:
 
 ```python
 import json
 
-with open("lesson16-run.json") as file:
-
+with open("lesson17-run.json") as file:
     evidence = json.load(file)
 
-print(evidence["verified_files"])
-print(len(evidence["trials"]))
-print(evidence["cache"])
-```
-
-Expected structural output from the completed run:
-
-```plaintext
-11
-12
-
-{
-    'evictions': 2,
-    'evicted_bytes': 200,
-    'hits': 1,
-    'misses': 8,
-    'storage': 600,
-    'execution': 0
-}
-```
-
-## **Laboratory 12 — Traditional PySpark memory configuration**
-
-The following Spark laboratories are prepared for execution but have not been run against a live Spark runtime in this lesson.
-
-For a compatible local Spark environment:
-
-```python
-from pyspark.sql import SparkSession
-
-spark = (
-    SparkSession.builder
-    .master("local[4]")
-    .appName("BankingLesson16")
-    .getOrCreate()
-)
-```
-
-Inspect runtime configuration:
-
-```python
-settings = [
-    "spark.executor.memory",
-    "spark.driver.memory",
-    "spark.memory.fraction",
-    "spark.memory.storageFraction",
-    "spark.memory.offHeap.enabled",
-    "spark.memory.offHeap.size",
-    "spark.serializer"
-]
-
-for key in settings:
-
+for trial in evidence["trials"]:
     print(
-        key,
-        spark.sparkContext.getConf().get(
-            key,
-            "<not explicitly configured>"
-        )
+        trial["dataset"],
+        trial["currency"],
+        trial["rows"],
+        trial["before"],
+        trial["after"]
     )
 ```
 
-An absent explicitly configured value does not imply that Spark has no effective default.
+The implementation requires only the Python standard library and the existing lesson packages.
 
-Local mode also does not reproduce separate distributed executor resource envelopes.
+## **Laboratory 15 — PySpark logical-plan inspection**
 
-## **Laboratory 13 — Reuse the governed banking hierarchy**
+The remaining laboratories are prepared for execution in a compatible Spark or Databricks environment. They have not been executed against live Spark compute in this lesson.
 
-The actual M02 setup SQL defines the following object hierarchy.
-
-workspace
-
-banking_bronze
-
-m01_fixtures managed volume
-
-banking_silver
-
-Validated data layer
-
-banking_gold
-
-Financial reporting layer
-
-banking_control
-
-Operational and reconciliation controls
-
-banking_lab12
-
-reconciliation_snapshot Delta table
-
-Recovered M02 SQL definitions. Live object creation and existence are not verified in this lesson.
-
-The governed fixture path is:
-
-```plaintext
-/Volumes/workspace/banking_bronze/m01_fixtures/
-```
-
-Reuse the original Lesson 09 parameterized notebook and M02 notebook validation logic to obtain the validated transactions DataFrame.
-
-Use the actual catalog name available in your workspace if it differs from `workspace`.
-
-Do not replace the original golden fixture with the normal workload without updating the applicable fixture selection and integrity checks.
-
-## **Laboratory 14 — DataFrame cache materialization**
-
-For compute that supports DataFrame persistence:
+Reuse the validated DataFrame from our Lesson 09 and M02 integration notebooks.
 
 ```python
-from pyspark import StorageLevel
-
-base = (
-    transactions
-    .select(
-        "transaction_id",
-        "account_id",
-        "business_date",
-        "currency",
-        "signed_amount"
-    )
-)
-```
-
-Cache the projected dataset:
-
-```python
-cached = base.persist(
-    StorageLevel.MEMORY_AND_DISK_DESER
-)
-
-row_count = cached.count()
-
-print(row_count)
-print(cached.storageLevel)
-```
-
-Inspect the physical plan:
-
-```python
-cached.groupBy(
-    "currency"
-).count().explain("formatted")
-```
-
-Look for applicable cached-data operators such as:
-
-```plaintext
-InMemoryTableScan
-InMemoryRelation
-```
-
-The exact physical plan depends on runtime and optimizer behavior.
-
-## **Laboratory 15 — Compare cached and uncached execution**
-
-```python
-import time
 from pyspark.sql import functions as F
 
-
-def report(frame):
-
-    return (
-        frame
-        .groupBy(
-            "business_date",
-            "currency"
-        )
-        .agg(
-            F.count("*").alias("n"),
-            F.sum("signed_amount").alias("net")
-        )
-        .orderBy(
-            "business_date",
-            "currency"
-        )
-        .collect()
-    )
-
-
-def timed(frame):
-
-    start = time.perf_counter()
-
-    result = report(frame)
-
-    elapsed = (
-        time.perf_counter() - start
-    )
-
-    return result, elapsed
-```
-
-Run the comparison:
-
-```python
-uncached_result, uncached_time = timed(base)
-
-cached = base.persist(
-    StorageLevel.MEMORY_AND_DISK_DESER
-)
-
-try:
-
-    start = time.perf_counter()
-
-    cached.count()
-
-    materialization_time = (
-        time.perf_counter() - start
-    )
-
-    cached_result, cached_time = timed(cached)
-
-    assert cached_result == uncached_result
-
-    print({
-        "uncached_seconds": uncached_time,
-        "materialization_seconds":
-            materialization_time,
-        "cached_seconds": cached_time
-    })
-
-finally:
-
-    cached.unpersist(blocking=True)
-```
-
-For meaningful performance measurements, repeat runs, control cache state and record median and tail latencies.
-
-The 100-row golden baseline is intended primarily for correctness verification, not performance benchmarking.
-
-## **Laboratory 16 — Compare persistence levels**
-
-```python
-levels = [
-    StorageLevel.MEMORY_ONLY,
-    StorageLevel.MEMORY_AND_DISK_DESER,
-    StorageLevel.DISK_ONLY
-]
-
-reference = report(base)
-
-for level in levels:
-
-    persisted = base.persist(level)
-
-    try:
-
-        persisted.count()
-
-        actual = report(persisted)
-
-        assert actual == reference
-
-        print(
-            level,
-            persisted.storageLevel
-        )
-
-    finally:
-
-        persisted.unpersist(
-            blocking=True
-        )
-```
-
-Record:
-
-| Metric                | Observation to capture       |
-| --------------------- | ---------------------------- |
-| Materialization time  | Initial persistence overhead |
-| Cached query time     | Reuse benefit                |
-| Memory size           | Storage memory consumed      |
-| Disk size             | Disk-backed block size       |
-| Evicted blocks        | Cache retention behavior     |
-| Recomputed partitions | Missing-block recovery       |
-| Financial totals      | Exact equality               |
-
-Do not assume the requested storage level is supported by every Databricks compute type.
-
-## **Laboratory 17 — Databricks Free Edition alternative**
-
-Databricks Free Edition uses managed serverless compute, where traditional Spark caching, SparkContext access and low-level configuration APIs can be unsupported or restricted.
-
-If `cache()` or `persist()` is unavailable, use a governed temporary working Delta table to investigate materialization and reuse.
-
-For example:
-
-```python
-target = (
-    "workspace.banking_lab12."
-    "lesson16_materialized_transactions"
-)
-
-(
-    base.write
-    .format("delta")
-    .mode("overwrite")
-    .saveAsTable(target)
-)
-```
-
-Read the materialized result:
-
-```python
-materialized = spark.table(target)
-
-assert report(materialized) == report(base)
-```
-
-Clean up the dedicated scratch table when no longer needed:
-
-```sql
-DROP TABLE IF EXISTS
-workspace.banking_lab12.lesson16_materialized_transactions;
-```
-
-This is a durable table-materialization experiment, **not an equivalent implementation of Spark MemoryStore caching**.
-
-It allows us to investigate reuse and exact financial reconciliation without requiring unsupported serverless APIs.
-
-Only use the dedicated scratch table name after confirming that it does not contain unrelated work.
-
-## **Laboratory 18 — Controlled aggregation-memory workload**
-
-Generate a separate synthetic workload.
-
-```python
-synthetic = (
-    spark.range(
-        0,
-        1000000,
-        numPartitions=8
-    )
-    .withColumn(
-        "amount_units",
-        F.pmod(
-            F.col("id"),
-            F.lit(10000)
-        )
-    )
-)
-```
-
-Low-cardinality aggregation:
-
-```python
-low = (
-    synthetic
-    .withColumn(
-        "group_key",
-        F.pmod(
-            F.col("id"),
-            F.lit(10)
-        )
-    )
-    .groupBy("group_key")
-    .sum("amount_units")
-)
-```
-
-High-cardinality aggregation:
-
-```python
-high = (
-    synthetic
-    .groupBy("id")
-    .sum("amount_units")
-)
-```
-
-The low-cardinality computation produces ten groups.
-
-The high-cardinality computation produces one million groups.
-
-Inspect plans and execute bounded-output actions:
-
-```python
-low.explain("formatted")
-high.explain("formatted")
-
-print(low.count())
-print(high.count())
-```
-
-Be aware that Catalyst may optimize away unused aggregate values when only counting output rows. To force consumption of the aggregate amounts, perform a final sum over those amounts or write the full results to a dedicated scratch destination.
-
-Compare operator metrics rather than relying on output cardinality alone.
-
-## **Laboratory 19 — Python UDF versus built-in expression**
-
-Built-in expression:
-
-```python
-builtin = transactions.withColumn(
-    "absolute_amount",
-    F.abs("signed_amount")
-)
-```
-
-Equivalent Python UDF:
-
-```python
-from pyspark.sql.types import DecimalType
-
-@F.udf(DecimalType(20, 4))
-def absolute_amount(value):
-
-    if value is None:
-        return None
-
-    return abs(value)
-
-
-python_udf = transactions.withColumn(
-    "absolute_amount",
-    absolute_amount("signed_amount")
-)
-```
-
-Verify equality using a compatible schema and both directions of `exceptAll()`:
-
-```python
-a = builtin.select(
-    "transaction_id",
-    "absolute_amount"
-)
-
-b = python_udf.select(
-    "transaction_id",
-    "absolute_amount"
-)
-
-assert a.exceptAll(b).count() == 0
-assert b.exceptAll(a).count() == 0
-```
-
-Inspect physical plans.
-
-The Python UDF path may introduce a Python evaluation operator and serialization boundary.
-
-Use the original financial decimal contract rather than blindly adopting the example UDF precision if the input schema differs.
-
-## **Laboratory 20 — Arrow conversion**
-
-For compatible environments with Pandas and PyArrow installed:
-
-```python
-spark.conf.set(
-    "spark.sql.execution.arrow.pyspark.enabled",
-    "true"
-)
-```
-
-Convert only a deliberately bounded dataset:
-
-```python
-sample = (
+query = (
     transactions
-    .select(
-        "transaction_id",
-        "currency",
-        "signed_amount"
+    .filter(F.col("status") == "POSTED")
+    .filter(F.col("currency") == "SGD")
+    .groupBy("business_date", "currency")
+    .agg(
+        F.count("*").alias("transaction_count"),
+        F.sum("signed_amount").alias("net_amount")
     )
-    .limit(100)
 )
-
-pdf = sample.toPandas()
-
-print(
-    pdf.memory_usage(
-        index=True,
-        deep=True
-    ).sum()
-)
-```
-
-The reported Pandas memory usage is not the complete peak process memory during conversion.
-
-Avoid converting the complete production banking transaction dataset into a single Pandas DataFrame.
-
-## **Laboratory 21 — Checkpoint and lineage experiment**
-
-On traditional Spark with supported checkpoint storage:
-
-```python
-spark.sparkContext.setCheckpointDir(
-    "/tmp/lesson16-checkpoints"
-)
-```
-
-For a local-only experiment:
-
-```python
-complex_df = transactions
-
-for i in range(10):
-
-    complex_df = complex_df.withColumn(
-        f"derived_{i}",
-        F.col("signed_amount") + F.lit(i)
-    )
 ```
 
 Inspect:
 
 ```python
-complex_df.explain("extended")
+query.explain("extended")
 ```
 
-Create a checkpoint:
+Identify:
+
+```plaintext
+Parsed Logical Plan
+Analyzed Logical Plan
+Optimized Logical Plan
+Physical Plan
+```
+
+Verify the original golden result:
 
 ```python
-checkpointed = complex_df.checkpoint(
-    eager=True
+from decimal import Decimal
+
+expected = {
+    ("2026-12-25", "SGD"): (
+        25,
+        Decimal("115.0000")
+    ),
+    ("2026-12-26", "SGD"): (
+        25,
+        Decimal("365.0000")
+    )
+}
+
+actual = {
+    (str(row.business_date), row.currency): (
+        row.transaction_count,
+        row.net_amount
+    )
+    for row in query.collect()
+}
+
+assert actual == expected
+```
+
+Use the golden fixture for this specific assertion.
+
+## **Laboratory 16 — SQL and DataFrame plan comparison**
+
+```python
+transactions.createOrReplaceTempView(
+    "lesson17_transactions"
+)
+```
+
+SQL version:
+
+```python
+sql_query = spark.sql("""
+    SELECT
+        business_date,
+        currency,
+        COUNT(*) AS transaction_count,
+        SUM(signed_amount) AS net_amount
+    FROM lesson17_transactions
+    WHERE status = 'POSTED'
+      AND currency = 'SGD'
+    GROUP BY
+        business_date,
+        currency
+""")
+```
+
+Verify equivalence:
+
+```python
+assert query.exceptAll(sql_query).count() == 0
+assert sql_query.exceptAll(query).count() == 0
+```
+
+Inspect both physical plans.
+
+```python
+query.explain("formatted")
+sql_query.explain("formatted")
+```
+
+Equivalent results do not require identical plan text or identical expression IDs.
+
+## **Laboratory 17 — Constant folding**
+
+```python
+constant_query = spark.range(10).select(
+    (
+        F.lit(2) * F.lit(3) + F.lit(4)
+    ).alias("constant_value")
 )
 
-checkpointed.explain("extended")
+constant_query.explain("extended")
 ```
 
-Verify equality:
+Expected optimized expression:
+
+```plaintext
+10 AS constant_value
+```
+
+Verify:
 
 ```python
-assert (
-    complex_df.exceptAll(
-        checkpointed
-    ).count() == 0
+assert all(
+    row.constant_value == 10
+    for row in constant_query.collect()
 )
-
-assert (
-    checkpointed.exceptAll(
-        complex_df
-    ).count() == 0
-)
 ```
 
-The `/tmp` example is appropriate only for a controlled local experiment. It is not a reliable distributed production checkpoint destination.
-
-## **Laboratory 22 — Spark memory diagnostics**
-
-Inspect the traditional Spark UI or available Databricks query profiles.
-
-| Diagnostic area   | Metrics to examine                           |
-| ----------------- | -------------------------------------------- |
-| Stages            | Peak execution memory, task duration         |
-| Executors         | JVM GC time, storage memory                  |
-| Storage           | Cached partitions, memory and disk size      |
-| Shuffle           | Read bytes, write bytes, fetch wait          |
-| SQL execution     | Hash aggregation, sort and join operators    |
-| Spill             | Memory bytes spilled, disk bytes spilled     |
-| Environment       | Runtime and relevant configuration           |
-| Worker monitoring | Process memory, native memory and disk usage |
-
-Spark's peak execution-memory metric is not equivalent to peak total process memory.
-
-Similarly, Spark UI storage-memory values do not describe every JVM or native allocation.
-
-## **Laboratory 23 — Cloud execution checklist**
-
-### **Lesson 16 — Cloud laboratory**
-
-0/13
-
-Verify governed fixture paths and original source hashes
-
-Run the original Lesson 09 reconciliation notebook
-
-Confirm the golden and normal reference totals
-
-Inspect supported runtime memory settings
-
-Test persistence levels on compatible compute
-
-Compare cache materialization and repeated execution
-
-Test serverless Delta materialization alternative
-
-Compare low- and high-cardinality aggregation
-
-Inspect shuffle and spill metrics
-
-Compare built-in expressions with Python UDFs
-
-Run bounded Arrow conversion
-
-Inspect checkpoint lineage where supported
-
-Reconcile all results and record environment limitations
-
-These cloud experiments remain pending. The local Python implementation has been executed separately.
-
-# **11. Troubleshooting, out-of-memory failures and best practices**
-
-## **11.1 Executor versus driver out-of-memory failures**
-
-**Driver OOM**
-
-Distributed results
-
-collect() / toPandas()
-
-&#x20;Driver capacity exceeded
-
-**Executor OOM**
-
-Large or skewed partition
-
-Growing operator state
-
-&#x20;Executor capacity exceeded
-
-## **11.2 Driver out-of-memory causes**
-
-Common causes include:
-
-| Cause                           | Engineering response                                     |
-| ------------------------------- | -------------------------------------------------------- |
-| Large `collect()`               | Keep results distributed                                 |
-| Large `toPandas()`              | Limit or aggregate before conversion                     |
-| Large broadcast preparation     | Review broadcast strategy                                |
-| Excessive file or task metadata | Improve file organization and partition planning         |
-| Very complex logical plans      | Simplify transformations or checkpoint where appropriate |
-| Retained notebook objects       | Release references and restart sessions when necessary   |
-
-`spark.driver.maxResultSize` can protect against certain oversized serialized action results.
-
-Increasing this limit does not increase physical driver memory.
-
-## **11.3 Executor out-of-memory causes**
-
-| Cause                      | Engineering response                           |
-| -------------------------- | ---------------------------------------------- |
-| Oversized partitions       | Increase appropriate partitioning              |
-| Hot keys                   | Diagnose skew, AQE or selective salting        |
-| Large hash tables          | Reduce cardinality or change strategy          |
-| Excessive task concurrency | Reduce cores per executor or increase capacity |
-| Python worker memory       | Reduce batch size or UDF working state         |
-| Native allocation pressure | Inspect total process memory                   |
-| Excessive persistence      | Unpersist unused datasets                      |
-| Large broadcast data       | Review broadcast size and join selection       |
-
-## **11.4 JVM OOM versus container memory termination**
-
-These failures require different investigations.
-
-| Failure                                  | Possible interpretation                                           |
-| ---------------------------------------- | ----------------------------------------------------------------- |
-| `Java heap space`                        | JVM heap exhausted                                                |
-| `GC overhead limit exceeded`             | Excessive GC with insufficient useful recovery, where applicable  |
-| `Direct buffer memory`                   | Direct-memory allocation pressure                                 |
-| `Metaspace`                              | Class metadata memory exhaustion                                  |
-| Spark execution-memory acquisition error | Managed execution allocation could not be satisfied               |
-| Python worker crash                      | Python process failure, potentially memory-related                |
-| Container `OOMKilled`                    | Operating-system or container memory limit exceeded               |
-| Exit code 137                            | Process received SIGKILL; memory exhaustion is one possible cause |
-| No space left on device                  | Spill or local storage capacity exhausted                         |
-
-Do not diagnose every executor loss as a JVM heap failure.
-
-## **11.5 Troubleshooting decision tree**
-
-Memory-related Spark failureDriver or executor?Inspect collected results,metadata and broadcastsHeap or total process limit?Inspect GC, object retentionand operator stateInspect native, Python andoverhead memoryUneven task memory?Investigate skew andoversized partitionsInspect concurrency andaggregation cardinalityReview worker resourceenvelopeRepartition or changeexecution strategyReconcile and benchmarkagainDriverExecutorHeapProcess limitYesNo
-
-## **11.6 Spill troubleshooting**
-
-| Observation                                    | Potential explanation                               |
-| ---------------------------------------------- | --------------------------------------------------- |
-| High spill in all tasks                        | Insufficient working memory or oversized partitions |
-| High spill in one task                         | Skew or unusual record sizes                        |
-| High memory bytes spilled but lower disk bytes | Different in-memory and serialized representations  |
-| High spill with low CPU usage                  | Potential disk bottleneck                           |
-| Frequent GC and low spill                      | Unmanaged heap pressure or object-heavy processing  |
-| Cache eviction during aggregation              | Competition between execution and storage memory    |
-| Repeated source scans after caching            | Cache misses, eviction or ineffective persistence   |
-
-## **11.7 Anti-pattern — Collecting the entire dataset**
-
-Avoid:
+## **Laboratory 18 — Projection collapsing**
 
 ```python
-rows = transactions.collect()
-```
-
-for a large distributed dataset.
-
-Prefer distributed computation:
-
-```python
-summary = (
+projection_query = (
     transactions
-    .groupBy("currency")
-    .agg(
-        F.sum("signed_amount").alias("net")
+    .select(
+        "transaction_id",
+        "currency",
+        "signed_amount",
+        "status"
     )
+    .select(
+        "currency",
+        "signed_amount"
+    )
+    .select("currency")
 )
+
+projection_query.explain("extended")
 ```
 
-Collect only the bounded aggregate result if its size is known to be safe.
+Compare the number of logical `Project` operators before and after optimization.
 
-## **11.8 Anti-pattern — Caching every intermediate DataFrame**
+## **Laboratory 19 — Parquet column pruning and predicate pushdown**
 
-Avoid:
-
-```python
-bronze.cache()
-silver.cache()
-joined.cache()
-aggregated.cache()
-final.cache()
-```
-
-This can create unnecessary storage competition.
-
-Cache selectively when:
-
-- The dataset is expensive to recompute.
-- Multiple downstream operations reuse it.
-- The representation fits the available resource budget.
-- The measured reuse benefit exceeds materialization and retention costs.
-
-## **11.9 Anti-pattern — Assuming cache guarantees durability**
-
-The following is not a durable banking publication operation:
+Create a dedicated scratch Delta table from the validated fixture.
 
 ```python
-gold.cache()
-gold.count()
-```
+target = (
+    "workspace.banking_lab12."
+    "lesson17_transactions"
+)
 
-Use a governed transactional table write with appropriate reconciliation and publication controls.
-
-```python
 (
-    gold.write
+    transactions.write
     .format("delta")
-    .mode("append")
-    .saveAsTable(
-        "workspace.banking_gold.daily_totals"
+    .mode("errorifexists")
+    .saveAsTable(target)
+)
+```
+
+Using `errorifexists` avoids silently overwriting unrelated existing data.
+
+Inspect a selective query:
+
+```python
+scan_query = (
+    spark.table(target)
+    .filter(F.col("currency") == "SGD")
+    .select("currency", "signed_amount")
+)
+
+scan_query.explain("formatted")
+```
+
+Look for applicable information such as:
+
+```plaintext
+ReadSchema
+PushedFilters
+DataFilters
+PartitionFilters
+```
+
+Exact names and visibility depend on the runtime, scan implementation and Photon usage.
+
+Compare source scan metrics rather than inferring physical I/O savings from the plan alone.
+
+## **Laboratory 20 — Broadcast versus sort-merge join**
+
+Create controlled synthetic inputs separately from the original banking fixtures.
+
+```python
+fact = (
+    spark.range(100000)
+    .withColumn(
+        "account_id",
+        F.pmod(F.col("id"), F.lit(1000))
+    )
+)
+
+dimension = (
+    spark.range(1000)
+    .withColumnRenamed("id", "account_id")
+    .withColumn(
+        "account_type",
+        F.lit("SAVINGS")
     )
 )
 ```
 
-This example demonstrates the durability boundary, not a complete idempotent production publication strategy. Blind append can create duplicates on retry.
+Broadcast candidate:
 
-## **11.10 Anti-pattern — Increasing memory before investigating skew**
+```python
+broadcast_query = fact.join(
+    F.broadcast(dimension),
+    "account_id"
+)
 
-Suppose one partition is ten times larger than the median.
+broadcast_query.explain("formatted")
+```
 
-Increasing memory for every executor can reduce spill, but it may also increase infrastructure cost while leaving the fundamental workload imbalance unchanged.
+Merge-join candidate:
 
-Investigate:
+```python
+merge_query = (
+    fact.hint("merge")
+    .join(
+        dimension.hint("merge"),
+        "account_id"
+    )
+)
 
-- Partition-level input bytes.
-- Grouping-key frequencies.
-- Join-key distribution.
-- Shuffle partition sizes.
-- AQE behavior.
-- Task-duration distributions.
+merge_query.explain("formatted")
+```
 
-Memory sizing and partition sizing should be designed together.
+Verify equivalent results:
 
-## **11.11 Recommended optimization sequence**
+```python
+assert broadcast_query.exceptAll(
+    merge_query
+).count() == 0
 
-1
+assert merge_query.exceptAll(
+    broadcast_query
+).count() == 0
+```
 
-Preserve correctness
+Join hints influence planning but are not unconditional guarantees.
 
-Exact decimals, stable keys and reference reconciliation.
+## **Laboratory 21 — Exchange and distribution requirements**
 
-2
+```python
+aggregation = (
+    fact
+    .groupBy("account_id")
+    .agg(F.count("*").alias("n"))
+)
 
-Inspect the execution plan
+aggregation.explain("formatted")
+```
 
-Identify joins, sorts, aggregation and Python boundaries.
+Inspect:
 
-3
+```plaintext
+Partial aggregation
+Exchange
+Final aggregation
+```
 
-Measure actual memory pressure
+Then compare:
 
-Heap, native memory, spill, GC and cache behavior.
+```python
+repartitioned = fact.repartition(
+    8,
+    "account_id"
+)
 
-4
+repartitioned.groupBy(
+    "account_id"
+).count().explain("formatted")
+```
 
-Reduce unnecessary data
+An explicit repartition may introduce additional shuffle work. It does not automatically improve the query.
 
-Projection, filtering and compact representations.
+## **Laboratory 22 — Whole-stage code generation**
 
-5
+On a compatible JVM-based Spark runtime:
 
-Improve distribution
+```python
+codegen_query = (
+    spark.range(10000)
+    .filter(F.col("id") > 100)
+    .select(
+        (F.col("id") * 2).alias("value")
+    )
+)
 
-Appropriate partitions and skew handling.
+codegen_query.explain("codegen")
+```
 
-6
+Inspect generated loops, null checks, mutable state and operator fusion.
 
-Reduce object overhead
+Databricks Photon and serverless execution may expose different details or restrict this diagnostic path.
 
-Prefer structured expressions and suitable binary processing.
+## **Laboratory 23 — AQE comparison**
 
-7
+On compute that permits the relevant configuration changes:
 
-Control caching
+```python
+key = "spark.sql.adaptive.enabled"
 
-Persist only reusable datasets and unpersist promptly.
+original_setting = spark.conf.get(key)
 
-8
+try:
+    for enabled in ("false", "true"):
 
-Adjust resources
+        spark.conf.set(key, enabled)
 
-Heap, overhead, task concurrency and applicable off-heap settings.
+        result = (
+            fact
+            .groupBy("account_id")
+            .count()
+        )
 
-9
+        rows = result.collect()
 
-Repeat controlled experiments
+        assert sum(row["count"] for row in rows) == 100000
 
-Verify performance improvements and unchanged financial results.
+        result.explain("formatted")
 
-# **12. Technical summary, source-code investigation and progression**
+finally:
+    spark.conf.set(
+        key,
+        original_setting
+    )
+```
+
+Capture the initial and final executed plans where available.
+
+The experiment should compare task counts, shuffle partition sizes and actual execution metrics, not just query latency.
+
+## **Laboratory 24 — Databricks Free Edition execution strategy**
+
+Use the existing governed hierarchy:
+
+```plaintext
+workspace
+├── banking_bronze
+│   └── m01_fixtures
+├── banking_silver
+├── banking_gold
+├── banking_control
+└── banking_lab12
+```
+
+For Free Edition, prioritize supported DataFrame and SQL APIs:
+
+| Experiment               | Recommended approach                     |
+| ------------------------ | ---------------------------------------- |
+| Logical-plan analysis    | `explain("extended")`                    |
+| Physical-plan analysis   | `explain("formatted")`                   |
+| Statistics               | Supported SQL EXPLAIN and table metadata |
+| Scan optimization        | Governed Delta scratch table             |
+| Join strategies          | Supported SQL or DataFrame hints         |
+| Runtime execution        | Available query profile                  |
+| Photon inspection        | Available operator and execution details |
+| Low-level JVM inspection | Traditional compatible Spark environment |
+
+Do not depend on private `_jdf`, `_jvm` or SparkContext APIs in Spark Connect environments.
+
+## **Laboratory 25 — Cloud evidence collection**
+
+### **Lesson 17 cloud laboratory checklist**
+
+0/12
+
+Verify original fixture integrity
+
+Execute the golden reconciliation query
+
+Execute the normal workload reconciliation
+
+Capture parsed and analyzed logical plans
+
+Capture optimized logical plan
+
+Inspect column pruning and pushed predicates
+
+Compare SQL and DataFrame results
+
+Inspect broadcast and sort-merge candidates
+
+Inspect exchanges and partial aggregation
+
+Inspect generated code where supported
+
+Inspect initial and final AQE plans
+
+Capture actual runtime metrics and limitations
+
+Pending cloud experiments. Local Python execution evidence is recorded separately.
+
+# **11. Troubleshooting, anti-patterns and engineering best practices**
+
+## **11.1 Query-plan troubleshooting matrix**
+
+| Symptom                     | Potential cause                     | Investigation                   |
+| --------------------------- | ----------------------------------- | ------------------------------- |
+| Excessive source reads      | Ineffective pruning                 | Scan schema and filters         |
+| Unexpectedly large join     | Duplicate keys or poor estimates    | Join cardinality and uniqueness |
+| Broadcast OOM               | Build relation larger than expected | Runtime size and worker memory  |
+| Large shuffle               | Incompatible distribution           | Exchange operators              |
+| Long-running tasks          | Skew or large partitions            | Task-level shuffle metrics      |
+| High spill                  | Large operator state                | Sort and aggregation metrics    |
+| High Python overhead        | Python UDF boundaries               | Physical evaluation operators   |
+| Slow planning               | Excessively complex logical plan    | Plan size and analysis time     |
+| Unexpected decimal results  | Type coercion or overflow           | Analyzed expressions and types  |
+| AQE not improving execution | Ineligible operators or constraints | Initial and final plans         |
+
+## **11.2 Anti-pattern — Python UDF for simple predicates**
+
+Avoid unnecessary Python UDFs:
+
+```python
+@F.udf("boolean")
+def is_sgd(currency):
+    return currency == "SGD"
+
+result = transactions.filter(
+    is_sgd("currency")
+)
+```
+
+Prefer built-in expressions:
+
+```python
+result = transactions.filter(
+    F.col("currency") == "SGD"
+)
+```
+
+The built-in expression exposes its semantics to Catalyst.
+
+A Python UDF can introduce a separate execution boundary and restrict applicable optimizer transformations.
+
+## **11.3 Anti-pattern — Functions around filter columns**
+
+Consider:
+
+```sql
+WHERE DATE(posted_at) = '2026-12-25'
+```
+
+Depending on storage and optimizer support, a direct timestamp range may be more amenable to pruning.
+
+For the Singapore business date of December 25, 2026, the corresponding UTC range is:
+
+```sql
+WHERE posted_at >= TIMESTAMP '2026-12-24 16:00:00'
+  AND posted_at <  TIMESTAMP '2026-12-25 16:00:00'
+```
+
+This example assumes the session timezone is UTC and `posted_at` represents an appropriate timestamp instant.
+
+Financial date boundaries must be preserved when rewriting predicates.
+
+## **11.4 Anti-pattern — Blind broadcast hints**
+
+Avoid forcing a large dimension to broadcast merely because broadcast joins are often faster.
+
+```python
+transactions.join(
+    F.broadcast(large_dimension),
+    "account_id"
+)
+```
+
+Investigate the serialized relation size, expanded hash-table size, executor memory, driver requirements and concurrent workload first.
+
+## **11.5 Anti-pattern — Repartitioning every DataFrame**
+
+```python
+df = df.repartition(200)
+df = df.filter(...)
+df = df.repartition(200)
+df = df.groupBy(...).count()
+```
+
+Each explicit repartition can introduce an exchange.
+
+Allow the planner to establish necessary distribution unless there is a measured reason to control it explicitly.
+
+## **11.6 Anti-pattern — Treating EXPLAIN estimates as actual measurements**
+
+An estimated relation size of 100 MiB does not prove that 100 MiB was read, shuffled or retained in memory.
+
+Distinguish:
+
+```plaintext
+Estimated size
+Actual source bytes
+Actual shuffle bytes
+Actual operator output rows
+Actual peak execution memory
+Actual spill bytes
+```
+
+These are different metrics.
+
+## **11.7 Anti-pattern — Excessive logical-plan growth**
+
+Repeated transformations can produce deeply nested plans.
+
+```python
+for i in range(1000):
+
+    df = df.withColumn(
+        f"derived_{i}",
+        F.col("amount") + i
+    )
+```
+
+Where appropriate, construct multiple independent expressions in one projection.
+
+```python
+df = df.select(
+    "*",
+    *[
+        (F.col("amount") + i).alias(
+            f"derived_{i}"
+        )
+        for i in range(1000)
+    ]
+)
+```
+
+This can reduce plan nesting, although extremely wide projections still have planning and execution costs.
+
+## **11.8 Recommended optimization methodology**
+
+Establish financial referenceresultsInspect analyzed planInspect optimized logicalplanInspect physical planExecute controlled workloadCapture actual operatormetricsPrimary bottleneckImprove pruning and layoutImprove estimates andstrategyImprove distributionReduce state or adjustresourcesImprove expressions andexecution pathReexecuteVerify exact financialreconciliationCompare cost andperformanceScanJoinShuffleMemoryCPU
+
+The optimizer is only one part of the performance engineering process.
+
+Storage layout, workload characteristics, runtime resource availability and financial correctness all influence the final result.
+
+# **12. Source-code investigation, technical summary and progression**
 
 ## **12.1 Apache Spark source-code investigation**
 
-For a reproducible source-reading exercise, use a specific Apache Spark release tag corresponding to your runtime rather than relying exclusively on the moving `master` branch.
+Use a fixed Spark release tag when studying internal behavior.
 
-The following references use Apache Spark 3.5.2 as a concrete investigation baseline.
+The following source-reading references use Apache Spark 3.5.2 as a concrete baseline, consistent with our earlier source-investigation approach.
 
-They are source-reading entry points; I have not freshly retrieved and inspected the upstream repository during this lesson.
+These are investigation entry points based on upstream architecture. I have not freshly fetched or compiled the Apache Spark source repository during this lesson.
 
-### **Memory management subsystem**
+### **SQL parsing and session architecture**
 
-| Source file                                                                                                                                                             | Investigation focus                       |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [MemoryManager.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/memory/MemoryManager.scala?utm_source=chatgpt.com)               | Shared memory-management abstractions     |
-| [UnifiedMemoryManager.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/memory/UnifiedMemoryManager.scala?utm_source=chatgpt.com) | Execution and storage sharing             |
-| [ExecutionMemoryPool.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/memory/ExecutionMemoryPool.scala?utm_source=chatgpt.com)   | Task allocation and fairness              |
-| [StorageMemoryPool.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/memory/StorageMemoryPool.scala?utm_source=chatgpt.com)       | Storage acquisition and eviction          |
-| [TaskMemoryManager.java](https://github.com/apache/spark/blob/v3.5.2/core/src/main/java/org/apache/spark/memory/TaskMemoryManager.java?utm_source=chatgpt.com)          | Task memory, pages and spill coordination |
-| [MemoryConsumer.java](https://github.com/apache/spark/blob/v3.5.2/core/src/main/java/org/apache/spark/memory/MemoryConsumer.java?utm_source=chatgpt.com)                | Consumer acquisition and release          |
+| Source file                                                                                                                                                              | Investigation focus          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| [SparkSession.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/SparkSession.scala?utm_source=chatgpt.com)                 | Structured query entry point |
+| [QueryExecution.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/QueryExecution.scala?utm_source=chatgpt.com)   | Query compilation lifecycle  |
+| [SqlBaseLexer.g4](https://github.com/apache/spark/blob/v3.5.2/sql/api/src/main/antlr4/org/apache/spark/sql/catalyst/parser/SqlBaseLexer.g4?utm_source=chatgpt.com)       | SQL lexical grammar          |
+| [SqlBaseParser.g4](https://github.com/apache/spark/blob/v3.5.2/sql/api/src/main/antlr4/org/apache/spark/sql/catalyst/parser/SqlBaseParser.g4?utm_source=chatgpt.com)     | SQL parser grammar           |
+| [AstBuilder.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/parser/AstBuilder.scala?utm_source=chatgpt.com) | Parse-tree conversion        |
 
-### **Sorting and binary execution**
+### **Catalyst analysis and trees**
 
-| Source file                                                                                                                                                                               | Investigation focus               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| [ExternalSorter.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/util/collection/ExternalSorter.scala?utm_source=chatgpt.com)                      | Generic sorting and spilling      |
-| [UnsafeExternalSorter.java](https://github.com/apache/spark/blob/v3.5.2/core/src/main/java/org/apache/spark/util/collection/unsafe/sort/UnsafeExternalSorter.java?utm_source=chatgpt.com) | Binary sorting and external spill |
-| [UnsafeInMemorySorter.java](https://github.com/apache/spark/blob/v3.5.2/core/src/main/java/org/apache/spark/util/collection/unsafe/sort/UnsafeInMemorySorter.java?utm_source=chatgpt.com) | Pointer and prefix sorting        |
-| [UnsafeRow.java](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/java/org/apache/spark/sql/catalyst/expressions/UnsafeRow.java?utm_source=chatgpt.com)                  | Binary row representation         |
-| [BytesToBytesMap.java](https://github.com/apache/spark/blob/v3.5.2/core/src/main/java/org/apache/spark/unsafe/map/BytesToBytesMap.java?utm_source=chatgpt.com)                            | Binary hash-map storage           |
+| Source file                                                                                                                                                                               | Investigation focus                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [TreeNode.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/trees/TreeNode.scala?utm_source=chatgpt.com)                       | Tree traversal and transformation      |
+| [Expression.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/expressions/Expression.scala?utm_source=chatgpt.com)             | Expression contracts                   |
+| [namedExpressions.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/expressions/namedExpressions.scala?utm_source=chatgpt.com) | Attributes, aliases and expression IDs |
+| [Analyzer.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/analysis/Analyzer.scala?utm_source=chatgpt.com)                    | Semantic resolution                    |
+| [TypeCoercion.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/analysis/TypeCoercion.scala?utm_source=chatgpt.com)            | Type compatibility and conversion      |
+| [RuleExecutor.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/rules/RuleExecutor.scala?utm_source=chatgpt.com)               | Batches and fixed-point execution      |
 
-### **Storage and serialization**
+### **Logical optimization**
 
-| Source file                                                                                                                                                     | Investigation focus        |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| [BlockManager.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/storage/BlockManager.scala?utm_source=chatgpt.com)        | Block lifecycle            |
-| [MemoryStore.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/storage/memory/MemoryStore.scala?utm_source=chatgpt.com)   | Cached blocks and eviction |
-| [DiskStore.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/storage/DiskStore.scala?utm_source=chatgpt.com)              | Disk-backed block storage  |
-| [StorageLevel.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/storage/StorageLevel.scala?utm_source=chatgpt.com)        | Persistence properties     |
-| [JavaSerializer.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/serializer/JavaSerializer.scala?utm_source=chatgpt.com) | JVM serialization          |
-| [KryoSerializer.scala](https://github.com/apache/spark/blob/v3.5.2/core/src/main/scala/org/apache/spark/serializer/KryoSerializer.scala?utm_source=chatgpt.com) | Kryo integration           |
+| Source file                                                                                                                                                                                                 | Investigation focus                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [Optimizer.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala?utm_source=chatgpt.com)                                   | Optimization batches and relational rules |
+| [expressions.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/expressions.scala?utm_source=chatgpt.com)                               | Expression simplification                 |
+| [CostBasedJoinReorder.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/CostBasedJoinReorder.scala?utm_source=chatgpt.com)             | Cost-based join ordering                  |
+| [FilterEstimation.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/plans/logical/statsEstimation/FilterEstimation.scala?utm_source=chatgpt.com) | Predicate selectivity                     |
+| [JoinEstimation.scala](https://github.com/apache/spark/blob/v3.5.2/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/plans/logical/statsEstimation/JoinEstimation.scala?utm_source=chatgpt.com)     | Join cardinality estimation               |
 
-## **12.2 Recommended source-code reading sequence**
+### **Physical execution**
 
-Physical execution operator
+| Source file                                                                                                                                                                                   | Investigation focus                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [SparkPlanner.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/SparkPlanner.scala?utm_source=chatgpt.com)                            | Physical planning                      |
+| [SparkStrategies.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/SparkStrategies.scala?utm_source=chatgpt.com)                      | Physical strategy selection            |
+| [SparkPlan.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/SparkPlan.scala?utm_source=chatgpt.com)                                  | Physical operator abstraction          |
+| [EnsureRequirements.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/exchange/EnsureRequirements.scala?utm_source=chatgpt.com)       | Distribution and ordering requirements |
+| [WholeStageCodegenExec.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/WholeStageCodegenExec.scala?utm_source=chatgpt.com)          | Generated execution pipelines          |
+| [AdaptiveSparkPlanExec.scala](https://github.com/apache/spark/blob/v3.5.2/sql/core/src/main/scala/org/apache/spark/sql/execution/adaptive/AdaptiveSparkPlanExec.scala?utm_source=chatgpt.com) | Adaptive execution                     |
 
-MemoryConsumer
+## **12.2 Recommended source-reading sequence**
 
-TaskMemoryManager
+SparkSession.sql
 
-UnifiedMemoryManager
+SQL parser and AstBuilder
 
-ExecutionMemoryPool / StorageMemoryPool
+QueryExecution
 
-MemoryStore eviction or execution spill
+Analyzer and RuleExecutor
 
-Memory release and task cleanup
+Optimizer and statistics estimation
 
-For sorting:
+SparkPlanner and SparkStrategies
 
-```plaintext
-SortExec
-    ↓
-UnsafeExternalRowSorter
-    ↓
-UnsafeExternalSorter
-    ↓
-UnsafeInMemorySorter
-    ↓
-TaskMemoryManager
-    ↓
-Memory pages / spill files
-    ↓
-Sorted output
-```
+EnsureRequirements
 
-For persistence:
+SparkPlan and WholeStageCodegenExec
 
-```plaintext
-DataFrame.cache()
-    ↓
-Spark SQL CacheManager
-    ↓
-Cached representation
-    ↓
-BlockManager
-    ↓
-MemoryStore / DiskStore
-    ↓
-Reuse, eviction or recomputation
-```
+AdaptiveSparkPlanExec
 
-These are conceptual investigation paths rather than guaranteed exact call stacks for every Spark version.
+DAGScheduler and task execution
 
-## **12.3 Official references**
+Conceptual source investigation path rather than a guaranteed exact runtime call stack.
 
-| Reference                                                                                                                                                           | Subject                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| [Apache Spark tuning guide](https://spark.apache.org/docs/latest/tuning.html?utm_source=chatgpt.com)                                                                | Memory management, serialization and GC       |
-| [Apache Spark configuration](https://spark.apache.org/docs/latest/configuration.html?utm_source=chatgpt.com)                                                        | Heap, overhead, off-heap and shuffle settings |
-| [Spark SQL performance tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html?utm_source=chatgpt.com)                                             | DataFrame caching and optimization            |
-| [Spark RDD programming guide](https://spark.apache.org/docs/latest/rdd-programming-guide.html?utm_source=chatgpt.com)                                               | Persistence and lineage                       |
-| [Spark monitoring guide](https://spark.apache.org/docs/latest/monitoring.html?utm_source=chatgpt.com)                                                               | Memory and execution metrics                  |
-| [PySpark Arrow and Pandas guide](https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html?utm_source=chatgpt.com)                             | Arrow-based conversion                        |
-| [Apache Arrow columnar format](https://arrow.apache.org/docs/format/Columnar.html?utm_source=chatgpt.com)                                                           | Columnar memory layout                        |
-| [Databricks disk caching](https://docs.databricks.com/aws/en/optimizations/disk-cache?utm_source=chatgpt.com)                                                       | Local file caching                            |
-| [Databricks Photon](https://docs.databricks.com/aws/en/compute/photon?utm_source=chatgpt.com)                                                                       | Native vectorized execution                   |
-| [Databricks serverless limitations](https://docs.databricks.com/aws/en/compute/serverless/limitations?utm_source=chatgpt.com)                                       | Managed compute restrictions                  |
-| [SQL Server memory management architecture](https://learn.microsoft.com/en-us/sql/relational-databases/memory-management-architecture-guide?utm_source=chatgpt.com) | Database memory architecture                  |
+## **12.3 Official technical references**
 
-## **12.4 Consolidated engineering reference**
+| Reference                                                                                                                                                         | Subject                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| [Apache Spark SQL programming guide](https://spark.apache.org/docs/latest/sql-programming-guide.html?utm_source=chatgpt.com)                                      | Structured query architecture           |
+| [Spark SQL performance tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html?utm_source=chatgpt.com)                                           | Joins, statistics and AQE               |
+| [Spark SQL EXPLAIN](https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html?utm_source=chatgpt.com)                                                  | Execution-plan inspection               |
+| [Spark SQL ANALYZE TABLE](https://spark.apache.org/docs/latest/sql-ref-syntax-aux-analyze-table.html?utm_source=chatgpt.com)                                      | Statistics collection                   |
+| [Spark configuration](https://spark.apache.org/docs/latest/configuration.html?utm_source=chatgpt.com)                                                             | Optimizer and execution settings        |
+| [Spark SQL NULL semantics](https://spark.apache.org/docs/latest/sql-ref-null-semantics.html?utm_source=chatgpt.com)                                               | Three-valued logic                      |
+| [Spark SQL ANSI compliance](https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html?utm_source=chatgpt.com)                                             | Type coercion and overflow              |
+| [Databricks Photon](https://docs.databricks.com/aws/en/compute/photon?utm_source=chatgpt.com)                                                                     | Native vectorized execution             |
+| [Databricks adaptive query execution](https://docs.databricks.com/aws/en/optimizations/aqe?utm_source=chatgpt.com)                                                | Runtime plan optimization               |
+| [SQL Server query processing architecture](https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide?utm_source=chatgpt.com) | Relational query compilation comparison |
 
-| Component            | Responsibility                                      |
-| -------------------- | --------------------------------------------------- |
-| JVM heap             | Managed JVM object memory                           |
-| Memory overhead      | Additional process-resource allowance               |
-| Off-heap memory      | Allocations outside the managed heap                |
-| UnifiedMemoryManager | Shared execution and storage memory                 |
-| ExecutionMemoryPool  | Dynamic execution allocation                        |
-| StorageMemoryPool    | Cached-block capacity                               |
-| TaskMemoryManager    | Task-level memory and pages                         |
-| MemoryConsumer       | Consumer-level allocation and spill                 |
-| ExternalSorter       | Generic external sorting                            |
-| UnsafeExternalSorter | Binary external sorting                             |
-| UnsafeRow            | Compact internal row representation                 |
-| BlockManager         | Block storage and retrieval coordination            |
-| MemoryStore          | Memory-resident cached blocks                       |
-| DiskStore            | Local disk-backed blocks                            |
-| StorageLevel         | Persistence policy                                  |
-| Checkpoint           | Materialized lineage or recovery boundary           |
-| Arrow                | Columnar memory interchange                         |
-| Photon               | Native vectorized execution for supported operators |
+## **12.4 Consolidated technical reference**
+
+| Component          | Responsibility                               |
+| ------------------ | -------------------------------------------- |
+| SparkSession       | Structured query interface                   |
+| ANTLR              | SQL lexical and grammatical parsing          |
+| AstBuilder         | Catalyst tree construction                   |
+| TreeNode           | Tree traversal and transformation            |
+| Expression         | Value computation                            |
+| LogicalPlan        | Relational computation description           |
+| Analyzer           | Semantic resolution                          |
+| ExprId             | Attribute identity                           |
+| RuleExecutor       | Rule-batch execution                         |
+| Optimizer          | Equivalent logical transformations           |
+| Statistics         | Estimated relation properties                |
+| SparkStrategy      | Physical planning alternatives               |
+| SparkPlanner       | Physical plan construction                   |
+| SparkPlan          | Physical operator abstraction                |
+| EnsureRequirements | Distribution and ordering enforcement        |
+| Exchange           | Data redistribution                          |
+| WholeStageCodegen  | Fused JVM execution                          |
+| Tungsten           | Efficient binary and CPU-oriented processing |
+| Photon             | Native vectorized execution                  |
+| AQE                | Applicable runtime plan adaptation           |
 
 ## **12.5 Key mathematical formulas**
 
-Unified memory:
+Filter cardinality:
 
-\\[ M=(H-R)f \\]
+\\[ N\_{out}=N\_{in}\times Sel(p) \\]
 
-Initial storage boundary:
+Uniform equality selectivity:
 
-\\[ S=Ms \\]
+\\[ Sel(k=v)\approx\frac{1}{V(k)} \\]
 
-Simplified executor resource request:
+Independent predicate estimation:
 
-\\[ C=H+O+F+P \\]
+\\[ Sel(A\land B)\approx Sel(A)Sel(B) \\]
 
-Approximate hash aggregation memory:
+Simplified equality-join cardinality:
 
-\\[ M\_{hash}\approx\frac{G(K+A+O)}{\alpha} \\]
+\\[ |R\bowtie S| \approx \frac{|R||S|} {\max(V(R,k),V(S,k))} \\]
 
-Initial spill runs:
+Estimated logical data size:
 
-\\[ Runs=\left\lceil\frac{N}{B}\right\rceil \\]
+\\[ B=N\times RowWidth \\]
 
-Idealized merge levels:
+Fixed-point convergence:
 
-\\[ L=\lceil\log_F Runs\rceil \\]
+\\[ P\_{i+1}=P_i \\]
 
-Cache break-even condition:
+Optimization correctness:
 
-\\[ (N-1)(C-R)>W \\]
+\\[ Result(P\_{original}) = Result(P\_{optimized}) \\]
 
-Financial correctness invariant:
+Banking reconciliation invariant:
 
-\\[ Result\_{optimized}=Result\_{reference} \\]
+\\[ Result\_{original} = Result\_{optimized} = Result\_{manifest} \\]
 
-The final invariant is the most important one for our banking engineering work.
+## **12.6 Actual implementation status**
 
-## **12.6 Actual implementation status and limitations**
+### **Lesson 17 — Actual execution evidence**
 
-| Engineering component                      | Status                   |
-| ------------------------------------------ | ------------------------ |
-| Original M01 fixture recovery              | Completed                |
-| M01 and M02 byte comparison                | Passed                   |
-| Manifest integrity verification            | 11/11 passed             |
-| Memory allocation model                    | Implemented and executed |
-| LRU cache eviction                         | Implemented and executed |
-| Bounded input buffering                    | Implemented and executed |
-| Actual spill-file generation               | Implemented and executed |
-| Pairwise streaming merge                   | Implemented and executed |
-| Spill recovery                             | 6/6 passed               |
-| Exact golden reconciliation                | Passed                   |
-| All 75 normal-workload groups              | Passed                   |
-| Lesson 15 selected regression              | 2/2 passed               |
-| Actual native memory allocator             | Not implemented          |
-| Actual JVM garbage-collection measurements | Not performed            |
-| Strict process-wide memory limit           | Not implemented          |
-| Java, Kryo and Arrow benchmarks            | Not executed             |
-| Live PySpark execution                     | Pending                  |
-| Databricks Free Edition execution          | Pending                  |
-| Fresh upstream source inspection           | Not performed            |
+Original fixture comparisons
 
-The implementation decisions I made were to use a byte-accounted LRU cache, record-count-limited input chunks, sorted JSON partial states, pairwise streaming merge and SHA-256 recovery verification.
+# **2/2**
 
-These choices make the algorithms deterministic and observable without requiring a live Spark cluster.
+Manifest integrity checks
 
-Important limitations:
+# **11/11**
 
-- The reference calculation loads the full dataset outside the bounded-input processing path.
-- Run metadata and final aggregate results consume additional memory.
-- Cache accounting excludes Python object overhead.
-- Execution-memory allocation is simulated rather than backed by native pages.
-- Recovery reconstructs a deliberately deleted initial run; it does not provide a production crash-consistent commit protocol.
-- The full regression suites of all earlier packages were not rerun.
+Optimizer execution scenarios
 
-The actual software checks establish exact reconciliation and the implemented buffering, eviction and recovery behavior, not production Spark memory performance.
+# **6/6**
 
-## **12.7 Downloadable implementation**
+Fixed-point idempotence checks
 
-Download Lesson 16 — Memory Management, Cache Eviction and External Spill
+# **6/6**
 
-| File                     | Purpose                                               |
-| ------------------------ | ----------------------------------------------------- |
-| `lesson16/memory_lab.py` | Executable memory and external aggregation laboratory |
-| `lesson16/results.json`  | Actual execution evidence                             |
-| `lesson16/README.md`     | Reproduction instructions and limitations             |
+Previous external-spill regression
+
+# **12/12**
+
+Normal SGD emitted-field reduction
+
+# **85.56%**
+
+&#x20;Exact financial reconciliation preserved
+
+&#x20;Original fixtures and earlier packages retained
+
+&#x20;Live Spark and Databricks execution pending
+
+## **12.7 Implementation limitations and engineering decisions**
+
+| Component                                    | Status                         |
+| -------------------------------------------- | ------------------------------ |
+| Immutable relational plan nodes              | Implemented                    |
+| Equality-predicate pushdown                  | Implemented                    |
+| Scan-output column pruning                   | Implemented                    |
+| Fixed-point convergence                      | Implemented and verified       |
+| Exact financial aggregation                  | Implemented and verified       |
+| Original and optimized execution comparison  | Executed                       |
+| Previous memory and spill regression         | Executed                       |
+| General SQL parser                           | Conceptual coverage only       |
+| General-purpose Analyzer                     | Conceptual coverage only       |
+| Constant folding and null-propagation engine | Conceptual coverage only       |
+| Cost-based join optimizer implementation     | Conceptual coverage only       |
+| Physical join implementation                 | Not added to Lesson 17 package |
+| Actual Spark-generated Java inspection       | Pending                        |
+| Live AQE and Photon experiments              | Pending                        |
+
+I chose a restricted immutable plan representation and a streaming JSONL execution engine to make the optimizer's transformations and work counters reproducible.
+
+The implementation does not claim general relational-algebra correctness beyond its supported plan shapes. It also does not measure Spark runtime speedup, physical columnar I/O elimination or production memory usage.
+
+The original roadmap remains unchanged. The lesson follows the explicitly established Phase 03 sequence.
+
+**Implementation package:** Download lesson17-optimizer.zip
 
 # **Curriculum progression**
 
 Master roadmap lesson coverage
 
-# **16 / 80 lessons**
+# **17 / 80 lessons**
 
-# **20%**
+# **21.25%**
 
 Phase 01 — Data Engineering Foundations
 
@@ -3840,7 +3588,7 @@ M02 local integration completed; cloud acceptance pending
 
 Phase 03 — Spark Architecture and Execution
 
-Lessons 13–16 covered
+Lessons 13–17 covered
 
 Phase 04 — SQL and PySpark Transformations
 
@@ -3860,50 +3608,65 @@ Phase 11 — Production Engineering and Deployment
 
 Phase 12 — Certification Preparation
 
-The roadmap file recovered from the Library contains a different Phase 03 lesson ordering from our recent lesson sequence. I followed your explicitly requested Lesson 16 title and the sequence established in this conversation rather than silently changing the curriculum. The original roadmap has not been modified.
+## **Phase 03 progression**
 
-M03 execution-analysis acceptance remains pending.
+| Lesson | Topic                                                              | Status  |
+| ------ | ------------------------------------------------------------------ | ------- |
+| 13     | Spark Fundamentals & Distributed Computing                         | Covered |
+| 14     | Spark Execution Internals                                          | Covered |
+| 15     | Partitioning, Distribution & Shuffle Internals                     | Covered |
+| 16     | Memory Management, Caching, Persistence & Serialization            | Covered |
+| 17     | Spark SQL Architecture, Catalyst Optimizer & Query Planning        | Covered |
+| 18     | Proposed Spark Execution Performance Engineering & M03 Integration | Next    |
+
+M03 cloud execution-analysis acceptance remains pending.
 
 # **Next lesson**
 
-## **Proposed Lesson 17 — Spark SQL Architecture, Catalyst Optimizer & Query Planning**
+## **Proposed Lesson 18 — Spark Execution Performance Engineering & Milestone M03**
 
-Having covered distributed execution, scheduling, shuffle and memory management, the next logical engineering topic is how Spark converts declarative SQL and DataFrame expressions into executable physical plans.
+Lesson 18 should consolidate the complete Spark execution architecture studied throughout Phase 03.
 
-### **Spark SQL query compilation pipeline**
+**Query optimization**
 
-SQL / DataFrame expressions
+Catalyst, statistics and physical planning
 
-Unresolved logical plan
+**Distributed execution**
 
-Analyzer and catalog resolution
+Jobs, stages, tasks and scheduling
 
-Analyzed logical plan
+**Data movement**
 
-Catalyst logical optimization
+Partitioning, shuffle and skew
 
-Optimized logical plan
+**Resource management**
 
-Physical planning and strategy selection
+Memory, caching, spill and serialization
 
-Physical execution plan
+**Execution observability**
 
-Code generation / Photon / AQE
+Spark UI, event logs and query profiles
 
-Distributed execution
+**Performance engineering**
 
-## **Reusable Lesson 17 prompt**
+Diagnosis, controlled optimization and reconciliation
 
-Start Lesson 17 — Spark SQL Architecture, Catalyst Optimizer & Query Planning.
+## **Reusable Lesson 18 prompt**
 
-Follow our Databricks Data Engineering Master Roadmap v2.0 and established 12-section learning standard. Continue Phase 03 — Spark Architecture and Execution, following our established lesson sequence.
+Start Lesson 18 — Spark Execution Performance Engineering & Milestone M03.
 
-Teach me in full technical detail, including Spark SQL architecture, SparkSession, SQL parsing, ANTLR, Catalyst TreeNode, expressions, logical plans, unresolved logical plans, Analyzer, catalog and attribute resolution, expression IDs, type coercion, analyzed logical plans, RuleExecutor, optimization batches, fixed-point execution, predicate pushdown, column pruning, constant folding, null propagation, projection elimination, constraint propagation, logical plan optimization, statistics, cardinality estimation, cost-based optimization, physical planning, SparkStrategy, physical operators, SparkPlan, EnsureRequirements, exchange insertion, distribution and ordering requirements, WholeStageCodegen, generated Java code, Tungsten, Photon, Adaptive Query Execution and EXPLAIN modes.
+Follow our Databricks Data Engineering Master Roadmap v2.0 and established 12-section learning standard. Complete Phase 03 — Spark Architecture and Execution, following our established lesson sequence.
 
-Include internal architecture diagrams, sequence diagrams, worked mathematical calculations, query cost models, Apache Spark source-code investigation, SQL Server query optimizer comparisons, actual standalone Python relational algebra and rule-based query optimizer implementations, practical PySpark and Databricks Free Edition laboratories and enterprise banking scenarios.
+Teach me in full technical detail, consolidating Lessons 13–17, including Spark execution architecture, distributed computing, DAG scheduling, jobs, stages, tasks, task attempts, speculative execution, partition sizing, shuffle optimization, data skew, memory management, caching, serialization, disk spill, Catalyst optimization, cardinality estimation, physical planning, join strategy selection, WholeStageCodegen, Photon and Adaptive Query Execution.
 
-Carry forward our actual M01 banking fixtures, Lesson 09 parameterized notebook, Lesson 11 governed hierarchy, M02 integration package, Lesson 13 distributed-processing implementation, Lesson 14 scheduler, Lesson 15 indexed shuffle implementation and Lesson 16 memory management and external spill implementation.
+Include Spark UI internals, SparkListener, event logs, History Server, SQL execution metrics, operator metrics, task-duration distributions, p50/p95/p99, executor CPU utilization, garbage collection, scheduler delay, shuffle fetch wait, input and output metrics, peak execution memory, spill metrics, straggler diagnosis, critical-path analysis, execution cost models, performance benchmarking, execution-plan forensics, SQL Server execution-plan comparisons and enterprise banking optimization scenarios.
 
-Reuse the original 100-row golden baseline and 20,000-row normal workload. Include actual execution tests, logical plan rewrites, predicate pushdown, column pruning, optimization rule convergence, before-and-after execution work measurements and exact financial reconciliation.
+Include internal architecture diagrams, sequence diagrams, worked mathematical calculations, Apache Spark source-code investigation, actual standalone Python execution instrumentation, event logging, execution-plan analysis, workload profiling and performance diagnostic implementations.
 
-Distinguish actual implementation results from conceptual Spark architecture and pending Databricks experiments. No knowledge assessment.
+Carry forward our actual M01 banking fixtures, Lesson 09 parameterized notebook, Lesson 11 governed hierarchy, M02 integration package, Lesson 13 distributed-processing implementation, Lesson 14 scheduler, Lesson 15 indexed shuffle implementation, Lesson 16 memory management and external spill implementation and Lesson 17 relational algebra and rule-based query optimizer.
+
+Reuse the original 100-row golden baseline and 20,000-row normal workload. Implement a reproducible end-to-end Spark execution-analysis laboratory with actual regression testing, controlled workload experiments, before-and-after work measurements, partition and skew analysis, spill analysis, optimizer convergence, failure recovery and exact financial reconciliation.
+
+Include practical PySpark and Databricks Free Edition laboratories. Complete Milestone M03 — Spark Architecture and Execution Analysis, distinguishing completed local engineering evidence from pending live Spark and Databricks acceptance criteria.
+
+No knowledge assessment.
